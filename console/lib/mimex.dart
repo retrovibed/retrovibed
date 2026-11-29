@@ -55,6 +55,7 @@ const List<String> videos = [
   "video/3gpp",
   "video/3gpp2",
   "video/quicktime",
+  "video/matroska",
   "video/mp2t",
   "video/x-flv",
   "video/x-matroska",
