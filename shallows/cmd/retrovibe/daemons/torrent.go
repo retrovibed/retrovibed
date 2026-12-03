@@ -592,8 +592,17 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	tclient, err := tnetwork.Bind(torrent.NewClient(torconfig))
 	if err != nil {
+		// the client only closes the sockets it managed to bind, release the rest.
+		errorsx.Log(errorsx.Wrap(netx.IgnoreConnectionClosed(tnetwork.Close()), "unable to release torrent sockets"))
 		return errorsx.Wrap(err, "unable to setup torrent client")
 	}
+
+	// until the client is stored resetPrevious cannot see it, release it (and its sockets) if init fails.
+	defer func() {
+		if err != nil {
+			errorsx.Log(errorsx.Wrap(tclient.Close(), "unable to release torrent client"))
+		}
+	}()
 
 	c := httpx.BindRetryTransport(&http.Client{
 		Transport: &http.Transport{

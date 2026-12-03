@@ -237,14 +237,14 @@ func SetupTorrentBinder(tnet *netstack.Net, port uint16, cl *retronetx.ConnLimit
 	// log.Println("WAAAAT", errorsx.Zero(dev.IpcGet()))
 
 	if utpsocket, err = utp.NewSocketFromPacketConn(conn); err != nil {
-		return nil, errorsx.Wrap(err, "failed to create utp socket")
+		return nil, errorsx.Wrap(errors.Join(err, conn.Close()), "failed to create utp socket")
 	}
 
 	s0 = sockets.New(cl.Listener(utpsocket), cl.Dialer(utpsocket))
 	if addr, ok := utpsocket.Addr().(*net.UDPAddr); ok {
 		s, err := tnet.ListenTCP(&net.TCPAddr{Port: addr.Port})
 		if err != nil {
-			return nil, errorsx.Wrap(err, "unable to open tcp socket")
+			return nil, errorsx.Wrap(errors.Join(err, utpsocket.Close()), "unable to open tcp socket")
 		}
 		s1 = sockets.New(cl.Listener(s), cl.Dialer(tnet))
 	}
