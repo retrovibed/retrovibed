@@ -137,4 +137,29 @@ func TestReload(t *testing.T) {
 
 		<-tr.Stopped()
 	})
+
+	t.Run("releases the client when the context is cancelled", func(t *testing.T) {
+		q := sqltestx.Metadatabase(t)
+		tr := newTestTorrenting(t, q)
+
+		ctx, cancel := context.WithCancel(t.Context())
+
+		cfg := AutoTorrentSettings(&TorrentSettings{})
+		disc := &DiscoverySettings{}
+
+		require.NoError(t, tr.Reload(ctx, cfg, &DHTSettings{}, disc))
+
+		require.Eventually(t, func() bool {
+			return tr._tclient.Load() != nil
+		}, 10*time.Second, 50*time.Millisecond)
+
+		cancel()
+		<-tr.Stopped()
+
+		select {
+		case <-tr._tclient.Load().Closed():
+		default:
+			require.FailNow(t, "torrent client still open after shutdown, its sockets stay bound")
+		}
+	})
 }

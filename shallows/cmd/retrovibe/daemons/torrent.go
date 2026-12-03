@@ -236,6 +236,9 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 
 	go func() {
 		defer close(t._reloadStopped)
+		// release the client, its sockets, the dht and wireguard on shutdown, otherwise an
+		// in-process restart (console logout/login) fails to rebind the torrent port.
+		defer t.resetPrevious()
 		limiter := rate.NewLimiter(rate.Every(5*time.Second), 1)
 		for {
 			var (
