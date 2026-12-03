@@ -49,7 +49,8 @@ func Username() string {
 	return stringsx.First(u.Name, u.Username, u.Uid)
 }
 
-func Main(args ...string) {
+// Main runs the cli, returning any error instead of exiting the process so it can be embedded.
+func Main(mctx context.Context, args ...string) (err error) {
 	var shellcli struct {
 		cmdopts.Global
 		cmdopts.TLSConfig
@@ -76,14 +77,15 @@ func Main(args ...string) {
 	}
 
 	var (
-		err error
 		ctx *kong.Context
 	)
 
 	gdxpath := filepath.Join(filepath.Dir(gdx.AutoSocket()), fmt.Sprintf("gdx.%d.socket", os.Getpid()))
-	shellcli.Context, shellcli.Shutdown = context.WithCancel(context.Background())
+	shellcli.Context, shellcli.Shutdown = context.WithCancel(mctx)
 	shellcli.Cleanup = &sync.WaitGroup{}
 	shellcli.Console = cmdopts.NewCmdExec("retrovibe")
+	// ensure the context is always released, otherwise the signal/gdx goroutines leak across restarts.
+	defer shellcli.Shutdown()
 
 	go gdx.UnixServe(shellcli.Context, gdxpath, gdx.Options().FromEnv()...)
 	defer func() {
@@ -169,8 +171,7 @@ func Main(args ...string) {
 	kongplete.Complete(parser)
 
 	if ctx, err = parser.Parse(args); err != nil {
-		log.Fatalln(err)
-		return
+		return err
 	}
 	defer shellcli.Trace.Close() // nolint: staticcheck
 
@@ -180,5 +181,5 @@ func Main(args ...string) {
 
 	shellcli.Cleanup.Wait()
 	debugx.Println("system cleanup completed")
-	ctx.FatalIfErrorf(err)
+	return err
 }

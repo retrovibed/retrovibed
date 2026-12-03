@@ -63,7 +63,7 @@ void main(List<String> args) async {
   });
 }
 
-final ds.AsyncVoidCallback _startdaemon = ds.toasync(ds.once(retro.daemon));
+final ds.AsyncVoidCallback _startdaemon = ds.toasync(retro.daemon);
 
 class Retrovibed extends StatelessWidget {
   Retrovibed({super.key});

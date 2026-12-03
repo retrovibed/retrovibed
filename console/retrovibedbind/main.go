@@ -26,6 +26,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/retrovibedbindx"
 )
+import "sync"
 
 func envOrDefault(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
@@ -252,18 +253,49 @@ func gsetenv(key *C.char, value *C.char) {
 	os.Setenv(C.GoString(key), C.GoString(value))
 }
 
+var (
+	m    sync.Mutex
+	wg   sync.WaitGroup
+	done context.CancelFunc = func() {}
+)
+
+// stop cancels the running daemon (if any) and blocks until Main has fully returned.
+// callers must hold m.
+func stop() {
+	done()
+	wg.Wait()
+	done = func() {}
+}
+
 //export egdaemon
 func egdaemon(jsonargs *C.char, smoke C.int) {
-	var args []string
+	m.Lock()
+	defer m.Unlock()
+
+	var (
+		mctx context.Context = context.Background()
+		args []string
+	)
+
 	if err := json.Unmarshal([]byte(C.GoString(jsonargs)), &args); err != nil {
-		log.Fatalln(err)
+		log.Println("unable to decode daemon arguments", err)
 		return
 	}
 
+	// replace any previously running instance.
+	stop()
+
 	if smoke != 0 {
-		cmdglobalmain.Main(args...)
+		if err := cmdglobalmain.Main(mctx, args...); err != nil {
+			log.Println("daemon exited", err)
+		}
 	} else {
-		go cmdglobalmain.Main(args...)
+		mctx, done = context.WithCancel(mctx)
+		wg.Go(func() {
+			if err := cmdglobalmain.Main(mctx, args...); err != nil {
+				log.Println("daemon exited", err)
+			}
+		})
 	}
 }
 
