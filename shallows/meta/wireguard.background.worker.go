@@ -60,7 +60,7 @@ func connect(ctx context.Context, path string, wg Wireguard, dp dialerproxy, dns
 func NewWireguardNetworkBackgroundAuto(ctx context.Context, dir string, ring WireguardRing, q sqlx.Queryer, dp dialerproxy, dnsp dnsproxy) error {
 	a := asyncx.NewWakeup(ctx)
 
-	if err := fsx.Watch(ctx, a.Cond, dir); err != nil {
+	if err := fsx.Watch(ctx, a, dir); err != nil {
 		return err
 	}
 

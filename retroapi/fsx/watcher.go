@@ -3,13 +3,17 @@ package fsx
 import (
 	"context"
 	"log"
-	"sync"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 )
 
-func Watch(ctx context.Context, cond *sync.Cond, paths ...string) error {
+// Broadcaster is notified of every filesystem event, e.g. *sync.Cond.
+type Broadcaster interface {
+	Broadcast()
+}
+
+func Watch(ctx context.Context, cond Broadcaster, paths ...string) error {
 	w, err := fsnotify.NewWatcher()
 	if err != nil {
 		return err

@@ -2,7 +2,6 @@ package asyncx
 
 import (
 	"context"
-	"errors"
 	"log"
 	"sync"
 	"time"
@@ -29,93 +28,78 @@ func Periodic(ctx context.Context, async *Wakeup, b backoffx.Strategy, msg strin
 	}
 }
 
+// Wakeup wakes every Run waiting on it. broadcasts are counted rather than
+// fire-and-forget, so one that arrives while a runner is busy (not waiting) still
+// wakes it once it finishes; broadcasts arriving during the same run coalesce.
 type Wakeup struct {
-	*sync.Cond
-	C       <-chan error
-	cleanup func()
-}
-
-func (t *Wakeup) Close() error {
-	t.cleanup()
-	return nil
+	ctx    context.Context
+	m      sync.Mutex
+	cond   *sync.Cond
+	gen    uint64
+	closed bool
 }
 
 func NewWakeup(ctx context.Context) *Wakeup {
-	q := make(chan error, 1)
-	closing := make(chan error, 1)
-	wakeup := sync.NewCond(&sync.Mutex{})
-	closed := func() error {
-		select {
-		case err := <-closing:
-			return err
-		default:
-			return nil
-		}
-	}
-	a := &Wakeup{
-		Cond: wakeup,
-		C:    q,
-		cleanup: sync.OnceFunc(func() {
-			log.Println("async wakeup shutdown initiated")
-			select {
-			case closing <- ErrWakeupClosed:
-				log.Println("async wakeup sent closed error")
-				wakeup.L.Lock()
-				wakeup.Broadcast()
-				wakeup.L.Unlock()
-			case <-ctx.Done():
-				log.Println("async wakeup parent context was cancelled")
-			}
-
-			close(closing)
-		}),
-	}
-
-	// wake the loop below on cancellation, otherwise it waits forever once nothing broadcasts.
-	context.AfterFunc(ctx, func() {
-		a.L.Lock()
-		defer a.L.Unlock()
-		a.Broadcast()
-	})
-
-	go func() {
-		for {
-			a.L.Lock()
-			// closing is filled (and the context cancelled) before the broadcast, so
-			// checking them under the lock means the broadcast cannot be lost.
-			if len(closing) == 0 && ctx.Err() == nil {
-				a.Wait()
-			}
-			a.L.Unlock()
-
-			err := closed()
-			select {
-			case <-ctx.Done():
-				return
-			case q <- err:
-				if errors.Is(err, ErrWakeupClosed) {
-					return
-				}
-			}
-		}
-	}()
-
-	return a
+	w := &Wakeup{ctx: ctx}
+	w.cond = sync.NewCond(&w.m)
+	context.AfterFunc(ctx, w.notify)
+	return w
 }
 
+// Broadcast wakes every runner, it never blocks.
+func (t *Wakeup) Broadcast() {
+	t.m.Lock()
+	defer t.m.Unlock()
+	t.gen++
+	t.cond.Broadcast()
+}
+
+// Close stops every runner, Run returns ErrWakeupClosed.
+func (t *Wakeup) Close() error {
+	t.m.Lock()
+	defer t.m.Unlock()
+	t.closed = true
+	t.cond.Broadcast()
+	return nil
+}
+
+// notify wakes the waiters without counting as a broadcast, used when a context is cancelled.
+// state checked by waiters changes before notify runs and the lock is held while waking,
+// so the wakeup cannot be missed.
+func (t *Wakeup) notify() {
+	t.m.Lock()
+	defer t.m.Unlock()
+	t.cond.Broadcast()
+}
+
+// Run invokes do immediately and then again after each broadcast, until do fails,
+// the wakeup is closed, or either the wakeup's or the given context is cancelled.
 func Run(ctx context.Context, w *Wakeup, do func(context.Context) error) error {
+	defer context.AfterFunc(ctx, w.notify)()
+
 	for {
+		w.m.Lock()
+		seen := w.gen
+		w.m.Unlock()
+
 		if err := do(ctx); err != nil {
 			return err
 		}
 
-		select {
-		case err := <-w.C:
-			if err != nil {
-				return err
-			}
-		case <-ctx.Done():
+		w.m.Lock()
+		for w.gen == seen && !w.closed && ctx.Err() == nil && w.ctx.Err() == nil {
+			w.cond.Wait()
+		}
+		closed := w.closed
+		w.m.Unlock()
+
+		switch {
+		case ctx.Err() != nil:
 			return errorsx.Ignore(context.Cause(ctx), context.Canceled)
+		case w.ctx.Err() != nil:
+			return errorsx.Ignore(context.Cause(w.ctx), context.Canceled)
+		case closed:
+			return ErrWakeupClosed
 		}
 	}
 }

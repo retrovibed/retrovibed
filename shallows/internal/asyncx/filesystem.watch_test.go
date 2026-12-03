@@ -23,6 +23,7 @@ func TestWatchFiles(t *testing.T) {
 
 		err := asyncx.WatchFiles(t.Context(), wakeup, func(e fsnotify.Event) bool { return true }, file1, file2)
 		require.NoError(t, err)
+		woke := wakes(t, wakeup)
 
 		_, err = os.Stat(file1)
 		require.NoError(t, err)
@@ -35,12 +36,7 @@ func TestWatchFiles(t *testing.T) {
 			require.NoError(t, err)
 		}()
 
-		select {
-		case err := <-wakeup.C:
-			require.NoError(t, err)
-		case <-t.Context().Done():
-			require.Fail(t, "wakeup was not triggered")
-		}
+		awoken(t, woke)
 	})
 
 	t.Run("watch existing files", func(t *testing.T) {
@@ -58,6 +54,7 @@ func TestWatchFiles(t *testing.T) {
 
 		err = asyncx.WatchFiles(t.Context(), wakeup, func(e fsnotify.Event) bool { return true }, file1, file2)
 		require.NoError(t, err)
+		woke := wakes(t, wakeup)
 
 		go func() {
 			time.Sleep(100 * time.Millisecond)
@@ -65,12 +62,7 @@ func TestWatchFiles(t *testing.T) {
 			require.NoError(t, err)
 		}()
 
-		select {
-		case err := <-wakeup.C:
-			require.NoError(t, err)
-		case <-t.Context().Done():
-			require.Fail(t, "wakeup was not triggered")
-		}
+		awoken(t, woke)
 	})
 }
 
@@ -86,6 +78,7 @@ func TestWatchDirectories(t *testing.T) {
 
 		err := asyncx.WatchDirectories(t.Context(), wakeup, func(e fsnotify.Event) bool { return true }, dir1, dir2)
 		require.NoError(t, err)
+		woke := wakes(t, wakeup)
 
 		_, err = os.Stat(dir1)
 		require.NoError(t, err)
@@ -99,12 +92,7 @@ func TestWatchDirectories(t *testing.T) {
 			require.NoError(t, err)
 		}()
 
-		select {
-		case err := <-wakeup.C:
-			require.NoError(t, err)
-		case <-t.Context().Done():
-			require.Fail(t, "wakeup was not triggered")
-		}
+		awoken(t, woke)
 	})
 
 	t.Run("watch existing directories", func(t *testing.T) {
@@ -122,6 +110,7 @@ func TestWatchDirectories(t *testing.T) {
 
 		err = asyncx.WatchDirectories(t.Context(), wakeup, func(e fsnotify.Event) bool { return true }, dir1, dir2)
 		require.NoError(t, err)
+		woke := wakes(t, wakeup)
 
 		go func() {
 			time.Sleep(100 * time.Millisecond)
@@ -130,11 +119,6 @@ func TestWatchDirectories(t *testing.T) {
 			require.NoError(t, err)
 		}()
 
-		select {
-		case err := <-wakeup.C:
-			require.NoError(t, err)
-		case <-t.Context().Done():
-			require.Fail(t, "wakeup was not triggered")
-		}
+		awoken(t, woke)
 	})
 }
