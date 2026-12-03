@@ -3,6 +3,8 @@ package goosex
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
+	"errors"
 	"fmt"
 	"io/fs"
 	"log"
@@ -102,6 +104,9 @@ func (t DuckdbStore) ListMigrations(ctx context.Context, db database.DBTxConn) (
 
 var m sync.Mutex
 
+// how many times migrations are restarted after the connection was lost to the owner of a shared database.
+const migrationretries = 3
+
 func InitializeDatabase(ctx context.Context, db *sql.DB, migrations fs.FS, opts ...Option) (err error) {
 	m.Lock()
 	defer m.Unlock()
@@ -128,9 +133,20 @@ func InitializeDatabase(ctx context.Context, db *sql.DB, migrations fs.FS, opts 
 		return errorsx.Wrap(err, "unable to build migration provider")
 	}
 
-	if _, err := mprov.Up(ctx); err != nil {
-		return errorsx.Wrap(err, "unable to run migrations")
-	}
+	// goose pins a single connection for the whole migration. when the database is shared between
+	// processes (see duckshare) and the owner goes away mid-migration, that connection is dead and
+	// database/sql can't replace it transparently. migrations are serialized and idempotent, so
+	// start over on a fresh connection which takes over the file.
+	for attempt := 0; ; attempt++ {
+		_, err = mprov.Up(ctx)
+		if err == nil {
+			return nil
+		}
 
-	return nil
+		if attempt >= migrationretries || !errors.Is(err, sql.ErrConnDone) && !errors.Is(err, driver.ErrBadConn) {
+			return errorsx.Wrap(err, "unable to run migrations")
+		}
+
+		log.Println("database connection lost during migrations, retrying", err)
+	}
 }
