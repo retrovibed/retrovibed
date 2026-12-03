@@ -15,11 +15,17 @@ const (
 	ErrWakeupClosed = errorsx.String("wakeup closed")
 )
 
+// Periodic wakes async on the backoff schedule until the context is cancelled.
 func Periodic(ctx context.Context, async *Wakeup, b backoffx.Strategy, msg string) {
 	for _, delay := range backoffx.Iter(b) {
 		async.Broadcast()
 		log.Println(msg, delay)
-		time.Sleep(delay)
+
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(delay):
+		}
 	}
 }
 
@@ -65,12 +71,19 @@ func NewWakeup(ctx context.Context) *Wakeup {
 		}),
 	}
 
+	// wake the loop below on cancellation, otherwise it waits forever once nothing broadcasts.
+	context.AfterFunc(ctx, func() {
+		a.L.Lock()
+		defer a.L.Unlock()
+		a.Broadcast()
+	})
+
 	go func() {
 		for {
 			a.L.Lock()
-			// closing is filled before the broadcast, so checking it under the lock
-			// means the broadcast cannot be lost.
-			if len(closing) == 0 {
+			// closing is filled (and the context cancelled) before the broadcast, so
+			// checking them under the lock means the broadcast cannot be lost.
+			if len(closing) == 0 && ctx.Err() == nil {
 				a.Wait()
 			}
 			a.L.Unlock()

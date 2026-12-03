@@ -1,10 +1,13 @@
 package asyncx_test
 
 import (
+	"bytes"
 	"context"
 	"runtime"
 	"testing"
+	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/stretchr/testify/require"
 )
@@ -65,5 +68,42 @@ func TestRun(t *testing.T) {
 
 		require.NoError(t, wakeup.Close())
 		require.EqualValues(t, c, uint(3))
+	})
+}
+
+func TestWakeupCancelled(t *testing.T) {
+	t.Run("loop exits on cancellation without a broadcast", func(t *testing.T) {
+		// the loop goroutine is identified by its frame, counting goroutines is unreliable (race detector, runtime).
+		running := func() bool {
+			buf := make([]byte, 1<<20)
+			return bytes.Contains(buf[:runtime.Stack(buf, true)], []byte("asyncx.NewWakeup.func"))
+		}
+
+		ctx, done := context.WithCancel(t.Context())
+		asyncx.NewWakeup(ctx)
+		require.True(t, running())
+		done()
+
+		require.Eventually(t, func() bool { return !running() }, time.Second, 10*time.Millisecond)
+	})
+}
+
+func TestPeriodic(t *testing.T) {
+	t.Run("returns when the context is cancelled", func(t *testing.T) {
+		ctx, done := context.WithCancel(t.Context())
+		wakeup := asyncx.NewWakeup(ctx)
+		returned := make(chan struct{})
+		go func() {
+			defer close(returned)
+			asyncx.Periodic(ctx, wakeup, backoffx.Constant(time.Hour), "test periodic")
+		}()
+
+		done()
+
+		select {
+		case <-returned:
+		case <-time.After(time.Second):
+			t.Fatal("periodic did not return after cancellation")
+		}
 	})
 }
