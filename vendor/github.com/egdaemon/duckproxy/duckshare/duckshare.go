@@ -268,13 +268,15 @@ func (t *Connector) local(ctx context.Context) (driver.Conn, error) {
 	}
 
 	t.owned.refs++
-	return &localconn{duckdbconn: conn.(duckdbconn), owner: t}, nil
+	return &localconn{duckdbconn: conn.(duckdbconn), owner: t, owned: t.owned}, nil
 }
 
-func (t *Connector) released() {
+// released drops the reference on the file the connection was opened from. it cannot use t.owned, Close
+// clears it while pooled connections are still outstanding and they are closed afterwards.
+func (t *Connector) released(o *ownedfile) {
 	t.m.Lock()
 	defer t.m.Unlock()
-	t.owned.refs--
+	o.refs--
 }
 
 // Close stops serving the file and lets go of it, the connections of the others recover, see Connector.
@@ -333,11 +335,12 @@ type duckdbconn interface {
 type localconn struct {
 	duckdbconn
 	owner *Connector
+	owned *ownedfile
 	once  sync.Once
 }
 
 func (t *localconn) Close() error {
-	defer t.once.Do(t.owner.released)
+	defer t.once.Do(func() { t.owner.released(t.owned) })
 	return t.duckdbconn.Close()
 }
 

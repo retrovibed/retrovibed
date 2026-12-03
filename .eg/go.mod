@@ -38,7 +38,7 @@ require (
 	github.com/cloudflare/circl v1.6.4 // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
-	github.com/egdaemon/duckproxy v0.0.0-20261120193429-c2b61b872b69 // indirect
+	github.com/egdaemon/duckproxy v0.0.0-20261203212114-d0a42c82bb4a // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/felixge/fgprof v0.9.5 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect

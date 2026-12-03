@@ -16,7 +16,7 @@ require (
 	github.com/dashotv/tvdb v0.5.2
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
 	github.com/duckdb/duckdb-go/v2 v2.10505.0
-	github.com/egdaemon/duckproxy v0.0.0-20261120193429-c2b61b872b69
+	github.com/egdaemon/duckproxy v0.0.0-20261203212114-d0a42c82bb4a
 	github.com/egdaemon/duckproxy/duckkong v0.0.0-20261120193429-c2b61b872b69
 	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
 	github.com/egdaemon/gdx v0.0.0-20261122004511-9984f3d32236

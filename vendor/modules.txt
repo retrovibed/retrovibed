@@ -473,7 +473,7 @@ github.com/ebitengine/purego/internal/strings
 # github.com/edsrzf/mmap-go v1.2.0
 ## explicit; go 1.17
 github.com/edsrzf/mmap-go
-# github.com/egdaemon/duckproxy v0.0.0-20261120193429-c2b61b872b69
+# github.com/egdaemon/duckproxy v0.0.0-20261203212114-d0a42c82bb4a
 ## explicit; go 1.27.2
 github.com/egdaemon/duckproxy/duckgres
 github.com/egdaemon/duckproxy/duckproxy

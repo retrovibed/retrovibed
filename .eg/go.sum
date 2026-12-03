@@ -94,8 +94,7 @@ github.com/duckdb/duckdb-go/v2 v2.10505.0 h1:SWwvLn2Qx/RQSnQNupwgIF8VbnJ5A6OQU9l
 github.com/duckdb/duckdb-go/v2 v2.10505.0/go.mod h1:m0PW4J4FG9hlFlVdXi6Ds9owpyIDaBdE2jyce00fGcE=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
-github.com/egdaemon/duckproxy v0.0.0-20261120193429-c2b61b872b69 h1:nHvwQFPOEMMXgwa4UcAkToVs3hQyh5Q/gh9wZdBrY6Y=
-github.com/egdaemon/duckproxy v0.0.0-20261120193429-c2b61b872b69/go.mod h1:HmUy4eFjC13nVTjcaPdVqAsevqazg43QN/UP07CWqRM=
+github.com/egdaemon/duckproxy v0.0.0-20261203212114-d0a42c82bb4a h1:Vi2Edlc9evLS+qpmRYfWp13n+MeC9OKTqZfZcwE1OrI=
 github.com/egdaemon/eg v0.0.0-20261203154017-fb6bd1856a8f h1:czuQe/jvJ6YmtYZ79pBC4xgkomYI/DgH47+Rs0mGyDE=
 github.com/egdaemon/eg v0.0.0-20261203154017-fb6bd1856a8f/go.mod h1:X/OgYbSCu7vuDqrbcVIbwQ8WS3oTNSC6vBBSJDqBuXE=
 github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf h1:MMfNDxQon4aEuj8y7OdcVEZ/xC/SGu5UCeDZ4wv6PGc=
