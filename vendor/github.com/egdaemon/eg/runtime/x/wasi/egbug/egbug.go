@@ -118,10 +118,14 @@ func Debug(op eg.OpFn, debug ...eg.OpFn) eg.OpFn {
 
 // prints current environment variables.
 func Env(ctx context.Context, op eg.Op) error {
+	// redact sensitive values.
+	environ := errorsx.Zero(envx.Redact(envx.Build().FromEnv(os.Environ()...), egenv.RunID(), _eg.SensitiveEnvironment()...).Environ())
+	runtime := shell.Runtime().
+		EnvironFrom(environ...)
 	return shell.Run(
 		ctx,
-		shell.New("env | sort"),
-		shell.New("env | sort | md5sum"),
+		runtime.New("env | sort"),
+		runtime.New("env | sort | md5sum"),
 	)
 }
 
@@ -130,6 +134,21 @@ func SystemdServices(ctx context.Context, op eg.Op) error {
 	return shell.Run(
 		ctx,
 		shell.New("systemctl list-units --failed").Privileged().Timeout(time.Second),
+	)
+}
+
+// debugging information for failed transient units (e.g. crun/buildah scopes), includes the
+// status and journal of each failed unit and the cgroup/systemd versions. commands are lenient.
+func SystemdFailures(ctx context.Context, op eg.Op) error {
+	privileged := shell.Runtime().Privileged().Lenient(true).Timeout(5 * time.Second)
+	return shell.Run(
+		ctx,
+		privileged.New("systemctl --version | head -n 1"),
+		privileged.New("echo 'cgroup manager config:' && podman info --format '{{.Host.CgroupManager}} {{.Host.CgroupVersion}} {{.Host.OCIRuntime.Name}}'"),
+		privileged.New("echo 'failed unit status:' && systemctl list-units --failed --plain --no-legend | awk '{print $1}' | xargs -r systemctl status --no-pager -l"),
+		privileged.New("echo 'failed unit journal:' && systemctl list-units --failed --plain --no-legend | awk '{print $1}' | xargs -r -I{} journalctl -b --no-pager -n 30 -u {}"),
+		privileged.New("echo 'recent journal:' && journalctl -b --no-pager -n 100 -p warning"),
+		privileged.New("echo 'systemd dbus:' && ls -l /run/dbus/system_bus_socket /run/systemd/private"),
 	)
 }
 
@@ -223,7 +242,9 @@ func normalizeEnv(environ *envx.Builder) *envx.Builder {
 	environ.Setenv(_eg.EnvComputeTTL, "0s")
 	environ.Setenv(_eg.EnvComputeEnvironToken, "")
 	environ.Setenv(_eg.EnvComputeWorkload, "")
-	environ.Unsetenv(_eg.EnvComputeWorkloadName) // not part of default.env, removed so the digest is unchanged.
+	environ.Unsetenv(_eg.EnvComputeWorkloadName)   // not part of default.env, removed so the digest is unchanged.
+	environ.Unsetenv(_eg.EnvComputeModuleIsolate)  // the runner sets it, blank unless the workload was uploaded with a containerfile, removed so the digest is unchanged.
+	environ.Unsetenv(_eg.EnvComputePodmanWorkload) // the eg that launched the container declares it, see runners.PodmanWorkload, removed so the digest is unchanged.
 	environ.Setenv(_eg.EnvComputeProfileMode, "")
 	environ.Setenv(_eg.EnvComputeCoresLimit, "42")
 	environ.Setenv(_eg.EnvComputeMemoryLimit, "42")
@@ -240,6 +261,9 @@ func normalizeEnv(environ *envx.Builder) *envx.Builder {
 	normalizedirprefix(_eg.EnvComputeWorkingDirectory)
 	normalizedirprefix(_eg.EnvComputeCacheDirectory)
 	normalizedirprefix(_eg.EnvComputeRuntimeDirectory)
+
+	// ignore bootstrap args they are a specific usecase for zero state bootstrapping.
+	environ.Unsetenv(_eg.EnvComputeBootstrapArgs)
 
 	// always ignore logging levels.
 	environ.Unsetenv(_eg.EnvLogsInfo)
@@ -356,6 +380,8 @@ func Cgroups(ctx context.Context, op eg.Op) error {
 		lenient.Newf("echo 'root cpu.max:' && cat %s/cpu.max", root),
 		lenient.Newf("echo 'root memory.max:' && cat %s/memory.max", root),
 		lenient.Newf("echo 'root children:' && ls -lhan %s | grep '^d'", root),
+		lenient.Newf("echo 'system.slice children:' && ls -lhan %s/system.slice | grep '^d'", root),
+		lenient.New("echo 'process tree with cgroups:' && ps -eo pid,ppid,cgroup:60,args --forest | head -n 60"),
 		lenient.Newf("echo 'workload cgroup: %s' && ls -lhan %s", workload, workload),
 		lenient.Newf("echo 'workload controllers:' && cat %s/cgroup.controllers", workload),
 		lenient.Newf("echo 'workload subtree_control:' && cat %s/cgroup.subtree_control", workload),

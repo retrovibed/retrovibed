@@ -3,8 +3,8 @@ module eg/compute
 go 1.27.2
 
 require (
-	github.com/egdaemon/eg v0.0.0-20261119061624-8b6a1b6e02ae
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261103201433-2f9a9bae892d
+	github.com/egdaemon/eg v0.0.0-20261203154017-fb6bd1856a8f
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf
 	golang.org/x/net v0.63.0
 	google.golang.org/api v0.307.0
 )
@@ -19,7 +19,6 @@ require (
 	github.com/Masterminds/squirrel v1.5.4 // indirect
 	github.com/Microsoft/go-winio v0.6.4 // indirect
 	github.com/ProtonMail/go-crypto v1.5.2 // indirect
-	github.com/apache/arrow-go/v18 v18.8.0 // indirect
 	github.com/aws/aws-sdk-go-v2 v1.47.0 // indirect
 	github.com/aws/aws-sdk-go-v2/config v1.33.4 // indirect
 	github.com/aws/aws-sdk-go-v2/credentials v1.20.4 // indirect
@@ -38,7 +37,6 @@ require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudflare/circl v1.6.4 // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
-	github.com/duckdb/duckdb-go/v2 v2.10505.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/egdaemon/duckproxy v0.0.0-20261120193429-c2b61b872b69 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect

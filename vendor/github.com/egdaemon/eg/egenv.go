@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/egdaemon/eg/internal/fsx"
 	"github.com/egdaemon/eg/internal/md5x"
 	"github.com/egdaemon/eg/internal/slicesx"
 	"github.com/egdaemon/eg/internal/stringsx"
@@ -68,6 +69,8 @@ const (
 
 const (
 	EnvP2PProxyDisabled = "EG_P2P_PROXY_DISABLED"
+	EnvP2PWebRTCDirect  = "EG_P2P_WEBRTC_DIRECT" // udp port to listen on for webrtc-direct so browsers can connect without a relay. development only, defaults to 0 (disabled).
+	EnvP2PWebRTCDebug   = "EG_P2P_WEBRTC_DEBUG"  // log the webrtc transports (ice, stun, dtls) at debug level. boolean, see strconv.ParseBool for valid values.
 )
 
 // Logging settings
@@ -83,8 +86,19 @@ const (
 	EnvGithubToken                   = "GH_TOKEN"                                   // standard environment variable for github token
 	EnvCI                            = "CI"                                         // standard ci/cd environment variable flag
 	EnvComputeTLSInsecure            = "EG_COMPUTE_TLS_INSECURE"                    // used to pass TLS insecure flag to container.
+	EnvComputeRunnerCgroups          = "EG_COMPUTE_RUNNER_CGROUPS"                  // podman --cgroups mode of the containers a module creates, defaults to enabled.
+	EnvComputeRunnerUnmask           = "EG_COMPUTE_RUNNER_UNMASK"                   // unmask /proc in the containers a runner creates so containers can nest. defaults to false.
+	EnvComputePodmanUsernamespace    = "EG_COMPUTE_PODMAN_USERNS"                   // podman --userns of the containers a runner creates, defaults to host.
+	EnvComputePodmanCapNetwork       = "EG_COMPUTE_PODMAN_CAP_NETWORK"              // add the NET_ADMIN capability, required for loopback device creation. defaults to true.
+	EnvComputePodmanCapAdmin         = "EG_COMPUTE_PODMAN_CAP_ADMIN"                // add the SYS_ADMIN capability, required for rootless container building. defaults to true.
+	EnvComputePodmanDeviceFuse       = "EG_COMPUTE_PODMAN_DEVICE_FUSE"              // pass /dev/fuse through, required for rootless container building. defaults to true.
+	EnvComputePodmanDeviceTun        = "EG_COMPUTE_PODMAN_DEVICE_TUN"               // pass /dev/net/tun through, required by pasta's tap device. defaults to true.
+	EnvComputePodmanSecurityLabel    = "EG_COMPUTE_PODMAN_SECURITY_LABEL"           // podman --security-opt label setting, defaults to label=disable.
+	EnvComputePodmanPidsLimit        = "EG_COMPUTE_PODMAN_PIDS_LIMIT"               // podman --pids-limit, defaults to -1 (unlimited).
+	EnvComputePodmanWorkload         = "EG_COMPUTE_PODMAN_WORKLOAD"                 // declared by the eg that launched the container: eg runs within a workload container, see runners.PodmanWorkload.
 	EnvComputeLoggingVerbosity       = "EG_COMPUTE_LOG_VERBOSITY"                   // logging verbosity.
 	EnvComputeModuleNestedLevel      = "EG_COMPUTE_MODULE_LEVEL"                    // number of nested levels the current module is running in.
+	EnvComputeModuleIsolate          = "EG_COMPUTE_MODULE_ISOLATE"                  // path of the Containerfile the module is built and run within, set by the runner for uploaded workloads. blank or unset runs the module directly.
 	EnvComputeEgiso                  = "EG_COMPUTE_EGISO"                           // uri of the egiso the machine running the module booted from. unset outside a machine.
 	EnvComputeMemoryLimit            = "EG_COMPUTE_MEMORY_LIMIT"                    // memory available to the workload in bytes, detected from the cgroup by the root module. unset when unknown.
 	EnvComputeCoresLimit             = "EG_COMPUTE_CORES_LIMIT"                     // number of cpu cores available to the workload, detected by the root module. unset when unknown.
@@ -137,6 +151,7 @@ const (
 	EnvComputeLLMEndpoint            = "EG_COMPUTE_LLM_ENDPOINT"                    // override the base url (http(s):// or unix:///path/to.sock) of the llm server used by egllm, the server must provide llama.cpp's OpenAI-compatible api. defaults to llama.cpp's, which is managed for the duration of the workload.
 	EnvBuildCommit                   = "EG_COMMIT"                                  // build arg for the root container carrying the commit of the eg build, busts the container cache each release.
 	EnvRestartOnUpgrade              = "EG_RESTART_ON_UPGRADE"                      // restart the daemon when the eg package is upgraded: auto (default), yes or no. read from daemon.env by the package's postinst.
+	EnvComputeBootstrapArgs          = "EG_UNSAFE_BOOTSTRAP_ARGS"                   // internal holds the arguments of the module, see encodeargs. the workload reads it, it must match the one in .builtin/bootstrapped.
 )
 
 const (
@@ -154,6 +169,20 @@ const (
 	EnvGitAuthHTTPPassword    = "EG_GIT_AUTH_HTTP_PASSWORD"
 	EnvGitAuthHTTPUsername    = "EG_GIT_AUTH_HTTP_USERNAME"
 )
+
+// SensitiveEnvironment lists the environment variables whose values are secrets, i.e. what eg secrets redact
+// hashes in its input. keep it in sync when adding sensitive variables.
+func SensitiveEnvironment() []string {
+	return []string{
+		EnvEGEntropySeed,
+		EnvEGSSHSeed,
+		EnvGPGKeyringSeed,
+		EnvGithubToken,
+		EnvComputeEnvironToken,
+		EnvGitAuthHTTPPassword,
+		EnvUnsafeGcloudADCB64,
+	}
+}
 
 // IsDefaultBranchBuild reports whether the head and base commits recorded in
 // environ are identical, which only happens for default-branch builds (see
@@ -275,7 +304,9 @@ func ModuleMount() string {
 //go:embed DefaultContainerfile
 var Embedded embed.FS
 
-func PrepareRootContainer(cpath string) (err error) {
+// PrepareRootContainer writes the root container's Containerfile to cpath. by default it is the embedded
+// one, a non blank source replaces it with the Containerfile at that path.
+func PrepareRootContainer(cpath string, source ...string) (err error) {
 	var (
 		c   fs.File
 		dst *os.File
@@ -284,7 +315,12 @@ func PrepareRootContainer(cpath string) (err error) {
 	tracex.Println("---------------------- Prepare Root Container Initiated ----------------------")
 	tracex.Println("default container path", cpath)
 	defer tracex.Println("---------------------- Prepare Root Container Completed ----------------------")
-	if c, err = Embedded.Open("DefaultContainerfile"); err != nil {
+
+	if custom := fsx.LocateFirst(source...); custom != "" {
+		if c, err = os.Open(custom); err != nil {
+			return err
+		}
+	} else if c, err = Embedded.Open("DefaultContainerfile"); err != nil {
 		return err
 	}
 	defer c.Close()

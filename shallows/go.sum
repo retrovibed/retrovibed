@@ -235,10 +235,8 @@ github.com/egdaemon/gdx v0.0.0-20261122004511-9984f3d32236 h1:vID7qqU0jY6owmJxP7
 github.com/egdaemon/gdx v0.0.0-20261122004511-9984f3d32236/go.mod h1:zXd9WfJPRaoir/hXAwJcf6AhbNB0r3vqIFqhZdMswFg=
 github.com/egdaemon/gdx/konggdx v0.0.0-20261122004511-9984f3d32236 h1:1CAzqc0uzdBMlZswDdITo0JT/c1UtJWGXiixVLh5Wyk=
 github.com/egdaemon/gdx/konggdx v0.0.0-20261122004511-9984f3d32236/go.mod h1:sxFiDGA2e8ATW1MfyDsiVv21OwmQLMjuA5XC8iwDp3k=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261103201433-2f9a9bae892d h1:vpuyri6vixAcYsEBsCI9wk32/fGI/ZpJp0z4zkZ3oS0=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261103201433-2f9a9bae892d/go.mod h1:2/G25/idU+fUZa8vElMrvgKi2RRkNM/0z0hHRsIfvkQ=
-github.com/egdaemon/wasinet/wazeronet v0.0.0-20260928194155-07f223337a8d h1:7Q86hXF6BAjqT28Xc9HTBi3Yyi6JzFTFP4QzfSuSnos=
-github.com/egdaemon/wasinet/wazeronet v0.0.0-20260928194155-07f223337a8d/go.mod h1:24MLedTkSsszJFr4scqXeDTqieTAtdymhflkj1joXB4=
+github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf h1:MMfNDxQon4aEuj8y7OdcVEZ/xC/SGu5UCeDZ4wv6PGc=
+github.com/egdaemon/wasinet/wazeronet v0.0.0-20261125170832-89188e153bcf h1:d5l4KHeCz5i039jmEElMDyGnhoNbmPlOmMJhWn/pUbw=
 github.com/envoyproxy/go-control-plane v0.9.0/go.mod h1:YTl/9mNaCwkRvm6d1a2C3ymFceY/DCBVvsKhRF0iEA4=
 github.com/envoyproxy/go-control-plane v0.9.4/go.mod h1:6rpuAdCZL397s3pYoYcLgu1mIlRU8Am5FuJP05cCM98=
 github.com/envoyproxy/protoc-gen-validate v0.1.0/go.mod h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c=
