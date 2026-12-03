@@ -29,7 +29,12 @@ func Socks5(ctx context.Context, d netx.Dialer, dns socks5.NameResolver, l net.L
 		socks5.WithLogger(socks5.NewLogger(log.New(os.Stderr, "socks5: ", log.Flags()))),
 	)
 	go func() {
-		errorsx.Log(errorsx.Wrap(server.Serve(l), "socks5 failed"))
+		errorsx.Log(errorsx.Wrap(netx.IgnoreConnectionClosed(server.Serve(l)), "socks5 failed"))
+	}()
+
+	go func() {
+		<-ctx.Done()
+		errorsx.Log(errorsx.Wrap(netx.IgnoreConnectionClosed(l.Close()), "socks5 shutdown failed"))
 	}()
 
 	log.Println("socks5 service enabled", l.Addr().String())

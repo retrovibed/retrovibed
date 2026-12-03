@@ -325,6 +325,12 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		if _socks5, err = t.Socks5.Socket(); err != nil {
 			return errorsx.Wrap(err, "unable to setup socks5 socket")
 		}
+
+		// release the port on shutdown, otherwise an in-process restart (console logout/login) fails to rebind it.
+		go func(l net.Listener) {
+			<-gctx.Context.Done()
+			errorsx.Log(errorsx.Wrap(netx.IgnoreConnectionClosed(l.Close()), "socks5 shutdown failed"))
+		}(_socks5)
 	}
 
 	log.Println("checkpoint - initialize plugins")
