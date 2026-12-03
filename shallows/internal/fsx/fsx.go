@@ -51,11 +51,33 @@ func AutoCached(path string, gen func() ([]byte, error)) (s []byte, err error) {
 		return nil, err
 	}
 
-	if err = os.WriteFile(path, s, 0600); err != nil {
+	// write to a temp file and rename into place so concurrent callers
+	// racing to create the same file can never interleave their bytes.
+	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
+	if err != nil {
+		return nil, err
+	}
+	defer os.Remove(tmp.Name())
+
+	if _, err = tmp.Write(s); err != nil {
+		tmp.Close()
 		return nil, err
 	}
 
-	return s, err
+	if err = tmp.Chmod(0600); err != nil {
+		tmp.Close()
+		return nil, err
+	}
+
+	if err = tmp.Close(); err != nil {
+		return nil, err
+	}
+
+	if err = os.Rename(tmp.Name(), path); err != nil {
+		return nil, err
+	}
+
+	return s, nil
 }
 
 // IsRegularFile returns true IFF a non-directory file exists at the provided path.

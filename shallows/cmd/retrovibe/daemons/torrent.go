@@ -247,6 +247,9 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 			log.Println("torrent settings initiated", spew.Sdump(mcfg))
 			if err := t.loadcfg(t.cfgpath, mcfg); err != nil {
 				errorsx.Log(errorsx.Wrap(err, "failed to read torrent config"))
+				if err := limiter.Wait(ctx); err != nil {
+					return
+				}
 				continue
 			}
 			log.Println("torrent settings completed", spew.Sdump(mcfg))
@@ -254,6 +257,9 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 			log.Println("dht settings initiated", spew.Sdump(mdht))
 			if err := t.loadcfg(t.dhtcfgpath, mdht); err != nil {
 				errorsx.Log(errorsx.Wrap(err, "failed to read dht config"))
+				if err := limiter.Wait(ctx); err != nil {
+					return
+				}
 				continue
 			}
 			log.Println("dht settings completed", spew.Sdump(mdht))
@@ -261,6 +267,9 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 			log.Println("discovery settings initiated", spew.Sdump(mdisc))
 			if err := t.loadcfg(t.discoverycfgpath, mdisc); err != nil {
 				errorsx.Log(errorsx.Wrap(err, "failed to read discovery config"))
+				if err := limiter.Wait(ctx); err != nil {
+					return
+				}
 				continue
 			}
 			log.Println("discovery settings completed", spew.Sdump(mdisc))
