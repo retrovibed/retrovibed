@@ -8,15 +8,14 @@ import (
 	"path/filepath"
 
 	"github.com/james-lawrence/torrent/metainfo"
-	"github.com/linxGnu/pqueue"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/publishplugin"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/community"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuex"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
@@ -75,14 +74,14 @@ func publishToPlugin(ctx context.Context, mvfs fsx.Virtual, publishers publishpl
 }
 
 // SyncPendingToDeeppool syncs pending published content to deeppool and regenerates affected feeds.
-func SyncPendingToDeeppool(ctx context.Context, q sqlx.Queryer, wq pqueue.Queue) error {
+func SyncPendingToDeeppool(ctx context.Context, q sqlx.Queryer, wq eqx.Queue) error {
 	pending := sqlx.Scan(community.PublishedContentFindByPendingSync(ctx, q))
 
 	log.Println("sync pending to deeppool initiated")
 	defer log.Println("sync pending to deeppool completed")
 
 	for pc := range pending.Iter() {
-		if err := pqueuex.Enqueue(ctx, wq, langx.Clone(pc, timex.JSONSafeEncodeOption)); err != nil {
+		if err := eqx.Enqueue(ctx, wq, langx.Clone(pc, timex.JSONSafeEncodeOption)); err != nil {
 			log.Println(errorsx.Wrap(err, "unable to queue published content"))
 			continue
 		}

@@ -581,6 +581,11 @@ github.com/egdaemon/eg/runtime/x/wasi/egtarball
 github.com/egdaemon/eg/runtime/x/wasi/egx
 github.com/egdaemon/eg/runtime/x/wasi/execx
 github.com/egdaemon/eg/secrets
+# github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
+## explicit; go 1.27.2
+github.com/egdaemon/eq
+github.com/egdaemon/eq/eqpb
+github.com/egdaemon/eq/protocol
 # github.com/egdaemon/gdx v0.0.0-20261122004511-9984f3d32236
 ## explicit; go 1.25.8
 github.com/egdaemon/gdx
@@ -1030,13 +1035,6 @@ github.com/lann/builder
 github.com/lann/ps
 # github.com/lib/pq v1.12.3
 ## explicit; go 1.21
-# github.com/linxGnu/pqueue v0.2.3
-## explicit; go 1.17
-github.com/linxGnu/pqueue
-github.com/linxGnu/pqueue/common
-github.com/linxGnu/pqueue/entry
-github.com/linxGnu/pqueue/segment
-github.com/linxGnu/pqueue/segment/v1
 # github.com/logrusorgru/aurora v2.0.3+incompatible
 ## explicit
 github.com/logrusorgru/aurora
@@ -1374,12 +1372,14 @@ golang.org/x/net/idna
 golang.org/x/net/internal/httpcommon
 golang.org/x/net/internal/httpsfv
 golang.org/x/net/internal/iana
+golang.org/x/net/internal/quic/quicwire
 golang.org/x/net/internal/socket
 golang.org/x/net/internal/socks
 golang.org/x/net/internal/timeseries
 golang.org/x/net/ipv4
 golang.org/x/net/ipv6
 golang.org/x/net/proxy
+golang.org/x/net/quic
 golang.org/x/net/route
 golang.org/x/net/trace
 # golang.org/x/oauth2 v0.37.0

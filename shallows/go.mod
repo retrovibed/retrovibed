@@ -18,6 +18,7 @@ require (
 	github.com/duckdb/duckdb-go/v2 v2.10505.0
 	github.com/egdaemon/duckproxy v0.0.0-20261120193429-c2b61b872b69
 	github.com/egdaemon/duckproxy/duckkong v0.0.0-20261120193429-c2b61b872b69
+	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
 	github.com/egdaemon/gdx v0.0.0-20261122004511-9984f3d32236
 	github.com/egdaemon/gdx/konggdx v0.0.0-20261122004511-9984f3d32236
 	github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf
@@ -33,7 +34,6 @@ require (
 	github.com/james-lawrence/torrent v0.0.0-20261122130412-9f358c6feb62
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/justinas/alice v1.2.0
-	github.com/linxGnu/pqueue v0.2.3
 	github.com/logrusorgru/aurora v2.0.3+incompatible
 	github.com/mattn/go-isatty v0.0.24
 	github.com/michiwend/gomusicbrainz v0.0.0-20181012083520-6c07e13dd396

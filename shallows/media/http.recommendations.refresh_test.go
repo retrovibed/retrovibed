@@ -11,8 +11,8 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuetestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/media"
 	"github.com/retrovibed/retrovibed/shallows/meta"
@@ -30,7 +30,7 @@ func TestRecommendationsRefresh(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
@@ -70,7 +70,7 @@ func TestRecommendationsRefresh(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
@@ -107,7 +107,7 @@ func TestRecommendationsRefresh(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))

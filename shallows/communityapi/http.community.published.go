@@ -10,7 +10,6 @@ import (
 	"github.com/go-playground/form/v4"
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
-	"github.com/linxGnu/pqueue"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpauth"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -20,12 +19,12 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/duckdbx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/lucenex"
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuex"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -48,7 +47,7 @@ func HTTPPublishedOptionHTTPClient(c *http.Client) HTTPPublishedOption {
 	}
 }
 
-func HTTPPublishedOptionPublishQueue(pq pqueue.Queue) HTTPPublishedOption {
+func HTTPPublishedOptionPublishQueue(pq eqx.Queue) HTTPPublishedOption {
 	return func(t *HTTPPublished) {
 		t.publishq = pq
 	}
@@ -77,7 +76,7 @@ func NewHTTPPublished(q sqlx.Queryer, options ...HTTPPublishedOption) *HTTPPubli
 		q:          q,
 		jwtsecret:  env.JWTSecret,
 		decoder:    formx.NewDecoder(),
-		publishq:   pqueuex.Uninitialized(),
+		publishq:   eqx.Uninitialized(),
 		publishing: asyncx.NewWakeup(context.Background()),
 		lucene:     duckdbx.NewLucene(),
 	}, options...)
@@ -88,7 +87,7 @@ type HTTPPublished struct {
 	q              sqlx.Queryer
 	jwtsecret      jwtx.SecretSource
 	httpc          *http.Client
-	publishq       pqueue.Queue
+	publishq       eqx.Queue
 	publishing     *asyncx.Wakeup
 	decoder        *form.Decoder
 	lucene         lucenex.Driver
@@ -150,7 +149,7 @@ func (t *HTTPPublished) tombstoned(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := pqueuex.Enqueue(r.Context(), t.publishq, langx.Clone(pc, timex.JSONSafeEncodeOption)); err != nil {
+	if err := eqx.Enqueue(r.Context(), t.publishq, langx.Clone(pc, timex.JSONSafeEncodeOption)); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to queue published content deletion"))
 	}
 
@@ -230,7 +229,7 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 
 	pc = langx.Clone(pc, timex.JSONSafeEncodeOption)
 
-	if err = pqueuex.Enqueue(r.Context(), t.publishq, pc); err != nil {
+	if err = eqx.Enqueue(r.Context(), t.publishq, pc); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to queue published content"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
 		return

@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
-	"github.com/linxGnu/pqueue/entry"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -16,9 +15,10 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuex"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
@@ -312,9 +312,15 @@ func TestTombstonedEndpoint(t *testing.T) {
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
-		pq, err := pqueuex.New(t.TempDir())
+		broker, err := eqx.New(t.TempDir())
 		require.NoError(t, err)
-		defer pq.Close()
+		defer broker.Close()
+
+		pq, err := eqx.NewTopic(ctx, broker, "test")
+		require.NoError(t, err)
+
+		consumed := eqtestx.NewHandler()
+		require.NoError(t, pq.Consume(ctx, consumed))
 
 		routes := mux.NewRouter()
 		communityapi.NewHTTPPublished(
@@ -339,11 +345,10 @@ func TestTombstonedEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var queued entry.Entry
-		require.True(t, pq.Dequeue(&queued))
+		require.Eventually(t, func() bool { return consumed.Count() == 1 }, 5*time.Second, 10*time.Millisecond)
 
 		var decoded community.PublishedContent
-		require.NoError(t, jsonx.Unmarshal(queued, &decoded))
+		require.NoError(t, jsonx.Unmarshal(consumed.Snapshot()[0], &decoded))
 		require.Equal(t, pc.ID, decoded.ID)
 		require.NotEqual(t, timex.Inf(), decoded.TombstonedAt)
 	})

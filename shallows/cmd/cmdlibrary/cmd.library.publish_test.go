@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/gorilla/mux"
-	"github.com/linxGnu/pqueue"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
@@ -20,10 +19,11 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuetestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
@@ -32,7 +32,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func communityLibraryPublishServer(t *testing.T, q *sql.DB, wq pqueue.Queue) *mux.Router {
+func communityLibraryPublishServer(t *testing.T, q *sql.DB, wq eqx.Queue) *mux.Router {
 	t.Helper()
 
 	routes := mux.NewRouter()
@@ -126,7 +126,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		}
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
-		srv := httptest.NewServer(communityLibraryPublishServer(t, q, pqueuetestx.NewDisk(t)))
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
 		defer srv.Close()
 
 		com := &communityapi.Community{Id: communityID}
@@ -198,7 +198,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 			require.NoError(t, enc.Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))
 		}
 
-		srv := httptest.NewServer(communityLibraryPublishServer(t, q, pqueuetestx.NewDisk(t)))
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
 		defer srv.Close()
 
 		var output bytes.Buffer
@@ -257,7 +257,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		}
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
-		srv := httptest.NewServer(communityLibraryPublishServer(t, q, pqueuetestx.NewDisk(t)))
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
 		defer srv.Close()
 
 		com := &communityapi.Community{Id: communityID, DefaultPublishMode: communityapi.PublishMode_LISTED}
@@ -302,7 +302,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		communityID := uuidx.NewV7().String()
 		libraryID := uuidx.NewV7().String()
 
-		srv := httptest.NewServer(communityLibraryPublishServer(t, q, pqueuetestx.NewDisk(t)))
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
 		defer srv.Close()
 
 		// library item not inserted — endpoint returns an error status

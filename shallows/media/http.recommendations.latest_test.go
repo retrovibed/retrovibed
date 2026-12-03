@@ -13,9 +13,9 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuetestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/media"
@@ -34,7 +34,7 @@ func TestRecommendationsLatest(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
@@ -68,7 +68,7 @@ func TestRecommendationsLatest(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
@@ -112,7 +112,7 @@ func TestRecommendationsLatest(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
@@ -156,7 +156,7 @@ func TestRecommendationsLatest(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
@@ -200,7 +200,7 @@ func TestRecommendationsLatest(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
@@ -267,7 +267,7 @@ func TestRecommendationsLatest(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))

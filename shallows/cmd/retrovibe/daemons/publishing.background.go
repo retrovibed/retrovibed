@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/linxGnu/pqueue"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
@@ -14,12 +13,12 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/contextx"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuex"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 )
 
-func AutoPublishing(ctx context.Context, q sqlx.Queryer, c *http.Client, mvfs, tvfs fsx.Virtual, async *asyncx.Wakeup, wq pqueue.Queue, publishers publishplugin.T) error {
+func AutoPublishing(ctx context.Context, q sqlx.Queryer, c *http.Client, mvfs, tvfs fsx.Virtual, async *asyncx.Wakeup, wq eqx.Queue, publishers publishplugin.T) error {
 	metrics := communityapi.NewMetrics(c)
 	published := communityapi.NewDeeppoolCommunity(c)
 
@@ -28,13 +27,10 @@ func AutoPublishing(ctx context.Context, q sqlx.Queryer, c *http.Client, mvfs, t
 		backoffx.Jitter(0.1),
 	)
 
-	go contextx.RunContext(
-		ctx,
-		pqueuex.NewWorker(
-			wq,
-			communityapi.NewSyncPublishedBackgroundWorker(q, c, metrics, published, publishers, deeppool.NewArchiver(c), mvfs, tvfs),
-		).Consume,
-	)
+	if err := wq.Consume(ctx, communityapi.NewSyncPublishedBackgroundWorker(q, c, metrics, published, publishers, deeppool.NewArchiver(c), mvfs, tvfs)); err != nil {
+		return err
+	}
+
 	go asyncx.Periodic(ctx, async, s, "automatic publishing initiated")
 	contextx.Run(ctx, func() {
 		errorsx.Log(asyncx.Run(ctx, async, func(ctx context.Context) error {

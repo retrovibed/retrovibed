@@ -8,12 +8,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/linxGnu/pqueue"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuex"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 )
 
 // Run snapshots the database and uploads it encrypted for the device. the plain copy lives
@@ -50,8 +49,8 @@ type Request struct {
 }
 
 // Enqueue requests a backup of the current database for the device.
-func Enqueue(ctx context.Context, wq pqueue.Queue, device string) error {
-	return pqueuex.Enqueue(ctx, wq, Request{Device: device})
+func Enqueue(ctx context.Context, wq eqx.Queue, device string) error {
+	return eqx.Enqueue(ctx, wq, Request{Device: device})
 }
 
 func NewWorker(c *http.Client, db *sql.DB) Worker {

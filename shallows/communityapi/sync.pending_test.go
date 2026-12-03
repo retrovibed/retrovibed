@@ -7,7 +7,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/community"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuetestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/stretchr/testify/require"
@@ -18,7 +18,7 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 		var (
 			ctx, done   = testx.Context(t)
 			q           = sqltestx.Metadatabase(t)
-			wq          = pqueuetestx.NewQueue()
+			wq          = eqtestx.NewQueue()
 			communityID = uuidx.NewV7().String()
 			libraryID   = uuidx.NewV7().String()
 			archiveID   = uuidx.NewV7().String()
@@ -54,7 +54,7 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 		var (
 			ctx, done   = testx.Context(t)
 			q           = sqltestx.Metadatabase(t)
-			wq          = pqueuetestx.NewQueue()
+			wq          = eqtestx.NewQueue()
 			communityID = uuidx.NewV7().String()
 			libraryID   = uuidx.NewV7().String()
 			archiveID   = uuidx.NewV7().String()

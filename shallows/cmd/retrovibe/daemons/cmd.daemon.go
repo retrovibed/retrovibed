@@ -38,9 +38,9 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/cryptox"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
 	"github.com/retrovibed/retrovibed/shallows/internal/envx"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuex"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sshx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -158,9 +158,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		autoimport          = asyncx.NewWakeup(gctx.Context)
 		vpncfgpath          = userx.DefaultConfigDir(userx.DefaultRelRoot(), "vpn.cfg")
 		storagecfgpath      = userx.DefaultConfigDir(userx.DefaultRelRoot(), "storage.cfg")
-		mediarecsdir        = userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "media.recs.d")
-		mediapubsdir        = userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "media.pud.d")
-		metabackupsdir      = userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "meta.backups.d")
+		queuesdir           = userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "queues.d")
 	)
 
 	// socialnetDialer/socialResolver back the "social ring" - the deeppool
@@ -185,17 +183,23 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	// initialize queue directories
-	mediarecs, err := pqueuex.New(mediarecsdir)
+	queues, err := eqx.New(queuesdir)
+	if err != nil {
+		return err
+	}
+	defer queues.Close()
+
+	mediarecs, err := eqx.NewTopic(gctx.Context, queues, "media.recommendations")
 	if err != nil {
 		return err
 	}
 
-	mediapub, err := pqueuex.New(mediapubsdir)
+	mediapub, err := eqx.NewTopic(gctx.Context, queues, "media.publishing")
 	if err != nil {
 		return err
 	}
 
-	metabackups, err := pqueuex.New(metabackupsdir)
+	metabackups, err := eqx.NewTopic(gctx.Context, queues, "meta.backups")
 	if err != nil {
 		return err
 	}

@@ -7,17 +7,16 @@ import (
 	"github.com/go-playground/form/v4"
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
-	"github.com/linxGnu/pqueue"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpauth"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuex"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
@@ -31,7 +30,7 @@ func HTTPRecommendationsOptionJWTSecret(j jwtx.SecretSource) HTTPRecommendations
 	}
 }
 
-func NewHTTPRecommendations(q sqlx.Queryer, qw pqueue.Queue, options ...HTTPRecommendationsOption) *HTTPRecommendations {
+func NewHTTPRecommendations(q sqlx.Queryer, qw eqx.Queue, options ...HTTPRecommendationsOption) *HTTPRecommendations {
 	return new(langx.Clone(HTTPRecommendations{
 		q:         q,
 		qw:        qw,
@@ -42,7 +41,7 @@ func NewHTTPRecommendations(q sqlx.Queryer, qw pqueue.Queue, options ...HTTPReco
 
 type HTTPRecommendations struct {
 	q         sqlx.Queryer
-	qw        pqueue.Queue
+	qw        eqx.Queue
 	jwtsecret jwtx.SecretSource
 	decoder   *form.Decoder
 }
@@ -252,7 +251,7 @@ func (t *HTTPRecommendations) refresh(w http.ResponseWriter, r *http.Request) {
 	}
 	req.ProfileId = pid
 
-	if err = pqueuex.Enqueue(r.Context(), t.qw, &req); err != nil {
+	if err = eqx.Enqueue(r.Context(), t.qw, &req); err != nil {
 		log.Println(errorsx.Wrap(err, "enqueue failed"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
 		return

@@ -52,6 +52,7 @@ linters:
         - (*database/sql.DB).Close
         - (*github.com/mutablelogic/go-media/reader.Reader).Close
         - (*github.com/mutablelogic/go-media/writer.Resampler).Close
+        - (*github.com/egdaemon/eq.Broker).Close
         - os.RemoveAll
         - os.Remove
       # Display function signature instead of selector.

@@ -4,13 +4,13 @@ import (
 	"testing"
 
 	"github.com/retrovibed/retrovibed/shallows/backups"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuetestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/stretchr/testify/require"
 )
 
 func TestEnqueue(t *testing.T) {
 	t.Run("queues a request for the device", func(t *testing.T) {
-		wq := pqueuetestx.NewQueue()
+		wq := eqtestx.NewQueue()
 
 		require.NoError(t, backups.Enqueue(t.Context(), wq, "device-1"))
 		require.Equal(t, 1, wq.Len())
@@ -18,7 +18,7 @@ func TestEnqueue(t *testing.T) {
 	})
 
 	t.Run("queues every request", func(t *testing.T) {
-		wq := pqueuetestx.NewQueue()
+		wq := eqtestx.NewQueue()
 
 		require.NoError(t, backups.Enqueue(t.Context(), wq, "device-1"))
 		require.NoError(t, backups.Enqueue(t.Context(), wq, "device-1"))

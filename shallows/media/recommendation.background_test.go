@@ -11,7 +11,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
-	"github.com/retrovibed/retrovibed/shallows/internal/pqueuetestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/media"
@@ -24,7 +24,7 @@ func TestRecommendationsBackgroundRun(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		var known library.Known
 		require.NoError(t, testx.Fake(&known, library.KnownOptionTestDefaults, library.KnownOptionMimetype(mimex.Video)))
@@ -55,7 +55,7 @@ func TestRecommendationsBackgroundRun(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		var known library.Known
 		require.NoError(t, testx.Fake(&known, library.KnownOptionTestDefaults, library.KnownOptionMimetype(mimex.Audio)))
@@ -86,7 +86,7 @@ func TestRecommendationsBackgroundRun(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		// RecommendationsBackgroundRun only enqueues now, it never writes to
 		// library_recommendations itself, so the cooldown it checks via
@@ -104,7 +104,7 @@ func TestRecommendationsBackgroundRun(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, media.RecommendationsBackgroundRun(ctx, q, w, 24*time.Hour))
 		require.Equal(t, 2, w.Len())
@@ -115,7 +115,7 @@ func TestRecommendationsBackgroundRun(t *testing.T) {
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
-		w := pqueuetestx.NewQueue()
+		w := eqtestx.NewQueue()
 
 		require.NoError(t, media.RecommendationsBackgroundRun(ctx, q, w, 24*time.Hour))
 
