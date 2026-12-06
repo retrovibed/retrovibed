@@ -94,6 +94,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 
 	log.SetFlags(log.Lshortfile | log.LUTC | log.Ltime)
 	log.SetPrefix(fmt.Sprintf("%d ", os.Getpid()))
+	log.Printf("gdx debug command: retrovibe gdx goroutines --socket %s\n", gdxpath)
 
 	log.Println("wireguard preallocated buffers per pool", device.PreallocatedBuffersPerPool)
 	debugx.Println("jwt checksum", md5x.FormatUUID(md5x.Digest(env.JWTSecret())))
