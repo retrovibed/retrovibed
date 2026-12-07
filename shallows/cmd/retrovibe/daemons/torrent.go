@@ -544,10 +544,12 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		}
 	}
 
-	go debugx.OnSignal(dctx, func(context.Context) error {
+	pacing := func(context.Context) error {
 		log.Printf("paced: limit %.1f/s established %d refused %d\n", float64(limit.Limit()), paced.Established(), paced.Refused())
 		return nil
-	}, syscall.SIGUSR1)
+	}
+	go timex.NowAndEvery(dctx, time.Minute, pacing)
+	go debugx.OnSignal(dctx, pacing, syscall.SIGUSR1)
 
 	go dhtx.RecordBootstrapNodes(dctx, time.Minute, dhtminpeers, dhts, torrentpeers)
 	go dhts.TableMaintainer(dctx)
