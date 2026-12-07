@@ -9,6 +9,7 @@ class DaemonList extends StatefulWidget {
   final Future<api.Daemon> Function(api.Daemon v)? onSelect;
   final void Function(api.Daemon d)? onRemove;
   final Future<api.DaemonSearchResponse> Function(api.DaemonSearchRequest) search;
+  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) download;
   // excludes daemons that are this device (api.daemons.isLocalDevice) from
   // the rendered rows.
   final bool remoteonly;
@@ -20,6 +21,7 @@ class DaemonList extends StatefulWidget {
   const DaemonList({
     super.key,
     this.search = api.daemons.search,
+    this.download = api.daemons.download,
     this.onSelect,
     this.onRemove,
     this.remoteonly = false,
@@ -136,6 +138,7 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
         (v) => ds.ErrorBoundary(
           _RowDisplay(
             hostname: current,
+            download: widget.download,
             current: v,
             readonly: widget.readonly,
             replace: replace,
@@ -169,10 +172,12 @@ class _RowDisplay extends StatelessWidget {
   final Future<api.Daemon> Function()? onSelect;
   final Future<api.Daemon> Function(api.Daemon d)? onRemove;
   final Function(api.Daemon d) replace;
+  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) download;
   const _RowDisplay({
     required this.current,
     required this.hostname,
     required this.replace,
+    required this.download,
     this.readonly = false,
     this.onSelect,
     this.onRemove,
@@ -210,11 +215,9 @@ class _RowDisplay extends StatelessWidget {
           ds.LoadingIconButton(
             disabled: current.downloads,
             onPressed: () {
-              return api.daemons
-                  .download(current.id, current)
+              return download(current.id, current.deepCopy())
                   .then((v) {
                     replace(v.daemon);
-                    return v;
                   })
                   .catchError((
                     cause,

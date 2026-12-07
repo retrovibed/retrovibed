@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -13,7 +14,12 @@ meta.Daemon _daemon({String id = 'id-1', String description = 'Test Daemon'}) {
 
 Future<meta.DaemonSearchResponse> _mockSearchWithItems(meta.DaemonSearchRequest req) {
   return Future.value(
-    _response(items: [_daemon(id: 'id-1', description: 'Alice Server'), _daemon(id: 'id-2', description: 'Bob Server')]),
+    _response(
+      items: [
+        _daemon(id: 'id-1', description: 'Alice Server'),
+        _daemon(id: 'id-2', description: 'Bob Server'),
+      ],
+    ),
   );
 }
 
@@ -23,6 +29,20 @@ Future<meta.DaemonSearchResponse> _mockSearchEmpty(meta.DaemonSearchRequest req)
 
 Future<meta.DaemonSearchResponse> _mockSearchFailure(meta.DaemonSearchRequest req) {
   return Future.error(Exception('search failed'));
+}
+
+Finder _downloads() {
+  return find.ancestor(of: find.byIcon(Icons.downloading_rounded), matching: find.byType(ds.LoadingIconButton));
+}
+
+List<bool> _disabled(WidgetTester tester) {
+  return tester.widgetList<ds.LoadingIconButton>(_downloads()).map((b) => b.disabled).toList();
+}
+
+// like meta.daemons.download, marks the given record before the request fails.
+Future<meta.DaemonUpdateResponse> _downloadFailure(String id, meta.Daemon upd) {
+  upd.downloads = true;
+  return Future.error(Exception('download failed'));
 }
 
 final _resolutions = Resolutions.variant();
@@ -80,5 +100,46 @@ void main() {
 
       expect(tester.takeException(), isNull);
     }, variant: _resolutions);
+  });
+
+  group('meta.DaemonList downloads toggle', () {
+    testWidgets('moves the downloads target once the server confirms', (WidgetTester tester) async {
+      final alice = _daemon(id: 'id-1', description: 'Alice Server')..downloads = true;
+      final bob = _daemon(id: 'id-2', description: 'Bob Server');
+      await tester.pumpApp(
+        meta.DaemonList(
+          search: (req) async => _response(items: [alice, bob]),
+          download: (id, upd) async => meta.DaemonUpdateResponse(daemon: upd..downloads = true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_disabled(tester), [true, false]);
+
+      await tester.tap(find.byIcon(Icons.downloading_rounded).last);
+      await tester.pumpAndSettle();
+
+      expect(_disabled(tester), [false, true]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a failed toggle leaves the listed daemons unchanged', (WidgetTester tester) async {
+      final alice = _daemon(id: 'id-1', description: 'Alice Server')..downloads = true;
+      final bob = _daemon(id: 'id-2', description: 'Bob Server');
+      await tester.pumpApp(
+        Scaffold(
+          body: meta.DaemonList(
+            search: (req) async => _response(items: [alice, bob]),
+            download: _downloadFailure,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.downloading_rounded).last);
+      await tester.pumpAndSettle();
+
+      expect(bob.downloads, isFalse);
+      expect(_disabled(tester), [true, false]);
+    });
   });
 }
