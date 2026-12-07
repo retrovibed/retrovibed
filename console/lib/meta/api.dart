@@ -19,7 +19,7 @@ export './meta.profile.pb.dart';
 
 Future<HttpClientResponse> healthz({String? host}) async {
   final hostport = host ?? httpx.host();
-  final c = HttpClient();
+  final c = HttpClient()..connectionTimeout = const Duration(seconds: 5);
   c.badCertificateCallback = (X509Certificate cert, String _host, int port) {
     final zhost = hostport.split(":").first;
     return zhost == _host;
@@ -153,17 +153,20 @@ abstract class daemons {
   // check if an already-persisted daemon is reachable, and touches it
   // server-side to update its heartbeat/last-seen state.
   static Future<Daemon> reachable(Daemon v) {
-    return healthz(
-      host: v.hostname,
-    ).then((_) => authz.current(host: v.hostname)).then((_) => daemons.touch(v.id)).then((_) => v);
+    return healthz(host: v.hostname)
+        .then((_) => authz.current(host: v.hostname))
+        .then((_) => daemons.touch(v.id))
+        .then((_) => v)
+        .timeout(const Duration(seconds: 5));
   }
 
   // check if a daemon is connectable, without touching any server-side
   // state. safe to call on a daemon that hasn't been created yet (no id).
   static Future<Daemon> connectable(Daemon v) {
-    return healthz(
-      host: v.hostname,
-    ).then((_) => authz.current(host: v.hostname)).then((_) => v);
+    return healthz(host: v.hostname)
+        .then((_) => authz.current(host: v.hostname))
+        .then((_) => v)
+        .timeout(const Duration(seconds: 5));
   }
 
   static Future<DaemonDisableResponse> delete(String id) async {
