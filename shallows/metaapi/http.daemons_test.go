@@ -26,44 +26,91 @@ import (
 )
 
 func TestHTTPDaemonSearch(t *testing.T) {
-	var (
-		p      meta.Daemon
-		result metaapi.DaemonSearchResponse
-		claims jwt.RegisteredClaims
-	)
+	t.Run("search", func(t *testing.T) {
+		var (
+			p      meta.Daemon
+			result metaapi.DaemonSearchResponse
+			claims jwt.RegisteredClaims
+		)
 
-	ctx, done := testx.Context(t)
-	defer done()
+		ctx, done := testx.Context(t)
+		defer done()
 
-	q := sqltestx.Metadatabase(t)
+		q := sqltestx.Metadatabase(t)
 
-	require.NoError(t, testx.Fake(&p, meta.DaemonOptionTestDefaults, meta.DaemonOptionMaybeID, timex.UTCEncodeOption))
-	require.NoError(t, meta.DaemonInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&p, meta.DaemonOptionTestDefaults, meta.DaemonOptionMaybeID, timex.UTCEncodeOption))
+		require.NoError(t, meta.DaemonInsertWithDefaults(ctx, q, p).Scan(&p))
 
-	routes := mux.NewRouter()
+		routes := mux.NewRouter()
 
-	metaapi.NewHTTPDaemons(
-		q,
-		metaapi.HTTPDaemonsOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-	).Bind(routes.PathPrefix("/").Subrouter())
+		metaapi.NewHTTPDaemons(
+			q,
+			metaapi.HTTPDaemonsOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+		).Bind(routes.PathPrefix("/").Subrouter())
 
-	b := testx.Must(formx.NewEncoder().Encode(&metaapi.DaemonSearchRequest{
-		Offset: 0,
-	}))(t)
+		b := testx.Must(formx.NewEncoder().Encode(&metaapi.DaemonSearchRequest{
+			Offset: 0,
+		}))(t)
 
-	claims = jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration())
+		claims = jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration())
 
-	resp, req, err := httptestx.BuildRequestBytes(http.MethodGet, "/?"+b.Encode(), nil, httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)))
-	require.NoError(t, err)
+		resp, req, err := httptestx.BuildRequestBytes(http.MethodGet, "/?"+b.Encode(), nil, httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)))
+		require.NoError(t, err)
 
-	routes.ServeHTTP(resp, req)
+		routes.ServeHTTP(resp, req)
 
-	require.NoError(t, httpx.ErrorCode(resp.Result()))
-	require.NoError(t, jsonx.UnmarshalRead(resp.Body, &result))
+		require.NoError(t, httpx.ErrorCode(resp.Result()))
+		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &result))
 
-	encoded := testx.Must(metaapi.NewDaemonFromMetaDaemon(p))(t)
-	require.Equal(t, result.Next.Offset, uint64(1))
-	require.Contains(t, result.Items, encoded)
+		encoded := testx.Must(metaapi.NewDaemonFromMetaDaemon(p))(t)
+		require.Equal(t, result.Next.Offset, uint64(0))
+		require.Contains(t, result.Items, encoded)
+	})
+
+	t.Run("next page", func(t *testing.T) {
+		var (
+			p1, p2, p3 meta.Daemon
+			result     metaapi.DaemonSearchResponse
+			claims     jwt.RegisteredClaims
+		)
+
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+
+		require.NoError(t, testx.Fake(&p1, meta.DaemonOptionTestDefaults, meta.DaemonOptionMaybeID, timex.UTCEncodeOption))
+		require.NoError(t, meta.DaemonInsertWithDefaults(ctx, q, p1).Scan(&p1))
+		require.NoError(t, testx.Fake(&p2, meta.DaemonOptionTestDefaults, meta.DaemonOptionMaybeID, timex.UTCEncodeOption))
+		require.NoError(t, meta.DaemonInsertWithDefaults(ctx, q, p2).Scan(&p2))
+		require.NoError(t, testx.Fake(&p3, meta.DaemonOptionTestDefaults, meta.DaemonOptionMaybeID, timex.UTCEncodeOption))
+		require.NoError(t, meta.DaemonInsertWithDefaults(ctx, q, p3).Scan(&p3))
+
+		routes := mux.NewRouter()
+
+		metaapi.NewHTTPDaemons(
+			q,
+			metaapi.HTTPDaemonsOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+		).Bind(routes.PathPrefix("/").Subrouter())
+
+		b := testx.Must(formx.NewEncoder().Encode(&metaapi.DaemonSearchRequest{
+			Offset: 1,
+			Limit:  2,
+		}))(t)
+
+		claims = jwtx.NewJWTClaims(p1.ID, jwtx.ClaimsOptionAuthnExpiration())
+
+		resp, req, err := httptestx.BuildRequestBytes(http.MethodGet, "/?"+b.Encode(), nil, httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)))
+		require.NoError(t, err)
+
+		routes.ServeHTTP(resp, req)
+
+		require.NoError(t, httpx.ErrorCode(resp.Result()))
+		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &result))
+
+		require.Equal(t, result.Next.Offset, uint64(1))
+		require.Len(t, result.Items, 1)
+	})
 }
 
 func TestHTTPDaemonCreateNew(t *testing.T) {

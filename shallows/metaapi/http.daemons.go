@@ -199,8 +199,6 @@ func (t *HTTPDaemons) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp.Next.Offset += 1
-
 	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &resp); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
