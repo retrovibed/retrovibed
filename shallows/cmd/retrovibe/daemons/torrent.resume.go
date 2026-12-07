@@ -133,9 +133,15 @@ func AnnounceSeeded(ctx context.Context, q sqlx.Queryer, dhts *dht.Server, roots
 			return 0
 		}
 
+		// the dht port is 0 while the dht is still setting up, trackers reject it.
+		port := dhts.DynamicAddrPort().Port()
+		if port == 0 {
+			return 0
+		}
+
 		req := tracker.NewAccounceRequest(
 			dhts.ID(dhts.DynamicAddrPort()),
-			dhts.DynamicAddrPort().Port(),
+			port,
 			int160.FromBytes(md.Infohash),
 			tracker.AnnounceOptionKey,
 			tracker.AnnounceOptionDownloaded(int64(md.Downloaded)),
