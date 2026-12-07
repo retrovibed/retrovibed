@@ -181,7 +181,7 @@ func Test() eg.OpFn {
 		eggolang.New().
 			Tags(testBuildTags()...).
 			WorkingDirectory(rootdir()).
-			Timeout(10*time.Minute).
+			Timeout(egenv.TTL()).
 			AutoTest(),
 		egcoverage.Report(eggolang.Coverage()...),
 	)
