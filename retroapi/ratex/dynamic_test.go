@@ -2,6 +2,7 @@ package ratex
 
 import (
 	"context"
+	"errors"
 	"math"
 	"testing"
 	"time"
@@ -14,7 +15,12 @@ func TestDynamic(t *testing.T) {
 	base := []Option{Initial(10), Min(1), Unit(1)}
 
 	t.Run("satisfies the torrent limiter interface", func(t *testing.T) {
-		var _ interface{ Wait(context.Context) error } = NewDynamic(rate.NewLimiter(100, 1))
+		var _ interface {
+			Allow() bool
+			Burst() int
+			ReserveN(t time.Time, n int) *rate.Reservation
+			Wait(ctx context.Context) error
+		} = NewDynamic(rate.NewLimiter(100, 1))
 	})
 
 	t.Run("applies the initial limit", func(t *testing.T) {
@@ -61,14 +67,15 @@ func TestDynamic(t *testing.T) {
 		require.Equal(t, 7, l.Burst())
 	})
 
-	t.Run("deadline that cannot be met lowers the limit", func(t *testing.T) {
+	t.Run("deadline that cannot be met does not lower the limit", func(t *testing.T) {
 		d := NewDynamic(rate.NewLimiter(100, 1), base...)
 		require.NoError(t, d.Wait(context.Background()))
+		before := d.Limit()
 
 		ctx, done := context.WithTimeout(context.Background(), 10*time.Millisecond)
 		defer done()
 		require.Error(t, d.Wait(ctx))
-		require.Equal(t, rate.Limit(7), d.Limit())
+		require.Equal(t, before, d.Limit())
 	})
 
 	t.Run("cancellation does not lower the limit", func(t *testing.T) {
@@ -87,5 +94,52 @@ func TestDynamic(t *testing.T) {
 		done()
 		require.ErrorIs(t, d.Wait(ctx), context.Canceled)
 		require.Equal(t, uint64(0), d.seq)
+	})
+
+	t.Run("pressure error lowers the limit", func(t *testing.T) {
+		d := NewDynamic(rate.NewLimiter(100, 1), base...)
+		require.NoError(t, d.Wait(context.Background()))
+		d.Pressure(errors.New("connection reset"))
+		require.Equal(t, rate.Limit(7), d.Limit())
+	})
+
+	t.Run("pressure errors from one admitted wave lower the limit once", func(t *testing.T) {
+		d := NewDynamic(rate.NewLimiter(100, 1), base...)
+		require.NoError(t, d.Wait(context.Background()))
+		d.Pressure(errors.New("connection reset"))
+		d.Pressure(errors.New("connection reset"))
+		d.Pressure(errors.New("connection reset"))
+		require.Equal(t, rate.Limit(7), d.Limit())
+	})
+
+	t.Run("pressure errors after new admissions lower the limit again", func(t *testing.T) {
+		d := NewDynamic(rate.NewLimiter(100, 1), base...)
+		require.NoError(t, d.Wait(context.Background()))
+		d.Pressure(errors.New("connection reset"))
+		require.NoError(t, d.Wait(context.Background()))
+		d.Pressure(errors.New("connection reset"))
+		require.InDelta(t, 4.9, float64(d.Limit()), 0.01)
+	})
+
+	t.Run("repeated pressure collapses to min", func(t *testing.T) {
+		d := NewDynamic(rate.NewLimiter(100, 1), Initial(10), Min(1), Unit(1), Collapse(2))
+		for range 2 {
+			d.admit()
+			d.Pressure(errors.New("connection reset"))
+		}
+		require.Equal(t, rate.Limit(1), d.Limit())
+	})
+
+	t.Run("pressure without error grows the limit when saturated", func(t *testing.T) {
+		d := NewDynamic(rate.NewLimiter(100, 1), base...)
+		require.NoError(t, d.Wait(context.Background()))
+		d.Pressure(nil)
+		require.Equal(t, rate.Limit(11), d.Limit())
+	})
+
+	t.Run("pressure without error does not grow an idle limiter", func(t *testing.T) {
+		d := NewDynamic(rate.NewLimiter(100, 1), base...)
+		d.Pressure(nil)
+		require.Equal(t, rate.Limit(10), d.Limit())
 	})
 }
