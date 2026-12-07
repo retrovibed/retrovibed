@@ -80,7 +80,8 @@ func TestDiscoveryIdentify(t *testing.T) {
 		cmdtestx.Admin(t, ctx, q, keypath)
 
 		target := torrenttestx.QuickDHT(t, dht.OptionBootstrapNodesNone)
-		seeder := torrenttestx.QuickClientWithDHT(t, target)
+		seederdht := torrenttestx.QuickDHT(t, dht.OptionBootstrapNodesNone, dht.OptionBootstrapFixedAddrs(dht.NewAddr(target.DynamicAddrPort())))
+		seeder := torrenttestx.QuickClientWithDHT(t, seederdht)
 		defer seeder.Close()
 
 		seedDir := t.TempDir()
@@ -96,6 +97,7 @@ func TestDiscoveryIdentify(t *testing.T) {
 		require.NoError(t, err)
 		_, _, err = seeder.Start(seedermd, torrent.TuneAnnounceUntilComplete, torrent.TuneNewConns)
 		require.NoError(t, err)
+		require.NoError(t, torrent.DHTAnnounceOnce(ctx, seederdht, id))
 
 		var uh tracking.UnknownHash
 		require.NoError(t, testx.Fake(&uh, tracking.UnknownHashOptionTestDefaults))

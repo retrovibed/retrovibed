@@ -130,7 +130,7 @@ func (t cmdDiscoveryIdentify) torrentClient() (dhts *dht.Server, tclient *torren
 
 	cachedir := userx.DefaultCacheDirectory("torrentddisc")
 
-	if t.Bootstrap {
+	if t.Bootstrap && len(t.DHTPeers) == 0 {
 		globalbootstrap = dht.OptionBootstrapGlobal
 	}
 
