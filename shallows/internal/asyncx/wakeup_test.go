@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/stretchr/testify/require"
 )
@@ -20,19 +21,21 @@ func wakes(t *testing.T, w *asyncx.Wakeup) <-chan struct{} {
 		initial = true
 	)
 
-	go asyncx.Run(t.Context(), w, func(ctx context.Context) error {
-		if initial {
-			initial = false
-			close(first)
-			return nil
-		}
+	go func() {
+		errorsx.Log(asyncx.Run(t.Context(), w, func(ctx context.Context) error {
+			if initial {
+				initial = false
+				close(first)
+				return nil
+			}
 
-		select {
-		case c <- struct{}{}:
-		case <-ctx.Done():
-		}
-		return nil
-	})
+			select {
+			case c <- struct{}{}:
+			case <-ctx.Done():
+			}
+			return nil
+		}))
+	}()
 
 	<-first
 	return c
@@ -85,13 +88,15 @@ func TestWakeup(t *testing.T) {
 		)
 
 		wakeup := asyncx.NewWakeup(t.Context())
-		go asyncx.Run(t.Context(), wakeup, func(ctx context.Context) error {
-			if runs.Add(1) == 1 {
-				close(running)
-				<-release
-			}
-			return nil
-		})
+		go func() {
+			errorsx.Log(asyncx.Run(t.Context(), wakeup, func(ctx context.Context) error {
+				if runs.Add(1) == 1 {
+					close(running)
+					<-release
+				}
+				return nil
+			}))
+		}()
 
 		<-running
 		wakeup.Broadcast() // nothing is waiting at this point.
@@ -108,13 +113,15 @@ func TestWakeup(t *testing.T) {
 		)
 
 		wakeup := asyncx.NewWakeup(t.Context())
-		go asyncx.Run(t.Context(), wakeup, func(ctx context.Context) error {
-			if runs.Add(1) == 1 {
-				close(running)
-				<-release
-			}
-			return nil
-		})
+		go func() {
+			errorsx.Log(asyncx.Run(t.Context(), wakeup, func(ctx context.Context) error {
+				if runs.Add(1) == 1 {
+					close(running)
+					<-release
+				}
+				return nil
+			}))
+		}()
 
 		<-running
 		for range 10 {
