@@ -39,6 +39,23 @@ type Paced struct {
 	flows       *flows
 	established atomic.Uint64 // new flows, dials and first packets to an address, that passed the limiter.
 	refused     atomic.Uint64 // new flows the limiter refused.
+	dialed      atomic.Int64  // unix nanoseconds of the last dial that connected, the network is a blackhole when it goes stale.
+}
+
+// blackholed is whether a dial failing with err looks like the network silently dropping us, as opposed to a dead peer.
+// A single dial timeout is the common case, but dials timing out while none have connected for a while
+// is the signature of a dead tunnel, which never produces a reset.
+func (t *Paced) blackholed(ctx context.Context, err error) bool {
+	if ctx.Err() != nil {
+		return false // we ended it.
+	}
+
+	if ne, ok := errors.AsType[net.Error](err); !ok || !ne.Timeout() {
+		return false
+	}
+
+	last := t.dialed.Load()
+	return last > 0 && time.Since(time.Unix(0, last)) > pacedYoungConn
 }
 
 // NewPaced paces with l.
@@ -134,14 +151,13 @@ func (t *Paced) admit(ctx context.Context, key []byte) (fresh bool, err error) {
 }
 
 // establish records the flow of a pending admission that waited out its delay. Waiting out the
-// limiter is a success, the limit may grow.
+// limiter says nothing about the network, so it is not a success. The limit only grows from
+// connections that survive (see pacedConn.observe) and replies that arrive.
 func (t *Paced) establish(key []byte) {
 	t.mu.Lock()
+	defer t.mu.Unlock()
 	t.established.Add(1)
 	t.flows.remember(key)
-	t.mu.Unlock()
-
-	t.limit.Pressure(nil)
 }
 
 func (t *Paced) sent(s *silence) {
@@ -211,11 +227,13 @@ func (d *pacedDialer) DialContext(ctx context.Context, network, address string) 
 
 	conn, err := d.Dialer.DialContext(ctx, network, address)
 	if err != nil {
-		if pressured(err, false) {
+		if pressured(err, false) || d.p.blackholed(ctx, err) {
 			d.p.limit.Pressure(err)
 		}
 		return nil, err
 	}
+
+	d.p.dialed.Store(time.Now().UnixNano())
 
 	return &pacedConn{Conn: conn, p: d.p, started: time.Now()}, nil
 }

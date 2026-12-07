@@ -305,16 +305,17 @@ func (a *autohealState) reset() {
 }
 
 func (a *autohealState) needsRecovery(curr Statistics) bool {
-	if curr.PeerKey == "" || curr.LastHandshakeSec == 0 {
+	if curr.PeerKey == "" {
 		return false
 	}
-	// suppress until a handshake newer than last recovery/start is seen
-	if curr.LastHandshakeSec <= a.lastRecovery.Unix() {
+	// settle window, give the start or the last recovery time to handshake before judging again.
+	if time.Since(a.lastRecovery) < a.handshakeExpiry {
 		return false
 	}
-	// keepalive configured but handshake stale → tunnel dropped
+	// keepalive configured but no handshake since the last recovery/start for longer than the expiry → tunnel dropped.
+	// a recovery that never handshakes is retried, the polling backoff spaces the attempts.
 	if curr.KeepaliveInterval > 0 &&
-		time.Duration(time.Now().Unix()-curr.LastHandshakeSec)*time.Second > a.handshakeExpiry {
+		time.Duration(time.Now().Unix()-max(curr.LastHandshakeSec, a.lastRecovery.Unix()))*time.Second > a.handshakeExpiry {
 		return true
 	}
 	// tx growing, rx frozen across two snapshots → server dropping responses

@@ -33,7 +33,7 @@ func TestNeedsRecovery(t *testing.T) {
 	t.Run("no handshake ever", func(t *testing.T) {
 		state := freshState()
 		curr := Statistics{PeerKey: "abc", LastHandshakeSec: 0, KeepaliveInterval: 25}
-		require.False(t, state.needsRecovery(curr))
+		require.True(t, state.needsRecovery(curr))
 	})
 
 	t.Run("suppressed: handshake older than lastRecovery", func(t *testing.T) {
