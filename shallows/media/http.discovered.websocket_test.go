@@ -122,7 +122,10 @@ func TestWebsocket(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, websocket.MessageBinary, messageType)
 			require.NoError(t, json.Unmarshal(data, &result))
-			return result.Downloaded == torrentlen
+			// downloaded bytes reach the total before verification finishes, wait for the completion timestamp as well.
+			completed, err := grpcx.DecodeTime(result.CompletedAt)
+			require.NoError(t, err)
+			return result.Downloaded == torrentlen && completed.Before(time.Now().Add(time.Hour))
 		}, 10*time.Second, 100*time.Millisecond)
 
 		require.Equal(t, md.ID, result.Media.Id)
