@@ -22,6 +22,15 @@ type Pool[T any] struct {
 }
 
 func (t *Pool[T]) Run(ctx context.Context, w T) error {
+	// checked up front rather than left to the select below: once ctx is
+	// already done, the send on t.queued is typically also ready (it only
+	// blocks when the backlog is full), so select would otherwise pick
+	// pseudo-randomly between the two instead of consistently refusing to
+	// enqueue on a dead context.
+	if err := ctx.Err(); err != nil {
+		return context.Cause(ctx)
+	}
+
 	select {
 	case t.queued <- pending{workload: func() error { return t.async(ctx, w) }}:
 		return nil
@@ -31,6 +40,16 @@ func (t *Pool[T]) Run(ctx context.Context, w T) error {
 }
 
 func (t *Pool[T]) Close() error {
+	return t.CloseWithError(nil)
+}
+
+// CloseWithError is Close for a pool that is closed because of err, i.e. the producer feeding it failed. a non-nil err
+// counts as a failure of the pool like one of the workloads, the first failure is the one returned.
+func (t *Pool[T]) CloseWithError(err error) error {
+	if err != nil {
+		t.failed.CompareAndSwap(nil, &err)
+	}
+
 	t.closed.Do(func() { close(t.queued) })
 	t.shutdown.Wait()
 	return langx.Zero(t.failed.Load())
