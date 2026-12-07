@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -166,6 +167,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.descendant(of: row, matching: find.byType(ds.Error)), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('meta.DaemonList labels', () {
+    testWidgets('names the local device instead of its address', (WidgetTester tester) async {
+      final local = meta.Daemon(id: 'local', description: httpx.localhost(), hostname: httpx.localhost());
+      await tester.pumpApp(meta.DaemonList(search: (req) async => _response(items: [local])));
+      await tester.pumpAndSettle();
+
+      expect(find.text('local library'), findsOneWidget);
+      expect(find.text(httpx.localhost()), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

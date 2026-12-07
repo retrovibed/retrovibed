@@ -4,6 +4,7 @@ import 'ffi.retro.api.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import './api.dart' as api;
 import 'device.manual.dart';
+import 'device.typography.dart';
 
 class DaemonList extends StatefulWidget {
   final Future<api.Daemon> Function(api.Daemon v)? onSelect;
@@ -255,7 +256,10 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
                   : "mark this library the default for downloads from background processes",
             ),
           Expanded(
-            child: Text(current.description, overflow: TextOverflow.ellipsis),
+            child: Text(
+              DaemonTypography.description(current, isLocalDevice: context.ffiretro.isLocalDevice),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           if (widget.onRemove != null) ds.LoadingIconButton(onPressed: remove, icon: Icon(Icons.remove)),
         ],
