@@ -736,7 +736,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			return errorsx.Wrap(err, "unable to serve socks5 - listen")
 		}
 
-		if err := Socks5(dctx, wgnet, WireguardResolver{Resolver: t._dnscache}, t.socks5); err != nil {
+		if err := Socks5(dctx, paced.Dialer(wgnet), WireguardResolver{Resolver: t._dnscache}, t.socks5); err != nil {
 			return errorsx.Wrap(err, "unable to serve socks5 - serve")
 		}
 	}
