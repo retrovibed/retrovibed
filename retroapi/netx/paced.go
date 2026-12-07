@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/atomicx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/ratex"
 	"golang.org/x/time/rate"
@@ -39,14 +40,17 @@ type Paced struct {
 	flows       *flows
 	established atomic.Uint64 // new flows, dials and first packets to an address, that passed the limiter.
 	refused     atomic.Uint64 // new flows the limiter refused.
-	dialed      atomic.Int64  // unix nanoseconds of the last dial that connected, the network is a blackhole when it goes stale.
+	dialed      *atomic.Int64 // unix nanoseconds of the last dial that connected, or of creation before any has, the network is a blackhole when it goes stale.
 }
 
 // blackholed is whether a dial failing with err looks like the network silently dropping us, as opposed to a dead peer.
 // A single dial timeout is the common case, but dials timing out while none have connected for a while
 // is the signature of a dead tunnel, which never produces a reset.
+//
+// Dialers bound their dials with a context deadline, so a dial into a blackhole ends with the deadline of ctx.
+// That is the network not answering, only a cancelled ctx is us ending it.
 func (t *Paced) blackholed(ctx context.Context, err error) bool {
-	if ctx.Err() != nil {
+	if errors.Is(ctx.Err(), context.Canceled) {
 		return false // we ended it.
 	}
 
@@ -54,8 +58,7 @@ func (t *Paced) blackholed(ctx context.Context, err error) bool {
 		return false
 	}
 
-	last := t.dialed.Load()
-	return last > 0 && time.Since(time.Unix(0, last)) > pacedYoungConn
+	return time.Since(time.Unix(0, t.dialed.Load())) > pacedYoungConn
 }
 
 // NewPaced paces with l.
@@ -63,6 +66,9 @@ func NewPaced(l *ratex.Dynamic) *Paced {
 	return &Paced{
 		limit: l,
 		flows: newFlows(pacedFlowCapacity, pacedFlowFalsePositive, pacedFlowTTL),
+		// the network is untested until a dial connects, a tunnel that is dead from the start, ie. rebuilt
+		// while down, never connects one, so the dials timing out are measured from here.
+		dialed: atomicx.Int64(time.Now().UnixNano()),
 	}
 }
 
