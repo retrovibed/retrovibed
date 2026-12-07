@@ -66,6 +66,10 @@ func GenerateDevBinding(runtime shell.Command, outdir string, staticdirs ...stri
 			fmt.Fprintf(&cgoFlags, " -L%s -Wl,-rpath,%s", dir, dir)
 		}
 
+		// hide libgcc's unwinder so predicttext's rust backtraces don't bind to flutter's
+		// partial libunwind export (flutter/flutter#197043).
+		fmt.Fprintf(&cgoFlags, " -static-libgcc -Wl,--exclude-libs,libgcc.a:libgcc_eh.a")
+
 		runtime := flutterRuntimev2(runtime)
 		return shell.Run(
 			ctx,

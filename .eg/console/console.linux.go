@@ -16,7 +16,9 @@ func CompileBinding(ctx context.Context, o eg.Op) error {
 		runtime.New("mkdir -p ${RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY} ${GOTMPDIR}"),
 		runtime.New("go -C retrovibedbind build -buildmode=c-shared -buildvcs=true --tags duckdb_use_lib,retrovibed,neural -o ${RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY}/libretrovibed.so .").
 			Timeout(egenv.TTL()).
-			Environ("CGO_LDFLAGS", "-L"+egenv.DirectoryCache("neurals")),
+			// hide libgcc's unwinder so predicttext's rust backtraces don't bind to flutter's
+			// partial libunwind export (flutter/flutter#197043).
+			Environ("CGO_LDFLAGS", "-L"+egenv.DirectoryCache("neurals")+" -static-libgcc -Wl,--exclude-libs,libgcc.a:libgcc_eh.a"),
 	)
 }
 
