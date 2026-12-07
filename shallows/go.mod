@@ -31,7 +31,7 @@ require (
 	github.com/grindlemire/go-lucene v0.3.1
 	github.com/hashicorp/mdns v1.0.7
 	github.com/james-lawrence/genieql v0.0.0-20260917171911-8038e3e1d315
-	github.com/james-lawrence/torrent v0.0.0-20261122130412-9f358c6feb62
+	github.com/james-lawrence/torrent v0.0.0-20261207161905-775ccf795f4a
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/justinas/alice v1.2.0
 	github.com/logrusorgru/aurora v2.0.3+incompatible
@@ -67,7 +67,6 @@ require (
 	github.com/anacrolix/missinggo/v2 v2.10.0 // indirect
 	github.com/anacrolix/mmsg v1.0.1 // indirect
 	github.com/anacrolix/multiless v0.4.0 // indirect
-	github.com/anacrolix/stm v0.6.0 // indirect
 	github.com/anacrolix/sync v0.5.4 // indirect
 	github.com/apache/arrow-go/v18 v18.8.0 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect

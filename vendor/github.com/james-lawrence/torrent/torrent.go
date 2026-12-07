@@ -1474,7 +1474,7 @@ func (t *torrent) announceToDht(ctx context.Context, s *dht.Server, impliedPort 
 	ctx, done := context.WithTimeout(ctx, 5*time.Minute)
 	defer done()
 
-	ps, err := s.AnnounceTraversal(ctx, t.md.ID, dht.AnnouncePeer(s, impliedPort))
+	ps, err := s.AnnounceTraversal(ctx, t.md.ID, impliedPort)
 	if err != nil {
 		return err
 	}
@@ -1712,7 +1712,7 @@ func (t *torrent) initiateConn(ctx context.Context, peer Peer) {
 
 		t.peers.Loaned(peer)
 
-		// outgoing connection has a dial rate limit
+		// outgoing connections are bounded by the dial pool, there is no dial rate limit.
 		if err := t.cln.outgoingConnection(ctx, t, peer); err == nil {
 			t.cln.config.debug().Printf("outgoing connection completed\n")
 			return

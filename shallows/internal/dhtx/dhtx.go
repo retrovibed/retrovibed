@@ -49,14 +49,6 @@ func RecordBootstrapNodes(ctx context.Context, d time.Duration, min int, ds *dht
 	})
 }
 
-func PopulateTable(ctx context.Context, d *dht.Server, path string) {
-	if peers, err := d.AddNodesFromFile(path); err == nil {
-		log.Printf("added peers %p - %d\n", d, peers)
-	} else {
-		log.Println("unable to read peers", err)
-	}
-}
-
 func WaitForMinimumNodes(ctx context.Context, min int, dhts *dht.Server, do func()) {
 	b := backoffx.New(backoffx.Exponential(time.Second), backoffx.Maximum(time.Minute))
 	for attempts := 0; ; attempts++ {

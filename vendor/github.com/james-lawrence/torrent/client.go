@@ -198,6 +198,12 @@ func (cl *Client) Stop(t Metadata) (err error) {
 	return cl.torrents.Drop(t.ID)
 }
 
+// Remove the specified torrent, in addition to halting all network activity (see Stop) the
+// stored metadata and progress are deleted so the torrent is not reloaded when a peer connects.
+func (cl *Client) Remove(t Metadata) (err error) {
+	return cl.torrents.Remove(t.ID)
+}
+
 // LocalPort16 returns the local port being listened on.
 // this is method is odd given a client can be attached to multiple ports on different
 // listeners.
@@ -247,9 +253,8 @@ func NewClient(cfg *ClientConfig) (_ *Client, err error) {
 		torrents: NewCache(cfg.defaultMetadata, NewBitmapCache(cfg.defaultCacheDirectory)),
 		_mu:      &sync.RWMutex{},
 		dialing:  netx.NewRacing(cfg.dialPoolSize),
-		// our own addresses do not stop being ours, so this never expires.
-		self: connections.NewBloomBanIP(math.MaxInt64),
-		dht:  d,
+		self:     connections.NewBloomBanIP(math.MaxInt64),
+		dht:      d,
 	}
 
 	defer func() {
@@ -434,10 +439,6 @@ func (cl *Client) establishOutgoingConnEx(ctx context.Context, t *torrent, addr 
 
 	if len(conns) == 0 {
 		return nil, errorsx.Errorf("unable to dial due to no servers")
-	}
-
-	if err = cl.config.dialRateLimiter.Wait(ctx); err != nil {
-		return nil, errorsx.Wrap(err, "dial rate limit failed")
 	}
 
 	if nc, err = cl.dialing.Dial(ctx, t.dialTimeout(), addr.String(), conns...); err != nil {
@@ -704,7 +705,7 @@ func (cl *Client) AddDHTNodes(nodes []string) {
 		ni := krpc.NodeInfo{
 			Addr: krpc.NewNodeAddrFromAddrPort(addrport),
 		}
-		cl.dht.AddNode(ni)
+		cl.dht.AddNode(dht.NodeFromKRPC(ni))
 	}
 }
 

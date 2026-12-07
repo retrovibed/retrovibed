@@ -564,7 +564,6 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		torrent.ClientConfigDialTimeouts(time.Second, 4*time.Second),
 		torrent.ClientConfigHandshakeTimeout(30*time.Second),
 		torrent.ClientConfigDialPoolSize(128*runtime.NumCPU()),
-		torrent.ClientConfigDialRateLimit(rate.NewLimiter(rate.Limit(langx.FirstNonZero(wgcfg.RateLimitOutbound, cfg.Outbound.Rate, math.MaxUint32)), int(cfg.Outbound.Burst))),
 		torrent.ClientConfigAcceptLimit(rate.NewLimiter(rate.Limit(langx.FirstNonZero(wgcfg.RateLimitInbound, cfg.Inbound.Rate, math.MaxUint32)), int(cfg.Inbound.Burst))),
 		torrent.ClientConfigMaxOutstandingRequests(int(cfg.MaximumRequests)),
 		torrent.ClientConfigPeerLimits(cfg.Peers.Min, cfg.Peers.Max),

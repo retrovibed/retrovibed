@@ -303,7 +303,7 @@ func AutomaticIP(wcfg *wireguardx.Config, d netx.Dialer, port uint16) dht.Option
 	})
 }
 
-// d.AnnounceTraversal(ctx, id, dht.AnnouncePeer(d, false))
+// d.AnnounceTraversal(ctx, id, false)
 func NodesFromReply(ret dht.QueryResult) (retni []krpc.NodeInfo) {
 	if err := ret.ToError(); err != nil {
 		return nil

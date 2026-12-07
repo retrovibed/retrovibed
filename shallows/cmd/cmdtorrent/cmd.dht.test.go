@@ -73,7 +73,7 @@ func (t cmdDHTTest) Run(gctx *cmdopts.Global) (err error) {
 		log.Println("announce initiated", target)
 		defer log.Println("announce completed", target)
 
-		results, err := dhts.AnnounceTraversal(ctx, target, dht.AnnouncePeer(dhts, false))
+		results, err := dhts.AnnounceTraversal(ctx, target, false)
 		if err != nil {
 			log.Println("announce failed", target, err)
 			return
