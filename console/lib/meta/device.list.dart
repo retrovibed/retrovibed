@@ -3,6 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'ffi.retro.api.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import './api.dart' as api;
+import 'device.edit.dart';
 import 'device.manual.dart';
 import 'device.typography.dart';
 
@@ -11,6 +12,8 @@ class DaemonList extends StatefulWidget {
   final void Function(api.Daemon d)? onRemove;
   final Future<api.DaemonSearchResponse> Function(api.DaemonSearchRequest) search;
   final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) download;
+  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) update;
+  final Future<api.DaemonDisableResponse> Function(String id) delete;
   // excludes daemons that are this device (api.daemons.isLocalDevice) from
   // the rendered rows.
   final bool remoteonly;
@@ -23,6 +26,8 @@ class DaemonList extends StatefulWidget {
     super.key,
     this.search = api.daemons.search,
     this.download = api.daemons.download,
+    this.update = api.daemons.update,
+    this.delete = api.daemons.delete,
     this.onSelect,
     this.onRemove,
     this.remoteonly = false,
@@ -140,6 +145,8 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
           key: ValueKey(v.id),
           hostname: current,
           download: widget.download,
+          update: widget.update,
+          delete: widget.delete,
           current: v,
           readonly: widget.readonly,
           replace: replace,
@@ -150,15 +157,14 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
                     setState(() {});
                   });
                 },
-          onRemove: widget.readonly
-              ? null
-              : (api.Daemon d) {
-                  return api.daemons.delete(d.id).then((v) {
-                    _res.next.offset = _res.next.offset - 1;
-                    refresh(_res.next);
-                    return v.daemon;
-                  });
-                },
+          onChange: (upd) {
+            setState(() {
+              _res = api.DaemonSearchResponse(
+                items: ds.fnOnChange(_res.items, upd, (o) => o.id == v.id),
+                next: _res.next,
+              );
+            });
+          },
         ),
       ),
     );
@@ -170,18 +176,22 @@ class _RowDisplay extends StatefulWidget {
   final api.Daemon current;
   final bool readonly;
   final Future<api.Daemon> Function()? onSelect;
-  final Future<api.Daemon> Function(api.Daemon d)? onRemove;
   final Function(api.Daemon d) replace;
   final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) download;
+  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) update;
+  final Future<api.DaemonDisableResponse> Function(String id) delete;
+  final void Function(api.Daemon? upd) onChange;
   const _RowDisplay({
     super.key,
     required this.current,
     required this.hostname,
     required this.replace,
     required this.download,
+    required this.update,
+    required this.delete,
+    required this.onChange,
     this.readonly = false,
     this.onSelect,
-    this.onRemove,
   });
 
   @override
@@ -189,6 +199,39 @@ class _RowDisplay extends StatefulWidget {
 }
 
 class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
+  Future<void> remove() {
+    return ds.modals.asyncfn(
+      context,
+      ds.Confirmation.dangerous(
+        content: Text("Are you sure you want to remove ${widget.current.description}?"),
+        onConfirm: (_) => httpx
+            .withRetry(() => widget.delete(widget.current.id))
+            .then((_) => widget.onChange(null))
+            .catchError((_) => widget.onChange(null), test: httpx.ErrorsTest.err404)
+            .catchError((cause) {
+              setState(() {
+                this.cause = ds.Error.unknown(cause, onTap: reseterr);
+              });
+            }),
+      ),
+    );
+  }
+
+  Future<api.Daemon> update(api.Daemon upd) {
+    return httpx
+        .withRetry(() => widget.update(upd.id, upd))
+        .then((resp) {
+          widget.onChange(resp.daemon);
+          return resp.daemon;
+        })
+        .catchError((cause) {
+          setState(() {
+            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+          });
+          return upd;
+        });
+  }
+
   void select() {
     widget.onSelect!()
         .catchError((cause) {
@@ -223,14 +266,6 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
         });
   }
 
-  Future<void> remove() {
-    return widget.onRemove!(widget.current).then((_) {}).catchError((cause) {
-      setState(() {
-        this.cause = ds.Error.unknown(cause, onTap: reseterr);
-      });
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
@@ -240,6 +275,16 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
       tint: defaults.dangerTint,
       borderRadius: defaults.borderRadius,
       ds.TableRow(
+        expanded: widget.readonly
+            ? ds.Empty
+            : DaemonEdit(
+                current: current,
+                padding: defaults.padding,
+                deletable: context.ffiretro.isLocalDevice(current)
+                    ? ds.Empty
+                    : ds.LoadingIconButton.delete(color: defaults.danger, tooltip: "remove library", onPressed: remove),
+                onChange: update,
+              ),
         onTap: widget.onSelect == null ? null : select,
         [
           Opacity(
@@ -261,7 +306,6 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (widget.onRemove != null) ds.LoadingIconButton(onPressed: remove, icon: Icon(Icons.remove)),
         ],
       ),
     );

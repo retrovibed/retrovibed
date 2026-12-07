@@ -228,6 +228,10 @@ class _DisplayState extends State<Display> {
                             profiles.Card(
                               onPressed: authn.developer(context).debug ? full : null,
                             ),
+                            meta.Card(
+                              onPressed: full,
+                              margin: EdgeInsets.zero,
+                            ),
                             rss.Card(
                               onPressed: full,
                               margin: EdgeInsets.zero,

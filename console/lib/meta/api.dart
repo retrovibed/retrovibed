@@ -113,6 +113,21 @@ abstract class daemons {
         });
   }
 
+  static Future<DaemonUpdateResponse> update(String id, Daemon upd) async {
+    return http.Client()
+        .post(
+          Uri.https(httpx.localhost(), "/meta/d/${id}"),
+          headers: {"Authorization": httpx.auto_bearer()},
+          body: jsonEncode(DaemonUpdateRequest(daemon: upd).toProto3Json()),
+        )
+        .then(httpx.auto_error)
+        .then((v) {
+          return Future.value(
+            httpx.fromProto3JsonSafe(DaemonUpdateResponse.create(), jsonDecode(v.body)),
+          );
+        });
+  }
+
   static Future<DaemonUpdateResponse> download(String id, Daemon upd) async {
     return http.Client()
         .post(

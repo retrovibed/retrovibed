@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/meta/device.edit.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -179,6 +180,104 @@ void main() {
 
       expect(find.text('local library'), findsOneWidget);
       expect(find.text(httpx.localhost()), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('meta.DaemonList editing', () {
+    testWidgets('tapping a row expands its edit form', (WidgetTester tester) async {
+      await tester.pumpApp(meta.DaemonList(search: _mockSearchWithItems));
+      await tester.pumpAndSettle();
+      expect(find.byType(DaemonEdit), findsNothing);
+
+      await tester.tap(find.text('Alice Server'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DaemonEdit), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('readonly rows do not expand', (WidgetTester tester) async {
+      await tester.pumpApp(meta.DaemonList(search: _mockSearchWithItems, readonly: true));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Alice Server'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DaemonEdit), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('edits are persisted and applied to the row', (WidgetTester tester) async {
+      meta.Daemon? persisted;
+      await tester.pumpApp(
+        meta.DaemonList(
+          search: _mockSearchWithItems,
+          update: (id, upd) async {
+            persisted = upd.deepCopy();
+            return meta.DaemonUpdateResponse(daemon: upd.deepCopy());
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Alice Server'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(of: find.byType(DaemonEdit), matching: find.byType(TextField)).first,
+        'Carol Server',
+      );
+      await tester.pumpAndSettle();
+
+      expect(persisted?.id, 'id-1');
+      expect(persisted?.description, 'Carol Server');
+      expect(find.text('Alice Server'), findsNothing);
+      expect(find.text('Bob Server'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('removal asks for confirmation then drops the row', (WidgetTester tester) async {
+      String? removed;
+      await tester.pumpApp(
+        ds.Node(
+          meta.DaemonList(
+            search: _mockSearchWithItems,
+            delete: (id) async {
+              removed = id;
+              return meta.DaemonDisableResponse();
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Alice Server'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.delete));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(removed, isNull);
+
+      await tester.tap(find.text('Yes'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(removed, 'id-1');
+      expect(find.text('Alice Server'), findsNothing);
+      expect(find.text('Bob Server'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the local device can not be removed', (WidgetTester tester) async {
+      final local = meta.Daemon(id: 'local', description: httpx.localhost(), hostname: httpx.localhost());
+      await tester.pumpApp(meta.DaemonList(search: (req) async => _response(items: [local])));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('local library'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DaemonEdit), findsOneWidget);
+      expect(find.byIcon(Icons.delete), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
