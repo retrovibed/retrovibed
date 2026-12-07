@@ -173,7 +173,6 @@ class _DaemonDropdownState extends State<DaemonDropdown> with ds.LoadingState<Da
 
                     return DaemonDropdownItem(
                       library: daemon,
-                      readonly: widget.readonly,
                       onSelect: widget.onSelect,
                       onTap: (v) {
                         widget.library.value = v;

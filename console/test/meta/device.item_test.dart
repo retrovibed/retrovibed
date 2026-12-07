@@ -357,4 +357,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('DaemonDropdownItem actions', () {
+    testWidgets('does not offer deletion', (WidgetTester tester) async {
+      await tester.pumpApp(
+        Scaffold(
+          body: DaemonDropdownItem(
+            library: api.Daemon(id: 'remote', description: 'Remote Library', hostname: 'example.com:9998'),
+            onTap: (_) {},
+            onSelect: onSelect,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Remote Library'), findsOneWidget);
+      expect(find.byIcon(Icons.delete), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
