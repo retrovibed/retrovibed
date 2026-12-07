@@ -177,7 +177,7 @@ class ErrorsTest {
   // test for common errors.
   static bool httpauto(Object obj) {
     final code = statusCode(obj);
-    return const [401, 402, 403, 404, 405, 409, 429, 502, 503].contains(code);
+    return const [401, 402, 403, 404, 405, 409, 429, 502, 503, 504].contains(code);
   }
 
   static bool badrequest(Object obj) {
@@ -516,6 +516,13 @@ abstract class RetryChecks {
     return null;
   }
 
+  /// Retry on gateway timeout (504), e.g. the daemon's cache was cold and the query exceeded its deadline.
+  static Duration? gatewaytimeout(Object error, Duration backoff) {
+    const code = 504;
+    if (ErrorsTest.statusCode(error) == code) return backoff;
+    return null;
+  }
+
   /// Retry on network issues (SocketException, ClientException, HandshakeException, etc).
   static Duration? networkissue(Object error, Duration backoff) {
     if (error is SocketException || error is HttpException) return backoff;
@@ -543,6 +550,10 @@ abstract class RetryChecks {
     RetryChecks.unavailable,
     RetryChecks.networkissue,
   ];
+
+  /// auto checks plus gateway timeout, for requests served from the daemon's cache database.
+  /// a cold cache answers 504 when the query exceeds its deadline, and the retry finds it warm.
+  static const List<_RetryCheck> cachewarmer = [...auto, gatewaytimeout];
 }
 
 /// Creates a default auto retry configuration similar to the TypeScript version.

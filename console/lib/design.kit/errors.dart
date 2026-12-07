@@ -612,6 +612,7 @@ class Errors {
         return Error.ratelimited(obj, trace: t, onTap: onTap);
       case 502:
       case 503:
+      case 504:
         return Error.serviceunavailable(obj, trace: t, onTap: onTap);
       default:
         return Error.unknown(obj, trace: t, onTap: onTap);

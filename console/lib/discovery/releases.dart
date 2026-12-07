@@ -46,6 +46,7 @@ class _NewReleasesState extends State<NewReleases> with ds.LoadingState {
             ),
             options: [auth],
           ),
+          checks: httpx.RetryChecks.cachewarmer,
         )
         .then(
           (resp) => setState(() {
