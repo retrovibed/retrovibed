@@ -82,6 +82,7 @@ const (
 	DDiscBackgroundWorkers      = "RETROVIBED_DDISC_BACKGROUND_WORKERS"         // number of identifying workers
 	LoggingVerbosity            = "RETROVIBED_LOGGING_VERBOSITY"                // controls logging verbosity level
 	Trace                       = "RETROVIBED_TRACE"                            // enable/disable recording a runtime trace for the entire run. strconv.ParseBool
+	GDX                         = "RETROVIBED_GDX"                              // enable the gdx debug socket for this process. strconv.ParseBool
 )
 
 var v = sync.OnceValue(func() []byte {

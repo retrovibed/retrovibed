@@ -58,6 +58,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 		cmdopts.SSHID
 		cmdopts.Endpoint
 		cmdopts.Trace
+		cmdopts.GDX
 		Version   cmdopts.Version        `cmd:"" help:"display versioning information"`
 		Identity  cmdmeta.Identity       `cmd:"" help:"identity management commands"`
 		Cloud     cmdmeta.Cloud          `cmd:"" name:"cloud" help:"retrovibe.space cloud service commands"`
@@ -87,14 +88,8 @@ func Main(mctx context.Context, args ...string) (err error) {
 	// ensure the context is always released, otherwise the signal/gdx goroutines leak across restarts.
 	defer shellcli.Shutdown()
 
-	go gdx.UnixServe(shellcli.Context, gdxpath, gdx.Options().FromEnv()...)
-	defer func() {
-		os.Remove(gdxpath)
-	}()
-
 	log.SetFlags(log.Lshortfile | log.LUTC | log.Ltime)
 	log.SetPrefix(fmt.Sprintf("%d ", os.Getpid()))
-	log.Printf("gdx debug command: retrovibe gdx goroutines --socket %s\n", gdxpath)
 
 	log.Println("wireguard preallocated buffers per pool", device.PreallocatedBuffersPerPool)
 	debugx.Println("jwt checksum", md5x.FormatUUID(md5x.Digest(env.JWTSecret())))
@@ -146,6 +141,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 			"env_backup_frequency":              env.BackupFrequency,
 			"env_auto_reclaim":                  env.AutoReclaim,
 			"env_trace":                         env.Trace,
+			"env_gdx":                           env.GDX,
 			"vars_gdx_socket":                   gdxpath,
 			"vars_exec_cwd":                     envx.String(".", "APPRUN_RUNTIME"),
 			"vars_gdx_default_output":           "-",
@@ -157,6 +153,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 			&shellcli.PeerID,
 			&shellcli.SSHID,
 			&shellcli.Endpoint,
+			&shellcli.GDX,
 		),
 		kong.BindTo(shellcli.Context, (*context.Context)(nil)),
 		kong.BindTo(os.Stdin, (*cmdopts.Stdin)(nil)),

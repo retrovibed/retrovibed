@@ -139,7 +139,9 @@ func (t Command) discoverysettings() *DiscoverySettings {
 	}
 }
 
-func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts.TLSConfig) (err error) {
+func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts.TLSConfig, gdx *cmdopts.GDX) (err error) {
+	defer gdx.Serve(gctx.Context)()
+
 	var (
 		mc                  = library.NewQueryerCleanerAuto()
 		db                  *sql.DB
