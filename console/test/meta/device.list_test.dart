@@ -142,4 +142,31 @@ void main() {
       expect(_disabled(tester), [true, false]);
     });
   });
+
+  group('meta.DaemonList row errors', () {
+    testWidgets('cover the whole row and clear when tapped', (WidgetTester tester) async {
+      final bob = _daemon(id: 'id-2', description: 'Bob Server');
+      await tester.pumpApp(
+        meta.DaemonList(
+          search: (req) async => _response(items: [bob]),
+          download: _downloadFailure,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.downloading_rounded));
+      await tester.pumpAndSettle();
+
+      final row = find.ancestor(of: find.text('Bob Server'), matching: find.byType(ds.ErrorScreen)).first;
+      final cause = find.descendant(of: row, matching: find.byType(ds.Error));
+      expect(cause, findsOneWidget);
+      expect(tester.getSize(cause), tester.getSize(row));
+
+      await tester.tap(cause);
+      await tester.pumpAndSettle();
+
+      expect(find.descendant(of: row, matching: find.byType(ds.Error)), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

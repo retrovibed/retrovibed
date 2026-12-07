@@ -135,37 +135,36 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
         ],
       ),
       ds.Table.expanded<api.Daemon>(
-        (v) => ds.ErrorBoundary(
-          _RowDisplay(
-            hostname: current,
-            download: widget.download,
-            current: v,
-            readonly: widget.readonly,
-            replace: replace,
-            onSelect: widget.onSelect == null
-                ? null
-                : () {
-                    return widget.onSelect!(v).then(replace).whenComplete(() {
-                      setState(() {});
-                    });
-                  },
-            onRemove: widget.readonly
-                ? null
-                : (api.Daemon d) {
-                    return api.daemons.delete(d.id).then((v) {
-                      _res.next.offset = _res.next.offset - 1;
-                      refresh(_res.next);
-                      return v.daemon;
-                    });
-                  },
-          ),
+        (v) => _RowDisplay(
+          key: ValueKey(v.id),
+          hostname: current,
+          download: widget.download,
+          current: v,
+          readonly: widget.readonly,
+          replace: replace,
+          onSelect: widget.onSelect == null
+              ? null
+              : () {
+                  return widget.onSelect!(v).then(replace).whenComplete(() {
+                    setState(() {});
+                  });
+                },
+          onRemove: widget.readonly
+              ? null
+              : (api.Daemon d) {
+                  return api.daemons.delete(d.id).then((v) {
+                    _res.next.offset = _res.next.offset - 1;
+                    refresh(_res.next);
+                    return v.daemon;
+                  });
+                },
         ),
       ),
     );
   }
 }
 
-class _RowDisplay extends StatelessWidget {
+class _RowDisplay extends StatefulWidget {
   final String hostname;
   final api.Daemon current;
   final bool readonly;
@@ -174,6 +173,7 @@ class _RowDisplay extends StatelessWidget {
   final Function(api.Daemon d) replace;
   final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) download;
   const _RowDisplay({
+    super.key,
     required this.current,
     required this.hostname,
     required this.replace,
@@ -184,71 +184,82 @@ class _RowDisplay extends StatelessWidget {
   });
 
   @override
+  State<_RowDisplay> createState() => _RowDisplayState();
+}
+
+class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
+  void select() {
+    widget.onSelect!()
+        .catchError((cause) {
+          setState(() {
+            this.cause = ds.Error.offline(cause, onTap: reseterr);
+          });
+          return widget.current;
+        }, test: ds.ErrorTests.offline)
+        .catchError((cause) {
+          setState(() {
+            this.cause = ds.Error.connectivity(cause, onTap: reseterr);
+          });
+          return widget.current;
+        }, test: ds.ErrorTests.connectivity)
+        .catchError((cause) {
+          setState(() {
+            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+          });
+          return widget.current;
+        });
+  }
+
+  Future<void> download() {
+    return widget
+        // send a copy so the listed record only changes once the server confirms.
+        .download(widget.current.id, widget.current.deepCopy())
+        .then((v) => widget.replace(v.daemon))
+        .catchError((cause) {
+          setState(() {
+            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+          });
+        });
+  }
+
+  Future<void> remove() {
+    return widget.onRemove!(widget.current).then((_) {}).catchError((cause) {
+      setState(() {
+        this.cause = ds.Error.unknown(cause, onTap: reseterr);
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ds.TableRow(
-      onTap: onSelect == null
-          ? null
-          : () {
-              onSelect!()
-                  .catchError(
-                    ds.Error.boundary(context, current, ds.Error.offline),
-                    test: ds.ErrorTests.offline,
-                  )
-                  .catchError(
-                    ds.Error.boundary(
-                      context,
-                      current,
-                      ds.Error.connectivity,
-                    ),
-                    test: ds.ErrorTests.connectivity,
-                  )
-                  .catchError(
-                    ds.Error.boundary(context, current, ds.Error.unknown),
-                  );
-            },
-      [
-        Opacity(
-          opacity: current.hostname == hostname || current.default_100 ? 1.0 : 0.0,
-          child: Icon(Icons.check, color: Colors.lightGreenAccent),
-        ),
-        if (!readonly)
-          ds.LoadingIconButton(
-            disabled: current.downloads,
-            onPressed: () {
-              return download(current.id, current.deepCopy())
-                  .then((v) {
-                    replace(v.daemon);
-                  })
-                  .catchError((
-                    cause,
-                  ) {
-                    ds.ErrorBoundary.of(
-                      context,
-                    )?.onError(ds.Error.unknown(cause));
-                    throw cause;
-                  });
-            },
-            icon: Icon(Icons.downloading_rounded, color: current.downloads ? Colors.lightGreenAccent : null),
-            tooltip: current.downloads
-                ? "downloads will be sent to this library by default for background processes"
-                : "mark this library the default for downloads from background processes",
+    final defaults = ds.Defaults.of(context);
+    final current = widget.current;
+    return ds.ErrorScreen(
+      cause: cause,
+      tint: defaults.dangerTint,
+      borderRadius: defaults.borderRadius,
+      ds.TableRow(
+        onTap: widget.onSelect == null ? null : select,
+        [
+          Opacity(
+            opacity: current.hostname == widget.hostname || current.default_100 ? 1.0 : 0.0,
+            child: Icon(Icons.check, color: Colors.lightGreenAccent),
           ),
-        Expanded(
-          child: Text(current.description, overflow: TextOverflow.ellipsis),
-        ),
-        if (onRemove != null)
-          IconButton(
-            onPressed: () {
-              onRemove!(current).catchError((cause) {
-                ds.ErrorBoundary.of(
-                  context,
-                )?.onError(ds.Error.unknown(cause));
-                throw cause;
-              }).ignore();
-            },
-            icon: Icon(Icons.remove),
+          if (!widget.readonly)
+            ds.LoadingIconButton(
+              disabled: current.downloads,
+              onPressed: download,
+              icon: Icon(Icons.downloading_rounded, color: current.downloads ? Colors.lightGreenAccent : null),
+              tooltip: current.downloads
+                  ? "downloads will be sent to this library by default for background processes"
+                  : "mark this library the default for downloads from background processes",
+            ),
+          Expanded(
+            child: Text(current.description, overflow: TextOverflow.ellipsis),
           ),
-      ],
+          if (widget.onRemove != null) ds.LoadingIconButton(onPressed: remove, icon: Icon(Icons.remove)),
+        ],
+      ),
     );
   }
 }
