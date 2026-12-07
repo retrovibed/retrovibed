@@ -1,6 +1,7 @@
 package cmdtorrent
 
 import (
+	"context"
 	"crypto/md5"
 	"log"
 	"net/url"
@@ -16,6 +17,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	retronetx "github.com/retrovibed/retrovibed/retroapi/netx"
+	"github.com/retrovibed/retrovibed/retroapi/ratex"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/ddisc/ddisctorrent"
 	"github.com/retrovibed/retrovibed/shallows/internal/dhtx"
@@ -23,6 +25,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
+	"golang.org/x/time/rate"
 )
 
 type cmdDownload struct {
@@ -87,6 +90,14 @@ func (t cmdDownload) Run(gctx *cmdopts.Global) error {
 
 	go _dht.TableMaintainer(gctx.Context)
 
+	// the paced sockets own the dial and dht pacing, the client's static dial limit is removed.
+	limit := ratex.NewDynamic(rate.NewLimiter(4, 16), ratex.Initial(2), ratex.Min(rate.Every(time.Minute)), ratex.Unit(1))
+	paced := retronetx.NewPaced(limit)
+	go debugx.OnSignal(gctx.Context, func(context.Context) error {
+		log.Printf("paced: limit %.1f/s established %d refused %d\n", float64(limit.Limit()), paced.Established(), paced.Refused())
+		return nil
+	}, syscall.SIGUSR1)
+
 	torconfig := torrent.NewDefaultClientConfig(
 		torrent.NewMetadataCache(tvfs.Path()),
 		tstore,
@@ -104,7 +115,7 @@ func (t cmdDownload) Run(gctx *cmdopts.Global) error {
 		torrentdebug,
 	)
 
-	if tnetwork, err = torrentx.Autosocket(_dht, 0, retronetx.NewConnUnlimited()); err != nil {
+	if tnetwork, err = torrentx.Autosocket(_dht, 0, paced); err != nil {
 		return errorsx.Wrap(err, "unable to setup torrent socket")
 	}
 

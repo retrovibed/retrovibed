@@ -16,6 +16,12 @@ type Dialer interface {
 	DialContext(ctx context.Context, network, address string) (net.Conn, error)
 }
 
+// Guard wraps the listeners and dialers of a socket, ie. ConnLimit and Paced.
+type Guard interface {
+	Listener(net.Listener) net.Listener
+	Dialer(Dialer) Dialer
+}
+
 type ConnLimit struct {
 	total    atomic.Uint64
 	inbound  atomic.Uint64

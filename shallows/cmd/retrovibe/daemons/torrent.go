@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/davecgh/go-spew/spew"
@@ -24,12 +25,14 @@ import (
 	"github.com/james-lawrence/torrent/storage"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
+	"github.com/retrovibed/retrovibed/retroapi/debugx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/fsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/netmonx"
 	retronetx "github.com/retrovibed/retrovibed/retroapi/netx"
+	"github.com/retrovibed/retrovibed/retroapi/ratex"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -76,7 +79,7 @@ func AutoTorrentSettings(defaults *TorrentSettings, options ...func(*TorrentSett
 		Peers:           &Peers{Min: 16, Max: 64},
 		Upload:          &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
 		Download:        &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
-		Outbound:        &Limit{Rate: 0, Burst: 1},
+		Outbound:        &Limit{Rate: 4, Burst: 16},
 		Inbound:         &Limit{Rate: 4, Burst: 1},
 	}, options...))
 }
@@ -375,7 +378,6 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		firewall     torrent.ClientConfigOption
 		wgcfg        meta.Wireguard
 		dhts         *dht.Server
-		limit                   = retronetx.NewConnUnlimited()
 		peerid                  = int160.New(ssh.FingerprintSHA256(t.id.PublicKey()))
 		torrentpeers            = t.peercachepath
 		bootstrap    dht.Option = dht.OptionNoop
@@ -441,6 +443,18 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		return errorsx.Wrap(err, "failed to read wireguard config")
 	}
 
+	// the outbound rate is the ceiling, within it the pace of dials and dht contacts follows what the network tolerates.
+	limit := ratex.NewDynamic(
+		rate.NewLimiter(
+			rate.Limit(langx.FirstNonZero(wgcfg.RateLimitOutbound, cfg.Outbound.Rate, 4)),
+			int(langx.FirstNonZero(cfg.Outbound.Burst, 16)),
+		),
+		ratex.Initial(2),
+		ratex.Min(rate.Every(time.Minute)),
+		ratex.Unit(1),
+	)
+	paced := retronetx.NewPaced(limit)
+
 	tmux := dht.DefaultMuxer().
 		Method(bep0051.Query, bep0051.NewEndpoint(NewSampler(t.db, time.Duration(bep0051.TTLMax)*time.Second, t.samplecachepath))).
 		Method(ddisctorrent.MethodMeta, ddisctorrent.NewMeta(localpartition)).
@@ -487,11 +501,10 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		}
 		t._dhts.Store(dhts)
 
-		limit = retronetx.NewConnLimited(langx.FirstNonZero(wgcfg.MaximumConnections, math.MaxUint64))
 		tnetwork, err = torrentx.SetupTorrentBinder(
 			wgnet,
 			uint16(cfg.Port),
-			limit,
+			paced,
 			torrent.BinderOptionDHT(dhts),
 		)
 		if err != nil {
@@ -526,16 +539,16 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		t._dhts.Store(dhts)
 
 		log.Println("------------------------------------", cfg.Port, wgcfg.Port, "------------------------------------")
-		if tnetwork, err = torrentx.Autosocket(dhts, uint16(cfg.Port), limit); err != nil {
+		if tnetwork, err = torrentx.Autosocket(dhts, uint16(cfg.Port), paced); err != nil {
 			return errorsx.Wrap(err, "unable to setup torrent socket")
 		}
 	}
 
-	// debugx.OnSignal(dctx, dhtx.Statistics(dhts), syscall.SIGUSR1)
-	// go dhtx.BackgroundStatistics(dctx, time.Minute, dhts)
-	// go timex.NowAndEveryVoid(dctx, 5*time.Second, func(_ context.Context) {
-	// 	retronetx.ConnLimitStatistics(os.Stderr, limit)
-	// })
+	go debugx.OnSignal(dctx, func(context.Context) error {
+		log.Printf("paced: limit %.1f/s established %d refused %d\n", float64(limit.Limit()), paced.Established(), paced.Refused())
+		return nil
+	}, syscall.SIGUSR1)
+
 	go dhtx.RecordBootstrapNodes(dctx, time.Minute, dhtminpeers, dhts, torrentpeers)
 	go dhts.TableMaintainer(dctx)
 

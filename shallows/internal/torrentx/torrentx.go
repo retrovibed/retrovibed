@@ -152,7 +152,7 @@ func FileBitmap(info *metainfo.Info, c metainfo.FileInfo) (m roaring.Bitmap) {
 	return m
 }
 
-func Autosocket(_dht *dht.Server, p uint16, cl *retronetx.ConnLimit) (_ torrent.Binder, err error) {
+func Autosocket(_dht *dht.Server, p uint16, guard retronetx.Guard) (_ torrent.Binder, err error) {
 	var (
 		s1 sockets.PacketSocket
 		s2 net.Listener
@@ -172,8 +172,8 @@ func Autosocket(_dht *dht.Server, p uint16, cl *retronetx.ConnLimit) (_ torrent.
 	}
 
 	return torrent.NewSocketsBind(
-		sockets.New(cl.Listener(s1), cl.Dialer(s1)),
-		sockets.New(cl.Listener(s2), cl.Dialer(&net.Dialer{})),
+		sockets.New(guard.Listener(s1), guard.Dialer(s1)),
+		sockets.New(guard.Listener(s2), guard.Dialer(&net.Dialer{})),
 	).Options(torrent.BinderOptionDHT(_dht)), nil
 }
 
@@ -222,7 +222,7 @@ func WireguardSocket(ctx context.Context, wcfg *wireguardx.Config) (_ *netstack.
 	return tnet, dev, nil
 }
 
-func SetupTorrentBinder(tnet *netstack.Net, port uint16, cl *retronetx.ConnLimit, opts ...torrent.BinderOption) (_ torrent.Binder, err error) {
+func SetupTorrentBinder(tnet *netstack.Net, port uint16, guard retronetx.Guard, opts ...torrent.BinderOption) (_ torrent.Binder, err error) {
 	var (
 		s0, s1    sockets.Socket
 		utpsocket *utp.Socket
@@ -240,13 +240,13 @@ func SetupTorrentBinder(tnet *netstack.Net, port uint16, cl *retronetx.ConnLimit
 		return nil, errorsx.Wrap(errors.Join(err, conn.Close()), "failed to create utp socket")
 	}
 
-	s0 = sockets.New(cl.Listener(utpsocket), cl.Dialer(utpsocket))
+	s0 = sockets.New(guard.Listener(utpsocket), guard.Dialer(utpsocket))
 	if addr, ok := utpsocket.Addr().(*net.UDPAddr); ok {
 		s, err := tnet.ListenTCP(&net.TCPAddr{Port: addr.Port})
 		if err != nil {
 			return nil, errorsx.Wrap(errors.Join(err, utpsocket.Close()), "unable to open tcp socket")
 		}
-		s1 = sockets.New(cl.Listener(s), cl.Dialer(tnet))
+		s1 = sockets.New(guard.Listener(s), guard.Dialer(tnet))
 	}
 
 	return torrent.NewSocketsBind(s0, s1).Options(opts...), nil
