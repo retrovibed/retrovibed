@@ -149,48 +149,53 @@ class Confirmation extends StatelessWidget {
         children: [
           content,
           if (cancellation != Empty || confirmation != Empty)
-            Row(
-              spacing: defaults.spacing,
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (cancellation != Empty)
-                  InkWell(
-                    autofocus: true,
-                    onTap: onCancel == null ? null : () => onCancel!(context),
-                    mouseCursor: SystemMouseCursors.click,
-                    borderRadius: defaults.borderRadius,
-                    child: Container(
-                      padding: defaults.padding,
-                      decoration: BoxDecoration(
-                        borderRadius: defaults.borderRadius,
-                      ),
-                      child: DefaultTextStyle(
-                        style: theme.textTheme.labelMedium ?? TextStyle(),
-                        child: cancellation,
-                      ),
-                    ),
-                  ),
-                if (confirmation != Empty)
-                  InkWell(
-                    onTap: onConfirm == null ? null : () => onConfirm!(context),
-                    mouseCursor: SystemMouseCursors.click,
-                    borderRadius: defaults.borderRadius,
-                    child: Container(
-                      padding: defaults.padding,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        borderRadius: defaults.borderRadius,
-                      ),
-                      child: DefaultTextStyle(
-                        style: (theme.textTheme.labelMedium ?? TextStyle()).copyWith(
-                          color: theme.colorScheme.onPrimary,
+            // ink is painted on the nearest Material, which sits below this container's
+            // background; a transparent Material keeps the button splashes visible.
+            Material(
+              type: MaterialType.transparency,
+              child: Row(
+                spacing: defaults.spacing,
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (cancellation != Empty)
+                    InkWell(
+                      autofocus: true,
+                      onTap: onCancel == null ? null : () => onCancel!(context),
+                      mouseCursor: SystemMouseCursors.click,
+                      borderRadius: defaults.borderRadius,
+                      child: Ink(
+                        padding: defaults.padding,
+                        decoration: BoxDecoration(
+                          borderRadius: defaults.borderRadius,
                         ),
-                        child: confirmation,
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.labelMedium ?? TextStyle(),
+                          child: cancellation,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  if (confirmation != Empty)
+                    InkWell(
+                      onTap: onConfirm == null ? null : () => onConfirm!(context),
+                      mouseCursor: SystemMouseCursors.click,
+                      borderRadius: defaults.borderRadius,
+                      child: Ink(
+                        padding: defaults.padding,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius: defaults.borderRadius,
+                        ),
+                        child: DefaultTextStyle(
+                          style: (theme.textTheme.labelMedium ?? TextStyle()).copyWith(
+                            color: theme.colorScheme.onPrimary,
+                          ),
+                          child: confirmation,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
         ],
       ),

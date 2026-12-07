@@ -354,4 +354,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('Confirmation buttons', () {
+    testWidgets('paint their splash above the dialog background', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpApp(ds.Confirmation.yesNo(content: Text('Continue?')));
+      await tester.pumpAndSettle();
+
+      final transparent = find.descendant(
+        of: find.byType(ds.Confirmation),
+        matching: find.byWidgetPredicate((w) => w is Material && w.type == MaterialType.transparency),
+      );
+
+      for (final label in ['Yes', 'No']) {
+        final well = find.ancestor(of: find.text(label), matching: find.byType(InkWell));
+        expect(find.descendant(of: transparent, matching: well), findsOneWidget);
+        expect(find.descendant(of: well, matching: find.byType(Ink)), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
