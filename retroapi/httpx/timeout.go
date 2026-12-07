@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"time"
@@ -39,15 +40,41 @@ func UnsafeTimeout4m() func(http.Handler) http.Handler {
 	return Timeout(4 * time.Minute)
 }
 
-// Timeout inserts a buffer into the http.Request context.
+// Timeout applies a deadline to the http.Request context. If the deadline is exceeded
+// the response status is rewritten to a 504 Gateway Timeout.
 func Timeout(max time.Duration) func(http.Handler) http.Handler {
 	return func(original http.Handler) http.Handler {
 		return http.HandlerFunc(func(resp http.ResponseWriter, req *http.Request) {
 			ctx, cancel := context.WithTimeout(req.Context(), max)
 			defer cancel()
-			original.ServeHTTP(resp, req.WithContext(ctx))
+			original.ServeHTTP(&deadlinestatus{ResponseWriter: resp, ctx: ctx}, req.WithContext(ctx))
 		})
 	}
+}
+
+// deadlinestatus rewrites the response status to 504 when the request deadline has expired.
+type deadlinestatus struct {
+	http.ResponseWriter
+	ctx context.Context
+}
+
+func (t *deadlinestatus) WriteHeader(code int) {
+	if errors.Is(t.ctx.Err(), context.DeadlineExceeded) {
+		code = http.StatusGatewayTimeout
+	}
+
+	t.ResponseWriter.WriteHeader(code)
+}
+
+func (t *deadlinestatus) Flush() {
+	if f, ok := t.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
+// Unwrap supports http.ResponseController.
+func (t *deadlinestatus) Unwrap() http.ResponseWriter {
+	return t.ResponseWriter
 }
 
 // TimeoutRollingRead specifies maximum duration between reads for a request.
