@@ -89,10 +89,21 @@ class DownloadRowDisplay extends StatelessWidget {
                 ),
                 Icon(Icons.people_outline, size: 16),
                 Text(current.peers.toString().padLeft(3), style: const TextStyle(fontFamily: 'monospace')),
-                Text(rated, style: const TextStyle(fontFamily: 'monospace')),
-                Text(
-                  "${(percentage * 100).toStringAsFixed(2).padLeft(6)}%",
-                  style: const TextStyle(fontFamily: 'monospace'),
+                SizedBox(
+                  width: 88,
+                  child: Text(
+                    rated.trim(),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontFamily: 'monospace', fontFeatures: [FontFeature.tabularFigures()]),
+                  ),
+                ),
+                SizedBox(
+                  width: 64,
+                  child: Text(
+                    "${(percentage * 100).toStringAsFixed(2)}%",
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontFamily: 'monospace', fontFeatures: [FontFeature.tabularFigures()]),
+                  ),
                 ),
                 trailing?.call(context) ?? const SizedBox(),
               ]);
