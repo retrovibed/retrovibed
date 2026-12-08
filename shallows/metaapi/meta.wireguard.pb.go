@@ -83,8 +83,8 @@ type Wireguard struct {
 	RateLimitOutbound  uint32                 `protobuf:"varint,9,opt,name=rate_limit_outbound,proto3" json:"rate_limit_outbound,omitempty"`
 	Dht                bool                   `protobuf:"varint,10,opt,name=dht,proto3" json:"dht,omitempty"`
 	RateLimitInbound   uint32                 `protobuf:"varint,11,opt,name=rate_limit_inbound,proto3" json:"rate_limit_inbound,omitempty"`
-	AutohealExpiry     uint32                 `protobuf:"varint,12,opt,name=autoheal_expiry,proto3" json:"autoheal_expiry,omitempty"`
-	AutohealMax        uint32                 `protobuf:"varint,13,opt,name=autoheal_max,proto3" json:"autoheal_max,omitempty"`
+	AutohealExpiry     int64                  `protobuf:"varint,12,opt,name=autoheal_expiry,proto3" json:"autoheal_expiry,omitempty"` // nanoseconds, a time.Duration
+	AutohealMax        int64                  `protobuf:"varint,13,opt,name=autoheal_max,proto3" json:"autoheal_max,omitempty"`       // nanoseconds, a time.Duration
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -196,14 +196,14 @@ func (x *Wireguard) GetRateLimitInbound() uint32 {
 	return 0
 }
 
-func (x *Wireguard) GetAutohealExpiry() uint32 {
+func (x *Wireguard) GetAutohealExpiry() int64 {
 	if x != nil {
 		return x.AutohealExpiry
 	}
 	return 0
 }
 
-func (x *Wireguard) GetAutohealMax() uint32 {
+func (x *Wireguard) GetAutohealMax() int64 {
 	if x != nil {
 		return x.AutohealMax
 	}
@@ -792,8 +792,8 @@ const file_wireguard_meta_wireguard_proto_rawDesc = "" +
 	"\x03dht\x18\n" +
 	" \x01(\bR\x03dht\x12.\n" +
 	"\x12rate_limit_inbound\x18\v \x01(\rR\x12rate_limit_inbound\x12(\n" +
-	"\x0fautoheal_expiry\x18\f \x01(\rR\x0fautoheal_expiry\x12\"\n" +
-	"\fautoheal_max\x18\r \x01(\rR\fautoheal_max\"\\\n" +
+	"\x0fautoheal_expiry\x18\f \x01(\x03R\x0fautoheal_expiry\x12\"\n" +
+	"\fautoheal_max\x18\r \x01(\x03R\fautoheal_max\"\\\n" +
 	"\x16WireguardSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x14\n" +

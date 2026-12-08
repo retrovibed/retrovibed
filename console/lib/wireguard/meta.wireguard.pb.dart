@@ -32,8 +32,8 @@ class Wireguard extends $pb.GeneratedMessage {
     $core.int? rateLimitOutbound,
     $core.bool? dht,
     $core.int? rateLimitInbound,
-    $core.int? autohealExpiry,
-    $core.int? autohealMax,
+    $fixnum.Int64? autohealExpiry,
+    $fixnum.Int64? autohealMax,
   }) {
     final result = Wireguard._();
     if (id != null) result.id = id;
@@ -82,10 +82,8 @@ class Wireguard extends $pb.GeneratedMessage {
     ..aOB(10, _omitFieldNames ? '' : 'dht')
     ..aI(11, _omitFieldNames ? '' : 'rate_limit_inbound',
         fieldType: $pb.PbFieldType.OU3)
-    ..aI(12, _omitFieldNames ? '' : 'autoheal_expiry',
-        fieldType: $pb.PbFieldType.OU3)
-    ..aI(13, _omitFieldNames ? '' : 'autoheal_max',
-        fieldType: $pb.PbFieldType.OU3)
+    ..aInt64(12, _omitFieldNames ? '' : 'autoheal_expiry')
+    ..aInt64(13, _omitFieldNames ? '' : 'autoheal_max')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -208,18 +206,18 @@ class Wireguard extends $pb.GeneratedMessage {
   void clearRateLimitInbound() => $_clearField(11);
 
   @$pb.TagNumber(12)
-  $core.int get autohealExpiry => $_getIZ(11);
+  $fixnum.Int64 get autohealExpiry => $_getI64(11);
   @$pb.TagNumber(12)
-  set autohealExpiry($core.int value) => $_setUnsignedInt32(11, value);
+  set autohealExpiry($fixnum.Int64 value) => $_setInt64(11, value);
   @$pb.TagNumber(12)
   $core.bool hasAutohealExpiry() => $_has(11);
   @$pb.TagNumber(12)
   void clearAutohealExpiry() => $_clearField(12);
 
   @$pb.TagNumber(13)
-  $core.int get autohealMax => $_getIZ(12);
+  $fixnum.Int64 get autohealMax => $_getI64(12);
   @$pb.TagNumber(13)
-  set autohealMax($core.int value) => $_setUnsignedInt32(12, value);
+  set autohealMax($fixnum.Int64 value) => $_setInt64(12, value);
   @$pb.TagNumber(13)
   $core.bool hasAutohealMax() => $_has(12);
   @$pb.TagNumber(13)
