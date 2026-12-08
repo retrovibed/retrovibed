@@ -154,7 +154,7 @@ retrovibed torrent import directory --peer="localhost:9998" {directory} | retrov
 
 #### installing search plugins
 
-retrovibed's plugins are significantly safer than other torrenting systems. they are fully sandboxed and can only access the public network from your device.
+retrovibed's plugins are significantly safer than other systems. they are fully sandboxed and can only access the public network from your device.
 
 there are some default content plugins available for testing purposes, you are responsible for following the laws of your region with their use.
 
