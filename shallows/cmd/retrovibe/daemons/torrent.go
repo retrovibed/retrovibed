@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 	"math"
 	"net"
@@ -445,12 +446,14 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	}
 
 	// the outbound rate is the ceiling, within it the pace of dials and dht contacts follows what the network tolerates.
+	ceiling := rate.Limit(langx.FirstNonZero(wgcfg.RateLimitOutbound, cfg.Outbound.Rate, 8))
 	limit := ratex.NewDynamic(
 		rate.NewLimiter(
-			rate.Limit(langx.FirstNonZero(wgcfg.RateLimitOutbound, cfg.Outbound.Rate, 4)),
+			ceiling,
 			int(langx.FirstNonZero(cfg.Outbound.Burst, 16)),
 		),
-		ratex.Initial(2),
+		// start at the ceiling, the pace only backs off when the network pushes back.
+		ratex.Initial(ceiling),
 		ratex.Min(rate.Every(time.Minute)),
 		ratex.Unit(1),
 	)
@@ -467,6 +470,36 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		Method(ddisctorrent.MethodDisc, ddisctorrent.NewDiscovered(t.db, partitions)).
 		Method(ddisctorrent.MethodMedia, ddisctorrent.NewMediaRecorder(t.db))
 
+	// the guard of the sockets and dialers, and the options of the tunnel. when debugging they count what the sockets
+	// do and what crosses the tunnel, the pacer only sees what it paces.
+	var (
+		guard     retronetx.Guard = paced
+		wgdiag    *wireguardx.Diagnostics
+		netreport = func(...time.Duration) string { return "" }
+	)
+
+	if dhtcfg.Debug {
+		stats := retronetx.NewDiagnostics(paced, retronetx.DiagnosticsOptionRefused(paced.Refused))
+		wgdiag = wireguardx.NewDiagnostics()
+		guard = stats
+
+		// netreport is the tunnel and the sockets over each window as one block, written in one piece
+		// so other output can't land in the middle of it.
+		netreport = func(windows ...time.Duration) string {
+			return fmt.Sprintf("%s\n%s\n", wgdiag.Recent(windows...), stats.Recent(windows...))
+		}
+
+		netflow := func(context.Context) error {
+			fmt.Fprintf(os.Stderr, "=== Network Flow Diagnostics (%s) ===\n%s", time.Now().Format(time.TimeOnly), netreport(time.Minute, 10*time.Minute))
+			return nil
+		}
+
+		go wgdiag.Sample(dctx)
+		go stats.Sample(dctx)
+		go timex.NowAndEvery(dctx, time.Minute, netflow)
+		go debugx.OnSignal(dctx, netflow, syscall.SIGUSR1)
+	}
+
 	if path := fsx.DirVirtual(t.wgconfigdir).Path(uuidx.FromStringOrNil(wgcfg.ID).String()); fsx.Exists(path) {
 		wcfg, err := wireguardx.Parse(path)
 		if err != nil {
@@ -476,7 +509,17 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		log.Println("loaded wireguard configuration", path)
 
 		var wgdev *device.Device
-		if wgnet, wgdev, err = torrentx.WireguardSocket(dctx, wcfg); err != nil {
+		if wgnet, wgdev, err = torrentx.WireguardSocket(
+			dctx,
+			wcfg,
+			wireguardx.WithTunnelDiagnostics(wgdiag),
+			wireguardx.WithOnDead(func(s wireguardx.Statistics) {
+				// the vpn blocks on how quickly new addresses are contacted, record what we were doing leading up to the drop.
+				// the death is always logged, the traffic leading up to it only when debugging.
+				fmt.Fprintf(os.Stderr, "=== Network Flow at Tunnel Death ===\nEndpoint:   %s\nLast Sync:  %d seconds ago\nData Sent:  %d bytes\nData Recv:  %d bytes\n", s.Endpoint, time.Now().Unix()-s.LastHandshakeSec, s.TXBytes, s.RXBytes)
+				fmt.Fprint(os.Stderr, netreport(time.Minute, 5*time.Minute, 15*time.Minute))
+			}),
+		); err != nil {
 			return errorsx.Wrap(err, "unable to setup wireguard tunnel")
 		}
 		t._wgdev.Store(wgdev)
@@ -509,7 +552,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		tnetwork, err = torrentx.SetupTorrentBinder(
 			wgnet,
 			uint16(cfg.Port),
-			paced,
+			guard,
 			torrent.BinderOptionDHT(dhts),
 		)
 		if err != nil {
@@ -545,7 +588,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		t._dhts.Store(dhts)
 
 		log.Println("------------------------------------", cfg.Port, wgcfg.Port, "------------------------------------")
-		if tnetwork, err = torrentx.Autosocket(dhts, uint16(cfg.Port), paced); err != nil {
+		if tnetwork, err = torrentx.Autosocket(dhts, uint16(cfg.Port), guard); err != nil {
 			return errorsx.Wrap(err, "unable to setup torrent socket")
 		}
 	}
@@ -575,7 +618,9 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	log.Printf("USING STORAGE %T - %s\n", t.tstore, t.tvfs.Path())
 
-	t._dialer.Store(wireguardx.DefaultDialer(wgnet, t._dnscache))
+	// the shared dialer is how the tracker announces, webseeds, importer and plugins reach the network, those open
+	// their own sockets on the tunnel so they are paced here, the binder only paces the peer sockets it was given.
+	t._dialer.Store(guard.Dialer(wireguardx.DefaultDialer(wgnet, t._dnscache)))
 
 	torconfig := torrent.NewDefaultClientConfig(
 		torrent.NewMetadataCache(t.tvfs.Path()),
