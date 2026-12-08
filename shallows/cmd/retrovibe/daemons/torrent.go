@@ -630,6 +630,8 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		torrent.ClientConfigPEX(cfg.Pex),
 		torrent.ClientConfigSeed(cfg.Seed),
 		torrent.ClientConfigDialer(t._dialer),
+		// prefer obfuscated peer connections (mse), hides the infohash and payload from anything watching the tunnel.
+		torrent.ClientConfigEnableEncryption,
 		torrent.ClientConfigDialTimeouts(time.Second, 4*time.Second),
 		torrent.ClientConfigHandshakeTimeout(30*time.Second),
 		torrent.ClientConfigDialPoolSize(128*runtime.NumCPU()),
