@@ -97,14 +97,21 @@ class _RateLimitState extends State<RateLimit> {
             isDense: true,
             hintText: "0",
             helperText: "0 means no limit",
-            suffixText: _unit,
-            suffixIcon: IconButton(
-              onPressed: () => setState(() => _expanded = !_expanded),
-              icon: Icon(
-                _expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-              ),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
+            // unit and arrow share one centered row so they align vertically.
+            suffixIcon: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(_unit),
+                IconButton(
+                  onPressed: () => setState(() => _expanded = !_expanded),
+                  icon: Icon(
+                    _expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
             ),
           ),
           onChanged: _onTextChanged,
