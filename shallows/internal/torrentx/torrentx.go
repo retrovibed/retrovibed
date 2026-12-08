@@ -178,7 +178,7 @@ func Autosocket(_dht *dht.Server, p uint16, guard retronetx.Guard) (_ torrent.Bi
 	).Options(torrent.BinderOptionDHT(_dht)), nil
 }
 
-func WireguardSocket(ctx context.Context, wcfg *wireguardx.Config) (_ *netstack.Net, _ *device.Device, err error) {
+func WireguardSocket(ctx context.Context, wcfg *wireguardx.Config, options ...wireguardx.Option) (_ *netstack.Net, _ *device.Device, err error) {
 	var (
 		// logger    = device.NewLogger(device.LogLevelError, "")
 		logger = device.NewLogger(device.LogLevelVerbose, "")
@@ -193,7 +193,7 @@ func WireguardSocket(ctx context.Context, wcfg *wireguardx.Config) (_ *netstack.
 		return nil, nil, errorsx.Wrap(err, "failed to create network tun device")
 	}
 
-	dev := device.NewDevice(tun, conn.NewDefaultBind(), logger)
+	dev := device.NewDevice(wireguardx.WrapTunnel(tun, options...), conn.NewDefaultBind(), logger)
 
 	go func() {
 		<-ctx.Done()
@@ -208,7 +208,7 @@ func WireguardSocket(ctx context.Context, wcfg *wireguardx.Config) (_ *netstack.
 	go wireguardx.Autoheal(ctx, dev, backoffx.New(
 		backoffx.Exponential(envx.Duration(30*time.Second, env.WireguardAutohealFrequency)),
 		backoffx.Maximum(envx.Duration(30*time.Minute, env.WireguardAutohealMax)),
-	), wireguardx.WithDiagnostic(os.Stderr))
+	), wireguardx.WithDiagnostic(os.Stderr), langx.Compose(options...))
 
 	for _, ipcset := range wireguardx.FormatIPCSet(wcfg) {
 		if err = dev.IpcSet(ipcset); err != nil {
