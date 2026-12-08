@@ -37,7 +37,7 @@ func (r *Registry) Environment(ctx context.Context, path string) ([]byte, error)
 	// land while a search against the same plugin is mid-flight, and wazero
 	// refuses to instantiate a second module under a name that is already live.
 	var stdout bytes.Buffer
-	cfg = cfg.WithName("env").WithStdout(&stdout)
+	cfg = cfg.WithName("").WithStdout(&stdout)
 
 	mod, runErr := r.runtime.InstantiateModule(ctx, compiled, cfg)
 	if mod != nil {
