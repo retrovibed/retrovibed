@@ -23,6 +23,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
 	"golang.org/x/text/encoding/unicode"
 	"golang.zx2c4.com/wireguard/device"
+	"golang.zx2c4.com/wireguard/tun"
 	"golang.zx2c4.com/wireguard/tun/netstack"
 )
 
@@ -278,6 +279,8 @@ func Diagnostic(w io.Writer, dev *device.Device) error {
 
 type autohealOptions struct {
 	diagnostic io.Writer
+	ondead     func(Statistics)
+	tunnel     *Diagnostics
 }
 
 // Option configures Autoheal behaviour.
@@ -289,6 +292,26 @@ func WithDiagnostic(w io.Writer) Option {
 	return func(o *autohealOptions) {
 		o.diagnostic = w
 	}
+}
+
+// WithOnDead calls fn with the statistics of the tunnel each time it is declared dead, before it is recovered.
+// use it to record what the process was doing leading up to the drop.
+func WithOnDead(fn func(Statistics)) Option {
+	return func(o *autohealOptions) {
+		o.ondead = fn
+	}
+}
+
+// WithTunnelDiagnostics counts the traffic crossing the tunnel device with d, see WrapTunnel.
+func WithTunnelDiagnostics(d *Diagnostics) Option {
+	return func(o *autohealOptions) {
+		o.tunnel = d
+	}
+}
+
+// WrapTunnel applies the options that count the traffic of the tunnel device to d, use the result in place of d.
+func WrapTunnel(d tun.Device, options ...Option) tun.Device {
+	return langx.Clone(autohealOptions{}, options...).tunnel.Wrap(d)
 }
 
 type autohealState struct {
@@ -338,7 +361,7 @@ func (a *autohealState) needsRecovery(curr Statistics) bool {
 // the tunnel appears dead. The backoff strategy controls polling frequency;
 // attempt resets to 0 on a healthy check and grows on recovery triggers.
 func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, options ...Option) {
-	opts := langx.Clone(autohealOptions{diagnostic: io.Discard}, options...)
+	opts := langx.Clone(autohealOptions{diagnostic: io.Discard, ondead: func(Statistics) {}}, options...)
 	state := newAutohealState()
 	for {
 		select {
@@ -359,6 +382,7 @@ func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, opti
 		switch {
 		case state.needsRecovery(curr):
 			log.Println("wireguard autoheal: tunnel dead, initiating recovery")
+			opts.ondead(curr)
 
 			if err := errorsx.Compact(dev.Down(), dev.Up()); err != nil {
 				log.Println("wireguard autoheal: recovery failed:", err)
