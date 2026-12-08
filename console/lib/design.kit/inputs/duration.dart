@@ -1,30 +1,33 @@
+import 'dart:core';
+import 'dart:core' as core;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import './../../design.kit/theme.defaults.dart';
 
 // Unit choices and their Duration multipliers.
 const _units = [
-  (label: 's', duration: Duration(seconds: 1)),
-  (label: 'm', duration: Duration(minutes: 1)),
-  (label: 'hr', duration: Duration(hours: 1)),
+  (label: 's', duration: core.Duration(seconds: 1)),
+  (label: 'm', duration: core.Duration(minutes: 1)),
+  (label: 'hr', duration: core.Duration(hours: 1)),
 ];
 
-class DurationInput extends StatefulWidget {
-  final Duration value;
-  final ValueChanged<Duration> onChanged;
+// Duration shadows dart:core's Duration within this library, use core.Duration for the value type.
+class Duration extends StatefulWidget {
+  final core.Duration value;
+  final ValueChanged<core.Duration> onChanged;
 
-  const DurationInput({
+  const Duration({
     super.key,
     required this.value,
     required this.onChanged,
   });
 
   @override
-  State<DurationInput> createState() => _DurationInputState();
+  State<Duration> createState() => _DurationState();
 }
 
-class _DurationInputState extends State<DurationInput> {
-  late ({String label, Duration duration}) _unit;
+class _DurationState extends State<Duration> {
+  late ({String label, core.Duration duration}) _unit;
 
   @override
   void initState() {
@@ -33,7 +36,7 @@ class _DurationInputState extends State<DurationInput> {
   }
 
   // Pick the largest unit that divides the duration evenly, defaulting to s.
-  ({String label, Duration duration}) _unitFor(Duration d) {
+  ({String label, core.Duration duration}) _unitFor(core.Duration d) {
     if (d.inMinutes > 0 && d.inMinutes % 60 == 0) return _units[2]; // hr
     if (d.inSeconds > 0 && d.inSeconds % 60 == 0) return _units[1]; // m
     return _units[0]; // s
@@ -68,7 +71,7 @@ class _DurationInputState extends State<DurationInput> {
             onFieldSubmitted: _emit,
           ),
         ),
-        DropdownButton<({String label, Duration duration})>(
+        DropdownButton<({String label, core.Duration duration})>(
           value: _unit,
           underline: const SizedBox(),
           onChanged: (unit) {

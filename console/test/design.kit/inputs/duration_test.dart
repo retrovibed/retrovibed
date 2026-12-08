@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
-import 'package:retrovibed/design.kit/inputs/duration.dart';
+import 'package:retrovibed/design.kit/inputs/duration.dart' as inputs;
 
 Future<void> _submit(WidgetTester tester) async {
   await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -9,11 +9,11 @@ Future<void> _submit(WidgetTester tester) async {
 }
 
 void main() {
-  group('DurationInput', () {
+  group('Duration', () {
     group('initial display', () {
       testWidgets('renders a TextFormField and unit dropdown', (tester) async {
         await tester.pumpApp(
-          DurationInput(value: Duration.zero, onChanged: (_) {}),
+          inputs.Duration(value: Duration.zero, onChanged: (_) {}),
         );
         await tester.pumpAndSettle();
 
@@ -29,7 +29,7 @@ void main() {
         tester,
       ) async {
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: const Duration(seconds: 45),
             onChanged: (_) {},
           ),
@@ -38,19 +38,18 @@ void main() {
 
         final field = tester.widget<TextFormField>(find.byType(TextFormField));
         expect(field.controller?.text ?? field.initialValue, '45');
-        final unit =
-            tester
-                .widget<DropdownButton<({String label, Duration duration})>>(
-                  find.byType(DropdownButton<({String label, Duration duration})>),
-                )
-                .value!
-                .label;
+        final unit = tester
+            .widget<DropdownButton<({String label, Duration duration})>>(
+              find.byType(DropdownButton<({String label, Duration duration})>),
+            )
+            .value!
+            .label;
         expect(unit, 's');
       });
 
       testWidgets('shows m unit for a whole-minute duration', (tester) async {
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: const Duration(minutes: 90),
             onChanged: (_) {},
           ),
@@ -59,19 +58,18 @@ void main() {
 
         final field = tester.widget<TextFormField>(find.byType(TextFormField));
         expect(field.controller?.text ?? field.initialValue, '90');
-        final unit =
-            tester
-                .widget<DropdownButton<({String label, Duration duration})>>(
-                  find.byType(DropdownButton<({String label, Duration duration})>),
-                )
-                .value!
-                .label;
+        final unit = tester
+            .widget<DropdownButton<({String label, Duration duration})>>(
+              find.byType(DropdownButton<({String label, Duration duration})>),
+            )
+            .value!
+            .label;
         expect(unit, 'm');
       });
 
       testWidgets('shows hr unit for a whole-hour duration', (tester) async {
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: const Duration(hours: 2),
             onChanged: (_) {},
           ),
@@ -80,19 +78,18 @@ void main() {
 
         final field = tester.widget<TextFormField>(find.byType(TextFormField));
         expect(field.controller?.text ?? field.initialValue, '2');
-        final unit =
-            tester
-                .widget<DropdownButton<({String label, Duration duration})>>(
-                  find.byType(DropdownButton<({String label, Duration duration})>),
-                )
-                .value!
-                .label;
+        final unit = tester
+            .widget<DropdownButton<({String label, Duration duration})>>(
+              find.byType(DropdownButton<({String label, Duration duration})>),
+            )
+            .value!
+            .label;
         expect(unit, 'hr');
       });
 
       testWidgets('shows empty text field for zero duration', (tester) async {
         await tester.pumpApp(
-          DurationInput(value: Duration.zero, onChanged: (_) {}),
+          inputs.Duration(value: Duration.zero, onChanged: (_) {}),
         );
         await tester.pumpAndSettle();
 
@@ -105,7 +102,7 @@ void main() {
       testWidgets('fires with correct Duration on submit in s', (tester) async {
         Duration? captured;
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: Duration.zero,
             onChanged: (d) => captured = d,
           ),
@@ -121,7 +118,7 @@ void main() {
       testWidgets('fires with correct Duration on submit in m', (tester) async {
         Duration? captured;
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: const Duration(minutes: 1),
             onChanged: (d) => captured = d,
           ),
@@ -137,7 +134,7 @@ void main() {
       testWidgets('fires in hours on submit when unit is hr', (tester) async {
         Duration? captured;
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: const Duration(hours: 1),
             onChanged: (d) => captured = d,
           ),
@@ -153,7 +150,7 @@ void main() {
       testWidgets('does not fire before submit', (tester) async {
         int callCount = 0;
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: Duration.zero,
             onChanged: (_) => callCount++,
           ),
@@ -169,7 +166,7 @@ void main() {
       testWidgets('does not fire for non-numeric input', (tester) async {
         int callCount = 0;
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: Duration.zero,
             onChanged: (_) => callCount++,
           ),
@@ -187,7 +184,7 @@ void main() {
       testWidgets('does not fire for zero input', (tester) async {
         int callCount = 0;
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: Duration.zero,
             onChanged: (_) => callCount++,
           ),
@@ -204,7 +201,7 @@ void main() {
     group('unit switching', () {
       testWidgets('dropdown shows s, m, and hr options', (tester) async {
         await tester.pumpApp(
-          DurationInput(value: Duration.zero, onChanged: (_) {}),
+          inputs.Duration(value: Duration.zero, onChanged: (_) {}),
         );
         await tester.pumpAndSettle();
 
@@ -222,20 +219,19 @@ void main() {
 
       testWidgets('switching unit updates the dropdown label', (tester) async {
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: const Duration(minutes: 90),
             onChanged: (_) {},
           ),
         );
         await tester.pumpAndSettle();
 
-        final before =
-            tester
-                .widget<DropdownButton<({String label, Duration duration})>>(
-                  find.byType(DropdownButton<({String label, Duration duration})>),
-                )
-                .value!
-                .label;
+        final before = tester
+            .widget<DropdownButton<({String label, Duration duration})>>(
+              find.byType(DropdownButton<({String label, Duration duration})>),
+            )
+            .value!
+            .label;
         expect(before, 'm');
 
         await tester.tap(
@@ -245,13 +241,12 @@ void main() {
         await tester.tap(find.text('hr').last);
         await tester.pumpAndSettle();
 
-        final after =
-            tester
-                .widget<DropdownButton<({String label, Duration duration})>>(
-                  find.byType(DropdownButton<({String label, Duration duration})>),
-                )
-                .value!
-                .label;
+        final after = tester
+            .widget<DropdownButton<({String label, Duration duration})>>(
+              find.byType(DropdownButton<({String label, Duration duration})>),
+            )
+            .value!
+            .label;
         expect(after, 'hr');
       });
 
@@ -260,7 +255,7 @@ void main() {
       ) async {
         Duration? captured;
         await tester.pumpApp(
-          DurationInput(
+          inputs.Duration(
             value: Duration.zero,
             onChanged: (d) => captured = d,
           ),
