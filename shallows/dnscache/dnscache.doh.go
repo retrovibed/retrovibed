@@ -1,0 +1,165 @@
+package dnscache
+
+import (
+	"bytes"
+	"context"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/netip"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/retrovibed/retrovibed/shallows/internal/netx"
+	"golang.org/x/net/dns/dnsmessage"
+)
+
+const (
+	// DefaultDoHEndpoint is addressed by ip, there is nothing to bootstrap and no server name
+	// to send in the tls handshake.
+	DefaultDoHEndpoint = "https://1.1.1.1/dns-query"
+
+	dohContentType = "application/dns-message"
+	dohMaxResponse = 64 << 10
+)
+
+// DoH resolves hosts with dns over https (rfc 8484) so the queries are indistinguishable
+// from any other https connection. dial it through the vpn so the queries never leave the tunnel.
+type DoH struct {
+	endpoint string
+	client   *http.Client
+}
+
+// DoHOptionTLS sets the tls configuration used to connect to the endpoint.
+func DoHOptionTLS(c *tls.Config) func(*DoH) {
+	return func(t *DoH) {
+		t.client.Transport.(*http.Transport).TLSClientConfig = c
+	}
+}
+
+// NewDoH resolves hosts using the dns over https endpoint, connecting with d.
+func NewDoH(endpoint string, d netx.Dialer, options ...func(*DoH)) DoH {
+	t := DoH{
+		endpoint: endpoint,
+		client: &http.Client{
+			Transport: &http.Transport{
+				DialContext:         d.DialContext,
+				ForceAttemptHTTP2:   true,
+				TLSHandshakeTimeout: 10 * time.Second,
+				IdleConnTimeout:     time.Minute,
+				MaxIdleConns:        4,
+			},
+		},
+	}
+
+	for _, opt := range options {
+		opt(&t)
+	}
+
+	return t
+}
+
+// LookupHost returns the ipv4 and ipv6 addresses of host, hosts that are already addresses are returned as is.
+func (t DoH) LookupHost(ctx context.Context, host string) ([]string, error) {
+	if ip, err := netip.ParseAddr(host); err == nil {
+		return []string{ip.String()}, nil
+	}
+
+	var (
+		kinds    = []dnsmessage.Type{dnsmessage.TypeA, dnsmessage.TypeAAAA}
+		results  = make([][]string, len(kinds))
+		failures = make([]error, len(kinds))
+		wg       sync.WaitGroup
+	)
+
+	for i, kind := range kinds {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results[i], failures[i] = t.query(ctx, host, kind)
+		}()
+	}
+	wg.Wait()
+
+	var addrs []string
+	for _, r := range results {
+		addrs = append(addrs, r...)
+	}
+
+	if len(addrs) > 0 {
+		return addrs, nil
+	}
+
+	if err := errors.Join(failures...); err != nil {
+		return nil, err
+	}
+
+	return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
+}
+
+func (t DoH) query(ctx context.Context, host string, kind dnsmessage.Type) ([]string, error) {
+	name, err := dnsmessage.NewName(strings.TrimSuffix(host, ".") + ".")
+	if err != nil {
+		return nil, fmt.Errorf("invalid host %q: %w", host, err)
+	}
+
+	// the id is zero as recommended by rfc 8484, http does the matching.
+	encoded, err := (&dnsmessage.Message{
+		Header:    dnsmessage.Header{RecursionDesired: true},
+		Questions: []dnsmessage.Question{{Name: name, Type: kind, Class: dnsmessage.ClassINET}},
+	}).Pack()
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.endpoint, bytes.NewReader(encoded))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", dohContentType)
+	req.Header.Set("Accept", dohContentType)
+
+	resp, err := t.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("doh %s: unexpected status %d", t.endpoint, resp.StatusCode)
+	}
+
+	body, err := io.ReadAll(io.LimitReader(resp.Body, dohMaxResponse))
+	if err != nil {
+		return nil, err
+	}
+
+	var m dnsmessage.Message
+	if err = m.Unpack(body); err != nil {
+		return nil, fmt.Errorf("doh %s: invalid response: %w", t.endpoint, err)
+	}
+
+	switch m.Header.RCode {
+	case dnsmessage.RCodeSuccess:
+	case dnsmessage.RCodeNameError:
+		return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
+	default:
+		return nil, &net.DNSError{Err: m.Header.RCode.String(), Name: host}
+	}
+
+	var addrs []string
+	for _, answer := range m.Answers {
+		switch b := answer.Body.(type) {
+		case *dnsmessage.AResource:
+			addrs = append(addrs, netip.AddrFrom4(b.A).String())
+		case *dnsmessage.AAAAResource:
+			addrs = append(addrs, netip.AddrFrom16(b.AAAA).String())
+		}
+	}
+
+	return addrs, nil
+}

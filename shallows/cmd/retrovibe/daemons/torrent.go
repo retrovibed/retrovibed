@@ -527,7 +527,8 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		log.Println("------------------------------------", cfg.Port, wgcfg.Port, "------------------------------------")
 		t._dnscache.Store(
 			dnscache.New(
-				wireguardx.HostLookupAdapter(wgnet),
+				// hostnames are resolved over https inside the tunnel, the tracker and peer lookups are not sent in the clear.
+				dnscache.NewDoH(envx.String(dnscache.DefaultDoHEndpoint, env.TorrentDoHEndpoint), wgnet),
 				dnscache.CacheOptionRateLimit(wgcfg.RateLimitDNS),
 			),
 		)
