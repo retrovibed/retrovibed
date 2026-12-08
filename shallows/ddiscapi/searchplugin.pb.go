@@ -27,6 +27,7 @@ type Plugin struct {
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Size          uint64                 `protobuf:"varint,3,opt,name=size,proto3" json:"size,omitempty"`
 	InstalledAt   string                 `protobuf:"bytes,4,opt,name=installed_at,proto3" json:"installed_at,omitempty"`
+	Disabled      bool                   `protobuf:"varint,5,opt,name=disabled,proto3" json:"disabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -87,6 +88,13 @@ func (x *Plugin) GetInstalledAt() string {
 		return x.InstalledAt
 	}
 	return ""
+}
+
+func (x *Plugin) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
 }
 
 type PluginSearchRequest struct {
@@ -353,6 +361,95 @@ func (x *PluginFindResponse) GetPlugin() *Plugin {
 	return nil
 }
 
+// only disabled is applied, the rest of a plugin is its file.
+type PluginUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plugin        *Plugin                `protobuf:"bytes,1,opt,name=plugin,proto3" json:"plugin,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PluginUpdateRequest) Reset() {
+	*x = PluginUpdateRequest{}
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PluginUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PluginUpdateRequest) ProtoMessage() {}
+
+func (x *PluginUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PluginUpdateRequest.ProtoReflect.Descriptor instead.
+func (*PluginUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_ddisc_plugin_searchplugin_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *PluginUpdateRequest) GetPlugin() *Plugin {
+	if x != nil {
+		return x.Plugin
+	}
+	return nil
+}
+
+type PluginUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Plugin        *Plugin                `protobuf:"bytes,1,opt,name=plugin,proto3" json:"plugin,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PluginUpdateResponse) Reset() {
+	*x = PluginUpdateResponse{}
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PluginUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PluginUpdateResponse) ProtoMessage() {}
+
+func (x *PluginUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PluginUpdateResponse.ProtoReflect.Descriptor instead.
+func (*PluginUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_ddisc_plugin_searchplugin_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PluginUpdateResponse) GetPlugin() *Plugin {
+	if x != nil {
+		return x.Plugin
+	}
+	return nil
+}
+
 type PluginDeleteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -361,7 +458,7 @@ type PluginDeleteRequest struct {
 
 func (x *PluginDeleteRequest) Reset() {
 	*x = PluginDeleteRequest{}
-	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[7]
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -373,7 +470,7 @@ func (x *PluginDeleteRequest) String() string {
 func (*PluginDeleteRequest) ProtoMessage() {}
 
 func (x *PluginDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[7]
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -386,7 +483,7 @@ func (x *PluginDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PluginDeleteRequest.ProtoReflect.Descriptor instead.
 func (*PluginDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_ddisc_plugin_searchplugin_proto_rawDescGZIP(), []int{7}
+	return file_ddisc_plugin_searchplugin_proto_rawDescGZIP(), []int{9}
 }
 
 type PluginDeleteResponse struct {
@@ -398,7 +495,7 @@ type PluginDeleteResponse struct {
 
 func (x *PluginDeleteResponse) Reset() {
 	*x = PluginDeleteResponse{}
-	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[8]
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -410,7 +507,7 @@ func (x *PluginDeleteResponse) String() string {
 func (*PluginDeleteResponse) ProtoMessage() {}
 
 func (x *PluginDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[8]
+	mi := &file_ddisc_plugin_searchplugin_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -423,7 +520,7 @@ func (x *PluginDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PluginDeleteResponse.ProtoReflect.Descriptor instead.
 func (*PluginDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_ddisc_plugin_searchplugin_proto_rawDescGZIP(), []int{8}
+	return file_ddisc_plugin_searchplugin_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PluginDeleteResponse) GetPlugin() *Plugin {
@@ -437,12 +534,13 @@ var File_ddisc_plugin_searchplugin_proto protoreflect.FileDescriptor
 
 const file_ddisc_plugin_searchplugin_proto_rawDesc = "" +
 	"\n" +
-	"\x1fddisc/plugin/searchplugin.proto\x12\fsearchplugin\"d\n" +
+	"\x1fddisc/plugin/searchplugin.proto\x12\fsearchplugin\"\x80\x01\n" +
 	"\x06Plugin\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04size\x18\x03 \x01(\x04R\x04size\x12\"\n" +
-	"\finstalled_at\x18\x04 \x01(\tR\finstalled_at\"C\n" +
+	"\finstalled_at\x18\x04 \x01(\tR\finstalled_at\x12\x1a\n" +
+	"\bdisabled\x18\x05 \x01(\bR\bdisabled\"C\n" +
 	"\x13PluginSearchRequest\x12\x16\n" +
 	"\x06offset\x18\x01 \x01(\x04R\x06offset\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x04R\x05limit\"y\n" +
@@ -454,6 +552,10 @@ const file_ddisc_plugin_searchplugin_proto_rawDesc = "" +
 	"\x06plugin\x18\x01 \x01(\v2\x14.searchplugin.PluginR\x06plugin\"\x13\n" +
 	"\x11PluginFindRequest\"B\n" +
 	"\x12PluginFindResponse\x12,\n" +
+	"\x06plugin\x18\x01 \x01(\v2\x14.searchplugin.PluginR\x06plugin\"C\n" +
+	"\x13PluginUpdateRequest\x12,\n" +
+	"\x06plugin\x18\x01 \x01(\v2\x14.searchplugin.PluginR\x06plugin\"D\n" +
+	"\x14PluginUpdateResponse\x12,\n" +
 	"\x06plugin\x18\x01 \x01(\v2\x14.searchplugin.PluginR\x06plugin\"\x15\n" +
 	"\x13PluginDeleteRequest\"D\n" +
 	"\x14PluginDeleteResponse\x12,\n" +
@@ -471,7 +573,7 @@ func file_ddisc_plugin_searchplugin_proto_rawDescGZIP() []byte {
 	return file_ddisc_plugin_searchplugin_proto_rawDescData
 }
 
-var file_ddisc_plugin_searchplugin_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_ddisc_plugin_searchplugin_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_ddisc_plugin_searchplugin_proto_goTypes = []any{
 	(*Plugin)(nil),               // 0: searchplugin.Plugin
 	(*PluginSearchRequest)(nil),  // 1: searchplugin.PluginSearchRequest
@@ -480,20 +582,24 @@ var file_ddisc_plugin_searchplugin_proto_goTypes = []any{
 	(*PluginCreateResponse)(nil), // 4: searchplugin.PluginCreateResponse
 	(*PluginFindRequest)(nil),    // 5: searchplugin.PluginFindRequest
 	(*PluginFindResponse)(nil),   // 6: searchplugin.PluginFindResponse
-	(*PluginDeleteRequest)(nil),  // 7: searchplugin.PluginDeleteRequest
-	(*PluginDeleteResponse)(nil), // 8: searchplugin.PluginDeleteResponse
+	(*PluginUpdateRequest)(nil),  // 7: searchplugin.PluginUpdateRequest
+	(*PluginUpdateResponse)(nil), // 8: searchplugin.PluginUpdateResponse
+	(*PluginDeleteRequest)(nil),  // 9: searchplugin.PluginDeleteRequest
+	(*PluginDeleteResponse)(nil), // 10: searchplugin.PluginDeleteResponse
 }
 var file_ddisc_plugin_searchplugin_proto_depIdxs = []int32{
 	1, // 0: searchplugin.PluginSearchResponse.next:type_name -> searchplugin.PluginSearchRequest
 	0, // 1: searchplugin.PluginSearchResponse.items:type_name -> searchplugin.Plugin
 	0, // 2: searchplugin.PluginCreateResponse.plugin:type_name -> searchplugin.Plugin
 	0, // 3: searchplugin.PluginFindResponse.plugin:type_name -> searchplugin.Plugin
-	0, // 4: searchplugin.PluginDeleteResponse.plugin:type_name -> searchplugin.Plugin
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	0, // 4: searchplugin.PluginUpdateRequest.plugin:type_name -> searchplugin.Plugin
+	0, // 5: searchplugin.PluginUpdateResponse.plugin:type_name -> searchplugin.Plugin
+	0, // 6: searchplugin.PluginDeleteResponse.plugin:type_name -> searchplugin.Plugin
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_ddisc_plugin_searchplugin_proto_init() }
@@ -507,7 +613,7 @@ func file_ddisc_plugin_searchplugin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ddisc_plugin_searchplugin_proto_rawDesc), len(file_ddisc_plugin_searchplugin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

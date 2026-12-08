@@ -7,6 +7,7 @@ message Plugin {
   string name = 2 [ json_name = "name" ];
   uint64 size = 3 [ json_name = "size" ];
   string installed_at = 4 [ json_name = "installed_at" ];
+  bool disabled = 5 [ json_name = "disabled" ];
 }
 
 message PluginSearchRequest {
@@ -25,6 +26,14 @@ message PluginCreateResponse {
 
 message PluginFindRequest {}
 message PluginFindResponse {
+  Plugin plugin = 1 [ json_name = "plugin" ];
+}
+
+// only disabled is applied, the rest of a plugin is its file.
+message PluginUpdateRequest {
+  Plugin plugin = 1 [ json_name = "plugin" ];
+}
+message PluginUpdateResponse {
   Plugin plugin = 1 [ json_name = "plugin" ];
 }
 

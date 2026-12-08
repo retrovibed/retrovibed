@@ -23,12 +23,14 @@ class Plugin extends $pb.GeneratedMessage {
     $core.String? name,
     $fixnum.Int64? size,
     $core.String? installedAt,
+    $core.bool? disabled,
   }) {
     final result = Plugin._();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
     if (size != null) result.size = size;
     if (installedAt != null) result.installedAt = installedAt;
+    if (disabled != null) result.disabled = disabled;
     return result;
   }
 
@@ -50,6 +52,7 @@ class Plugin extends $pb.GeneratedMessage {
     ..a<$fixnum.Int64>(3, _omitFieldNames ? '' : 'size', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
     ..aOS(4, _omitFieldNames ? '' : 'installed_at')
+    ..aOB(5, _omitFieldNames ? '' : 'disabled')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -107,6 +110,15 @@ class Plugin extends $pb.GeneratedMessage {
   $core.bool hasInstalledAt() => $_has(3);
   @$pb.TagNumber(4)
   void clearInstalledAt() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.bool get disabled => $_getBF(4);
+  @$pb.TagNumber(5)
+  set disabled($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDisabled() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDisabled() => $_clearField(5);
 }
 
 class PluginSearchRequest extends $pb.GeneratedMessage {
@@ -440,6 +452,129 @@ class PluginFindResponse extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<PluginFindResponse>(
           PluginFindResponse.$_createMessage);
   static PluginFindResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  Plugin get plugin => $_getN(0);
+  @$pb.TagNumber(1)
+  set plugin(Plugin value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPlugin() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPlugin() => $_clearField(1);
+  @$pb.TagNumber(1)
+  Plugin ensurePlugin() => $_ensure(0);
+}
+
+/// only disabled is applied, the rest of a plugin is its file.
+class PluginUpdateRequest extends $pb.GeneratedMessage {
+  factory PluginUpdateRequest({
+    Plugin? plugin,
+  }) {
+    final result = PluginUpdateRequest._();
+    if (plugin != null) result.plugin = plugin;
+    return result;
+  }
+
+  PluginUpdateRequest._();
+
+  factory PluginUpdateRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PluginUpdateRequest()..mergeFromBuffer(data, registry);
+  factory PluginUpdateRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PluginUpdateRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PluginUpdateRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'searchplugin'),
+      createEmptyInstance: PluginUpdateRequest.$_createMessage)
+    ..aOM<Plugin>(1, _omitFieldNames ? '' : 'plugin',
+        subBuilder: Plugin.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PluginUpdateRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PluginUpdateRequest copyWith(void Function(PluginUpdateRequest) updates) =>
+      super.copyWith((message) => updates(message as PluginUpdateRequest))
+          as PluginUpdateRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use PluginUpdateRequest() / PluginUpdateRequest.new instead')
+  static PluginUpdateRequest create() => PluginUpdateRequest._();
+  static $pb.GeneratedMessage $_createMessage() => PluginUpdateRequest._();
+  @$core.override
+  PluginUpdateRequest createEmptyInstance() => PluginUpdateRequest._();
+  @$core.pragma('dart2js:noInline')
+  static PluginUpdateRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PluginUpdateRequest>(
+          PluginUpdateRequest.$_createMessage);
+  static PluginUpdateRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  Plugin get plugin => $_getN(0);
+  @$pb.TagNumber(1)
+  set plugin(Plugin value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPlugin() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPlugin() => $_clearField(1);
+  @$pb.TagNumber(1)
+  Plugin ensurePlugin() => $_ensure(0);
+}
+
+class PluginUpdateResponse extends $pb.GeneratedMessage {
+  factory PluginUpdateResponse({
+    Plugin? plugin,
+  }) {
+    final result = PluginUpdateResponse._();
+    if (plugin != null) result.plugin = plugin;
+    return result;
+  }
+
+  PluginUpdateResponse._();
+
+  factory PluginUpdateResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PluginUpdateResponse()..mergeFromBuffer(data, registry);
+  factory PluginUpdateResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PluginUpdateResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PluginUpdateResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'searchplugin'),
+      createEmptyInstance: PluginUpdateResponse.$_createMessage)
+    ..aOM<Plugin>(1, _omitFieldNames ? '' : 'plugin',
+        subBuilder: Plugin.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PluginUpdateResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PluginUpdateResponse copyWith(void Function(PluginUpdateResponse) updates) =>
+      super.copyWith((message) => updates(message as PluginUpdateResponse))
+          as PluginUpdateResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use PluginUpdateResponse() / PluginUpdateResponse.new instead')
+  static PluginUpdateResponse create() => PluginUpdateResponse._();
+  static $pb.GeneratedMessage $_createMessage() => PluginUpdateResponse._();
+  @$core.override
+  PluginUpdateResponse createEmptyInstance() => PluginUpdateResponse._();
+  @$core.pragma('dart2js:noInline')
+  static PluginUpdateResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PluginUpdateResponse>(
+          PluginUpdateResponse.$_createMessage);
+  static PluginUpdateResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
   Plugin get plugin => $_getN(0);

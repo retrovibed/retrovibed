@@ -14,6 +14,7 @@ import (
 	"github.com/justinas/alice"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
+	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
@@ -91,6 +92,12 @@ func (t *HTTPPluginManagement) Bind(r *mux.Router) {
 		metaapi.AuthzTokenHTTP(t.jwtsecret, metaapi.AuthzPermUsermanagement),
 		httpx.Timeout2s(),
 	).ThenFunc(t.delete))
+
+	r.Path("/{id}").Methods(http.MethodPut).Handler(alice.New(
+		httpx.ContextBufferPool512(),
+		metaapi.AuthzTokenHTTP(t.jwtsecret, metaapi.AuthzPermUsermanagement),
+		httpx.Timeout2s(),
+	).ThenFunc(t.update))
 }
 
 // pluginID derives the stable, opaque id used in URLs from a plugin's
@@ -124,12 +131,13 @@ func resolvePluginName(dir fsx.Virtual, id string) (string, error) {
 	return "", os.ErrNotExist
 }
 
-func pluginFromFileInfo(name string, info os.FileInfo) *Plugin {
+func pluginFromFileInfo(dir fsx.Virtual, name string, info os.FileInfo) *Plugin {
 	return &Plugin{
 		Id:          pluginID(name),
 		Name:        name,
 		Size:        uint64(info.Size()),
 		InstalledAt: info.ModTime().UTC().Format(time.RFC3339),
+		Disabled:    searchplugin.Disabled(dir.Path(name + ".wasm")),
 	}
 }
 
@@ -182,7 +190,7 @@ func (t *HTTPPluginManagement) search(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
-		resp.Items = append(resp.Items, pluginFromFileInfo(strings.TrimSuffix(name, ".wasm"), info))
+		resp.Items = append(resp.Items, pluginFromFileInfo(t.dir, strings.TrimSuffix(name, ".wasm"), info))
 	}
 
 	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &resp); err != nil {
@@ -213,7 +221,7 @@ func (t *HTTPPluginManagement) find(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &PluginFindResponse{
-		Plugin: pluginFromFileInfo(name, info),
+		Plugin: pluginFromFileInfo(t.dir, name, info),
 	}); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
@@ -293,7 +301,7 @@ func (t *HTTPPluginManagement) create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &PluginCreateResponse{
-		Plugin: pluginFromFileInfo(name, info),
+		Plugin: pluginFromFileInfo(t.dir, name, info),
 	}); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
@@ -330,8 +338,61 @@ func (t *HTTPPluginManagement) delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// the flag belongs to the plugin, a plugin installed again later must not come back disabled.
+	if err = searchplugin.Enable(path); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to remove search plugin disabled flag"))
+	}
+
 	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &PluginDeleteResponse{
-		Plugin: pluginFromFileInfo(name, info),
+		Plugin: pluginFromFileInfo(t.dir, name, info),
+	}); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to write response"))
+		return
+	}
+}
+
+// update applies the disabled flag of the plugin. a disabled plugin stays installed and listed,
+// it is skipped when searching.
+func (t *HTTPPluginManagement) update(w http.ResponseWriter, r *http.Request) {
+	var decoded PluginUpdateRequest
+
+	if err := jsonx.UnmarshalRead(r.Body, &decoded); err != nil || decoded.Plugin == nil {
+		log.Println(errorsx.Wrap(err, "unable to decode request"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
+		return
+	}
+
+	name, err := resolvePluginName(t.dir, mux.Vars(r)["id"])
+	if os.IsNotExist(err) {
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusNotFound))
+		return
+	} else if err != nil {
+		log.Println(errorsx.Wrap(err, "unable to resolve search plugin"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	path := t.dir.Path(name + ".wasm")
+	if decoded.Plugin.Disabled {
+		err = searchplugin.Disable(path)
+	} else {
+		err = searchplugin.Enable(path)
+	}
+	if err != nil {
+		log.Println(errorsx.Wrap(err, "unable to update the search plugin"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	info, err := os.Stat(path)
+	if err != nil {
+		log.Println(errorsx.Wrap(err, "unable to find search plugin"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &PluginUpdateResponse{
+		Plugin: pluginFromFileInfo(t.dir, name, info),
 	}); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return

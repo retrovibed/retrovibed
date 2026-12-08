@@ -290,6 +290,10 @@ func (t *pluginSeq) Each(ctx context.Context) iter.Seq[*ddiscapi.Import] {
 				default:
 				}
 
+				if Disabled(path) {
+					continue
+				}
+
 				wg.Add(1)
 				job := workload{
 					path:      path,

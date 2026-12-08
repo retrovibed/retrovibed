@@ -23,13 +23,15 @@ const Plugin$json = {
     {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
     {'1': 'size', '3': 3, '4': 1, '5': 4, '10': 'size'},
     {'1': 'installed_at', '3': 4, '4': 1, '5': 9, '10': 'installed_at'},
+    {'1': 'disabled', '3': 5, '4': 1, '5': 8, '10': 'disabled'},
   ],
 };
 
 /// Descriptor for `Plugin`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List pluginDescriptor = $convert.base64Decode(
     'CgZQbHVnaW4SDgoCaWQYASABKAlSAmlkEhIKBG5hbWUYAiABKAlSBG5hbWUSEgoEc2l6ZRgDIA'
-    'EoBFIEc2l6ZRIiCgxpbnN0YWxsZWRfYXQYBCABKAlSDGluc3RhbGxlZF9hdA==');
+    'EoBFIEc2l6ZRIiCgxpbnN0YWxsZWRfYXQYBCABKAlSDGluc3RhbGxlZF9hdBIaCghkaXNhYmxl'
+    'ZBgFIAEoCFIIZGlzYWJsZWQ=');
 
 @$core.Deprecated('Use pluginSearchRequestDescriptor instead')
 const PluginSearchRequest$json = {
@@ -131,6 +133,46 @@ const PluginFindResponse$json = {
 final $typed_data.Uint8List pluginFindResponseDescriptor = $convert.base64Decode(
     'ChJQbHVnaW5GaW5kUmVzcG9uc2USLAoGcGx1Z2luGAEgASgLMhQuc2VhcmNocGx1Z2luLlBsdW'
     'dpblIGcGx1Z2lu');
+
+@$core.Deprecated('Use pluginUpdateRequestDescriptor instead')
+const PluginUpdateRequest$json = {
+  '1': 'PluginUpdateRequest',
+  '2': [
+    {
+      '1': 'plugin',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.searchplugin.Plugin',
+      '10': 'plugin'
+    },
+  ],
+};
+
+/// Descriptor for `PluginUpdateRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List pluginUpdateRequestDescriptor = $convert.base64Decode(
+    'ChNQbHVnaW5VcGRhdGVSZXF1ZXN0EiwKBnBsdWdpbhgBIAEoCzIULnNlYXJjaHBsdWdpbi5QbH'
+    'VnaW5SBnBsdWdpbg==');
+
+@$core.Deprecated('Use pluginUpdateResponseDescriptor instead')
+const PluginUpdateResponse$json = {
+  '1': 'PluginUpdateResponse',
+  '2': [
+    {
+      '1': 'plugin',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.searchplugin.Plugin',
+      '10': 'plugin'
+    },
+  ],
+};
+
+/// Descriptor for `PluginUpdateResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List pluginUpdateResponseDescriptor = $convert.base64Decode(
+    'ChRQbHVnaW5VcGRhdGVSZXNwb25zZRIsCgZwbHVnaW4YASABKAsyFC5zZWFyY2hwbHVnaW4uUG'
+    'x1Z2luUgZwbHVnaW4=');
 
 @$core.Deprecated('Use pluginDeleteRequestDescriptor instead')
 const PluginDeleteRequest$json = {
