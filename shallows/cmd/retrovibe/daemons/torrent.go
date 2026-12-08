@@ -3,6 +3,7 @@ package daemons
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"log"
 	"math"
 	"net"
@@ -454,6 +455,9 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		ratex.Unit(1),
 	)
 	paced := retronetx.NewPaced(limit)
+	// the pacer declines the first packet to a new address with EAGAIN, nothing is wrong with the node so it
+	// does not use up one of the attempts of a send.
+	retrypaced := dht.OptionRetryOn(func(err error) bool { return errors.Is(err, syscall.EAGAIN) })
 
 	tmux := dht.DefaultMuxer().
 		Method(bep0051.Query, bep0051.NewEndpoint(NewSampler(t.db, time.Duration(bep0051.TTLMax)*time.Second, t.samplecachepath))).
@@ -495,6 +499,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			dhtdebug,
 			bootstrap,
 			dht.OptionPassive(!wgcfg.Dht || dhtcfg.Passive),
+			retrypaced,
 		)
 		if err != nil {
 			return errorsx.Wrap(err, "unable to setup dht server")
@@ -532,6 +537,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			dhtdebug,
 			bootstrap,
 			dht.OptionPassive(dhtcfg.Passive),
+			retrypaced,
 		)
 		if err != nil {
 			return errorsx.Wrap(err, "unable to setup dht server")
