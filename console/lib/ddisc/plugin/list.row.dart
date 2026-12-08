@@ -8,8 +8,9 @@ import './environment.editor.dart';
 class ListRow extends StatelessWidget {
   final api.Plugin current;
   final void Function(api.Plugin deleted) onDelete;
+  final void Function(api.Plugin updated) onChange;
 
-  const ListRow(this.current, {super.key, this.onDelete = ds.fnNoop});
+  const ListRow(this.current, {super.key, this.onDelete = ds.fnNoop, this.onChange = ds.fnNoop});
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +36,27 @@ class ListRow extends StatelessWidget {
                 return content;
               });
         },
+        actions: [
+          ds.LoadingIconButton.delete(
+            tooltip: "delete plugin",
+            onPressed: () => ds.modals.asyncfn(
+              context,
+              ds.Confirmation.dangerous(
+                content: Text('Delete ${current.name}?'),
+                onConfirm: (ctx) => httpx
+                    .withRetry(
+                      () => api.plugins.delete(
+                        current.id,
+                        options: [authn.request(authn.AuthzCache.meta(ctx))],
+                      ),
+                    )
+                    .then((_) {
+                      onDelete(current);
+                    }),
+              ),
+            ),
+          ),
+        ],
       ),
       [
         Expanded(
@@ -45,28 +67,18 @@ class ListRow extends StatelessWidget {
           ),
         ),
         Text(ds.bytesx(current.size.toInt()).toIEC600272Format()),
-        IconButton(
-          icon: const Icon(Icons.delete_outline),
-          onPressed: () {
-            final modal = ds.modals.of(context);
-            modal?.push(
-              ds.Confirmation.yesNo(
-                content: Text('Delete ${current.name}?'),
-                onCancel: (_) => modal.push(null),
-                onConfirm: (_) {
-                  api.plugins
-                      .delete(
-                        current.id,
-                        options: [authn.request(authn.AuthzCache.meta(context))],
-                      )
-                      .then((_) {
-                        modal.push(null);
-                        onDelete(current);
-                      });
-                },
-              ),
-            );
-          },
+        // enabled plugins are searched, disabled ones stay installed and listed.
+        ds.IconCheckmark(
+          !current.disabled,
+          onTap: () => httpx
+              .withRetry(
+                () => api.plugins.update(
+                  current.id,
+                  current.deepCopy()..disabled = !current.disabled,
+                  options: [authn.request(authn.AuthzCache.meta(context))],
+                ),
+              )
+              .then((resp) => onChange(resp.plugin)),
         ),
       ],
     );

@@ -90,6 +90,25 @@ abstract class plugins {
           );
         });
   }
+
+  // only disabled is applied. disabled plugins stay installed and listed, they are skipped when searching.
+  static Future<PluginUpdateResponse> update(
+    String id,
+    Plugin plugin, {
+    List<httpx.Option> options = const [],
+  }) async {
+    return httpx
+        .put(
+          Uri.https(httpx.host(), "/ddisc/plugin/${id}"),
+          body: jsonEncode(PluginUpdateRequest(plugin: plugin).toProto3Json()),
+          options: [httpx.Content.json, httpx.Accept.json, ...options],
+        )
+        .then((v) {
+          return Future.value(
+            httpx.fromProto3JsonSafe(PluginUpdateResponse.create(), jsonDecode(v.body)),
+          );
+        });
+  }
 }
 
 abstract class environment {

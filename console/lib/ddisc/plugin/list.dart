@@ -130,6 +130,12 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
         return ListRow(
           v,
           key: ValueKey(v.id),
+          onChange: (updated) {
+            setState(() {
+              final idx = _res.items.indexWhere((p) => p.id == updated.id);
+              if (idx >= 0) _res.items[idx] = updated;
+            });
+          },
           onDelete: (deleted) {
             setState(() {
               _res.items.removeWhere((p) => p.id == deleted.id);

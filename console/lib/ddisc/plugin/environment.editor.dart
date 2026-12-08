@@ -10,12 +10,16 @@ class EnvironmentEditor extends StatefulWidget {
   final String raw;
   final void Function(String content)? onChange;
 
-  const EnvironmentEditor(this.pluginId, this.raw, {super.key, this.onChange});
+  // buttons shown beside the add variable button, ex. deleting the plugin.
+  final List<Widget> actions;
+
+  const EnvironmentEditor(this.pluginId, this.raw, {super.key, this.onChange, this.actions = const []});
 
   static FutureBuilder<String> future(
     String pluginId,
     Future<String> pending, {
     void Function(String content)? onChange,
+    List<Widget> actions = const [],
   }) {
     return ds.future(zero, pending, (snapshot) {
       return ds.ErrorScreen(
@@ -24,6 +28,7 @@ class EnvironmentEditor extends StatefulWidget {
           snapshot.data ?? zero,
           key: ValueKey(snapshot.data.hashCode),
           onChange: onChange,
+          actions: actions,
         ),
         cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
       );
@@ -114,6 +119,11 @@ class _EnvironmentEditorState extends State<EnvironmentEditor> {
             key: ValueKey(_generation),
             input: Row(
               children: [
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  tooltip: "add variable",
+                  onPressed: _submitPending,
+                ),
                 Expanded(
                   child: TextFormField(
                     initialValue: _pending.key,
@@ -134,13 +144,7 @@ class _EnvironmentEditorState extends State<EnvironmentEditor> {
                 ),
               ],
             ),
-            trailing: [
-              IconButton(
-                icon: const Icon(Icons.add),
-                tooltip: "add variable",
-                onPressed: _submitPending,
-              ),
-            ],
+            trailing: widget.actions,
           ),
           ..._variables.map(_field),
         ],
@@ -154,6 +158,8 @@ class _EnvironmentEditorState extends State<EnvironmentEditor> {
       input: SelectionContainer.disabled(
         child: Row(
           children: [
+            // lines the key up under the add variable button's row.
+            const SizedBox(width: kMinInteractiveDimension),
             Expanded(
               child: Focus(
                 onFocusChange: (hasFocus) {
