@@ -10,6 +10,7 @@ import (
 	"context"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
@@ -45,9 +46,17 @@ func Compile(ctx context.Context, dir, pkg, output string, bake []string) error 
 		xflags = append(xflags, "-X", kv)
 	}
 
+	// go stamps the build by running git, a launcher can start that git in a directory other than
+	// cmd.Dir (the AppImage does, it fails with 'not a git repository'). tell git where the
+	// repository is rather than relying on its working directory.
+	root, err := filepath.Abs(dir)
+	if err != nil {
+		return errorsx.Wrapf(err, "unable to resolve plugin directory: %s", dir)
+	}
+
 	cmd := exec.CommandContext(ctx, "go", "build", "-trimpath", "-ldflags", strings.Join(xflags, " "), "-o", output, pkg)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm")
+	cmd.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm", "GIT_DIR="+filepath.Join(root, ".git"), "GIT_WORK_TREE="+root)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
