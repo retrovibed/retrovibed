@@ -36,6 +36,9 @@ func (c *pacedPacketConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 	}
 
 	n, err := c.PacketConn.WriteTo(b, addr)
+	if err == nil {
+		c.p.packetsout.Add(1)
+	}
 	if pressured(err, false) {
 		c.p.limit.Pressure(err)
 	}
@@ -45,6 +48,7 @@ func (c *pacedPacketConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 func (c *pacedPacketConn) ReadFrom(b []byte) (int, net.Addr, error) {
 	n, addr, err := c.PacketConn.ReadFrom(b)
 	if err == nil {
+		c.p.packetsin.Add(1)
 		c.p.inbound(flowkey(addr.Network(), addr.String()))
 		c.p.replied(c.replies)
 	}

@@ -551,7 +551,8 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	}
 
 	pacing := func(context.Context) error {
-		log.Printf("paced: limit %.1f/s established %d refused %d\n", float64(limit.Limit()), paced.Established(), paced.Refused())
+		in, out := paced.PacketRates()
+		log.Printf("paced: limit %.1f/s established %d refused %d packets in %.1f/s out %.1f/s\n", float64(limit.Limit()), paced.Established(), paced.Refused(), in, out)
 		return nil
 	}
 	go timex.NowAndEvery(dctx, time.Minute, pacing)

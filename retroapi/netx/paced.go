@@ -40,7 +40,15 @@ type Paced struct {
 	flows       *flows
 	established atomic.Uint64 // new flows, dials and first packets to an address, that passed the limiter.
 	refused     atomic.Uint64 // new flows the limiter refused.
-	dialed      *atomic.Int64 // unix nanoseconds of the last dial that connected, or of creation before any has, the network is a blackhole when it goes stale.
+	packetsin   atomic.Uint64 // packets read from the paced packet sockets.
+	packetsout  atomic.Uint64 // packets written to the paced packet sockets, the refused ones are not.
+
+	ratemu   sync.Mutex // guards the previous sample of PacketRates.
+	ratefrom time.Time
+	ratein   uint64
+	rateout  uint64
+
+	dialed *atomic.Int64 // unix nanoseconds of the last dial that connected, or of creation before any has, the network is a blackhole when it goes stale.
 }
 
 // blackholed is whether a dial failing with err looks like the network silently dropping us, as opposed to a dead peer.
@@ -64,8 +72,9 @@ func (t *Paced) blackholed(ctx context.Context, err error) bool {
 // NewPaced paces with l.
 func NewPaced(l *ratex.Dynamic) *Paced {
 	return &Paced{
-		limit: l,
-		flows: newFlows(pacedFlowCapacity, pacedFlowFalsePositive, pacedFlowTTL),
+		limit:    l,
+		flows:    newFlows(pacedFlowCapacity, pacedFlowFalsePositive, pacedFlowTTL),
+		ratefrom: time.Now(),
 		// the network is untested until a dial connects, a tunnel that is dead from the start, ie. rebuilt
 		// while down, never connects one, so the dials timing out are measured from here.
 		dialed: atomicx.Int64(time.Now().UnixNano()),
@@ -223,6 +232,21 @@ func (t *Paced) Listener(l net.Listener) net.Listener {
 // to an address, which is how the dht and utp establish a flow, have been written. Those that made it past the limiter.
 func (t *Paced) Established() uint64 {
 	return t.established.Load()
+}
+
+// PacketRates returns the packets per second read from and written to the paced packet sockets, ie. the dht,
+// since the previous call (or since the creation for the first). Packets refused by the limiter are not written.
+func (t *Paced) PacketRates() (in float64, out float64) {
+	t.ratemu.Lock()
+	defer t.ratemu.Unlock()
+
+	now, pin, pout := time.Now(), t.packetsin.Load(), t.packetsout.Load()
+	if elapsed := now.Sub(t.ratefrom).Seconds(); elapsed > 0 {
+		in, out = float64(pin-t.ratein)/elapsed, float64(pout-t.rateout)/elapsed
+	}
+	t.ratefrom, t.ratein, t.rateout = now, pin, pout
+
+	return in, out
 }
 
 // Refused returns how many dials and first packets to an address were refused by the limiter.
