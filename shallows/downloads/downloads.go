@@ -77,7 +77,7 @@ func (t Directory) Add(path string) (err error) {
 			return nil
 		}
 
-		if t.ignore(path) {
+		if t.ignore(name) {
 			return nil
 		}
 
