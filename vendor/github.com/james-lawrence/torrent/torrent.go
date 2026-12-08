@@ -23,7 +23,9 @@ import (
 	"github.com/anacrolix/missinggo/slices"
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
+	"github.com/james-lawrence/torrent/internal/asyncx"
 	"github.com/james-lawrence/torrent/internal/atomicx"
+	"github.com/james-lawrence/torrent/internal/backoffx"
 	"github.com/james-lawrence/torrent/internal/bitmapx"
 	"github.com/james-lawrence/torrent/internal/bytesx"
 	"github.com/james-lawrence/torrent/internal/errorsx"
@@ -118,7 +120,7 @@ func TuneResetTrackingStats(s *Stats) Tuner {
 		t.rLock()
 		defer t.rUnlock()
 		*s = t.Stats()
-		t.stats = t.stats.ResetTransferMetrics()
+		t.stats.ResetTransferMetrics()
 		return nil
 	}
 }
@@ -647,7 +649,7 @@ func zeroTorrent(md Metadata, options ...Tuner) *torrent {
 		pex:                     newPex(),
 		storage:                 storage.NewZero(),
 		digests:                 new(digests),
-		wantPeersEvent:          make(chan struct{}, 1),
+		wantpeers:               asyncx.NewWakeup(),
 		closed:                  make(chan struct{}),
 		lastConnection:          atomicx.Pointer(time.Now()),
 		lastActivity:            atomicx.Pointer(time.Now()),
@@ -680,7 +682,7 @@ func newTorrent(cl *Client, src Metadata, options ...Tuner) *torrent {
 		pex:                     newPex(),
 		storage:                 storage.NewZero(),
 		digests:                 new(digests),
-		wantPeersEvent:          make(chan struct{}, 1),
+		wantpeers:               asyncx.NewWakeup(),
 		closed:                  make(chan struct{}),
 		lastConnection:          atomicx.Pointer(time.Now()),
 		lastActivity:            atomicx.Pointer(time.Now()),
@@ -805,8 +807,10 @@ type torrent struct {
 	// active connections if we're told about the peer after connecting with
 	// them. That encourages us to reconnect to peers that are well known in
 	// the swarm.
-	peers          peerPool
-	wantPeersEvent chan struct{}
+	peers peerPool
+	// broadcast when peers become wanted, see updateWantPeersEvent. waiters sample the generation before
+	// checking wantPeers so a broadcast is never lost.
+	wantpeers *asyncx.Wakeup
 
 	readabledataavailable atomic.Bool
 	metainfoAvailable     atomic.Bool
@@ -1203,6 +1207,7 @@ func (t *torrent) close() error {
 		return nil
 	default:
 		close(t.closed)
+		t.wantpeers.Close() // wakes the announcers so they stop.
 	}
 
 	t.stopWebseeds()
@@ -1404,12 +1409,10 @@ func (t *torrent) wantPeers() (b bool) {
 	return t.needData() || t.seeding()
 }
 
+// wakes everything waiting for peers to be wanted, see wantpeers.
 func (t *torrent) updateWantPeersEvent() {
 	if t.wantPeers() {
-		select {
-		case t.wantPeersEvent <- struct{}{}:
-		default:
-		}
+		t.wantpeers.Broadcast()
 	}
 }
 
@@ -1482,8 +1485,10 @@ func (t *torrent) announceToDht(ctx context.Context, s *dht.Server, impliedPort 
 	defer ps.Close()
 	go t.consumeDhtAnnouncePeers(ctx, ps.Peers)
 
+	// the announce is done once the traversal and announce_peer have completed, the timeout is only the upper bound.
 	select {
 	case <-t.closed:
+	case <-ps.Finished():
 	case <-ctx.Done():
 		return context.Cause(ctx)
 	}
@@ -1502,24 +1507,56 @@ func (t *torrent) dhtAnnouncer(s *dht.Server) {
 	defer loop.End()
 	trace.Logf(ctx, "torrent.infohash", "%s", t.md.ID.String())
 
-	errdelay := time.Duration(0) // for the first run 0 delay to immediately find peers
+	var (
+		errdelay = time.Duration(0) // for the first run 0 delay to immediately find peers
+		// nodes expire announced peers after about 30 minutes (BEP 5), announcing more often only adds traffic.
+		interval = 30 * time.Minute
+		// peers wanted does not restart an announce sooner than this after the last one started.
+		minspacing = 5 * time.Minute
+		failures   = backoffx.New(backoffx.Exponential(time.Minute), backoffx.Maximum(15*time.Minute))
+		attempt    = 0
+		started    time.Time
+	)
+
+	seen := t.wantpeers.Generation()
 	for {
 		t.cln.config.debug().Println("dht ancouncer waiting for peers event", s.DynamicAddrPort(), t.md.ID)
-		select {
-		case <-t.closed:
+		switch err := asyncx.WaitFor(ctx, t.wantpeers, seen, errdelay); {
+		case errors.Is(err, asyncx.ErrWakeupClosed):
 			trace.Logf(ctx, "dht.announcer", "torrent closed addr=%s infohash=%s", s.DynamicAddrPort(), t.md.ID)
 			return
-		case <-time.After(errdelay):
-			trace.Logf(ctx, "dht.announcer", "delay elapsed addr=%s infohash=%s", s.DynamicAddrPort(), t.md.ID)
-		case <-t.wantPeersEvent:
+		case err == nil:
 			t.cln.config.debug().Println("dht ancouncing peers wanted event", s.DynamicAddrPort(), t.md.ID)
 			trace.Logf(ctx, "dht.announcer", "peers wanted addr=%s infohash=%s", s.DynamicAddrPort(), t.md.ID)
+
+			// wanting peers is common, the swarm of the last traversal is still the best answer for a while.
+			if wait := minspacing - time.Since(started); wait > 0 {
+				trace.Logf(ctx, "dht.announcer", "too soon after the last announce, waiting=%s infohash=%s", wait, t.md.ID)
+				if err := asyncx.BlockUntil(ctx, t.wantpeers, wait); errors.Is(err, asyncx.ErrWakeupClosed) {
+					trace.Logf(ctx, "dht.announcer", "torrent closed addr=%s infohash=%s", s.DynamicAddrPort(), t.md.ID)
+					return
+				}
+			}
+		default:
+			trace.Logf(ctx, "dht.announcer", "delay elapsed addr=%s infohash=%s", s.DynamicAddrPort(), t.md.ID)
+		}
+
+		// before the work, a wake that happens while announcing is not lost and the next wait returns immediately.
+		seen = t.wantpeers.Generation()
+
+		// private torrents only find peers through their trackers, announcing the infohash to the public dht leaks it.
+		// the info may not be available when the announcer starts (magnets), so check on every pass.
+		if info := t.Info(); info != nil && langx.Zero(info.Private) {
+			trace.Logf(ctx, "dht.announcer", "private torrent, not announcing infohash=%s", t.md.ID)
+			return
 		}
 
 		t.stats.DHTAnnounce.Add(1)
+		started = time.Now()
 
 		if err := t.announceToDht(ctx, s, false); err == nil {
-			errdelay = time.Minute // when we succeeded wait unless a wantPeersEvent comes in.
+			attempt = 0
+			errdelay = interval + backoffx.Random(interval/10) // when we succeeded wait unless a wantPeersEvent comes in.
 			trace.Logf(ctx, "dht.announce.result", "outcome=%s next=%s addr=%s infohash=%s", traceDHTOutcome(err), errdelay, s.DynamicAddrPort(), t.md.ID)
 			t.cln.config.debug().Println("dht ancouncing completed", s.DynamicAddrPort(), t.md.ID)
 			t.openNewConns()
@@ -1531,7 +1568,8 @@ func (t *torrent) dhtAnnouncer(s *dht.Server) {
 			continue
 		} else {
 			t.cln.config.errors().Println(t, errorsx.Wrap(err, "error announcing to DHT"))
-			errdelay = time.Second
+			errdelay = failures.Backoff(attempt)
+			attempt++
 			trace.Logf(ctx, "dht.announce.result", "outcome=%s next=%s infohash=%s", traceDHTOutcome(err), errdelay, t.md.ID)
 			continue
 		}
@@ -1771,6 +1809,12 @@ func (t *torrent) Info() *metainfo.Info {
 	t.rLock()
 	defer t.rUnlock()
 	return t.info
+}
+
+// private reports whether the torrent is marked private (BEP 27). false until the info is available.
+func (t *torrent) private() bool {
+	info := t.Info()
+	return info != nil && langx.Zero(info.Private)
 }
 
 // The completed length of all the torrent data, in all its files. This is

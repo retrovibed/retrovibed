@@ -185,7 +185,8 @@ type connection struct {
 
 	upload        *asyncx.Semaphore // used to wake up the connection.reader
 	request       *asyncx.Semaphore // used to wake up the connection.writer
-	needsresponse atomic.Bool       // used to track when responses need to be sent that might be missed by the respond condition.
+	needsresponse atomic.Bool       // used to track when responses need to be sent that might be missed by the respond condition. resolved by the writer.
+	needsupload   atomic.Bool       // used to track when peer requests arrived that might be missed by the upload condition. resolved by the reader.
 	chunkwakefreq atomic.Uint32
 }
 
@@ -435,7 +436,7 @@ func (t messageWriter) Deprecated() func(pp.Message) bool {
 }
 
 func (cn *connection) updateRequests() {
-	if !cn.needsresponse.Swap(true) {
+	if !cn.needsupload.Swap(true) {
 		cn.upload.Signal()
 	}
 }
@@ -536,7 +537,7 @@ func (cn *connection) peerSentHaveNone() error {
 func (cn *connection) extensionEnabled(id pp.ExtensionName) bool {
 	cn._mu.RLock()
 	defer cn._mu.RUnlock()
-	return cn.PeerExtensionIDs[id] != 0 && cn.cfg.extensions[id] != 0
+	return cn.PeerExtensionIDs[id] != 0 && cn.cfg.extensions[id].ID != 0
 }
 
 func (cn *connection) extension(id pp.ExtensionName) pp.ExtensionNumber {
@@ -928,6 +929,11 @@ func (cn *connection) onReadExtendedMsg(id pp.ExtensionNumber, payload []byte, w
 			return nil
 		}
 
+		// BEP 27, private torrents only find peers through their trackers.
+		if cn.t.private() {
+			return nil
+		}
+
 		var pexMsg pp.PexMsg
 		err := bencode.Unmarshal(payload, &pexMsg)
 		if err != nil {
@@ -1093,7 +1099,28 @@ func (cn *connection) pexPeerFlags() pp.PexPeerFlags {
 	return f
 }
 
+// extensions the connection advertises in its extended handshake. BEP 27, private torrents only
+// advertise the extensions marked as allowed on private torrents.
+func (cn *connection) localExtensions() map[pp.ExtensionName]pp.ExtensionNumber {
+	private := cn.t.private()
+
+	m := make(map[pp.ExtensionName]pp.ExtensionNumber, len(cn.cfg.extensions))
+	for name, ext := range cn.cfg.extensions {
+		if private && !ext.Private {
+			continue
+		}
+		m[name] = ext.ID
+	}
+
+	return m
+}
+
 func (cn *connection) sendInitialPEX(ws *writerstate) {
+	// BEP 27, sharing a private torrent's peers leaks them outside of the tracker.
+	if cn.t.private() {
+		return
+	}
+
 	if !cn.extensionEnabled(pp.ExtensionNamePex) {
 		// peer did not advertise support for the PEX extension
 		cn.cfg.debug().Printf("pex not supported peer extension enabled(%t) local extension enabled(%t)", cn.extension(pp.ExtensionNamePex) != 0, cn.cfg.extension(pp.ExtensionNamePex) != 0)
