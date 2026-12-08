@@ -461,8 +461,9 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 
 	go PrintStatistics(gctx.Context, db)
 
-	go timex.Every(10*time.Minute, func() {
-		errorsx.Log(cmdopts.Checkpoint(gctx.Context, db))
+	go timex.Every(gctx.Context, 10*time.Minute, func(ctx context.Context) error {
+		errorsx.Log(cmdopts.Checkpoint(ctx, db))
+		return nil
 	})
 
 	if t.AutoIdentifyMedia {

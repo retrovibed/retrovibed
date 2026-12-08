@@ -31,12 +31,13 @@ func BackgroundStatistics(ctx context.Context, d time.Duration, ds *dht.Server) 
 	timex.NowAndEvery(ctx, d, Statistics(ds))
 }
 
+// RecordBootstrapNodes persists the nodes of ds to dst every d until ctx is done.
 func RecordBootstrapNodes(ctx context.Context, d time.Duration, min int, ds *dht.Server, dst string) {
-	timex.Every(d, func() {
+	timex.Every(ctx, d, func(context.Context) error {
 		current := ds.Nodes()
 		if len(current) < min {
 			log.Println("ignoring peers", len(current))
-			return
+			return nil
 		}
 
 		log.Println("saving torrent peers", len(current))
@@ -46,6 +47,7 @@ func RecordBootstrapNodes(ctx context.Context, d time.Duration, min int, ds *dht
 				"unable to persist peers",
 			),
 		)
+		return nil
 	})
 }
 

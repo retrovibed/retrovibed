@@ -55,10 +55,21 @@ func After(d time.Duration, do func()) {
 	}()
 }
 
-// Every executes the provided function every duration.
-func Every(d time.Duration, do func()) {
-	for range time.Tick(d) {
-		do()
+// Every executes the provided function every duration until ctx is done or the function fails.
+// The first execution is after one duration, see NowAndEvery to also execute immediately.
+func Every(ctx context.Context, d time.Duration, do func(context.Context) error) error {
+	t := time.NewTicker(d)
+	defer t.Stop()
+
+	for {
+		select {
+		case <-t.C:
+			if err := do(ctx); err != nil {
+				return err
+			}
+		case <-ctx.Done():
+			return ctx.Err()
+		}
 	}
 }
 
