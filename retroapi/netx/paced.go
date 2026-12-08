@@ -156,6 +156,25 @@ func (t *Paced) admit(ctx context.Context, key []byte) (fresh bool, err error) {
 	return true, nil
 }
 
+// inbound records that key sent us a packet. the peer established the flow, so answering it is not a new
+// outbound flow: it bypasses the limiter like any known address. it takes no token and does not count as
+// established, those are ours to initiate.
+func (t *Paced) inbound(key []byte) {
+	t.mu.RLock()
+	current := t.flows.current(key)
+	t.mu.RUnlock()
+	if current {
+		return
+	}
+
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	if !t.flows.known(key) { // known renews a key that is only in the previous generation.
+		t.flows.remember(key)
+	}
+}
+
 // establish records the flow of a pending admission that waited out its delay. Waiting out the
 // limiter says nothing about the network, so it is not a success. The limit only grows from
 // connections that survive (see pacedConn.observe) and replies that arrive.

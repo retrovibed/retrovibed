@@ -68,6 +68,83 @@ func TestPacedPacketConn(t *testing.T) {
 		require.NoError(t, err)
 	})
 
+	t.Run("an address that sent us a packet is answered without the limiter", func(t *testing.T) {
+		pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+		require.NoError(t, err)
+		defer pc.Close()
+		peer, err := net.ListenPacket("udp", "127.0.0.1:0")
+		require.NoError(t, err)
+		defer peer.Close()
+
+		l := ratex.NewDynamic(rate.NewLimiter(100, 1), ratex.Initial(10), ratex.Min(1), ratex.Unit(1))
+		c := &pacedPacketConn{PacketConn: pc, p: NewPaced(l), replies: newSilence(l)}
+
+		// exhaust the limiter so only a known address can be written to.
+		_, err = c.WriteTo([]byte("a"), &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 9})
+		require.NoError(t, err)
+
+		_, err = peer.WriteTo([]byte("query"), pc.LocalAddr())
+		require.NoError(t, err)
+		_, from, err := c.ReadFrom(make([]byte, 16))
+		require.NoError(t, err)
+
+		established := c.p.Established()
+		n, err := c.WriteTo([]byte("reply"), from)
+		require.NoError(t, err)
+		require.Equal(t, 5, n)
+		require.Equal(t, established, c.p.Established())
+	})
+
+	t.Run("the address of a read is the address of a write to the same node", func(t *testing.T) {
+		pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+		require.NoError(t, err)
+		defer pc.Close()
+		peer, err := net.ListenPacket("udp", "127.0.0.1:0")
+		require.NoError(t, err)
+		defer peer.Close()
+
+		l := ratex.NewDynamic(rate.NewLimiter(100, 1), ratex.Initial(10), ratex.Min(1), ratex.Unit(1))
+		c := &pacedPacketConn{PacketConn: pc, p: NewPaced(l), replies: newSilence(l)}
+
+		_, err = c.WriteTo([]byte("a"), &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 9})
+		require.NoError(t, err)
+
+		_, err = peer.WriteTo([]byte("query"), pc.LocalAddr())
+		require.NoError(t, err)
+		_, from, err := c.ReadFrom(make([]byte, 16))
+		require.NoError(t, err)
+
+		// the dht addresses nodes with the 16 byte form of the address, see dht.NewAddr.
+		udp, ok := from.(*net.UDPAddr)
+		require.True(t, ok)
+		wide := &net.UDPAddr{IP: udp.IP.To16(), Port: udp.Port}
+		_, err = c.WriteTo([]byte("reply"), wide)
+		require.NoError(t, err)
+	})
+
+	t.Run("an address that never sent us a packet is still refused", func(t *testing.T) {
+		pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+		require.NoError(t, err)
+		defer pc.Close()
+		peer, err := net.ListenPacket("udp", "127.0.0.1:0")
+		require.NoError(t, err)
+		defer peer.Close()
+
+		l := ratex.NewDynamic(rate.NewLimiter(100, 1), ratex.Initial(10), ratex.Min(1), ratex.Unit(1))
+		c := &pacedPacketConn{PacketConn: pc, p: NewPaced(l), replies: newSilence(l)}
+
+		_, err = c.WriteTo([]byte("a"), &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 9})
+		require.NoError(t, err)
+
+		_, err = peer.WriteTo([]byte("query"), pc.LocalAddr())
+		require.NoError(t, err)
+		_, _, err = c.ReadFrom(make([]byte, 16))
+		require.NoError(t, err)
+
+		_, err = c.WriteTo([]byte("reply"), &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 10})
+		require.ErrorIs(t, err, syscall.EAGAIN)
+	})
+
 	t.Run("blocking write errors lower the limit", func(t *testing.T) {
 		l := ratex.NewDynamic(rate.NewLimiter(100, 1), ratex.Initial(10), ratex.Min(1), ratex.Unit(1))
 		c := &pacedPacketConn{PacketConn: failingPacketConn{err: syscall.EPERM}, p: NewPaced(l), replies: newSilence(l)}
