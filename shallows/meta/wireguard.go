@@ -2,6 +2,7 @@ package meta
 
 import (
 	"context"
+	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -56,6 +57,18 @@ func WireguardOptionOutboundRateLimit(n uint32) func(*Wireguard) {
 func WireguardOptionInboundRateLimit(n uint32) func(*Wireguard) {
 	return func(w *Wireguard) {
 		w.RateLimitInbound = n
+	}
+}
+
+func WireguardOptionAutohealExpiry(d time.Duration) func(*Wireguard) {
+	return func(w *Wireguard) {
+		w.AutohealExpiry = int64(d)
+	}
+}
+
+func WireguardOptionAutohealMax(d time.Duration) func(*Wireguard) {
+	return func(w *Wireguard) {
+		w.AutohealMax = int64(d)
 	}
 }
 

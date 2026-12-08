@@ -398,6 +398,9 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		go func() {
 			for delta := range netmon.Each(gctx.Context) {
 				log.Println("network delta", spew.Sdump(delta))
+				if delta.IsInitialState {
+					continue // initial snapshot, nothing changed; Init has already run.
+				}
 				torrenting.Broadcast()
 			}
 

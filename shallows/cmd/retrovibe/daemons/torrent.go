@@ -519,6 +519,9 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 				fmt.Fprintf(os.Stderr, "=== Network Flow at Tunnel Death ===\nEndpoint:   %s\nLast Sync:  %d seconds ago\nData Sent:  %d bytes\nData Recv:  %d bytes\n", s.Endpoint, time.Now().Unix()-s.LastHandshakeSec, s.TXBytes, s.RXBytes)
 				fmt.Fprint(os.Stderr, netreport(time.Minute, 5*time.Minute, 15*time.Minute))
 			}),
+			wireguardx.WithExpiry(time.Duration(wgcfg.AutohealExpiry)),
+			// the configuration takes precedence, then the environment, then the default of autoheal.
+			wireguardx.WithMax(langx.FirstNonZero(time.Duration(wgcfg.AutohealMax), envx.Duration(0, env.WireguardAutohealMax))),
 		); err != nil {
 			return errorsx.Wrap(err, "unable to setup wireguard tunnel")
 		}

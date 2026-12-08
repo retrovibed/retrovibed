@@ -4,6 +4,7 @@ import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/design.kit/inputs.dart' as inputs;
 import 'package:retrovibed/design.kit/stateful.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/timex.dart' as timex;
 import './api.dart' as api;
 import './icons.dart' as wgicons;
 
@@ -171,6 +172,29 @@ class _EditState extends State<Edit> with LoadingState {
               ],
               onChanged: (v) {
                 _onChange(current..rateLimitInbound = v);
+              },
+            ),
+          ),
+          forms.Field(
+            label: Text("autoheal expiry"),
+            help: ds.Hint(
+              Text("how long to wait for a handshake before declaring the tunnel dead, empty uses the default (3m5s)"),
+            ),
+            input: inputs.Duration(
+              // the api carries a time.Duration, nanoseconds.
+              value: timex.durations.nanoseconds(current.autohealExpiry),
+              onChanged: (v) {
+                _onChange(current..autohealExpiry = timex.durations.toNanoseconds(v));
+              },
+            ),
+          ),
+          forms.Field(
+            label: Text("autoheal max"),
+            help: ds.Hint(Text("the cap autoheal backs off to between recoveries, empty uses the default (30m)")),
+            input: inputs.Duration(
+              value: timex.durations.nanoseconds(current.autohealMax),
+              onChanged: (v) {
+                _onChange(current..autohealMax = timex.durations.toNanoseconds(v));
               },
             ),
           ),

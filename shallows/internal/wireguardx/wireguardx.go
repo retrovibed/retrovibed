@@ -281,6 +281,8 @@ type autohealOptions struct {
 	diagnostic io.Writer
 	ondead     func(Statistics)
 	tunnel     *Diagnostics
+	expiry     time.Duration
+	max        time.Duration
 }
 
 // Option configures Autoheal behaviour.
@@ -314,17 +316,47 @@ func WrapTunnel(d tun.Device, options ...Option) tun.Device {
 	return langx.Clone(autohealOptions{}, options...).tunnel.Wrap(d)
 }
 
-type autohealState struct {
-	prev            Statistics
-	attempt         int
-	lastRecovery    time.Time
-	handshakeExpiry time.Duration
+// WithExpiry sets how long to wait for a handshake after a start or recovery before declaring the tunnel dead.
+// non-positive values are ignored so a zero configuration keeps the default.
+func WithExpiry(d time.Duration) Option {
+	return func(o *autohealOptions) {
+		o.expiry = langx.FirstNonZero(max(d, 0), o.expiry)
+	}
 }
 
-func newAutohealState() autohealState {
+// WithMax sets the cap the settle window backs off to between recoveries.
+// non-positive values are ignored so a zero configuration keeps the previous value.
+func WithMax(d time.Duration) Option {
+	return func(o *autohealOptions) {
+		o.max = langx.FirstNonZero(max(d, 0), o.max)
+	}
+}
+
+type autohealState struct {
+	prev         Statistics
+	attempt      int
+	lastRecovery time.Time
+	backoff      backoffx.Strategy // settle window by attempt.
+}
+
+const (
+	defaultExpiry = 185 * time.Second
+	defaultMax    = 30 * time.Minute
+)
+
+// newSettleBackoff starts at expiry and doubles with each failed recovery up to max, never below expiry.
+func newSettleBackoff(expiry, max time.Duration) backoffx.Strategy {
+	return backoffx.New(
+		backoffx.Exponential(expiry),
+		backoffx.Maximum(max),
+		backoffx.Minimum(expiry),
+	)
+}
+
+func newAutohealState(opts autohealOptions) autohealState {
 	return autohealState{
-		lastRecovery:    time.Now(),
-		handshakeExpiry: 185 * time.Second,
+		lastRecovery: time.Now(),
+		backoff:      newSettleBackoff(langx.FirstNonZero(opts.expiry, defaultExpiry), langx.FirstNonZero(opts.max, defaultMax)),
 	}
 }
 
@@ -340,20 +372,25 @@ func (a *autohealState) needsRecovery(curr Statistics) bool {
 	if curr.PeerKey == "" {
 		return false
 	}
+
 	// settle window, give the start or the last recovery time to handshake before judging again.
-	if time.Since(a.lastRecovery) < a.handshakeExpiry {
+	settle := a.backoff.Backoff(a.attempt)
+	if time.Since(a.lastRecovery) < settle {
 		return false
 	}
+
 	// keepalive configured but no handshake since the last recovery/start for longer than the expiry → tunnel dropped.
 	// a recovery that never handshakes is retried, the polling backoff spaces the attempts.
 	if curr.KeepaliveInterval > 0 &&
-		time.Duration(time.Now().Unix()-max(curr.LastHandshakeSec, a.lastRecovery.Unix()))*time.Second > a.handshakeExpiry {
+		time.Duration(time.Now().Unix()-max(curr.LastHandshakeSec, a.lastRecovery.Unix()))*time.Second > settle {
 		return true
 	}
+
 	// tx growing, rx frozen across two snapshots → server dropping responses
 	if curr.TXBytes > a.prev.TXBytes && curr.RXBytes == a.prev.RXBytes && a.prev.RXBytes > 0 {
 		return true
 	}
+
 	return false
 }
 
@@ -362,7 +399,7 @@ func (a *autohealState) needsRecovery(curr Statistics) bool {
 // attempt resets to 0 on a healthy check and grows on recovery triggers.
 func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, options ...Option) {
 	opts := langx.Clone(autohealOptions{diagnostic: io.Discard, ondead: func(Statistics) {}}, options...)
-	state := newAutohealState()
+	state := newAutohealState(opts)
 	for {
 		select {
 		case <-ctx.Done():
@@ -390,7 +427,11 @@ func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, opti
 			}
 
 			state.reset()
-		case curr.LastHandshakeSec > state.lastRecovery.Unix():
+		// a handshake alone isn't recovery, the vpn answers handshakes while dropping data. rx has to have grown since the previous snapshot.
+		case curr.LastHandshakeSec > state.lastRecovery.Unix() && state.prev.RXBytes > 0 && curr.RXBytes > state.prev.RXBytes:
+			if state.attempt > 0 {
+				log.Println("wireguard autoheal: tunnel recovered after", state.attempt, "attempts")
+			}
 			state.attempt = 0
 			// else: post-recovery settle window, leave attempt unchanged
 		}

@@ -32,6 +32,8 @@ class Wireguard extends $pb.GeneratedMessage {
     $core.int? rateLimitOutbound,
     $core.bool? dht,
     $core.int? rateLimitInbound,
+    $core.int? autohealExpiry,
+    $core.int? autohealMax,
   }) {
     final result = Wireguard._();
     if (id != null) result.id = id;
@@ -46,6 +48,8 @@ class Wireguard extends $pb.GeneratedMessage {
     if (rateLimitOutbound != null) result.rateLimitOutbound = rateLimitOutbound;
     if (dht != null) result.dht = dht;
     if (rateLimitInbound != null) result.rateLimitInbound = rateLimitInbound;
+    if (autohealExpiry != null) result.autohealExpiry = autohealExpiry;
+    if (autohealMax != null) result.autohealMax = autohealMax;
     return result;
   }
 
@@ -77,6 +81,10 @@ class Wireguard extends $pb.GeneratedMessage {
         fieldType: $pb.PbFieldType.OU3)
     ..aOB(10, _omitFieldNames ? '' : 'dht')
     ..aI(11, _omitFieldNames ? '' : 'rate_limit_inbound',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(12, _omitFieldNames ? '' : 'autoheal_expiry',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(13, _omitFieldNames ? '' : 'autoheal_max',
         fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -198,6 +206,24 @@ class Wireguard extends $pb.GeneratedMessage {
   $core.bool hasRateLimitInbound() => $_has(10);
   @$pb.TagNumber(11)
   void clearRateLimitInbound() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $core.int get autohealExpiry => $_getIZ(11);
+  @$pb.TagNumber(12)
+  set autohealExpiry($core.int value) => $_setUnsignedInt32(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasAutohealExpiry() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearAutohealExpiry() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $core.int get autohealMax => $_getIZ(12);
+  @$pb.TagNumber(13)
+  set autohealMax($core.int value) => $_setUnsignedInt32(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasAutohealMax() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearAutohealMax() => $_clearField(13);
 }
 
 class WireguardSearchRequest extends $pb.GeneratedMessage {

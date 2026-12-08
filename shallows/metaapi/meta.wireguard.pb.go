@@ -83,6 +83,8 @@ type Wireguard struct {
 	RateLimitOutbound  uint32                 `protobuf:"varint,9,opt,name=rate_limit_outbound,proto3" json:"rate_limit_outbound,omitempty"`
 	Dht                bool                   `protobuf:"varint,10,opt,name=dht,proto3" json:"dht,omitempty"`
 	RateLimitInbound   uint32                 `protobuf:"varint,11,opt,name=rate_limit_inbound,proto3" json:"rate_limit_inbound,omitempty"`
+	AutohealExpiry     uint32                 `protobuf:"varint,12,opt,name=autoheal_expiry,proto3" json:"autoheal_expiry,omitempty"`
+	AutohealMax        uint32                 `protobuf:"varint,13,opt,name=autoheal_max,proto3" json:"autoheal_max,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -190,6 +192,20 @@ func (x *Wireguard) GetDht() bool {
 func (x *Wireguard) GetRateLimitInbound() uint32 {
 	if x != nil {
 		return x.RateLimitInbound
+	}
+	return 0
+}
+
+func (x *Wireguard) GetAutohealExpiry() uint32 {
+	if x != nil {
+		return x.AutohealExpiry
+	}
+	return 0
+}
+
+func (x *Wireguard) GetAutohealMax() uint32 {
+	if x != nil {
+		return x.AutohealMax
 	}
 	return 0
 }
@@ -758,7 +774,7 @@ var File_wireguard_meta_wireguard_proto protoreflect.FileDescriptor
 
 const file_wireguard_meta_wireguard_proto_rawDesc = "" +
 	"\n" +
-	"\x1ewireguard/meta.wireguard.proto\x12\x04meta\"\xf9\x02\n" +
+	"\x1ewireguard/meta.wireguard.proto\x12\x04meta\"\xc7\x03\n" +
 	"\tWireguard\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\n" +
@@ -775,7 +791,9 @@ const file_wireguard_meta_wireguard_proto_rawDesc = "" +
 	"\x13rate_limit_outbound\x18\t \x01(\rR\x13rate_limit_outbound\x12\x10\n" +
 	"\x03dht\x18\n" +
 	" \x01(\bR\x03dht\x12.\n" +
-	"\x12rate_limit_inbound\x18\v \x01(\rR\x12rate_limit_inbound\"\\\n" +
+	"\x12rate_limit_inbound\x18\v \x01(\rR\x12rate_limit_inbound\x12(\n" +
+	"\x0fautoheal_expiry\x18\f \x01(\rR\x0fautoheal_expiry\x12\"\n" +
+	"\fautoheal_max\x18\r \x01(\rR\fautoheal_max\"\\\n" +
 	"\x16WireguardSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x14\n" +

@@ -63,6 +63,8 @@ const Wireguard$json = {
       '5': 13,
       '10': 'rate_limit_inbound'
     },
+    {'1': 'autoheal_expiry', '3': 12, '4': 1, '5': 13, '10': 'autoheal_expiry'},
+    {'1': 'autoheal_max', '3': 13, '4': 1, '5': 13, '10': 'autoheal_max'},
   ],
 };
 
@@ -74,7 +76,9 @@ final $typed_data.Uint8List wireguardDescriptor = $convert.base64Decode(
     'Rwb3J0EiYKDnJhdGVfbGltaXRfZG5zGAcgASgNUg5yYXRlX2xpbWl0X2RucxIwChNtYXhpbXVt'
     'X2Nvbm5lY3Rpb25zGAggASgEUhNtYXhpbXVtX2Nvbm5lY3Rpb25zEjAKE3JhdGVfbGltaXRfb3'
     'V0Ym91bmQYCSABKA1SE3JhdGVfbGltaXRfb3V0Ym91bmQSEAoDZGh0GAogASgIUgNkaHQSLgoS'
-    'cmF0ZV9saW1pdF9pbmJvdW5kGAsgASgNUhJyYXRlX2xpbWl0X2luYm91bmQ=');
+    'cmF0ZV9saW1pdF9pbmJvdW5kGAsgASgNUhJyYXRlX2xpbWl0X2luYm91bmQSKAoPYXV0b2hlYW'
+    'xfZXhwaXJ5GAwgASgNUg9hdXRvaGVhbF9leHBpcnkSIgoMYXV0b2hlYWxfbWF4GA0gASgNUgxh'
+    'dXRvaGVhbF9tYXg=');
 
 @$core.Deprecated('Use wireguardSearchRequestDescriptor instead')
 const WireguardSearchRequest$json = {
