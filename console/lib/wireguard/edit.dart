@@ -200,7 +200,7 @@ class _EditState extends State<Edit> with LoadingState {
           forms.Presets<api.Wireguard>(
             current: current,
             presets: [
-              (label: 'ProtonVPN', apply: (w) => w..rateLimitOutbound = 2),
+              (label: 'ProtonVPN', apply: (w) => w..rateLimitOutbound = 28),
             ],
             onSelected: _onChange,
           ),
