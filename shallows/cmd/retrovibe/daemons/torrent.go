@@ -550,6 +550,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	}
 	go timex.NowAndEvery(dctx, time.Minute, pacing)
 	go debugx.OnSignal(dctx, pacing, syscall.SIGUSR1)
+	go debugx.OnSignal(dctx, dhtx.Statistics(dhts), syscall.SIGUSR1)
 
 	go dhtx.RecordBootstrapNodes(dctx, time.Minute, dhtminpeers, dhts, torrentpeers)
 	go dhts.TableMaintainer(dctx)
