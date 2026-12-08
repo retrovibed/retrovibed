@@ -189,6 +189,8 @@ func (conf *Config) maybeAddPeer(p *Peer) {
 type Statistics struct {
 	Timestamp         time.Time
 	PeerKey           string
+	Endpoint          string // where the device sends to, ie. the endpoint of the config until the peer roams.
+	ListenPort        uint16
 	KeepaliveInterval uint64
 	TXBytes           uint64
 	RXBytes           uint64
@@ -212,6 +214,10 @@ func Snapshot(dev *device.Device) (Statistics, error) {
 		switch key {
 		case "public_key":
 			s.PeerKey = value
+		case "endpoint":
+			s.Endpoint = value
+		case "listen_port":
+			s.ListenPort = uint16(errorsx.Zero(strconv.ParseUint(value, 10, 16)))
 		case "tx_bytes":
 			s.TXBytes = errorsx.Zero(strconv.ParseUint(value, 10, 64))
 		case "rx_bytes":
@@ -240,6 +246,9 @@ func Diagnostic(w io.Writer, dev *device.Device) error {
 	}
 
 	errorsx.Zero(fmt.Fprintf(w, "Peer Node:  %s\n", s.PeerKey))
+	if s.Endpoint != "" {
+		errorsx.Zero(fmt.Fprintf(w, "Endpoint:   %s\n", s.Endpoint))
+	}
 	errorsx.Zero(fmt.Fprintf(w, "Keepalive:  %ds\n", s.KeepaliveInterval))
 	errorsx.Zero(fmt.Fprintf(w, "Data Sent:  %d bytes\n", s.TXBytes))
 	errorsx.Zero(fmt.Fprintf(w, "Data Recv:  %d bytes\n", s.RXBytes))
