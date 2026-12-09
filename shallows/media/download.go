@@ -57,6 +57,10 @@ func DownloadOptionFromTorrentMetadata(cc tracking.Metadata) DownloadOption {
 	}
 }
 
+// DownloadOptionFromTorrent populates the live transfer state of the download from the torrent.
+//
+// completion is judged by bytes rather than the chunk counters (missing, unverified, outstanding),
+// which are all zero for a piece that failed verification.
 func DownloadOptionFromTorrent(t torrent.Torrent) DownloadOption {
 	return func(c *Download) {
 		cc := t.Stats()
@@ -68,7 +72,8 @@ func DownloadOptionFromTorrent(t torrent.Torrent) DownloadOption {
 		c.PeersHalf = uint32(cc.HalfOpenPeers)
 		c.PeersAvailable = uint32(cc.TotalPeers)
 		c.PeersSeeders = uint32(cc.Seeders)
-		if langx.FirstNonZero(cc.Missing, cc.Unverified, cc.Outstanding) == 0 && cc.Completed > 0 {
+
+		if c.Bytes > 0 && cc.Downloaded >= c.Bytes {
 			c.CompletedAt = grpcx.EncodeTime(time.Now())
 		}
 	}
