@@ -35,6 +35,7 @@ func Compile(dir string) eg.OpFn {
 		sruntime := runtime()
 		return shell.Run(
 			ctx,
+			sruntime.New("env | grep -i CARGO"),
 			sruntime.New("cargo build --release").Timeout(egenv.TTL()),
 		)
 	}
