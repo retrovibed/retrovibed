@@ -98,9 +98,11 @@ class DownloadRowDisplay extends StatelessWidget {
                   ),
                 ),
                 SizedBox(
-                  width: 64,
+                  width: 80,
                   child: Text(
                     "${(percentage * 100).toStringAsFixed(2)}%",
+                    maxLines: 1,
+                    softWrap: false,
                     textAlign: TextAlign.right,
                     style: const TextStyle(fontFamily: 'monospace', fontFeatures: [FontFeature.tabularFigures()]),
                   ),
