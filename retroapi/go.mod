@@ -13,7 +13,7 @@ require (
 	github.com/go-playground/form/v4 v4.3.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/gorilla/schema v1.4.1
-	github.com/james-lawrence/torrent v0.0.0-20261208205427-66e43b2ea26b
+	github.com/james-lawrence/torrent v0.0.0-20261209005451-f68901889450
 	github.com/justinas/alice v1.2.0
 	github.com/mattn/go-isatty v0.0.24
 	github.com/mdlayher/netlink v1.11.2
