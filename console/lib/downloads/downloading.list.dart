@@ -88,8 +88,8 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
         collapsable: true,
         ds.Table.inline<media.Download>(
           (v) => ds.ErrorBoundary(
+            key: ValueKey(v.media.id),
             RefreshingDownload(
-              key: ValueKey(v.media.id),
               current: v,
               watch: widget.watch,
               updates: widget.events,
