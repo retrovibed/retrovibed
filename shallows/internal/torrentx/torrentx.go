@@ -321,7 +321,7 @@ func NodesFromReply(ret dht.QueryResult) (retni []krpc.NodeInfo) {
 func OptionInfoFromFile(path string) torrent.Option {
 	if minfo, err := metainfo.LoadFromFile(path); err == nil {
 		if minfo.ID().Cmp(int160.New([]byte(minfo.InfoBytes))) == 0 {
-			return torrent.OptionInfo(minfo.InfoBytes)
+			return langx.Compose(torrent.OptionInfo(minfo.InfoBytes), torrent.OptionWebseeds(minfo.UrlList))
 		}
 
 		panic("tisk tisk")
