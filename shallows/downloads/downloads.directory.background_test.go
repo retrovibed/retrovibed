@@ -10,6 +10,7 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/retrovibed/retrovibed/retroapi/asynccompute"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
 )
@@ -40,7 +41,7 @@ func TestDirectoryBackground(t *testing.T) {
 			enqueued <- path
 			return nil
 		})
-		defer pool.Close()
+		defer func() { errorsx.Log(pool.Close()) }()
 
 		d := Directory{
 			w:    w,
@@ -78,7 +79,7 @@ func TestDirectoryBackground(t *testing.T) {
 			enqueued <- path
 			return nil
 		})
-		defer pool.Close()
+		defer func() { errorsx.Log(pool.Close()) }()
 
 		d := Directory{
 			w:    w,
@@ -124,7 +125,7 @@ func TestDirectoryBackground(t *testing.T) {
 			enqueued <- path
 			return nil
 		})
-		defer pool.Close()
+		defer func() { errorsx.Log(pool.Close()) }()
 
 		d := Directory{
 			w:    w,
@@ -171,7 +172,7 @@ func TestDirectoryBackground(t *testing.T) {
 			enqueued <- path
 			return nil
 		})
-		defer pool.Close()
+		defer func() { errorsx.Log(pool.Close()) }()
 
 		d := Directory{
 			w:    w,
@@ -224,7 +225,7 @@ func TestDirectoryBackground(t *testing.T) {
 			enqueued <- path
 			return nil
 		})
-		defer pool.Close()
+		defer func() { errorsx.Log(pool.Close()) }()
 
 		d := Directory{
 			w:    w,
@@ -265,7 +266,7 @@ func TestDirectoryBackground(t *testing.T) {
 			enqueued <- path
 			return nil
 		})
-		defer pool.Close()
+		defer func() { errorsx.Log(pool.Close()) }()
 
 		d := Directory{
 			w:    w,

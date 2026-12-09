@@ -13,6 +13,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	cmdtestx "github.com/retrovibed/retrovibed/shallows/cmd/cmdtestx/v2"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -30,7 +31,7 @@ func TestNewDirectoryWatcher(t *testing.T) {
 		d, err := NewDirectoryWatcher(ctx, &tls.Config{}, sqltestx.Metadatabase(t))
 		require.NoError(t, err)
 		defer d.w.Close()
-		defer d.pool.Close()
+		defer func() { errorsx.Log(d.pool.Close()) }()
 
 		require.False(t, d.ignore("found"+tracking.TorrentSuffix))
 		require.False(t, d.ignore(filepath.Join("sub", "found"+tracking.TorrentSuffix)))
@@ -85,7 +86,7 @@ func TestNewDirectoryWatcher(t *testing.T) {
 		d, err := NewDirectoryWatcher(ctx, &tls.Config{RootCAs: roots}, q)
 		require.NoError(t, err)
 		defer d.w.Close()
-		defer d.pool.Close()
+		defer func() { errorsx.Log(d.pool.Close()) }()
 		require.NoError(t, d.Add(dir))
 
 		select {
