@@ -45,6 +45,7 @@ linters:
         - (*database/sql.Rows).Close
         - (io.Closer).Close
         - fmt.Fprintf
+        - fmt.Fprint
         - fmt.Println
         - (net.Conn).Close
         - (*github.com/james-lawrence/torrent.Client).Close

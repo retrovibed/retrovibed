@@ -65,7 +65,7 @@ func ClientAddress(c *torrent.Client) (addr netip.AddrPort) {
 }
 
 func ClearIdleTorrents(ctx context.Context, d time.Duration, c *torrent.Client) {
-	timex.Every(ctx, d, func(context.Context) error {
+	errorsx.Log(timex.Every(ctx, d, func(context.Context) error {
 		errorsx.Log(c.Tune(torrent.ClientOperationClearIdleTorrents(func(stats torrent.Stats) bool {
 			dead := stats.LastConnection.Add(d).Before(time.Now())
 			if stats.Seeders == 0 && dead {
@@ -79,7 +79,8 @@ func ClearIdleTorrents(ctx context.Context, d time.Duration, c *torrent.Client) 
 			return dead
 		})))
 		return nil
-	})
+	}))
+
 }
 
 func AnnouncerFromClient(c *torrent.Client) tracker.Announce {

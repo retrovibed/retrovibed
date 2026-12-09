@@ -33,7 +33,7 @@ func BackgroundStatistics(ctx context.Context, d time.Duration, ds *dht.Server) 
 
 // RecordBootstrapNodes persists the nodes of ds to dst every d until ctx is done.
 func RecordBootstrapNodes(ctx context.Context, d time.Duration, min int, ds *dht.Server, dst string) {
-	timex.Every(ctx, d, func(context.Context) error {
+	errorsx.Log(timex.Every(ctx, d, func(context.Context) error {
 		current := ds.Nodes()
 		if len(current) < min {
 			log.Println("ignoring peers", len(current))
@@ -48,7 +48,8 @@ func RecordBootstrapNodes(ctx context.Context, d time.Duration, min int, ds *dht
 			),
 		)
 		return nil
-	})
+	}))
+
 }
 
 func WaitForMinimumNodes(ctx context.Context, min int, dhts *dht.Server, do func()) {

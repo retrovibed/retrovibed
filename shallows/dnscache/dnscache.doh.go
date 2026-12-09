@@ -143,12 +143,12 @@ func (t DoH) query(ctx context.Context, host string, kind dnsmessage.Type) ([]st
 		return nil, fmt.Errorf("doh %s: invalid response: %w", t.endpoint, err)
 	}
 
-	switch m.Header.RCode {
+	switch m.RCode {
 	case dnsmessage.RCodeSuccess:
 	case dnsmessage.RCodeNameError:
 		return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
 	default:
-		return nil, &net.DNSError{Err: m.Header.RCode.String(), Name: host}
+		return nil, &net.DNSError{Err: m.RCode.String(), Name: host}
 	}
 
 	var addrs []string
