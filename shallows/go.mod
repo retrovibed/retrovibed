@@ -8,7 +8,6 @@ require (
 	github.com/alecthomas/kong v1.17.0
 	github.com/anacrolix/go-libutp v1.5.1
 	github.com/anacrolix/missinggo v1.3.0
-	github.com/anacrolix/utp v0.2.0
 	github.com/benbjohnson/immutable v0.4.3
 	github.com/charmbracelet/huh v1.0.0
 	github.com/coder/websocket v1.8.15
@@ -40,6 +39,7 @@ require (
 	github.com/mutablelogic/go-media v1.11.5
 	github.com/pkg/errors v0.9.1
 	github.com/pressly/goose/v3 v3.30.1
+	github.com/quic-go/quic-go v0.64.1
 	github.com/retrovibed/retrovibed/retroapi v0.0.0-20261209075823-4822e3be7671
 	github.com/shirou/gopsutil/v4 v4.26.10
 	github.com/stretchr/testify v1.12.1
@@ -69,6 +69,7 @@ require (
 	github.com/anacrolix/mmsg v1.0.1 // indirect
 	github.com/anacrolix/multiless v0.4.0 // indirect
 	github.com/anacrolix/sync v0.5.4 // indirect
+	github.com/anacrolix/utp v0.2.0 // indirect
 	github.com/apache/arrow-go/v18 v18.8.0 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect

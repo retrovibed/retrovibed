@@ -28,6 +28,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/natpmp"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
+	"github.com/retrovibed/retrovibed/shallows/internal/quicx"
 	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -35,8 +36,6 @@ import (
 	"golang.org/x/time/rate"
 
 	"github.com/anacrolix/missinggo/pubsub"
-	"github.com/anacrolix/utp"
-	"github.com/james-lawrence/torrent/autobind"
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/james-lawrence/torrent/dht/krpc"
@@ -160,13 +159,28 @@ func Autosocket(_dht *dht.Server, p uint16, guard retronetx.Guard) (_ torrent.Bi
 		s2 net.Listener
 	)
 
-	// autobind.Local derives the tcp port from the udp socket it opened, when we're
-	// requesting an ephemeral port that tcp port may already be in use by something
-	// else on the host. retry a few times before giving up.
+	// the tcp port is derived from the udp socket, when we're requesting an ephemeral
+	// port that tcp port may already be in use by something else on the host.
+	// retry a few times before giving up.
 	for range 8 {
-		if s1, s2, err = autobind.Local("udp", p); err == nil {
-			break
+		var pc net.PacketConn
+
+		if pc, err = net.ListenPacket("udp", fmt.Sprintf(":%d", p)); err != nil {
+			continue
 		}
+
+		// quic is fronted transparently, peers without quic use uTP.
+		if s1, err = quicx.Wrap(pc, quicx.Config{}, utpLegacy); err != nil {
+			errorsx.Log(pc.Close())
+			continue
+		}
+
+		if s2, err = net.Listen("tcp", fmt.Sprintf(":%d", s1.LocalAddr().(*net.UDPAddr).Port)); err != nil {
+			errorsx.Log(s1.Close())
+			continue
+		}
+
+		break
 	}
 
 	if err != nil {
@@ -227,7 +241,7 @@ func WireguardSocket(ctx context.Context, wcfg *wireguardx.Config, options ...wi
 func SetupTorrentBinder(tnet *netstack.Net, port uint16, guard retronetx.Guard, opts ...torrent.BinderOption) (_ torrent.Binder, err error) {
 	var (
 		s0, s1    sockets.Socket
-		utpsocket *utp.Socket
+		utpsocket sockets.PacketSocket
 	)
 
 	conn, err := tnet.ListenUDP(&net.UDPAddr{Port: int(port)})
@@ -238,7 +252,7 @@ func SetupTorrentBinder(tnet *netstack.Net, port uint16, guard retronetx.Guard, 
 	// log.Println("remote addr", errorsx.Zero(tun.Name()), conn.RemoteAddr())
 	// log.Println("WAAAAT", errorsx.Zero(dev.IpcGet()))
 
-	if utpsocket, err = utp.NewSocketFromPacketConn(conn); err != nil {
+	if utpsocket, err = quicx.Wrap(conn, quicx.Config{}, utpLegacy); err != nil {
 		return nil, errorsx.Wrap(errors.Join(err, conn.Close()), "failed to create utp socket")
 	}
 
