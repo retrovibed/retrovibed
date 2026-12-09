@@ -147,3 +147,34 @@ func (t DeeppoolPublished) Delete(ctx context.Context, id string) (*PublishConte
 
 	return &msg, nil
 }
+
+// DeleteByLineage removes every version of an item from a community in
+// deeppool, identified by its lineage rather than by the id of any one
+// version.
+func (t DeeppoolPublished) DeleteByLineage(ctx context.Context, communityID string, lineageID string) (*PublishContentDeleteLineageResponse, error) {
+	var (
+		err  error
+		req  *http.Request
+		resp *http.Response
+		msg  PublishContentDeleteLineageResponse
+	)
+
+	params := url.Values{}
+	params.Set("community", communityID)
+
+	uri := fmt.Sprintf("https://%s/p/lineage/%s?%s", t.endpoint, lineageID, params.Encode())
+	if req, err = http.NewRequestWithContext(ctx, http.MethodDelete, uri, nil); err != nil {
+		return nil, err
+	}
+
+	if resp, err = httpx.AsError(t.c.Do(req)); err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if err = jsonx.UnmarshalRead(resp.Body, &msg); err != nil {
+		return nil, err
+	}
+
+	return &msg, nil
+}

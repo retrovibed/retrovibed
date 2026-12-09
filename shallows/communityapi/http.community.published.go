@@ -207,6 +207,8 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 	req.PublishedContent.CommunityId = cid
 	req.PublishedContent.Title = stringsx.First(req.PublishedContent.Title, lmd.Description)
 	req.PublishedContent.KnownMediaId = stringsx.First(req.PublishedContent.KnownMediaId, lmd.KnownMediaID)
+	// every version of a file shares a lineage, derived from its filename.
+	req.PublishedContent.LineageId = stringsx.First(req.PublishedContent.LineageId, community.PublishedContentLineageID(cid, lmd.Description))
 
 	pc := community.NewPublishedContent(
 		community.PublishedContent{
@@ -233,6 +235,33 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 		log.Println(errorsx.Wrap(err, "unable to queue published content"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
 		return
+	}
+
+	// publishing a new version retires the older ones in its lineage.
+	var retired int
+	superseded := sqlx.Scan(community.PublishedContentTombstoneSuperseded(r.Context(), t.q, pc.CommunityID, pc.LineageID, pc.ID))
+	for old := range superseded.Iter() {
+		retired++
+		if err = eqx.Enqueue(r.Context(), t.publishq, langx.Clone(old, timex.JSONSafeEncodeOption)); err != nil {
+			log.Println(errorsx.Wrap(err, "unable to queue superseded published content deletion"))
+		}
+	}
+	if err = superseded.Err(); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to tombstone superseded published content"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	if retired > 0 {
+		var cs community.Community
+		if err = community.CommunityRequestFeedSync(r.Context(), t.q, community.Community{
+			ID:         pc.CommunityID,
+			SyncFeedAt: time.Now(),
+		}).Scan(&cs); err != nil {
+			log.Println(errorsx.Wrap(err, "unable to request feed sync for community"))
+		}
+
+		t.publishing.Broadcast()
 	}
 
 	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &PublishContentResponse{

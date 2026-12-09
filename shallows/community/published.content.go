@@ -19,6 +19,7 @@ func NewPublishedContent(prototype PublishedContent, options ...PublishedContent
 	}
 	prototype.KnownMediaID = langx.FirstNonZero(prototype.KnownMediaID, uuidx.Nil().String())
 	prototype.OAuthGoogleID = langx.FirstNonZero(prototype.OAuthGoogleID, uuidx.Nil().String())
+	prototype.LineageID = langx.FirstNonZero(prototype.LineageID, uuidx.Nil().String())
 	prototype.PublishedAt = langx.FirstNonZero(prototype.PublishedAt, timex.Inf())
 	return prototype
 }
@@ -32,6 +33,7 @@ func PublishedContentOptionTestDefaults(t *PublishedContent) {
 	t.CommunityID = uuidx.Nil().String()
 	t.KnownMediaID = uuidx.Nil().String()
 	t.LibraryID = uuidx.Nil().String()
+	t.LineageID = uuidx.Nil().String()
 	t.OAuthGoogleID = uuidx.Nil().String()
 	t.PublishMode = 0
 	t.PublishedAt = timex.Inf()

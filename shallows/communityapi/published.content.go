@@ -20,6 +20,7 @@ func PublishedContentOptionFromDB(pc community.PublishedContent) func(*Published
 		p.Mimetype = pc.Mimetype
 		p.MagnetUri = pc.MagnetURI
 		p.LibraryId = pc.LibraryID
+		p.LineageId = pc.LineageID
 		p.OauthGoogleId = pc.OAuthGoogleID
 		p.PublishedAt = grpcx.EncodeTime(pc.PublishedAt)
 		p.CreatedAt = grpcx.EncodeTime(pc.CreatedAt)
@@ -37,6 +38,7 @@ func PublishedContentOptionFromProto(pc *PublishedContent) func(*community.Publi
 		p.Description = pc.Description
 		p.CommunityID = pc.CommunityId
 		p.MagnetURI = pc.MagnetUri
+		p.LineageID = pc.LineageId
 		p.OAuthGoogleID = pc.OauthGoogleId
 		p.Bytes = pc.Bytes
 		p.PublishedAt = langx.FirstNonZero(errorsx.Zero(grpcx.DecodeTime(pc.PublishedAt)), timex.Inf())

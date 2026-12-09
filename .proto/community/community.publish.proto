@@ -18,8 +18,11 @@ message PublishedContent {
   string mimetype = 11 [ json_name = "mimetype" ];
   string encryption_seed = 12 [ json_name = "encryption_seed" ];
   uint64 bytes = 13 [ json_name = "bytes" ];
+  // identifies every version of one logical item, e.g. successive builds of the
+  // same plugin. publishing under a lineage tombstones the older entries in it.
+  string lineage_id = 14 [ json_name = "lineage_id" ];
 
-  reserved 14 to 999;
+  reserved 15 to 999;
   // private fields for retrovibed use only, not populated by clients.
   string library_id = 1000 [ json_name = "library_id" ];
   string oauth_google_id = 1001 [ json_name = "oauth_google_id" ];
@@ -38,6 +41,11 @@ message PublishContentDeleteRequest {}
 
 message PublishContentDeleteResponse {
   PublishedContent published_content = 1 [ json_name = "published_content" ];
+}
+
+// removes every version of the item from the community.
+message PublishContentDeleteLineageResponse {
+  repeated PublishedContent items = 1 [ json_name = "items" ];
 }
 
 message PublishedContentSearchRequest {

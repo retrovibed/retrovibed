@@ -212,6 +212,7 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 			ArchivedId:     lmd.ArchiveID,
 			EncryptionSeed: lmd.EncryptionSeed,
 			Bytes:          lmd.Bytes,
+			LineageId:      decoded.LineageID,
 		},
 	}
 	if _, err = t.metrics.Publish(ctx, &req, io.NopCloser(bytes.NewReader(encoded))); err != nil {

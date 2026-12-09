@@ -27,7 +27,7 @@ func PublishedContentInsertWithDefaults(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a PublishedContent) NewPublishedContentScannerStaticRow,
 ) {
-	gql.Into("published_content").Default("id", "created_at", "updated_at", "tombstoned_at").Conflict("ON CONFLICT (community_id, library_id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), known_media_id = EXCLUDED.known_media_id, publish_mode = EXCLUDED.publish_mode, oauth_google_id = EXCLUDED.oauth_google_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = DEFAULT, updated_at = DEFAULT")
+	gql.Into("published_content").Default("id", "created_at", "updated_at", "tombstoned_at").Conflict("ON CONFLICT (community_id, library_id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), known_media_id = EXCLUDED.known_media_id, publish_mode = EXCLUDED.publish_mode, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = DEFAULT, updated_at = DEFAULT")
 }
 
 func PublishedContentFindByID(
@@ -79,6 +79,16 @@ func PublishedContentTombstone(
 	gql = gql.Query(`UPDATE published_content SET tombstoned_at = now(), updated_at = now() WHERE id = {id} RETURNING ` + PublishedContentScannerStaticColumns)
 }
 
+// PublishedContentTombstoneSuperseded tombstones every other live entry in the
+// lineage, returning them so the caller can propagate the tombstones. the nil
+// lineage means content has none, and never supersedes or is superseded.
+func PublishedContentTombstoneSuperseded(
+	gql genieql.Function,
+	pattern func(ctx context.Context, q sqlx.Queryer, communityID string, lineageID string, id string) NewPublishedContentScannerStatic,
+) {
+	gql = gql.Query(`UPDATE published_content SET tombstoned_at = now(), updated_at = now() WHERE "community_id" = {communityID} AND "lineage_id" = {lineageID} AND "lineage_id" != '00000000-0000-0000-0000-000000000000' AND "id" != {id} AND tombstoned_at = 'infinity' RETURNING ` + PublishedContentScannerStaticColumns)
+}
+
 func PublishedContentFindByPendingSync(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer) NewPublishedContentScannerStatic,
@@ -90,7 +100,7 @@ func PublishedContentFindByCommunityIDForFeed(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer, communityID string) NewPublishedContentScannerStatic,
 ) {
-	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "community_id" = {communityID} AND publish_mode > 0 AND published_at < 'infinity' ORDER BY published_at DESC`)
+	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "community_id" = {communityID} AND publish_mode > 0 AND published_at < 'infinity' AND tombstoned_at = 'infinity' ORDER BY published_at DESC`)
 }
 
 func PublishedContentUpdateMagnetURI(
