@@ -21,6 +21,7 @@ var (
 	apiHostDefault          = "https://api.egdaemon.com"
 	consoleHostDefault      = "https://console.egdaemon.com"
 	ssoHostDefault          = "https://sso.egdaemon.com"
+	aptHostDefault          = "apt.egdaemon.com"
 	tlsinsecure             = "false"
 	containerAPIHostDefault = ""
 )
@@ -39,6 +40,12 @@ func EnvConsoleHostDefault() string {
 
 func EnvSSOHostDefault() string {
 	return ssoHostDefault
+}
+
+// EnvAptHostDefault the domain of the apt repository service, repositories are served from
+// https://<account id>.<domain>/<repository>.
+func EnvAptHostDefault() string {
+	return aptHostDefault
 }
 
 func EnvContainerAPIHostDefault() string {
@@ -99,6 +106,7 @@ const (
 	EnvComputeLoggingVerbosity       = "EG_COMPUTE_LOG_VERBOSITY"                   // logging verbosity.
 	EnvComputeModuleNestedLevel      = "EG_COMPUTE_MODULE_LEVEL"                    // number of nested levels the current module is running in.
 	EnvComputeModuleIsolate          = "EG_COMPUTE_MODULE_ISOLATE"                  // path of the Containerfile the module is built and run within, set by the runner for uploaded workloads. blank or unset runs the module directly.
+	EnvComputeModuleIsolateEgiso     = "EG_COMPUTE_MODULE_ISOLATE_EGISO"            // EXPERIMENTAL: the module is run within a machine booted from an egiso of its isolating Containerfile instead of a container, see EnvComputeModuleIsolate.
 	EnvComputeEgiso                  = "EG_COMPUTE_EGISO"                           // uri of the egiso the machine running the module booted from. unset outside a machine.
 	EnvComputeMemoryLimit            = "EG_COMPUTE_MEMORY_LIMIT"                    // memory available to the workload in bytes, detected from the cgroup by the root module. unset when unknown.
 	EnvComputeCoresLimit             = "EG_COMPUTE_CORES_LIMIT"                     // number of cpu cores available to the workload, detected by the root module. unset when unknown.
@@ -152,6 +160,7 @@ const (
 	EnvBuildCommit                   = "EG_COMMIT"                                  // build arg for the root container carrying the commit of the eg build, busts the container cache each release.
 	EnvRestartOnUpgrade              = "EG_RESTART_ON_UPGRADE"                      // restart the daemon when the eg package is upgraded: auto (default), yes or no. read from daemon.env by the package's postinst.
 	EnvComputeBootstrapArgs          = "EG_UNSAFE_BOOTSTRAP_ARGS"                   // internal holds the arguments of the module, see encodeargs. the workload reads it, it must match the one in .builtin/bootstrapped.
+	EnvInitiatedUnixNano             = "EG_INITIATED_UNIX_NANO"                     // Unix Nano UTC instant.
 )
 
 const (

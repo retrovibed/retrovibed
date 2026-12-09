@@ -51,9 +51,6 @@ cloud.google.com/go/iam/apiv1/iampb
 cloud.google.com/go/secretmanager/apiv1
 cloud.google.com/go/secretmanager/apiv1/secretmanagerpb
 cloud.google.com/go/secretmanager/internal
-# github.com/KimMachineGun/automemlimit v1.0.1
-## explicit; go 1.21.0
-github.com/KimMachineGun/automemlimit/memlimit
 # github.com/Masterminds/squirrel v1.5.4
 ## explicit; go 1.14
 github.com/Masterminds/squirrel
@@ -495,7 +492,7 @@ github.com/egdaemon/duckproxy/usqlx/rline
 github.com/egdaemon/duckproxy/usqlx/stmt
 github.com/egdaemon/duckproxy/usqlx/styles
 github.com/egdaemon/duckproxy/usqlx/text
-# github.com/egdaemon/eg v0.0.0-20261203154017-fb6bd1856a8f
+# github.com/egdaemon/eg v0.0.0-20261209170916-2d29d8647918
 ## explicit; go 1.27.2
 github.com/egdaemon/eg
 github.com/egdaemon/eg/astcodec
@@ -522,7 +519,6 @@ github.com/egdaemon/eg/internal/iterx
 github.com/egdaemon/eg/internal/jwtx
 github.com/egdaemon/eg/internal/langx
 github.com/egdaemon/eg/internal/md5x
-github.com/egdaemon/eg/internal/memlimitx
 github.com/egdaemon/eg/internal/modfilex
 github.com/egdaemon/eg/internal/numericx
 github.com/egdaemon/eg/internal/patternx
@@ -663,7 +659,7 @@ github.com/go-git/gcfg/v2
 github.com/go-git/gcfg/v2/scanner
 github.com/go-git/gcfg/v2/token
 github.com/go-git/gcfg/v2/types
-# github.com/go-git/go-billy/v5 v5.9.1
+# github.com/go-git/go-billy/v5 v5.9.2
 ## explicit; go 1.25.0
 github.com/go-git/go-billy/v5
 # github.com/go-git/go-billy/v6 v6.0.0-beta.1
@@ -1099,9 +1095,6 @@ github.com/mutablelogic/go-server/pkg/types
 # github.com/nathan-fiscaletti/consolesize-go v0.0.0-20260406063853-3bac975de715
 ## explicit; go 1.21
 github.com/nathan-fiscaletti/consolesize-go
-# github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58
-## explicit; go 1.16
-github.com/pbnjay/memory
 # github.com/pierrec/lz4/v4 v4.1.33
 ## explicit; go 1.22
 github.com/pierrec/lz4/v4
@@ -1148,6 +1141,24 @@ github.com/pressly/goose/v3/internal/sqlparser
 github.com/pressly/goose/v3/lock
 github.com/pressly/goose/v3/lock/internal/store
 github.com/pressly/goose/v3/lock/internal/table
+# github.com/quic-go/quic-go v0.62.0
+## explicit; go 1.26.0
+github.com/quic-go/quic-go
+github.com/quic-go/quic-go/internal/ackhandler
+github.com/quic-go/quic-go/internal/congestion
+github.com/quic-go/quic-go/internal/handshake
+github.com/quic-go/quic-go/internal/monotime
+github.com/quic-go/quic-go/internal/protocol
+github.com/quic-go/quic-go/internal/qerr
+github.com/quic-go/quic-go/internal/utils
+github.com/quic-go/quic-go/internal/utils/linkedlist
+github.com/quic-go/quic-go/internal/utils/minheap
+github.com/quic-go/quic-go/internal/utils/ringbuffer
+github.com/quic-go/quic-go/internal/wire
+github.com/quic-go/quic-go/qlog
+github.com/quic-go/quic-go/qlogwriter
+github.com/quic-go/quic-go/qlogwriter/jsontext
+github.com/quic-go/quic-go/quicvarint
 # github.com/retrovibed/retrovibed/retroapi v0.0.0-20261209075823-4822e3be7671
 ## explicit; go 1.27.0
 # github.com/rivo/uniseg v0.4.7
@@ -1310,6 +1321,8 @@ go.opentelemetry.io/otel/trace
 go.opentelemetry.io/otel/trace/embedded
 go.opentelemetry.io/otel/trace/internal/telemetry
 go.opentelemetry.io/otel/trace/noop
+# go.uber.org/mock v0.6.0
+## explicit; go 1.23.0
 # go.uber.org/multierr v1.11.0
 ## explicit; go 1.19
 go.uber.org/multierr
