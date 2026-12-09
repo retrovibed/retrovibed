@@ -453,7 +453,6 @@ func NewResumableMetadata(vfs fsx.Virtual, tstore storage.ClientImpl, md Metadat
 // running DownloadInto (it is what marks the metadata completed), so callers that find the
 // torrent already running (added == false) must not start it again.
 func Resume(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, md Metadata, pub *asyncx.Wakeup, options ...torrent.Tuner) (dl torrent.Torrent, added bool, err error) {
-
 	t, err := NewResumableMetadata(vfs, tstore, md)
 	if err != nil {
 		return nil, false, errorsx.Wrapf(err, "unable to create metadata from %s - %s", md.ID, md.Description)

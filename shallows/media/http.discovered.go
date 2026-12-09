@@ -764,7 +764,7 @@ func (t *HTTPDiscovered) websocket(w http.ResponseWriter, r *http.Request) {
 
 	// this connection may be the first to add the torrent to the client, resume and begin skip
 	// torrents that are already running, so it must run the download to completion as well.
-	if dl, _, err = tracking.Resume(ctx, t.q, t.rootstorage, t.mediacleaner, tclient, t.c, md, t.pub, torrent.TuneSubscribe(&sub)); err != nil {
+	if dl, _, err = tracking.Resume(context.Background(), t.q, t.rootstorage, t.mediacleaner, tclient, t.c, md, t.pub, torrent.TuneSubscribe(&sub)); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to track download"))
 		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusInternalServerError), "internal service error"), "failed to close websocket"))
 		return
