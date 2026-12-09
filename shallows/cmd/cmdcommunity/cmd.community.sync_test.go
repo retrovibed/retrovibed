@@ -34,6 +34,7 @@ func TestCommunitySync(t *testing.T) {
 			p.MagnetUri = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33&dn=testfile.txt"
 			p.LibraryId = libraryID
 			p.OauthGoogleId = uuidx.Nil().String()
+			p.LineageId = uuidx.Nil().String()
 		}))
 
 		err := communityapi.SyncPublishedContentItem(ctx, db, &pc, false)
@@ -77,6 +78,7 @@ func TestCommunitySync(t *testing.T) {
 				p.MagnetUri = magnet
 				p.LibraryId = uuidx.NewV7().String()
 				p.OauthGoogleId = uuidx.Nil().String()
+				p.LineageId = uuidx.Nil().String()
 			}))
 			items = append(items, &pc)
 		}
@@ -108,6 +110,7 @@ func TestCommunitySync(t *testing.T) {
 			p.MagnetUri = "magnet:?xt=urn:btih:4444444444444444444444444444444444444444&dn=duplicate.txt"
 			p.LibraryId = libraryID
 			p.OauthGoogleId = uuidx.Nil().String()
+			p.LineageId = uuidx.Nil().String()
 		}))
 
 		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc, false))
@@ -122,6 +125,7 @@ func TestCommunitySync(t *testing.T) {
 			p.MagnetUri = "magnet:?xt=urn:btih:4444444444444444444444444444444444444444&dn=duplicate.txt"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
+			p.LineageId = uuidx.Nil().String()
 		}))
 		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc2, false))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(ctx, db, "SELECT COUNT(*) FROM torrents_metadata")), "should not create duplicate torrent metadata")
@@ -145,6 +149,7 @@ func TestCommunitySync(t *testing.T) {
 			p.MagnetUri = "not-a-valid-magnet-uri"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
+			p.LineageId = uuidx.Nil().String()
 		}))
 
 		err := communityapi.SyncPublishedContentItem(ctx, db, &pc, false)
@@ -170,6 +175,7 @@ func TestCommunitySync(t *testing.T) {
 			p.MagnetUri = "magnet:?xt=urn:btih:5555555555555555555555555555555555555555&dn=autodownload.txt"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
+			p.LineageId = uuidx.Nil().String()
 		}))
 
 		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc, true))
@@ -198,6 +204,7 @@ func TestCommunitySync(t *testing.T) {
 			p.MagnetUri = "magnet:?xt=urn:btih:6666666666666666666666666666666666666666&dn=knownmedia.txt"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
+			p.LineageId = uuidx.Nil().String()
 		}))
 
 		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc, false))
