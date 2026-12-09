@@ -170,7 +170,7 @@ class Retrovibed extends StatelessWidget {
                                     )
                                     .then((v) {
                                       print(
-                                        "recorded watch history ${hid}/${m}/${watched}",
+                                        "recorded watch history ${hid}/${m.current.id}/${watched}",
                                       );
                                     })
                                     .catchError((cause) {
