@@ -34,7 +34,7 @@ func main() {
 		),
 		uploads.Run(egpool.Slice(
 			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/linux",
-			"eg compute upload --no-follow --ttl=3h --arch=arm64 --cores=3 --memory=3.5g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/linux",
+			"eg compute upload --no-follow --ttl=3h --arch=arm64 --cores=2 --memory=3.5g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/linux",
 			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/debian",
 			// TODO: remove EG_UNSAFE_GIT_CLONE_ENABLED once eg stops inheriting it from the enclosing workload, it leaves the nested workload with an empty checkout.
 			"eg compute upload --no-follow --arch=amd64 --cores=8 --memory=6g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/retrokiosk",

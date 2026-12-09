@@ -8,6 +8,7 @@ import (
 	"github.com/egdaemon/eg/runtime/wasi/egenv"
 	"github.com/egdaemon/eg/runtime/wasi/shell"
 	"github.com/egdaemon/eg/runtime/x/wasi/egfs"
+	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 )
 
 // runtime returns a shell.Command with CARGO_TARGET_DIR set to a cache
@@ -22,7 +23,7 @@ func runtime() shell.Command {
 	return shell.Runtime().
 		Directory(egenv.DirectoryWorking("neurals")).
 		Environ("CARGO_TARGET_DIR", egenv.DirectoryCache("neurals", "target")).
-		Environ("CARGO_BUILD_JOBS", egenv.Int(2, "EG_COMPUTE_CORES_LIMIT"))
+		Environ("CARGO_BUILD_JOBS", egenv.Parallelism(bytesx.GiB))
 	// .
 	// // rustc and its linker write their temporary files to TMPDIR, the default /tmp is a small tmpfs.
 	// Environ("TMPDIR", egenv.DirectoryWorkload())
