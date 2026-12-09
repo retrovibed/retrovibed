@@ -217,7 +217,7 @@ func TestReset(t *testing.T) {
 		}
 	})
 
-	t.Run("removes torrent files matching infohash pattern", func(t *testing.T) {
+	t.Run("removes torrent content matching infohash pattern but keeps the torrent file", func(t *testing.T) {
 		ctx := t.Context()
 		q := sqltestx.Metadatabase(t)
 
@@ -240,7 +240,7 @@ func TestReset(t *testing.T) {
 		require.NoError(t, tracking.Reset(ctx, q, vfs, &lmd))
 
 		_, err := os.Stat(torrentFile)
-		assert.True(t, os.IsNotExist(err), "torrent file should be removed")
+		assert.NoError(t, err, "torrent file should be kept")
 		_, err = os.Stat(torrentDir)
 		assert.True(t, os.IsNotExist(err), "torrent subdir should be removed")
 	})

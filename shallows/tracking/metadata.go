@@ -414,6 +414,12 @@ func Reset(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, md *Metadata) (
 	}
 
 	for _, m := range matches {
+		// the torrent file is the source of the torrent's metadata (info, trackers, webseeds),
+		// none of which can be recovered from peers, keep it so the torrent can start again.
+		if strings.HasSuffix(m, TorrentSuffix) {
+			continue
+		}
+
 		p := torrentvfs.Path(m)
 		log.Println("removing torrent content", m, "->", p)
 		if err = os.RemoveAll(p); err != nil {
