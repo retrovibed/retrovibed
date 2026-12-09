@@ -271,18 +271,20 @@ abstract class media {
 
 abstract class download {
   static bool paused(Download d) => timex.iso8601(d.pausedAt).isBefore(timex.inf);
-  static bool ongoing(Download d) => timex.iso8601(d.initiatedAt).isBefore(timex.inf);
+  static bool downloading(Download d) =>
+      timex.iso8601(d.initiatedAt).isBefore(timex.inf) &&
+      timex.iso8601(d.completedAt, empty: timex.inf).isAtSameMomentAs(timex.inf);
   static bool completed(Download d) => timex.iso8601(d.completedAt, empty: timex.inf).isBefore(timex.inf);
   static IconData icon(Download d) {
     if (download.completed(d)) return Icons.check;
-    if (download.ongoing(d)) return Icons.downloading;
+    if (download.downloading(d)) return Icons.downloading;
     if (download.paused(d)) return Icons.pause;
     return Icons.download;
   }
 
   static String typography(Download d) {
     if (download.completed(d)) return "Download is completed.";
-    if (download.ongoing(d)) return "Download is in progress.";
+    if (download.downloading(d)) return "Download is in progress.";
     if (download.paused(d)) return "Resume the download for this item.";
     return "Start downloading this item.";
   }

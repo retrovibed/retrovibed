@@ -72,7 +72,62 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('renders without overflow', (WidgetTester tester) async {
+    testWidgets('does not reopen the watch of remaining rows when one of several downloads completes', (
+      WidgetTester tester,
+    ) async {
+      media.Download mk(String id) => media.Download(
+        completedAt: timex.formatISO8601(timex.inf),
+        media: media.Media(
+          id: id,
+          description: 'Download $id',
+          mimetype: 'video/mp4',
+          createdAt: '2025-01-01T00:00:00Z',
+          archiveId: uuidx.min(),
+          torrentId: uuidx.min(),
+          knownMediaId: uuidx.min(),
+        ),
+      );
+      final Map<String, StreamController<media.Download>> sockets = {};
+      final Map<String, int> opened = {};
+      final Map<String, int> closed = {};
+      final List<media.Download> items = [mk('a'), mk('b'), mk('c')];
+
+      await tester.pumpApp(
+        DownloadingListDisplay(
+          StreamController<media.Download>.broadcast(),
+          search: (media.DownloadSearchRequest req, {List<httpx.Option> options = const []}) async {
+            return media.discoveredsearch.response(next: req)..items.addAll(items);
+          },
+          watch: (String id, {List<httpx.Option> options = const []}) async {
+            opened[id] = (opened[id] ?? 0) + 1;
+            final StreamController<media.Download> c = StreamController<media.Download>(
+              onCancel: () => closed[id] = (closed[id] ?? 0) + 1,
+            );
+            sockets[id] = c;
+            return c.stream;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(opened, equals({'a': 1, 'b': 1, 'c': 1}));
+
+      // 'a' completes; the server no longer lists it so the remaining rows shift position.
+      items.removeAt(0);
+      sockets['a']!.add(mk('a')..completedAt = '2025-06-01T12:00:00Z');
+      await tester.pumpAndSettle();
+
+      // the periodic refresh must not tear down the watches of rows that are still shown.
+      await tester.pump(const Duration(seconds: 21));
+      await tester.pumpAndSettle();
+
+      expect(opened['b'], equals(1));
+      expect(opened['c'], equals(1));
+      expect(closed['b'], isNull);
+      expect(closed['c'], isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders without overflow',(WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         DownloadingListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),

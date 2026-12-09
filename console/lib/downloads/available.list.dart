@@ -258,7 +258,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                   trailing: [
                     ds.LoadingIconButton(
                       icon: Icon(media.download.icon(v)),
-                      disabled: media.download.ongoing(v) && !media.download.paused(v),
+                      disabled: media.download.downloading(v) && !media.download.paused(v),
                       help: ds.Hint(
                         Text(
                           media.download.typography(v),

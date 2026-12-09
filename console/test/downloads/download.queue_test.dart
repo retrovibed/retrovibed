@@ -18,6 +18,7 @@ media.Download _download({
 }) {
   return media.Download(
     completedAt: completedAt,
+    initiatedAt: '2025-01-01T00:00:00Z',
     pausedAt: _infString,
     media: media.Media(
       id: id,
@@ -74,7 +75,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('advances immediately once a watched in-progress download completes', (tester) async {
+    testWidgets('does not reopen the watch of a finished download the endpoint still lists', (tester) async {
+      final Map<String, int> opened = {};
+      final StreamController<media.Download> socket = StreamController<media.Download>.broadcast();
+      final media.Download item = _download(id: 'a', description: 'First Download', completedAt: _infString);
+      int loads = 0;
+
+      await tester.pumpApp(
+        DownloadQueue(
+          ValueNotifier(Future.value(const [])),
+          apidownloading: (req, {options = const []}) async {
+            loads++;
+            // the database lags the live torrent, so the finished download is still listed.
+            return media.DownloadSearchResponse(items: [item.deepCopy()]);
+          },
+          apiwatch: (String id, {List<httpx.Option> options = const []}) async {
+            opened[id] = (opened[id] ?? 0) + 1;
+            return socket.stream;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(opened['a'], equals(1));
+
+      socket.add(_download(id: 'a', description: 'First Download', completedAt: '2025-06-01T12:00:00Z'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+
+      expect(loads, greaterThan(1));
+      expect(find.text('First Download'), findsOneWidget);
+      expect(opened['a'], equals(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('advances after the completion hold once a watched in-progress download completes', (tester) async {
       final watch = _FakeWatch();
       final downloads = [
         _download(id: 'a', description: 'First Download', completedAt: _infString),
@@ -86,6 +122,7 @@ void main() {
           ValueNotifier(Future.value(const [])),
           apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(items: downloads),
           apiwatch: watch.call,
+          minCompletedDisplay: const Duration(milliseconds: 100),
         ),
       );
       await tester.pumpAndSettle();
@@ -99,40 +136,6 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-
-      expect(find.text('Second Download'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('holds an already-completed download for the configured minimum before advancing', (tester) async {
-      final watch = _FakeWatch();
-      final downloads = [
-        _download(id: 'a', description: 'First Download', completedAt: '2025-06-01T12:00:00Z'),
-        _download(id: 'b', description: 'Second Download', completedAt: _infString),
-      ];
-
-      await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(items: downloads),
-          apiwatch: watch.call,
-          minCompletedDisplay: const Duration(milliseconds: 200),
-        ),
-      );
-      // flush the queue future, the item's own connect future, and its
-      // postFrameCallback-scheduled completion check without advancing the
-      // fake clock, so the 200ms hold below starts from zero.
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.text('First Download'), findsOneWidget);
-
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('First Download'), findsOneWidget);
-
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.pump();
 
       expect(find.text('Second Download'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -178,6 +181,7 @@ void main() {
           apidownloading: (req, {options = const []}) async =>
               media.DownloadSearchResponse(items: completed++ == 0 ? downloads : const []),
           apiwatch: watch.call,
+          minCompletedDisplay: const Duration(milliseconds: 100),
         ),
       );
       await tester.pumpAndSettle();

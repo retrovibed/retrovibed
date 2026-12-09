@@ -37,14 +37,13 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
     super.dispose();
   }
 
-  void _onItemCompleted(api.Download startedAs) {
-    final delay = api.download.completed(startedAs) ? widget.minCompletedDisplay : Duration.zero;
-    Future.delayed(delay, () {
+  void _onItemCompleted(api.Download finished) {
+    Future.delayed(widget.minCompletedDisplay, () {
       setState(() {
-        _pending = ds.fnOnChange(_pending, null, (d) => d.media.id == startedAs.media.id);
+        _pending = ds.fnOnChange(_pending, finished, (d) => d.media.id == finished.media.id);
       });
       // queue drained, check for any remaining active downloads.
-      if (_pending.isEmpty) _load();
+      if (_pending.where(api.download.downloading).isEmpty) _load();
     });
   }
 
@@ -92,24 +91,25 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
+    final downloading = _pending.where(api.download.downloading);
     return ds.Loading(
       loading: loading,
       cause: cause,
       ds.ErrorBoundary(
-        _pending.isEmpty
+        downloading.isEmpty
             ? const SizedBox.shrink()
             : Builder(
                 builder: (context) {
-                  final item = _pending.first;
+                  final item = downloading.first;
                   return ds.Container(
+                    key: ValueKey("${item.media.id}.${item.media.updatedAt}"),
                     padding: defaults.padding,
                     RefreshingDownload(
-                      key: ValueKey("${item.media.id}.${item.media.updatedAt}"),
                       current: item,
                       interval: widget.interval,
                       watch: widget.apiwatch,
                       updates: _updates,
-                      onCompleted: (_) => _onItemCompleted(item),
+                      onCompleted: _onItemCompleted,
                     ),
                   );
                 },
