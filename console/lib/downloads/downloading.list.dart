@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/media.dart' as media;
 import 'download.watch.dart';
 
@@ -28,10 +29,12 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
   );
 
   void refresh() {
-    widget
-        .search(
-          _res.next,
-          options: [authn.request(authn.AuthzCache.meta(context))],
+    httpx
+        .withRetry(
+          () => widget.search(
+            _res.next,
+            options: [authn.request(authn.AuthzCache.meta(context))],
+          ),
         )
         .then((v) {
           setState(() {
@@ -39,6 +42,12 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
             loading = false;
           });
         })
+        .catchError((e) {
+          setState(() {
+            cause = ds.Errors.httpauto(e, onTap: reseterr);
+            loading = false;
+          });
+        }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
             cause = ds.Error.unknown(e, onTap: reseterr);

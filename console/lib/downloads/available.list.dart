@@ -45,14 +45,20 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
   );
 
   Future<void> refresh(media.DownloadSearchRequest req) {
-    return widget
-        .search(req, options: [authn.request(authn.AuthzCache.meta(context))])
+    return httpx
+        .withRetry(() => widget.search(req, options: [authn.request(authn.AuthzCache.meta(context))]))
         .then((v) {
           setState(() {
             _res = v;
             loading = false;
           });
         })
+        .catchError((e) {
+          setState(() {
+            cause = ds.Errors.httpauto(e, onTap: () => refresh(_res.next));
+            loading = false;
+          });
+        }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
             cause = ds.Error.unknown(e, onTap: reseterr);
