@@ -32,6 +32,7 @@ const PublishedContent$json = {
     {'1': 'mimetype', '3': 11, '4': 1, '5': 9, '10': 'mimetype'},
     {'1': 'encryption_seed', '3': 12, '4': 1, '5': 9, '10': 'encryption_seed'},
     {'1': 'bytes', '3': 13, '4': 1, '5': 4, '10': 'bytes'},
+    {'1': 'lineage_id', '3': 14, '4': 1, '5': 9, '10': 'lineage_id'},
     {'1': 'library_id', '3': 1000, '4': 1, '5': 9, '10': 'library_id'},
     {
       '1': 'oauth_google_id',
@@ -42,7 +43,7 @@ const PublishedContent$json = {
     },
   ],
   '9': [
-    {'1': 14, '2': 1000},
+    {'1': 15, '2': 1000},
   ],
 };
 
@@ -55,9 +56,9 @@ final $typed_data.Uint8List publishedContentDescriptor = $convert.base64Decode(
     'YXQYByABKAlSCnVwZGF0ZWRfYXQSIAoLYXJjaGl2ZWRfaWQYCCABKAlSC2FyY2hpdmVkX2lkEh'
     'QKBXRpdGxlGAkgASgJUgV0aXRsZRIgCgtkZXNjcmlwdGlvbhgKIAEoCVILZGVzY3JpcHRpb24S'
     'GgoIbWltZXR5cGUYCyABKAlSCG1pbWV0eXBlEigKD2VuY3J5cHRpb25fc2VlZBgMIAEoCVIPZW'
-    '5jcnlwdGlvbl9zZWVkEhQKBWJ5dGVzGA0gASgEUgVieXRlcxIfCgpsaWJyYXJ5X2lkGOgHIAEo'
-    'CVIKbGlicmFyeV9pZBIpCg9vYXV0aF9nb29nbGVfaWQY6QcgASgJUg9vYXV0aF9nb29nbGVfaW'
-    'RKBQgOEOgH');
+    '5jcnlwdGlvbl9zZWVkEhQKBWJ5dGVzGA0gASgEUgVieXRlcxIeCgpsaW5lYWdlX2lkGA4gASgJ'
+    'UgpsaW5lYWdlX2lkEh8KCmxpYnJhcnlfaWQY6AcgASgJUgpsaWJyYXJ5X2lkEikKD29hdXRoX2'
+    'dvb2dsZV9pZBjpByABKAlSD29hdXRoX2dvb2dsZV9pZEoFCA8Q6Ac=');
 
 @$core.Deprecated('Use publishContentRequestDescriptor instead')
 const PublishContentRequest$json = {
@@ -142,6 +143,27 @@ final $typed_data.Uint8List publishContentDeleteResponseDescriptor =
         'ChxQdWJsaXNoQ29udGVudERlbGV0ZVJlc3BvbnNlElQKEXB1Ymxpc2hlZF9jb250ZW50GAEgAS'
         'gLMiYucmV0cm92aWJlZC5jb21tdW5pdHkuUHVibGlzaGVkQ29udGVudFIRcHVibGlzaGVkX2Nv'
         'bnRlbnQ=');
+
+@$core.Deprecated('Use publishContentDeleteLineageResponseDescriptor instead')
+const PublishContentDeleteLineageResponse$json = {
+  '1': 'PublishContentDeleteLineageResponse',
+  '2': [
+    {
+      '1': 'items',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.retrovibed.community.PublishedContent',
+      '10': 'items'
+    },
+  ],
+};
+
+/// Descriptor for `PublishContentDeleteLineageResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List publishContentDeleteLineageResponseDescriptor =
+    $convert.base64Decode(
+        'CiNQdWJsaXNoQ29udGVudERlbGV0ZUxpbmVhZ2VSZXNwb25zZRI8CgVpdGVtcxgBIAMoCzImLn'
+        'JldHJvdmliZWQuY29tbXVuaXR5LlB1Ymxpc2hlZENvbnRlbnRSBWl0ZW1z');
 
 @$core.Deprecated('Use publishedContentSearchRequestDescriptor instead')
 const PublishedContentSearchRequest$json = {

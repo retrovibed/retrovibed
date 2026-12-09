@@ -36,6 +36,9 @@ type PublishedContent struct {
 	Mimetype       string                 `protobuf:"bytes,11,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
 	EncryptionSeed string                 `protobuf:"bytes,12,opt,name=encryption_seed,proto3" json:"encryption_seed,omitempty"`
 	Bytes          uint64                 `protobuf:"varint,13,opt,name=bytes,proto3" json:"bytes,omitempty"`
+	// identifies every version of one logical item, e.g. successive builds of the
+	// same plugin. publishing under a lineage tombstones the older entries in it.
+	LineageId string `protobuf:"bytes,14,opt,name=lineage_id,proto3" json:"lineage_id,omitempty"`
 	// private fields for retrovibed use only, not populated by clients.
 	LibraryId     string `protobuf:"bytes,1000,opt,name=library_id,proto3" json:"library_id,omitempty"`
 	OauthGoogleId string `protobuf:"bytes,1001,opt,name=oauth_google_id,proto3" json:"oauth_google_id,omitempty"`
@@ -162,6 +165,13 @@ func (x *PublishedContent) GetBytes() uint64 {
 		return x.Bytes
 	}
 	return 0
+}
+
+func (x *PublishedContent) GetLineageId() string {
+	if x != nil {
+		return x.LineageId
+	}
+	return ""
 }
 
 func (x *PublishedContent) GetLibraryId() string {
@@ -354,6 +364,51 @@ func (x *PublishContentDeleteResponse) GetPublishedContent() *PublishedContent {
 	return nil
 }
 
+// removes every version of the item from the community.
+type PublishContentDeleteLineageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*PublishedContent    `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublishContentDeleteLineageResponse) Reset() {
+	*x = PublishContentDeleteLineageResponse{}
+	mi := &file_community_community_publish_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublishContentDeleteLineageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublishContentDeleteLineageResponse) ProtoMessage() {}
+
+func (x *PublishContentDeleteLineageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_community_community_publish_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublishContentDeleteLineageResponse.ProtoReflect.Descriptor instead.
+func (*PublishContentDeleteLineageResponse) Descriptor() ([]byte, []int) {
+	return file_community_community_publish_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *PublishContentDeleteLineageResponse) GetItems() []*PublishedContent {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
 type PublishedContentSearchRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CommunityId   string                 `protobuf:"bytes,1,opt,name=community_id,proto3" json:"community_id,omitempty"`
@@ -367,7 +422,7 @@ type PublishedContentSearchRequest struct {
 
 func (x *PublishedContentSearchRequest) Reset() {
 	*x = PublishedContentSearchRequest{}
-	mi := &file_community_community_publish_proto_msgTypes[5]
+	mi := &file_community_community_publish_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -379,7 +434,7 @@ func (x *PublishedContentSearchRequest) String() string {
 func (*PublishedContentSearchRequest) ProtoMessage() {}
 
 func (x *PublishedContentSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_community_community_publish_proto_msgTypes[5]
+	mi := &file_community_community_publish_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -392,7 +447,7 @@ func (x *PublishedContentSearchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishedContentSearchRequest.ProtoReflect.Descriptor instead.
 func (*PublishedContentSearchRequest) Descriptor() ([]byte, []int) {
-	return file_community_community_publish_proto_rawDescGZIP(), []int{5}
+	return file_community_community_publish_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *PublishedContentSearchRequest) GetCommunityId() string {
@@ -441,7 +496,7 @@ type PublishedContentSearchResponse struct {
 
 func (x *PublishedContentSearchResponse) Reset() {
 	*x = PublishedContentSearchResponse{}
-	mi := &file_community_community_publish_proto_msgTypes[6]
+	mi := &file_community_community_publish_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -453,7 +508,7 @@ func (x *PublishedContentSearchResponse) String() string {
 func (*PublishedContentSearchResponse) ProtoMessage() {}
 
 func (x *PublishedContentSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_community_community_publish_proto_msgTypes[6]
+	mi := &file_community_community_publish_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -466,7 +521,7 @@ func (x *PublishedContentSearchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishedContentSearchResponse.ProtoReflect.Descriptor instead.
 func (*PublishedContentSearchResponse) Descriptor() ([]byte, []int) {
-	return file_community_community_publish_proto_rawDescGZIP(), []int{6}
+	return file_community_community_publish_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *PublishedContentSearchResponse) GetCommunity() *Community {
@@ -494,7 +549,7 @@ var File_community_community_publish_proto protoreflect.FileDescriptor
 
 const file_community_community_publish_proto_rawDesc = "" +
 	"\n" +
-	"!community/community.publish.proto\x12\x14retrovibed.community\x1a\x19community/community.proto\"\xfb\x03\n" +
+	"!community/community.publish.proto\x12\x14retrovibed.community\x1a\x19community/community.proto\"\x9b\x04\n" +
 	"\x10PublishedContent\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\"\n" +
 	"\fcommunity_id\x18\x02 \x01(\tR\fcommunity_id\x12&\n" +
@@ -515,11 +570,14 @@ const file_community_community_publish_proto_rawDesc = "" +
 	" \x01(\tR\vdescription\x12\x1a\n" +
 	"\bmimetype\x18\v \x01(\tR\bmimetype\x12(\n" +
 	"\x0fencryption_seed\x18\f \x01(\tR\x0fencryption_seed\x12\x14\n" +
-	"\x05bytes\x18\r \x01(\x04R\x05bytes\x12\x1f\n" +
+	"\x05bytes\x18\r \x01(\x04R\x05bytes\x12\x1e\n" +
+	"\n" +
+	"lineage_id\x18\x0e \x01(\tR\n" +
+	"lineage_id\x12\x1f\n" +
 	"\n" +
 	"library_id\x18\xe8\a \x01(\tR\n" +
 	"library_id\x12)\n" +
-	"\x0foauth_google_id\x18\xe9\a \x01(\tR\x0foauth_google_idJ\x05\b\x0e\x10\xe8\a\"\xba\x01\n" +
+	"\x0foauth_google_id\x18\xe9\a \x01(\tR\x0foauth_google_idJ\x05\b\x0f\x10\xe8\a\"\xba\x01\n" +
 	"\x15PublishContentRequest\x12T\n" +
 	"\x11published_content\x18\x01 \x01(\v2&.retrovibed.community.PublishedContentR\x11published_content\x12E\n" +
 	"\fpublish_mode\x18\x02 \x01(\x0e2!.retrovibed.community.PublishModeR\fpublish_modeJ\x04\b\x03\x10\x04\"n\n" +
@@ -527,7 +585,9 @@ const file_community_community_publish_proto_rawDesc = "" +
 	"\x11published_content\x18\x01 \x01(\v2&.retrovibed.community.PublishedContentR\x11published_content\"\x1d\n" +
 	"\x1bPublishContentDeleteRequest\"t\n" +
 	"\x1cPublishContentDeleteResponse\x12T\n" +
-	"\x11published_content\x18\x01 \x01(\v2&.retrovibed.community.PublishedContentR\x11published_content\"\xac\x01\n" +
+	"\x11published_content\x18\x01 \x01(\v2&.retrovibed.community.PublishedContentR\x11published_content\"c\n" +
+	"#PublishContentDeleteLineageResponse\x12<\n" +
+	"\x05items\x18\x01 \x03(\v2&.retrovibed.community.PublishedContentR\x05items\"\xac\x01\n" +
 	"\x1dPublishedContentSearchRequest\x12\"\n" +
 	"\fcommunity_id\x18\x01 \x01(\tR\fcommunity_id\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12\x12\n" +
@@ -551,31 +611,33 @@ func file_community_community_publish_proto_rawDescGZIP() []byte {
 	return file_community_community_publish_proto_rawDescData
 }
 
-var file_community_community_publish_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_community_community_publish_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_community_community_publish_proto_goTypes = []any{
-	(*PublishedContent)(nil),               // 0: retrovibed.community.PublishedContent
-	(*PublishContentRequest)(nil),          // 1: retrovibed.community.PublishContentRequest
-	(*PublishContentResponse)(nil),         // 2: retrovibed.community.PublishContentResponse
-	(*PublishContentDeleteRequest)(nil),    // 3: retrovibed.community.PublishContentDeleteRequest
-	(*PublishContentDeleteResponse)(nil),   // 4: retrovibed.community.PublishContentDeleteResponse
-	(*PublishedContentSearchRequest)(nil),  // 5: retrovibed.community.PublishedContentSearchRequest
-	(*PublishedContentSearchResponse)(nil), // 6: retrovibed.community.PublishedContentSearchResponse
-	(PublishMode)(0),                       // 7: retrovibed.community.PublishMode
-	(*Community)(nil),                      // 8: retrovibed.community.Community
+	(*PublishedContent)(nil),                    // 0: retrovibed.community.PublishedContent
+	(*PublishContentRequest)(nil),               // 1: retrovibed.community.PublishContentRequest
+	(*PublishContentResponse)(nil),              // 2: retrovibed.community.PublishContentResponse
+	(*PublishContentDeleteRequest)(nil),         // 3: retrovibed.community.PublishContentDeleteRequest
+	(*PublishContentDeleteResponse)(nil),        // 4: retrovibed.community.PublishContentDeleteResponse
+	(*PublishContentDeleteLineageResponse)(nil), // 5: retrovibed.community.PublishContentDeleteLineageResponse
+	(*PublishedContentSearchRequest)(nil),       // 6: retrovibed.community.PublishedContentSearchRequest
+	(*PublishedContentSearchResponse)(nil),      // 7: retrovibed.community.PublishedContentSearchResponse
+	(PublishMode)(0),                            // 8: retrovibed.community.PublishMode
+	(*Community)(nil),                           // 9: retrovibed.community.Community
 }
 var file_community_community_publish_proto_depIdxs = []int32{
 	0, // 0: retrovibed.community.PublishContentRequest.published_content:type_name -> retrovibed.community.PublishedContent
-	7, // 1: retrovibed.community.PublishContentRequest.publish_mode:type_name -> retrovibed.community.PublishMode
+	8, // 1: retrovibed.community.PublishContentRequest.publish_mode:type_name -> retrovibed.community.PublishMode
 	0, // 2: retrovibed.community.PublishContentResponse.published_content:type_name -> retrovibed.community.PublishedContent
 	0, // 3: retrovibed.community.PublishContentDeleteResponse.published_content:type_name -> retrovibed.community.PublishedContent
-	8, // 4: retrovibed.community.PublishedContentSearchResponse.community:type_name -> retrovibed.community.Community
-	5, // 5: retrovibed.community.PublishedContentSearchResponse.next:type_name -> retrovibed.community.PublishedContentSearchRequest
-	0, // 6: retrovibed.community.PublishedContentSearchResponse.items:type_name -> retrovibed.community.PublishedContent
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	0, // 4: retrovibed.community.PublishContentDeleteLineageResponse.items:type_name -> retrovibed.community.PublishedContent
+	9, // 5: retrovibed.community.PublishedContentSearchResponse.community:type_name -> retrovibed.community.Community
+	6, // 6: retrovibed.community.PublishedContentSearchResponse.next:type_name -> retrovibed.community.PublishedContentSearchRequest
+	0, // 7: retrovibed.community.PublishedContentSearchResponse.items:type_name -> retrovibed.community.PublishedContent
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_community_community_publish_proto_init() }
@@ -590,7 +652,7 @@ func file_community_community_publish_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_community_community_publish_proto_rawDesc), len(file_community_community_publish_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

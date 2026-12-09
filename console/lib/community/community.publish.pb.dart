@@ -34,6 +34,7 @@ class PublishedContent extends $pb.GeneratedMessage {
     $core.String? mimetype,
     $core.String? encryptionSeed,
     $fixnum.Int64? bytes,
+    $core.String? lineageId,
     $core.String? libraryId,
     $core.String? oauthGoogleId,
   }) {
@@ -51,6 +52,7 @@ class PublishedContent extends $pb.GeneratedMessage {
     if (mimetype != null) result.mimetype = mimetype;
     if (encryptionSeed != null) result.encryptionSeed = encryptionSeed;
     if (bytes != null) result.bytes = bytes;
+    if (lineageId != null) result.lineageId = lineageId;
     if (libraryId != null) result.libraryId = libraryId;
     if (oauthGoogleId != null) result.oauthGoogleId = oauthGoogleId;
     return result;
@@ -84,6 +86,7 @@ class PublishedContent extends $pb.GeneratedMessage {
     ..aOS(12, _omitFieldNames ? '' : 'encryption_seed')
     ..a<$fixnum.Int64>(13, _omitFieldNames ? '' : 'bytes', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOS(14, _omitFieldNames ? '' : 'lineage_id')
     ..aOS(1000, _omitFieldNames ? '' : 'library_id')
     ..aOS(1001, _omitFieldNames ? '' : 'oauth_google_id')
     ..hasRequiredFields = false;
@@ -227,22 +230,33 @@ class PublishedContent extends $pb.GeneratedMessage {
   @$pb.TagNumber(13)
   void clearBytes() => $_clearField(13);
 
+  /// identifies every version of one logical item, e.g. successive builds of the
+  /// same plugin. publishing under a lineage tombstones the older entries in it.
+  @$pb.TagNumber(14)
+  $core.String get lineageId => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set lineageId($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasLineageId() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearLineageId() => $_clearField(14);
+
   /// private fields for retrovibed use only, not populated by clients.
   @$pb.TagNumber(1000)
-  $core.String get libraryId => $_getSZ(13);
+  $core.String get libraryId => $_getSZ(14);
   @$pb.TagNumber(1000)
-  set libraryId($core.String value) => $_setString(13, value);
+  set libraryId($core.String value) => $_setString(14, value);
   @$pb.TagNumber(1000)
-  $core.bool hasLibraryId() => $_has(13);
+  $core.bool hasLibraryId() => $_has(14);
   @$pb.TagNumber(1000)
   void clearLibraryId() => $_clearField(1000);
 
   @$pb.TagNumber(1001)
-  $core.String get oauthGoogleId => $_getSZ(14);
+  $core.String get oauthGoogleId => $_getSZ(15);
   @$pb.TagNumber(1001)
-  set oauthGoogleId($core.String value) => $_setString(14, value);
+  set oauthGoogleId($core.String value) => $_setString(15, value);
   @$pb.TagNumber(1001)
-  $core.bool hasOauthGoogleId() => $_has(14);
+  $core.bool hasOauthGoogleId() => $_has(15);
   @$pb.TagNumber(1001)
   void clearOauthGoogleId() => $_clearField(1001);
 }
@@ -499,6 +513,68 @@ class PublishContentDeleteResponse extends $pb.GeneratedMessage {
   void clearPublishedContent() => $_clearField(1);
   @$pb.TagNumber(1)
   PublishedContent ensurePublishedContent() => $_ensure(0);
+}
+
+/// removes every version of the item from the community.
+class PublishContentDeleteLineageResponse extends $pb.GeneratedMessage {
+  factory PublishContentDeleteLineageResponse({
+    $core.Iterable<PublishedContent>? items,
+  }) {
+    final result = PublishContentDeleteLineageResponse._();
+    if (items != null) result.items.addAll(items);
+    return result;
+  }
+
+  PublishContentDeleteLineageResponse._();
+
+  factory PublishContentDeleteLineageResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PublishContentDeleteLineageResponse()..mergeFromBuffer(data, registry);
+  factory PublishContentDeleteLineageResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PublishContentDeleteLineageResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PublishContentDeleteLineageResponse',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'retrovibed.community'),
+      createEmptyInstance: PublishContentDeleteLineageResponse.$_createMessage)
+    ..pPM<PublishedContent>(1, _omitFieldNames ? '' : 'items',
+        subBuilder: PublishedContent.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PublishContentDeleteLineageResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PublishContentDeleteLineageResponse copyWith(
+          void Function(PublishContentDeleteLineageResponse) updates) =>
+      super.copyWith((message) =>
+              updates(message as PublishContentDeleteLineageResponse))
+          as PublishContentDeleteLineageResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use PublishContentDeleteLineageResponse() / PublishContentDeleteLineageResponse.new instead')
+  static PublishContentDeleteLineageResponse create() =>
+      PublishContentDeleteLineageResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      PublishContentDeleteLineageResponse._();
+  @$core.override
+  PublishContentDeleteLineageResponse createEmptyInstance() =>
+      PublishContentDeleteLineageResponse._();
+  @$core.pragma('dart2js:noInline')
+  static PublishContentDeleteLineageResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+              PublishContentDeleteLineageResponse>(
+          PublishContentDeleteLineageResponse.$_createMessage);
+  static PublishContentDeleteLineageResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<PublishedContent> get items => $_getList(0);
 }
 
 class PublishedContentSearchRequest extends $pb.GeneratedMessage {
