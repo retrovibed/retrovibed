@@ -131,7 +131,7 @@ func (c *conn) QueryContext(ctx context.Context, query string, args []driver.Nam
 
 	switch body := resp.GetBody().(type) {
 	case *ServerFrame_Columns:
-		return &rows{ctx: ctx, c: c, columns: body.Columns.GetNames(), stop: stop}, nil
+		return &rows{ctx: ctx, c: c, columns: body.Columns.GetNames(), typenames: body.Columns.GetTypeNames(), stop: stop}, nil
 	case *ServerFrame_Error:
 		stop()
 		return nil, errors.New(body.Error.GetMessage())
@@ -245,12 +245,25 @@ type rows struct {
 	columns []string
 	done    bool
 
+	// the database type name of each column, empty when the server doesn't report them.
+	typenames []string
+
 	// stop ends the context watch started by QueryContext, it is safe to call repeatedly.
 	stop func()
 }
 
 func (r *rows) Columns() []string {
 	return r.columns
+}
+
+// ColumnTypeDatabaseTypeName implements driver.RowsColumnTypeDatabaseTypeName, it is empty
+// when the server is too old to report the type names.
+func (r *rows) ColumnTypeDatabaseTypeName(index int) string {
+	if index < 0 || index >= len(r.typenames) {
+		return ""
+	}
+
+	return r.typenames[index]
 }
 
 // Close drains any remaining frames from an abandoned (not fully read)

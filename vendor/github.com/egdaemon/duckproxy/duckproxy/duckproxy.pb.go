@@ -904,8 +904,11 @@ func (x *ExecResponse) GetRowsAffected() int64 {
 }
 
 type ColumnsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Names         []string               `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Names []string               `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
+	// the database type name of each column, parallel to names, i.e. UUID. empty
+	// when the server doesn't report them, older servers never do.
+	TypeNames     []string `protobuf:"bytes,2,rep,name=type_names,json=typeNames,proto3" json:"type_names,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -943,6 +946,13 @@ func (*ColumnsResponse) Descriptor() ([]byte, []int) {
 func (x *ColumnsResponse) GetNames() []string {
 	if x != nil {
 		return x.Names
+	}
+	return nil
+}
+
+func (x *ColumnsResponse) GetTypeNames() []string {
+	if x != nil {
+		return x.TypeNames
 	}
 	return nil
 }
@@ -1478,9 +1488,11 @@ const file_duckproxy_proto_rawDesc = "" +
 	"\acolumns\x18\x03 \x03(\v2\x17.duckproxy.TypeMetadataR\acolumns\x12%\n" +
 	"\x0estatement_type\x18\x04 \x01(\rR\rstatementType\"3\n" +
 	"\fExecResponse\x12#\n" +
-	"\rrows_affected\x18\x01 \x01(\x03R\frowsAffected\"'\n" +
+	"\rrows_affected\x18\x01 \x01(\x03R\frowsAffected\"F\n" +
 	"\x0fColumnsResponse\x12\x14\n" +
-	"\x05names\x18\x01 \x03(\tR\x05names\"7\n" +
+	"\x05names\x18\x01 \x03(\tR\x05names\x12\x1d\n" +
+	"\n" +
+	"type_names\x18\x02 \x03(\tR\ttypeNames\"7\n" +
 	"\vRowResponse\x12(\n" +
 	"\x06values\x18\x01 \x03(\v2\x10.duckproxy.ValueR\x06values\"\x0e\n" +
 	"\fDoneResponse\"\f\n" +

@@ -470,17 +470,17 @@ github.com/ebitengine/purego/internal/strings
 # github.com/edsrzf/mmap-go v1.2.0
 ## explicit; go 1.17
 github.com/edsrzf/mmap-go
-# github.com/egdaemon/duckproxy v0.0.0-20261203212114-d0a42c82bb4a
+# github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512
 ## explicit; go 1.27.2
 github.com/egdaemon/duckproxy/duckgres
 github.com/egdaemon/duckproxy/duckproxy
 github.com/egdaemon/duckproxy/duckserve
 github.com/egdaemon/duckproxy/duckshare
 github.com/egdaemon/duckproxy/internal/errorsx
-# github.com/egdaemon/duckproxy/duckkong v0.0.0-20261120193429-c2b61b872b69
+# github.com/egdaemon/duckproxy/duckkong v0.0.0-20261209082257-74747f17e512
 ## explicit; go 1.27.2
 github.com/egdaemon/duckproxy/duckkong
-# github.com/egdaemon/duckproxy/usqlx v0.0.0-20261120183610-afbab7aa8c71
+# github.com/egdaemon/duckproxy/usqlx v0.0.0-20261209082257-74747f17e512
 ## explicit; go 1.27.2
 github.com/egdaemon/duckproxy/usqlx/drivers
 github.com/egdaemon/duckproxy/usqlx/drivers/completer
@@ -1148,7 +1148,7 @@ github.com/pressly/goose/v3/internal/sqlparser
 github.com/pressly/goose/v3/lock
 github.com/pressly/goose/v3/lock/internal/store
 github.com/pressly/goose/v3/lock/internal/table
-# github.com/retrovibed/retrovibed/retroapi v0.0.0-20260804202116-1a4f850b87e4
+# github.com/retrovibed/retrovibed/retroapi v0.0.0-20261209075823-4822e3be7671
 ## explicit; go 1.27.0
 # github.com/rivo/uniseg v0.4.7
 ## explicit; go 1.18

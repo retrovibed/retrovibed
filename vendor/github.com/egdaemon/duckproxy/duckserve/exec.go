@@ -56,7 +56,16 @@ func (s *session) handleQuery(ctx context.Context, req *duckproxy.QueryRequest) 
 	}
 	defer rows.Close()
 
-	if err := duckproxy.WriteFrame(s.conn, &duckproxy.ServerFrame{Body: &duckproxy.ServerFrame_Columns{Columns: &duckproxy.ColumnsResponse{Names: rows.Columns()}}}); err != nil {
+	// the type names let the client tell a UUID from a BLOB, both arrive as bytes.
+	names := rows.Columns()
+	typenames := make([]string, len(names))
+	if typed, ok := rows.(driver.RowsColumnTypeDatabaseTypeName); ok {
+		for i := range typenames {
+			typenames[i] = typed.ColumnTypeDatabaseTypeName(i)
+		}
+	}
+
+	if err := duckproxy.WriteFrame(s.conn, &duckproxy.ServerFrame{Body: &duckproxy.ServerFrame_Columns{Columns: &duckproxy.ColumnsResponse{Names: names, TypeNames: typenames}}}); err != nil {
 		return err
 	}
 

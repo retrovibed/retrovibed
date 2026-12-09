@@ -16,8 +16,8 @@ require (
 	github.com/dashotv/tvdb v0.5.2
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
 	github.com/duckdb/duckdb-go/v2 v2.10505.0
-	github.com/egdaemon/duckproxy v0.0.0-20261203212114-d0a42c82bb4a
-	github.com/egdaemon/duckproxy/duckkong v0.0.0-20261120193429-c2b61b872b69
+	github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512
+	github.com/egdaemon/duckproxy/duckkong v0.0.0-20261209082257-74747f17e512
 	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
 	github.com/egdaemon/gdx v0.0.0-20261122004511-9984f3d32236
 	github.com/egdaemon/gdx/konggdx v0.0.0-20261122004511-9984f3d32236
@@ -40,7 +40,7 @@ require (
 	github.com/mutablelogic/go-media v1.11.5
 	github.com/pkg/errors v0.9.1
 	github.com/pressly/goose/v3 v3.30.1
-	github.com/retrovibed/retrovibed/retroapi v0.0.0-20260804202116-1a4f850b87e4
+	github.com/retrovibed/retrovibed/retroapi v0.0.0-20261209075823-4822e3be7671
 	github.com/shirou/gopsutil/v4 v4.26.10
 	github.com/stretchr/testify v1.12.1
 	github.com/things-go/go-socks5 v0.1.1
@@ -102,7 +102,7 @@ require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/edsrzf/mmap-go v1.2.0 // indirect
-	github.com/egdaemon/duckproxy/usqlx v0.0.0-20261120183610-afbab7aa8c71 // indirect
+	github.com/egdaemon/duckproxy/usqlx v0.0.0-20261209082257-74747f17e512 // indirect
 	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261125170832-89188e153bcf // indirect
 	github.com/ericlagergren/decimal v0.0.0-20240411145413-00de7ca16731 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect

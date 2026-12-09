@@ -146,6 +146,7 @@ func init() {
 			}
 			return "DuckDB " + ver, nil
 		},
+		ColumnTypes:       columnTypes,
 		NewMetadataReader: newReader,
 		NewMetadataWriter: func(db drivers.DB, w io.Writer, opts ...metadata.ReaderOption) metadata.Writer {
 			return metadata.NewDefaultWriter(newReader(db, opts...))(db, w)
