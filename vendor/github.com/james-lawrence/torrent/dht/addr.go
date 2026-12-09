@@ -5,6 +5,8 @@ import (
 	"net/netip"
 
 	"github.com/james-lawrence/torrent/dht/krpc"
+	"github.com/james-lawrence/torrent/internal/errorsx"
+	"github.com/james-lawrence/torrent/internal/netx"
 )
 
 // Used internally to refer to node network addresses. String() is called a
@@ -59,9 +61,20 @@ func (ca cachedAddr) AddrPort() netip.AddrPort {
 
 func NewAddr(v netip.AddrPort) Addr {
 	v = netip.AddrPortFrom(netip.AddrFrom16(v.Addr().As16()), v.Port())
+	return errorsx.Zero(NewAddrRaw(net.UDPAddrFromAddrPort(v)))
+}
+
+func NewAddrRaw(raw net.Addr) (Addr, error) {
+	v, err := netx.AddrPort(raw)
+	if err != nil {
+		return nil, err
+	}
+
+	v = netip.AddrPortFrom(netip.AddrFrom16(v.Addr().As16()), v.Port())
+	v = netip.AddrPortFrom(netip.AddrFrom16(v.Addr().As16()), v.Port())
 	return cachedAddr{
-		raw: net.UDPAddrFromAddrPort(v),
+		raw: raw,
 		v:   v,
 		s:   v.String(),
-	}
+	}, nil
 }

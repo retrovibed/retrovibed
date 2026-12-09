@@ -564,7 +564,12 @@ func (s *Server) serve(ctx context.Context, binding *socketbinding) error {
 			continue
 		}
 
-		s.processPacket(ctx, binding, b[:n], NewAddr(errorsx.Zero(netx.AddrPort(addr))))
+		src, err := NewAddrRaw(addr)
+		if err != nil {
+			continue
+		}
+
+		s.processPacket(ctx, binding, b[:n], src)
 	}
 }
 
