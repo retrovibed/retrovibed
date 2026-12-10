@@ -21,7 +21,7 @@ func (t GDX) Serve(ctx context.Context) (stop func()) {
 		return func() {}
 	}
 
-	log.Printf("gdx debug command: retrovibe gdx goroutines --socket %s\n", t.Socket)
+	log.Printf("gdx debug command: retrovibed gdx goroutines --socket %s\n", t.Socket)
 	go gdx.UnixServe(ctx, t.Socket, gdx.Options().FromEnv()...)
 
 	return func() {
