@@ -74,14 +74,19 @@ func (t cmdMediaQuery) Run(kctx *kong.Context, gctx *cmdopts.Global) (err error)
 		blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(tmpdir)),
 		torrent.ClientConfigCacheDirectory(tmpdir),
 		torrent.ClientConfigExtension(ddisctorrent.ExtensionName),
+		torrent.ClientConfigDHT(dhts),
 	)
 
-	tnetwork, err := torrentx.Autosocket(dhts, 0, retronetx.NewConnUnlimited())
+	tnetwork, err := torrentx.Autosocket(0, retronetx.NewConnUnlimited())
 	if err != nil {
 		return errorsx.Wrap(err, "unable to setup torrent socket")
 	}
 
-	tclient, err := tnetwork.Bind(torrent.NewClient(torconfig))
+	if _, err = tnetwork.Bind(dhts); err != nil {
+		return errorsx.Wrap(err, "unable to bind dht to socket")
+	}
+
+	tclient, err := tnetwork.BindMaybe(torrent.NewClient(torconfig))
 	if err != nil {
 		return errorsx.Wrap(err, "unable to setup torrent client")
 	}

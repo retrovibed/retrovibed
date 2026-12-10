@@ -18,7 +18,6 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 	"github.com/retrovibed/retrovibed/retroapi/fsx"
 	"github.com/retrovibed/retrovibed/retroapi/internal/md5x"
-	"github.com/retrovibed/retrovibed/retroapi/internal/torrenttestx"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -55,9 +54,8 @@ func testClientTransfer(t *testing.T, seedercfg, leechercfg torrent.ClientConfig
 		seedercfg,
 	)
 
-	seeder, err := autobind.NewLoopback(
-		autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-	).Bind(torrent.NewClient(cfg))
+	seeder, err := autobind.NewLoopback().
+		Bind(torrent.NewClient(cfg))
 	require.NoError(t, err)
 
 	md, err := torrent.NewFromInfo(mi, torrent.OptionStorage(storage.NewFile(filepath.Join(seedir))))
@@ -84,9 +82,8 @@ func testClientTransfer(t *testing.T, seedercfg, leechercfg torrent.ClientConfig
 		leechercfg,
 	)
 
-	leecher, err := autobind.NewLoopback(
-		autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-	).Bind(torrent.NewClient(cfg))
+	leecher, err := autobind.NewLoopback().
+		Bind(torrent.NewClient(cfg))
 	require.NoError(t, err)
 	defer leecher.Close()
 

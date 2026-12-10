@@ -36,7 +36,7 @@ type cmdDownload struct {
 
 func (t cmdDownload) Run(gctx *cmdopts.Global) error {
 	var (
-		tnetwork     torrent.Binder
+		tnetwork     torrent.Gateway
 		digest                                  = md5.New()
 		bootstrap    dht.Option                 = dht.OptionNoop
 		dhtdebug     dht.Option                 = dht.OptionNoop
@@ -114,13 +114,18 @@ func (t cmdDownload) Run(gctx *cmdopts.Global) error {
 		torrent.ClientConfigExtension(ddisctorrent.ExtensionName),
 		torrentinfo,
 		torrentdebug,
+		torrent.ClientConfigDHT(_dht),
 	)
 
-	if tnetwork, err = torrentx.Autosocket(_dht, 0, paced); err != nil {
+	if tnetwork, err = torrentx.Autosocket(0, paced); err != nil {
 		return errorsx.Wrap(err, "unable to setup torrent socket")
 	}
 
-	tclient, err := tnetwork.Bind(torrent.NewClient(torconfig))
+	if _, err = tnetwork.Bind(_dht); err != nil {
+		return errorsx.Wrap(err, "unable to bind dht to socket")
+	}
+
+	tclient, err := tnetwork.BindMaybe(torrent.NewClient(torconfig))
 	if err != nil {
 		return errorsx.Wrap(err, "unable to setup torrent client")
 	}

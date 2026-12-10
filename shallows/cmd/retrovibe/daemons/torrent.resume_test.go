@@ -14,6 +14,7 @@ import (
 	"github.com/james-lawrence/torrent/storage"
 	"github.com/james-lawrence/torrent/torrenttestx"
 	"github.com/retrovibed/retrovibed/retroapi/blockcache"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/retrovibe/daemons"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
@@ -43,7 +44,7 @@ func TestAnnounceSeeded(t *testing.T) {
 
 		dhts, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(dhts.Close)
+		t.Cleanup(func() { errorsx.Log(dhts.Close()) })
 		pc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, dhts.Serve(ctx, pc))
@@ -100,7 +101,7 @@ func TestAnnounceSeeded(t *testing.T) {
 
 		dhts, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(dhts.Close)
+		t.Cleanup(func() { errorsx.Log(dhts.Close()) })
 		pc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, dhts.Serve(ctx, pc))

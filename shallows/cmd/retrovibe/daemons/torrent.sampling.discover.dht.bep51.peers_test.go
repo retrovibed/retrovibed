@@ -8,6 +8,7 @@ import (
 	"github.com/james-lawrence/torrent/bep0051"
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/retrovibe/daemons"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -37,14 +38,14 @@ func TestDiscoverDHTBEP51Peers(t *testing.T) {
 		// queries directly with a non-empty sample.
 		a, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(a.Close)
+		t.Cleanup(func() { errorsx.Log(a.Close()) })
 		apc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, a.Serve(t.Context(), apc))
 
 		relay, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(relay.Close)
+		t.Cleanup(func() { errorsx.Log(relay.Close()) })
 		relaypc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, relay.Serve(t.Context(), relaypc))
@@ -56,7 +57,7 @@ func TestDiscoverDHTBEP51Peers(t *testing.T) {
 			})),
 		))
 		require.NoError(t, err)
-		t.Cleanup(target.Close)
+		t.Cleanup(func() { errorsx.Log(target.Close()) })
 		targetpc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, target.Serve(t.Context(), targetpc))
@@ -95,14 +96,14 @@ func TestDiscoverDHTBEP51Peers(t *testing.T) {
 
 		a, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(a.Close)
+		t.Cleanup(func() { errorsx.Log(a.Close()) })
 		apc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, a.Serve(t.Context(), apc))
 
 		relay, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(relay.Close)
+		t.Cleanup(func() { errorsx.Log(relay.Close()) })
 		relaypc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, relay.Serve(t.Context(), relaypc))
@@ -114,7 +115,7 @@ func TestDiscoverDHTBEP51Peers(t *testing.T) {
 			})),
 		))
 		require.NoError(t, err)
-		t.Cleanup(target.Close)
+		t.Cleanup(func() { errorsx.Log(target.Close()) })
 		targetpc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, target.Serve(t.Context(), targetpc))

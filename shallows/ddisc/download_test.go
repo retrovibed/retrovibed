@@ -105,7 +105,7 @@ func TestDownloadDiscovered(t *testing.T) {
 
 		seeder := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(seedir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(seedir)),
 		)
@@ -138,7 +138,7 @@ func TestDownloadDiscovered(t *testing.T) {
 		tstore := blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir))
 		leecher := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(leechdir),
 			tstore,
 		)

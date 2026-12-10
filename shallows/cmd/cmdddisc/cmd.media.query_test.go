@@ -10,6 +10,7 @@ import (
 	"github.com/james-lawrence/torrent/autobind"
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
+	"github.com/james-lawrence/torrent/storage"
 	"github.com/james-lawrence/torrent/torrenttestx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -44,9 +45,13 @@ func TestMediaQuery(t *testing.T) {
 		)
 		require.NoError(t, err)
 
-		tpeer := torrenttestx.QuickClientBinder(
+		tpeerdir := t.TempDir()
+		tpeer := torrenttestx.ClientWithDHT(
 			t,
-			autobind.New(autobind.EnableDHT(pdht)),
+			pdht,
+			autobind.New(),
+			torrent.NewMetadataCache(tpeerdir),
+			storage.NewFile(tpeerdir),
 			torrent.ClientConfigExtension(ddisctorrent.ExtensionName),
 		)
 		defer tpeer.Close()

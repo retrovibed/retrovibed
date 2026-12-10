@@ -375,7 +375,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	)
 
 	var (
-		tnetwork     torrent.Binder
+		tnetwork     torrent.Gateway
 		wgnet        *netstack.Net
 		firewall     torrent.ClientConfigOption
 		wgcfg        meta.Wireguard
@@ -557,11 +557,11 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			wgnet,
 			uint16(cfg.Port),
 			guard,
-			torrent.BinderOptionDHT(dhts),
 		)
 		if err != nil {
 			return errorsx.Wrap(err, "unable to setup torrent binder")
 		}
+
 	} else {
 		t._dnscache.Store(dnscache.New(net.DefaultResolver))
 
@@ -592,7 +592,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		t._dhts.Store(dhts)
 
 		log.Println("------------------------------------", cfg.Port, wgcfg.Port, "------------------------------------")
-		if tnetwork, err = torrentx.Autosocket(dhts, uint16(cfg.Port), guard); err != nil {
+		if tnetwork, err = torrentx.Autosocket(uint16(cfg.Port), guard); err != nil {
 			return errorsx.Wrap(err, "unable to setup torrent socket")
 		}
 	}
@@ -608,6 +608,12 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	go dhtx.RecordBootstrapNodes(dctx, time.Minute, dhtminpeers, dhts, torrentpeers)
 	go dhts.TableMaintainer(dctx)
+
+	// the dht is bound to the sockets separately from the client, the client reads it from its config.
+	if _, err = tnetwork.Bind(dhts); err != nil {
+		errorsx.Log(errorsx.Wrap(netx.IgnoreConnectionClosed(tnetwork.Close()), "unable to release torrent sockets"))
+		return errorsx.Wrap(err, "unable to bind dht to torrent sockets")
+	}
 
 	firewall = torrent.ClientConfigFirewall(connections.NewFirewall(
 		connections.BanInvalidPort{},
@@ -661,9 +667,10 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		info,
 		debug,
 		firewall,
+		torrent.ClientConfigDHT(dhts),
 	)
 
-	tclient, err := tnetwork.Bind(torrent.NewClient(torconfig))
+	tclient, err := tnetwork.BindMaybe(torrent.NewClient(torconfig))
 	if err != nil {
 		// the client only closes the sockets it managed to bind, release the rest.
 		errorsx.Log(errorsx.Wrap(netx.IgnoreConnectionClosed(tnetwork.Close()), "unable to release torrent sockets"))

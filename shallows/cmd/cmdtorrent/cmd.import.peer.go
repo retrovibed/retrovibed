@@ -105,7 +105,7 @@ func (t importPeer) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) (err error) 
 
 	var (
 		db        *sql.DB
-		tnetwork  torrent.Binder
+		tnetwork  torrent.Gateway
 		bootstrap torrent.ClientConfigOption = torrent.ClientConfigNoop
 		firewall  torrent.ClientConfigOption = torrent.ClientConfigNoop
 	)
@@ -213,13 +213,18 @@ func (t importPeer) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) (err error) 
 		}),
 		bootstrap,
 		firewall,
+		torrent.ClientConfigDHT(_dht),
 	)
 
-	if tnetwork, err = torrentx.Autosocket(_dht, 0, retronetx.NewConnUnlimited()); err != nil {
+	if tnetwork, err = torrentx.Autosocket(0, retronetx.NewConnUnlimited()); err != nil {
 		return errorsx.Wrap(err, "unable to setup torrent socket")
 	}
 
-	tclient, err := tnetwork.Bind(torrent.NewClient(torconfig))
+	if _, err = tnetwork.Bind(_dht); err != nil {
+		return errorsx.Wrap(err, "unable to bind dht to socket")
+	}
+
+	tclient, err := tnetwork.BindMaybe(torrent.NewClient(torconfig))
 	if err != nil {
 		return errorsx.Wrap(err, "unable to bind torrent to socket")
 	}

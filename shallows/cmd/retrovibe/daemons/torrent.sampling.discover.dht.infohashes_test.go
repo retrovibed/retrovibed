@@ -9,6 +9,7 @@ import (
 	"github.com/james-lawrence/torrent/bep0051"
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/retrovibe/daemons"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
@@ -26,7 +27,7 @@ func newDHTInfoHashesPair(t *testing.T, sampler fakeSampler) (s *dht.Server, tar
 
 	s, err := dht.NewServer(32)
 	require.NoError(t, err)
-	t.Cleanup(s.Close)
+	t.Cleanup(func() { errorsx.Log(s.Close()) })
 	spc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 	require.NoError(t, err)
 	require.NoError(t, s.Serve(t.Context(), spc))
@@ -35,7 +36,7 @@ func newDHTInfoHashesPair(t *testing.T, sampler fakeSampler) (s *dht.Server, tar
 		dht.DefaultMuxer().Method(bep0051.Query, bep0051.NewEndpoint(sampler)),
 	))
 	require.NoError(t, err)
-	t.Cleanup(target.Close)
+	t.Cleanup(func() { errorsx.Log(target.Close()) })
 	targetpc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 	require.NoError(t, err)
 	require.NoError(t, target.Serve(t.Context(), targetpc))

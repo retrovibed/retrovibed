@@ -206,9 +206,13 @@ func (t cmdLocateRun) torrentClient(db sqlx.Queryer) (dhts *dht.Server, tclient 
 	}
 	go dhts.TableMaintainer(context.Background())
 
-	tnetwork, err := torrentx.Autosocket(dhts, 0, retronetx.NewConnUnlimited())
+	tnetwork, err := torrentx.Autosocket(0, retronetx.NewConnUnlimited())
 	if err != nil {
 		return nil, nil, nil, errorsx.Wrap(err, "unable to setup torrent socket")
+	}
+
+	if _, err = tnetwork.Bind(dhts); err != nil {
+		return nil, nil, nil, errorsx.Wrap(err, "unable to bind dht to socket")
 	}
 
 	tstore = storage.NewFile(cachedir)
@@ -221,9 +225,10 @@ func (t cmdLocateRun) torrentClient(db sqlx.Queryer) (dhts *dht.Server, tclient 
 		torrent.ClientConfigSeed(false),
 		torrent.ClientConfigPEX(false),
 		torrent.ClientConfigHTTPUserAgent(retroenv.TorrentHTTPAgentString()),
+		torrent.ClientConfigDHT(dhts),
 	)
 
-	if tclient, err = tnetwork.Bind(torrent.NewClient(torconfig)); err != nil {
+	if tclient, err = tnetwork.BindMaybe(torrent.NewClient(torconfig)); err != nil {
 		return nil, nil, nil, errorsx.Wrap(err, "unable to bind torrent to socket")
 	}
 

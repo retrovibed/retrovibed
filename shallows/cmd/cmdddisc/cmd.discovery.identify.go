@@ -144,9 +144,13 @@ func (t cmdDiscoveryIdentify) torrentClient() (dhts *dht.Server, tclient *torren
 		return nil, nil, nil, errorsx.Wrap(err, "failed to initialize dht")
 	}
 
-	tnetwork, err := torrentx.Autosocket(dhts, 0, retronetx.NewConnUnlimited())
+	tnetwork, err := torrentx.Autosocket(0, retronetx.NewConnUnlimited())
 	if err != nil {
 		return nil, nil, nil, errorsx.Wrap(err, "unable to setup torrent socket")
+	}
+
+	if _, err = tnetwork.Bind(dhts); err != nil {
+		return nil, nil, nil, errorsx.Wrap(err, "unable to bind dht to socket")
 	}
 
 	ttstore = storage.NewFile(cachedir)
@@ -158,9 +162,10 @@ func (t cmdDiscoveryIdentify) torrentClient() (dhts *dht.Server, tclient *torren
 		torrent.ClientConfigSeed(false),
 		torrent.ClientConfigPEX(false),
 		torrent.ClientConfigHTTPUserAgent(env.TorrentHTTPAgentString()),
+		torrent.ClientConfigDHT(dhts),
 	)
 
-	if tclient, err = tnetwork.Bind(torrent.NewClient(torconfig)); err != nil {
+	if tclient, err = tnetwork.BindMaybe(torrent.NewClient(torconfig)); err != nil {
 		return nil, nil, nil, errorsx.Wrap(err, "unable to bind torrent to socket")
 	}
 

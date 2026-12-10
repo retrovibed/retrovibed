@@ -32,9 +32,8 @@ func TestResume(t *testing.T) {
 
 		seeder := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(seedir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(seedir)),
 		)
@@ -53,9 +52,8 @@ func TestResume(t *testing.T) {
 
 		leecher := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(leechdir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)),
 		)
@@ -93,9 +91,8 @@ func TestResume(t *testing.T) {
 
 		leecher := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(leechdir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)),
 		)
@@ -134,9 +131,8 @@ func TestResume(t *testing.T) {
 
 		seeder := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(seedir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(seedir)),
 		)
@@ -154,9 +150,8 @@ func TestResume(t *testing.T) {
 
 		leecher := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(leechdir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)),
 		)
@@ -195,9 +190,8 @@ func TestResume(t *testing.T) {
 
 		seeder := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(seedir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(seedir)),
 		)
@@ -216,9 +210,8 @@ func TestResume(t *testing.T) {
 		// first session: download the torrent from the seeder so the data is on disk.
 		first := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(leechdir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)),
 		)
@@ -255,9 +248,8 @@ func TestResume(t *testing.T) {
 		// second session: same on disk data, no peers involved.
 		second := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(
-				autobind.EnableDHT(torrenttestx.QuickDHT(t)),
-			),
+			autobind.NewLoopback(),
+
 			torrent.NewMetadataCache(leechdir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)),
 		)

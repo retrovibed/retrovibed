@@ -86,7 +86,7 @@ func TestInit(t *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, mcache.Write(torrentMD))
 
-		seeder := torrenttestx.Client(t, autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))), mcache, storage.NewFile(seedir))
+		seeder := torrenttestx.Client(t, autobind.NewLoopback(), mcache, storage.NewFile(seedir))
 		defer seeder.Close()
 		_, _, err = seeder.Start(torrentMD)
 		require.NoError(t, err)

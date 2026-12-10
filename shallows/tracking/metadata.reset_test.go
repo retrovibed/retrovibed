@@ -39,7 +39,7 @@ func TestReset(t *testing.T) {
 
 		seeder := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(seedir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(seedir)),
 		)
@@ -57,7 +57,7 @@ func TestReset(t *testing.T) {
 
 		leecher := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(root.Path("torrent")),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(root.Path("torrent"))),
 		)
@@ -100,7 +100,7 @@ func TestReset(t *testing.T) {
 
 		seeder := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(seedir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(seedir)),
 		)
@@ -118,7 +118,7 @@ func TestReset(t *testing.T) {
 
 		leecher := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(root.Path("torrent")),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(root.Path("torrent"))),
 		)
@@ -163,7 +163,7 @@ func TestReset(t *testing.T) {
 
 		seeder := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(seedir),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(seedir)),
 		)
@@ -181,7 +181,7 @@ func TestReset(t *testing.T) {
 
 		leecher := torrenttestx.Client(
 			t,
-			autobind.NewLoopback(autobind.EnableDHT(torrenttestx.QuickDHT(t))),
+			autobind.NewLoopback(),
 			torrent.NewMetadataCache(root.Path("torrent")),
 			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(root.Path("torrent"))),
 		)

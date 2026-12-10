@@ -10,6 +10,7 @@ import (
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/james-lawrence/torrent/dht/krpc"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/retrovibe/daemons"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -49,14 +50,14 @@ func TestBEP51EndpointServesSamplerOverDHT(t *testing.T) {
 			dht.DefaultMuxer().Method(bep0051.Query, bep0051.NewEndpoint(daemons.NewSampler(q, time.Hour, cachepath))),
 		))
 		require.NoError(t, err)
-		t.Cleanup(target.Close)
+		t.Cleanup(func() { errorsx.Log(target.Close()) })
 		targetpc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, target.Serve(t.Context(), targetpc))
 
 		client, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(client.Close)
+		t.Cleanup(func() { errorsx.Log(client.Close()) })
 		clientpc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, client.Serve(t.Context(), clientpc))
@@ -91,14 +92,14 @@ func TestBEP51EndpointServesSamplerOverDHT(t *testing.T) {
 			dht.DefaultMuxer().Method(bep0051.Query, bep0051.NewEndpoint(daemons.NewSampler(q, time.Hour, cachepath))),
 		))
 		require.NoError(t, err)
-		t.Cleanup(target.Close)
+		t.Cleanup(func() { errorsx.Log(target.Close()) })
 		targetpc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, target.Serve(t.Context(), targetpc))
 
 		client, err := dht.NewServer(32)
 		require.NoError(t, err)
-		t.Cleanup(client.Close)
+		t.Cleanup(func() { errorsx.Log(client.Close()) })
 		clientpc, err := net.ListenPacket("udp4", "127.0.0.1:0")
 		require.NoError(t, err)
 		require.NoError(t, client.Serve(t.Context(), clientpc))
