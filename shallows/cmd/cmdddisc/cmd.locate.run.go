@@ -55,6 +55,7 @@ type cmdLocateRun struct {
 	Bootstrap     bool          `flag:"" name:"dht-bootstrap" help:"bootstrap the DHT using well-known trackers" negatable:"" default:"true"`
 	Adult         bool          `flag:"" name:"adult" help:"allow adult content in search plugin results" negatable:"" default:"false"`
 	Download      bool          `flag:"" name:"download" help:"automatically download the located torrent instead of just recording it as a recommendation" negatable:"" default:"false"`
+	Trackers      []string      `flag:"" name:"torrent-public-trackers" help:"trackers to add to public (non-private) torrents when downloading" env:"${env_torrent_public_trackers}"`
 	DHTPeers      []string      `flag:"" name:"dht-peers" help:"use these dht peers as the sole bootstrap nodes instead of the public network" hidden:"true"`
 }
 
@@ -154,7 +155,7 @@ func (t cmdLocateRun) awaitDownload(ctx context.Context, db sqlx.Queryer, rootst
 		torrent.OptionStorage(tstore),
 		torrentx.OptionTracker(md.Tracker),
 		torrentx.OptionInfoFromFile(infopath),
-		torrent.OptionPublicTrackers(md.Private, tracking.PublicTrackers()...),
+		torrent.OptionPublicTrackers(md.Private, t.Trackers...),
 		torrent.OptionDisplayName(md.Description),
 	)
 	if err != nil {

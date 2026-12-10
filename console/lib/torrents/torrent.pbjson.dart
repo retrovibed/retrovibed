@@ -108,6 +108,7 @@ const TorrentSettings$json = {
       '5': 4,
       '10': 'maximum_requests'
     },
+    {'1': 'trackers', '3': 1006, '4': 3, '5': 9, '10': 'trackers'},
   ],
   '9': [
     {'1': 3, '2': 4},
@@ -128,8 +129,8 @@ final $typed_data.Uint8List torrentSettingsDescriptor = $convert.base64Decode(
     'dHMuTGltaXRSBnVwbG9hZBIqCgdpbmJvdW5kGOoHIAEoCzIPLnRvcnJlbnRzLkxpbWl0Ugdpbm'
     'JvdW5kEiwKCG91dGJvdW5kGOsHIAEoCzIPLnRvcnJlbnRzLkxpbWl0UghvdXRib3VuZBImCgVw'
     'ZWVycxjsByABKAsyDy50b3JyZW50cy5QZWVyc1IFcGVlcnMSKwoQbWF4aW11bV9yZXF1ZXN0cx'
-    'jtByABKARSEG1heGltdW1fcmVxdWVzdHNKBAgDEARKBAgKEAtKBQgLEOYHUg5hdXRvX2Jvb3Rz'
-    'dHJhcFIDZGh0');
+    'jtByABKARSEG1heGltdW1fcmVxdWVzdHMSGwoIdHJhY2tlcnMY7gcgAygJUgh0cmFja2Vyc0oE'
+    'CAMQBEoECAoQC0oFCAsQ5gdSDmF1dG9fYm9vdHN0cmFwUgNkaHQ=');
 
 @$core.Deprecated('Use dHTSettingsDescriptor instead')
 const DHTSettings$json = {

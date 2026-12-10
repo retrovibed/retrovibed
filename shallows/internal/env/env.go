@@ -57,6 +57,7 @@ const (
 	AutoBootstrap               = "RETROVIBED_TORRENT_AUTO_BOOTSTRAP"           // enable/disable the predefined set of public swarms to bootstrap from.
 	TorrentHTTPAgent            = "RETROVIBED_TORRENT_HTTP_AGENT"               // specify the http agent for torrents
 	TorrentPort                 = "RETROVIBED_TORRENT_PORT"                     // specify the port to listen to torrents on
+	TorrentPublicTrackers       = "RETROVIBED_TORRENT_PUBLIC_TRACKERS"          // comma separated list of trackers added to public (non-private) torrents.
 	TorrentPublicIP4            = "RETROVIBED_TORRENT_PUBLIC_IP4"               // specify the public ipv4 address the torrent service.
 	TorrentPublicIP6            = "RETROVIBED_TORRENT_PUBLIC_IP6"               // specify the public ipv6 address the torrent service.
 	TorrentLogging              = "RETROVIBED_TORRENT_LOGGING"                  // enable/disable torrent logging. strconv.ParseBool

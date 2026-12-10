@@ -143,6 +143,7 @@ type TorrentSettings struct {
 	Outbound        *Limit                 `protobuf:"bytes,1003,opt,name=outbound,proto3" json:"outbound,omitempty"`
 	Peers           *Peers                 `protobuf:"bytes,1004,opt,name=peers,proto3" json:"peers,omitempty"`
 	MaximumRequests uint64                 `protobuf:"varint,1005,opt,name=maximum_requests,proto3" json:"maximum_requests,omitempty"`
+	Trackers        []string               `protobuf:"bytes,1006,rep,name=trackers,proto3" json:"trackers,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -287,6 +288,13 @@ func (x *TorrentSettings) GetMaximumRequests() uint64 {
 		return x.MaximumRequests
 	}
 	return 0
+}
+
+func (x *TorrentSettings) GetTrackers() []string {
+	if x != nil {
+		return x.Trackers
+	}
+	return nil
 }
 
 type DHTSettings struct {
@@ -451,7 +459,7 @@ const file_torrents_torrent_proto_rawDesc = "" +
 	"\x03max\x18\x02 \x01(\rR\x03max\"1\n" +
 	"\x05Limit\x12\x12\n" +
 	"\x04rate\x18\x01 \x01(\rR\x04rate\x12\x14\n" +
-	"\x05burst\x18\x02 \x01(\rR\x05burst\"\xb4\x04\n" +
+	"\x05burst\x18\x02 \x01(\rR\x05burst\"\xd1\x04\n" +
 	"\x0fTorrentSettings\x12\x12\n" +
 	"\x04seed\x18\x01 \x01(\bR\x04seed\x12\x10\n" +
 	"\x03pex\x18\x02 \x01(\bR\x03pex\x12,\n" +
@@ -470,7 +478,8 @@ const file_torrents_torrent_proto_rawDesc = "" +
 	"\ainbound\x18\xea\a \x01(\v2\x0f.torrents.LimitR\ainbound\x12,\n" +
 	"\boutbound\x18\xeb\a \x01(\v2\x0f.torrents.LimitR\boutbound\x12&\n" +
 	"\x05peers\x18\xec\a \x01(\v2\x0f.torrents.PeersR\x05peers\x12+\n" +
-	"\x10maximum_requests\x18\xed\a \x01(\x04R\x10maximum_requestsJ\x04\b\x03\x10\x04J\x04\b\n" +
+	"\x10maximum_requests\x18\xed\a \x01(\x04R\x10maximum_requests\x12\x1b\n" +
+	"\btrackers\x18\xee\a \x03(\tR\btrackersJ\x04\b\x03\x10\x04J\x04\b\n" +
 	"\x10\vJ\x05\b\v\x10\xe6\aR\x0eauto_bootstrapR\x03dht\"y\n" +
 	"\vDHTSettings\x12\x18\n" +
 	"\apassive\x18\x01 \x01(\bR\apassive\x12&\n" +

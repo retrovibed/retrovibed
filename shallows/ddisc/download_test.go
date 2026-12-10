@@ -144,7 +144,7 @@ func TestDownloadDiscovered(t *testing.T) {
 		)
 		defer leecher.Close()
 
-		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, tstore, lmd, asyncx.NewWakeup(ctx), torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
+		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, tstore, lmd, asyncx.NewWakeup(ctx), nil, torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
 		require.NoError(t, err)
 		require.True(t, added)
 

@@ -435,7 +435,7 @@ func Reset(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, md *Metadata) (
 // every place that starts a torrent must build its metadata with this function. the first
 // start of a torrent determines its info, later starts only merge the display name and
 // trackers, so any variance between callers changes the torrent depending on who won the race.
-func NewResumableMetadata(vfs fsx.Virtual, tstore storage.ClientImpl, md Metadata) (torrent.Metadata, error) {
+func NewResumableMetadata(vfs fsx.Virtual, tstore storage.ClientImpl, md Metadata, trackers []string) (torrent.Metadata, error) {
 	id := metainfo.Hash(md.Infohash)
 
 	return torrent.New(
@@ -443,7 +443,7 @@ func NewResumableMetadata(vfs fsx.Virtual, tstore storage.ClientImpl, md Metadat
 		torrent.OptionStorage(tstore),
 		torrentx.OptionTracker(md.Tracker),
 		torrentx.OptionInfoFromFile(vfs.Path(rootenv.TorrentDirName, fmt.Sprintf("%s.torrent", id))),
-		torrent.OptionPublicTrackers(md.Private, PublicTrackers()...),
+		torrent.OptionPublicTrackers(md.Private, trackers...),
 		torrent.OptionDisplayName(md.Description),
 	)
 }
@@ -452,8 +452,8 @@ func NewResumableMetadata(vfs fsx.Virtual, tstore storage.ClientImpl, md Metadat
 // to completion in the background. whoever adds a torrent to the client is responsible for
 // running DownloadInto (it is what marks the metadata completed), so callers that find the
 // torrent already running (added == false) must not start it again.
-func Resume(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, md Metadata, pub *asyncx.Wakeup, options ...torrent.Tuner) (dl torrent.Torrent, added bool, err error) {
-	t, err := NewResumableMetadata(vfs, tstore, md)
+func Resume(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, md Metadata, pub *asyncx.Wakeup, trackers []string, options ...torrent.Tuner) (dl torrent.Torrent, added bool, err error) {
+	t, err := NewResumableMetadata(vfs, tstore, md, trackers)
 	if err != nil {
 		return nil, false, errorsx.Wrapf(err, "unable to create metadata from %s - %s", md.ID, md.Description)
 	}

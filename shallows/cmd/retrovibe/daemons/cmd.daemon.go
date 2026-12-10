@@ -89,6 +89,7 @@ type Command struct {
 	TorrentLogging           bool             `flag:"" name:"torrent-logging" help:"enable torrent logging" default:"false" negatable:"" env:"${env_torrent_logging}"`
 	TorrentDebug             bool             `flag:"" name:"torrent-debug" help:"enable torrent debug logging" default:"false" negatable:"" env:"${env_torrent_debug}"`
 	TorrentPort              uint16           `flag:"" name:"torrent-port" help:"port to use for torrenting" env:"${env_torrent_port}" default:"10000"`
+	TorrentPublicTrackers    []string         `flag:"" name:"torrent-public-trackers" help:"trackers to add to public (non-private) torrents, can also be set via trackers in torrent.cfg" env:"${env_torrent_public_trackers}"`
 	TorrentPublicIP4         string           `flag:"" name:"torrent-ipv4" help:"public ipv4 address of the torrent" env:"${env_torrent_ipv4}"`
 	TorrentPublicIP6         string           `flag:"" name:"torrent-ipv6" help:"public ipv6 address of the torrent" env:"${env_torrent_ipv6}"`
 	TorrentMaxRequests       uint32           `flag:"" name:"torrent-max-outstanding" help:"maximum piece requests to allow" default:"1024"`
@@ -116,6 +117,7 @@ func (t Command) torrentsettings() *TorrentSettings {
 		Firewalled:      t.TorrentFirewalled,
 		Port:            uint32(t.TorrentPort),
 		AutoLocateMedia: t.AutoLocateMedia,
+		Trackers:        t.TorrentPublicTrackers,
 	})
 }
 
@@ -564,6 +566,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		ddiscpublish,
 		media.HTTPDiscoveredOptionRootStorage(rootstore),
 		media.HTTPDiscoveredOptionQueryCleaner(mc),
+		media.HTTPDiscoveredOptionPublicTrackers(torrenting.PublicTrackers),
 	).Bind(httpmux.PathPrefix("/d").Subrouter())
 	media.NewHTTPRecommendations(db, mediarecs).Bind(httpmux.PathPrefix("/r").Subrouter())
 	media.NewHTTPSimilar(db).Bind(httpmux.PathPrefix("/similar").Subrouter())

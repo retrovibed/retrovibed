@@ -84,6 +84,7 @@ func DiscoverFromRSSFeedsOnce(
 	tclient *torrent.Client,
 	tstore storage.ClientImpl,
 	pub *asyncx.Wakeup,
+	trackers ...string,
 ) (err error) {
 	const defaultttl = 1440 // 1 day in minutes
 	queryfeeds := func(ctx context.Context, done context.CancelCauseFunc) iter.Seq[tracking.RSS] {
@@ -193,7 +194,7 @@ func DiscoverFromRSSFeedsOnce(
 
 		log.Println("starting any downloads", feed.Description)
 		// begin any torrent provided by this feed
-		ResumeDownloads(ctx, q, rootstore, mc, tclient, tstore, pub)
+		ResumeDownloads(ctx, q, rootstore, mc, tclient, tstore, pub, trackers...)
 	}
 
 	if err := fctx.Err(); contextx.IgnoreCancelled(err) != nil {
@@ -204,7 +205,7 @@ func DiscoverFromRSSFeedsOnce(
 }
 
 // retrieve torrents from rss feeds.
-func DiscoverFromRSSFeeds(ctx context.Context, q sqlx.Queryer, c *http.Client, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup) (err error) {
+func DiscoverFromRSSFeeds(ctx context.Context, q sqlx.Queryer, c *http.Client, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup, trackers ...string) (err error) {
 	bs := backoffx.New(
 		backoffx.Exponential(time.Minute),
 		backoffx.Maximum(15*time.Minute),
@@ -222,7 +223,7 @@ func DiscoverFromRSSFeeds(ctx context.Context, q sqlx.Queryer, c *http.Client, r
 			attempts = -1
 		}
 
-		if err := DiscoverFromRSSFeedsOnce(ctx, q, c, rootstore, mc, tclient, tstore, pub); err != nil {
+		if err := DiscoverFromRSSFeedsOnce(ctx, q, c, rootstore, mc, tclient, tstore, pub, trackers...); err != nil {
 			log.Println("failed to discover torrents", err)
 			continue
 		}

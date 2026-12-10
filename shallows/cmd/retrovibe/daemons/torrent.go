@@ -78,6 +78,7 @@ func AutoTorrentSettings(defaults *TorrentSettings, options ...func(*TorrentSett
 		Firewalled:      defaults.Firewalled,
 		Port:            defaults.Port,
 		AutoLocateMedia: defaults.AutoLocateMedia,
+		Trackers:        defaults.Trackers,
 		Peers:           &Peers{Min: 16, Max: 64},
 		Upload:          &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
 		Download:        &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
@@ -110,6 +111,7 @@ func newTorrenting(db *sql.DB, id ssh.Signer, root, media, tvfs fsx.Virtual, mc 
 		plugins:          plugins,
 		peertube:         peertube,
 		_tclient:         &atomic.Pointer[torrent.Client]{},
+		_trackers:        &atomic.Pointer[[]string]{},
 		_dnscache:        dnscacheResolver,
 		_wgdev:           &atomic.Pointer[device.Device]{},
 		_dhts:            &atomic.Pointer[dht.Server]{},
@@ -140,6 +142,7 @@ type _torrenting struct {
 	plugins          searchplugin.T
 	peertube         ddisc.DiscoverStrategy
 	_tclient         *atomic.Pointer[torrent.Client]
+	_trackers        *atomic.Pointer[[]string]
 	_dnscache        *dnscache.ProxyPtr
 	_wgdev           *atomic.Pointer[device.Device]
 	_dhts            *atomic.Pointer[dht.Server]
@@ -147,6 +150,16 @@ type _torrenting struct {
 	_dialer          netx.DialerProxy
 	cond             *sync.Cond
 	_reloadStopped   chan struct{}
+}
+
+// PublicTrackers returns the trackers to add to public torrents from the active torrent settings.
+// empty until the settings are loaded.
+func (t _torrenting) PublicTrackers() []string {
+	if v := t._trackers.Load(); v != nil {
+		return *v
+	}
+
+	return nil
 }
 
 func (t _torrenting) loadcfg(path string, v proto.Message) error {
@@ -772,19 +785,19 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	})
 
 	go func() {
-		if err := DiscoverFromRSSFeeds(dctx, t.db, c, t.rootstore, t.mc, tclient, t.tstore, t.pub); errorsx.Ignore(err, context.Canceled) != nil {
+		if err := DiscoverFromRSSFeeds(dctx, t.db, c, t.rootstore, t.mc, tclient, t.tstore, t.pub, cfg.Trackers...); errorsx.Ignore(err, context.Canceled) != nil {
 			asyncfailure(errorsx.Wrap(err, "autodiscovery of RSS feeds failed"))
 			return
 		}
 	}()
 
 	go timex.NowAndEveryVoid(dctx, envx.Duration(24*time.Hour, env.TorrentVerifyFrequency), func(ctx context.Context) {
-		VerifyTorrents(dctx, t.db, t.rootstore, t.mc, tclient, t.tstore, t.pub)
+		VerifyTorrents(dctx, t.db, t.rootstore, t.mc, tclient, t.tstore, t.pub, cfg.Trackers...)
 	})
 
 	if cfg.Resumable {
 		go AnnounceSeeded(dctx, t.db, dhts, t.rootstore, tclient, t.tstore)
-		go ResumeDownloads(dctx, t.db, t.rootstore, t.mc, tclient, t.tstore, t.pub)
+		go ResumeDownloads(dctx, t.db, t.rootstore, t.mc, tclient, t.tstore, t.pub, cfg.Trackers...)
 	} else {
 		log.Println("announce/resume disabled")
 	}
@@ -808,6 +821,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	}
 
 	t._tclient.Store(tclient)
+	t._trackers.Store(&cfg.Trackers)
 
 	return nil
 }

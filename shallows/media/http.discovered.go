@@ -70,6 +70,14 @@ func HTTPDiscoveredOptionQueryCleaner(mc library.QueryCleaner) HTTPDiscoveredOpt
 	}
 }
 
+// HTTPDiscoveredOptionPublicTrackers sets the source of the trackers added to public torrents.
+// evaluated on each use so changes to the torrent settings are picked up.
+func HTTPDiscoveredOptionPublicTrackers(trackers func() []string) HTTPDiscoveredOption {
+	return func(t *HTTPDiscovered) {
+		t.trackers = trackers
+	}
+}
+
 func NewHTTPDiscovered(q sqlx.Queryer, d *atomic.Pointer[torrent.Client], c storage.ClientImpl, pub *asyncx.Wakeup, options ...HTTPDiscoveredOption) *HTTPDiscovered {
 	svc := langx.Clone(HTTPDiscovered{
 		q:            q,
@@ -81,6 +89,7 @@ func NewHTTPDiscovered(q sqlx.Queryer, d *atomic.Pointer[torrent.Client], c stor
 		rootstorage:  fsx.DirVirtual(os.TempDir()),
 		fts:          duckdbx.NewLucene(),
 		mediacleaner: library.QueryCleanerNoop(),
+		trackers:     func() []string { return nil },
 	}, options...)
 
 	errorsx.Log(errorsx.Wrap(fsx.MkDirs(0700, svc.rootstorage.Path(rootenv.TorrentDirName), svc.rootstorage.Path(rootenv.MediaDirName)), "failed to prepare directories"))
@@ -98,6 +107,7 @@ type HTTPDiscovered struct {
 	rootstorage  fsx.Virtual
 	fts          lucenex.Driver
 	mediacleaner library.QueryCleaner
+	trackers     func() []string
 }
 
 func (t *HTTPDiscovered) Bind(r *mux.Router) {
@@ -233,7 +243,7 @@ func (t *HTTPDiscovered) magnet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	metadata, err := torrent.New(metainfo.Hash(lmd.Infohash), torrent.OptionStorage(t.c), torrentx.OptionTracker(lmd.Tracker), torrent.OptionPublicTrackers(lmd.Private, tracking.PublicTrackers()...))
+	metadata, err := torrent.New(metainfo.Hash(lmd.Infohash), torrent.OptionStorage(t.c), torrentx.OptionTracker(lmd.Tracker), torrent.OptionPublicTrackers(lmd.Private, t.trackers()...))
 	if err != nil {
 		log.Println(errorsx.Wrapf(err, "unable to create torrent from metadata %s", lmd.ID))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
@@ -435,7 +445,7 @@ func (t *HTTPDiscovered) upload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if info, err := meta.UnmarshalInfo(); err == nil && !langx.Autoderef(info.Private) {
-		meta.AnnounceList = append(meta.AnnounceList, tracking.PublicTrackers())
+		meta.AnnounceList = append(meta.AnnounceList, t.trackers())
 	}
 
 	info, err := meta.UnmarshalInfo()
@@ -472,7 +482,7 @@ func (t *HTTPDiscovered) upload(w http.ResponseWriter, r *http.Request) {
 		torrent.OptionNodes(meta.NodeList()...),
 		torrentx.OptionTracker(lmd.Tracker),
 		torrent.OptionWebseeds(meta.UrlList),
-		torrent.OptionPublicTrackers(lmd.Private, tracking.PublicTrackers()...),
+		torrent.OptionPublicTrackers(lmd.Private, t.trackers()...),
 	)
 	if err != nil {
 		log.Println(errorsx.Wrapf(err, "unable to create torrent from metadata %s", lmd.ID))
@@ -665,7 +675,7 @@ func (t *HTTPDiscovered) tune(w http.ResponseWriter, r *http.Request) {
 			metainfo.Hash(meta.Infohash),
 			torrent.OptionStorage(t.c),
 			torrent.OptionTrackers(meta.Tracker),
-			torrent.OptionPublicTrackers(meta.Private, tracking.PublicTrackers()...),
+			torrent.OptionPublicTrackers(meta.Private, t.trackers()...),
 		)
 		if err != nil {
 			log.Println(errorsx.Wrapf(err, "unable to create metadata from metadata %s", meta.ID))
@@ -707,7 +717,7 @@ func (t *HTTPDiscovered) download(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if _, added, err := tracking.Resume(context.Background(), t.q, t.rootstorage, t.mediacleaner, cl, t.c, meta, t.pub); err != nil {
+	if _, added, err := tracking.Resume(context.Background(), t.q, t.rootstorage, t.mediacleaner, cl, t.c, meta, t.pub, t.trackers()); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to start download"))
 	} else if !added {
 		log.Println("torrent", meta.ID, meta.Description, "already running")
@@ -764,7 +774,7 @@ func (t *HTTPDiscovered) websocket(w http.ResponseWriter, r *http.Request) {
 
 	// this connection may be the first to add the torrent to the client, resume and begin skip
 	// torrents that are already running, so it must run the download to completion as well.
-	if dl, _, err = tracking.Resume(context.Background(), t.q, t.rootstorage, t.mediacleaner, tclient, t.c, md, t.pub, torrent.TuneSubscribe(&sub)); err != nil {
+	if dl, _, err = tracking.Resume(context.Background(), t.q, t.rootstorage, t.mediacleaner, tclient, t.c, md, t.pub, t.trackers(), torrent.TuneSubscribe(&sub)); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to track download"))
 		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusInternalServerError), "internal service error"), "failed to close websocket"))
 		return

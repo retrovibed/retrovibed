@@ -125,6 +125,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 			"env_daemon_socket":                 env.DaemonSocket,
 			"env_torrent_port":                  env.TorrentPort,
 			"env_torrent_private":               env.TorrentPrivateNetwork,
+			"env_torrent_public_trackers":       env.TorrentPublicTrackers,
 			"env_torrent_ipv4":                  env.TorrentPublicIP4,
 			"env_torrent_ipv6":                  env.TorrentPublicIP6,
 			"env_torrent_directory_watch":       env.TorrentDirectoryWatch,

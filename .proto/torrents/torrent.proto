@@ -31,6 +31,7 @@ message TorrentSettings {
   Limit outbound = 1003 [ json_name = "outbound" ];
   Peers peers = 1004 [ json_name = "peers" ];
   uint64 maximum_requests = 1005 [ json_name = "maximum_requests" ];
+  repeated string trackers = 1006 [ json_name = "trackers" ];
 }
 
 message DHTSettings {

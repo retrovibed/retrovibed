@@ -169,6 +169,7 @@ class TorrentSettings extends $pb.GeneratedMessage {
     Limit? outbound,
     Peers? peers,
     $fixnum.Int64? maximumRequests,
+    $core.Iterable<$core.String>? trackers,
   }) {
     final result = TorrentSettings._();
     if (seed != null) result.seed = seed;
@@ -187,6 +188,7 @@ class TorrentSettings extends $pb.GeneratedMessage {
     if (outbound != null) result.outbound = outbound;
     if (peers != null) result.peers = peers;
     if (maximumRequests != null) result.maximumRequests = maximumRequests;
+    if (trackers != null) result.trackers.addAll(trackers);
     return result;
   }
 
@@ -226,6 +228,7 @@ class TorrentSettings extends $pb.GeneratedMessage {
     ..a<$fixnum.Int64>(
         1005, _omitFieldNames ? '' : 'maximum_requests', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
+    ..pPS(1006, _omitFieldNames ? '' : 'trackers')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -403,6 +406,9 @@ class TorrentSettings extends $pb.GeneratedMessage {
   $core.bool hasMaximumRequests() => $_has(15);
   @$pb.TagNumber(1005)
   void clearMaximumRequests() => $_clearField(1005);
+
+  @$pb.TagNumber(1006)
+  $pb.PbList<$core.String> get trackers => $_getList(16);
 }
 
 class DHTSettings extends $pb.GeneratedMessage {

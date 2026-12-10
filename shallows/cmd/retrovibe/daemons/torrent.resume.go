@@ -27,7 +27,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
-func ResumeDownloads(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup) {
+func ResumeDownloads(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup, trackers ...string) {
 	q := tracking.MetadataSearchBuilder().Where(
 		squirrel.And{
 			tracking.MetadataQueryInitiated(),
@@ -40,7 +40,7 @@ func ResumeDownloads(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual
 
 	for md := range iter.Iter() {
 		log.Println("resuming", md.ID, md.Description, md.Private)
-		if _, added, err := tracking.Resume(ctx, db, rootstore, mc, tclient, tstore, md, pub); err != nil {
+		if _, added, err := tracking.Resume(ctx, db, rootstore, mc, tclient, tstore, md, pub, trackers); err != nil {
 			log.Println(errorsx.Wrap(err, "unable to resume download"))
 			continue
 		} else if !added {
@@ -54,7 +54,7 @@ func ResumeDownloads(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual
 	errorsx.Log(errorsx.Wrap(iter.Err(), "failed to resume all downloads"))
 }
 
-func VerifyTorrents(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup) {
+func VerifyTorrents(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup, trackers ...string) {
 	q := tracking.MetadataSearchBuilder().Where(
 		squirrel.And{
 			tracking.MetadataQueryNeedsVerification(),
@@ -68,7 +68,7 @@ func VerifyTorrents(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual,
 	for md := range iter.Iter() {
 		log.Println("verifying", md.ID, md.Description, md.Private)
 
-		metadata, err := tracking.NewResumableMetadata(rootstore, tstore, md)
+		metadata, err := tracking.NewResumableMetadata(rootstore, tstore, md, trackers)
 		if err != nil {
 			log.Println(errorsx.Wrapf(err, "unable to create metadata from %s - %s", md.ID, md.Description))
 			return

@@ -66,7 +66,7 @@ func TestResume(t *testing.T) {
 		)
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
-		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx), torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
+		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx), nil, torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
 		require.NoError(t, err)
 		require.True(t, added)
 
@@ -109,14 +109,14 @@ func TestResume(t *testing.T) {
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		tstore := blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir))
-		metadata, err := tracking.NewResumableMetadata(root, tstore, lmd)
+		metadata, err := tracking.NewResumableMetadata(root, tstore, lmd, nil)
 		require.NoError(t, err)
 
 		_, added, err := leecher.Start(metadata)
 		require.NoError(t, err)
 		require.True(t, added)
 
-		_, added, err = tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, tstore, lmd, asyncx.NewWakeup(ctx))
+		_, added, err = tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, tstore, lmd, asyncx.NewWakeup(ctx), nil)
 		require.NoError(t, err)
 		require.False(t, added)
 	})
@@ -164,7 +164,7 @@ func TestResume(t *testing.T) {
 		)
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
-		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx), torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
+		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx), nil, torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
 		require.NoError(t, err)
 		require.True(t, added)
 
@@ -224,7 +224,7 @@ func TestResume(t *testing.T) {
 		)
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
-		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), first, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx), torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
+		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), first, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx), nil, torrent.TuneClientPeer(seeder), torrent.TuneNewConns)
 		require.NoError(t, err)
 		require.True(t, added)
 
@@ -255,7 +255,7 @@ func TestResume(t *testing.T) {
 		)
 		defer second.Close()
 
-		_, added, err = tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), second, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx))
+		_, added, err = tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), second, blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)), lmd, asyncx.NewWakeup(ctx), nil)
 		require.NoError(t, err)
 		require.True(t, added)
 
