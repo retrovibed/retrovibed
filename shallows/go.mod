@@ -19,8 +19,8 @@ require (
 	github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512
 	github.com/egdaemon/duckproxy/duckkong v0.0.0-20261209082257-74747f17e512
 	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
-	github.com/egdaemon/gdx v0.0.0-20261122004511-9984f3d32236
-	github.com/egdaemon/gdx/konggdx v0.0.0-20261122004511-9984f3d32236
+	github.com/egdaemon/gdx v0.0.0-20261210143934-47132d1c99a5
+	github.com/egdaemon/gdx/konggdx v0.0.0-20261210143934-47132d1c99a5
 	github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gabriel-vasile/mimetype v1.4.15
@@ -47,7 +47,7 @@ require (
 	github.com/things-go/go-socks5 v0.1.1
 	github.com/willabides/kongplete v0.4.0
 	golang.org/x/crypto v0.59.0
-	golang.org/x/exp v0.0.0-20261121134650-e1094eeca1b5
+	golang.org/x/exp v0.0.0-20261206190424-7640f1e0f9bf
 	golang.org/x/net v0.63.0
 	golang.org/x/oauth2 v0.37.0
 	golang.org/x/text v0.44.0
@@ -198,7 +198,7 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/tools v0.53.1-0.20261126161324-9b1bd87ef490 // indirect
 	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261110000943-09e21b237f2c // indirect
 	google.golang.org/grpc v1.85.0 // indirect
