@@ -51,6 +51,10 @@ type ClientConfig struct {
 	// is dropped.
 	keepAliveTimeout time.Duration
 
+	// how often a connection's writer wakes up when it has nothing to do once a torrent enters endgame,
+	// shorter so requests that were fulfilled by other connections are cancelled promptly.
+	endgameIdleTimeout time.Duration
+
 	// Only applies to chunks uploaded to peers, to maintain responsiveness
 	// communicating local Client state to peers. Each limiter token
 	// represents one byte. The Limiter's burst must be large enough to fit a
@@ -209,7 +213,7 @@ func ClientConfigSeed(b bool) ClientConfigOption {
 
 // ClientConfigIdleTimeout unload torrents from memory once they have had no activity for
 // the given duration. a seeding torrent with connections is never idle. the torrent remains
-// on disk and is reloaded when a peer connects. zero disables idle unloading.
+// on disk and is reloaded when a peer connects. defaults to 5 minutes, zero disables idle unloading.
 func ClientConfigIdleTimeout(d time.Duration) ClientConfigOption {
 	return func(c *ClientConfig) {
 		c.idleTimeout = d
@@ -222,6 +226,15 @@ func ClientConfigIdleTimeout(d time.Duration) ClientConfigOption {
 func ClientConfigKeepAlive(d time.Duration) ClientConfigOption {
 	return func(c *ClientConfig) {
 		c.keepAliveTimeout = d
+	}
+}
+
+// ClientConfigEndgameIdleTimeout how often a connection's writer wakes up when idle once a torrent enters
+// endgame, where chunks are requested from multiple connections and the losers need to be cancelled promptly.
+// defaults to 250 milliseconds.
+func ClientConfigEndgameIdleTimeout(d time.Duration) ClientConfigOption {
+	return func(c *ClientConfig) {
+		c.endgameIdleTimeout = d
 	}
 }
 
@@ -435,6 +448,8 @@ func NewDefaultClientConfig(mdstore MetadataStore, store storage.ClientImpl, opt
 		PeerMaxAttempts:                math.MaxUint64, // peers are never discarded.
 		handshakesTimeout:              4 * time.Second,
 		keepAliveTimeout:               10 * time.Second,
+		idleTimeout:                    5 * time.Minute,
+		endgameIdleTimeout:             250 * time.Millisecond,
 		UploadRateLimiter:              rate.NewLimiter(rate.Limit(128*bytesx.MiB), bytesx.MiB),
 		DownloadRateLimiter:            rate.NewLimiter(rate.Limit(256*bytesx.MiB), bytesx.MiB),
 		acceptRateLimiter:              rate.NewLimiter(rate.Limit(runtime.NumCPU()), runtime.NumCPU()),
