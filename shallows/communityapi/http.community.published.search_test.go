@@ -15,9 +15,12 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
+	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/metaapi"
@@ -617,5 +620,365 @@ func TestPublishedListEndpoint(t *testing.T) {
 		var result communityapi.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Empty(t, result.Items)
+	})
+
+	t.Run("filters content by created date range", func(t *testing.T) {
+		var (
+			ctx, done  = testx.Context(t)
+			q          = sqltestx.Metadatabase(t)
+			p          meta.Profile
+			v          meta.Authz
+			mediaDir   = t.TempDir()
+			torrentDir = t.TempDir()
+		)
+		defer done()
+
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		now := time.Now().UTC()
+
+		// created 72h, 48h and 24h ago.
+		var oldest, middle, newest community.PublishedContent
+		for i, pc := range []*community.PublishedContent{&oldest, &middle, &newest} {
+			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+				c.CommunityID = communityID
+				c.LibraryID = uuidx.NewV7().String()
+				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			}))
+			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
+			_, err := q.ExecContext(ctx, "UPDATE published_content SET created_at = $1 WHERE id = $2", now.Add(-time.Duration(3-i)*24*time.Hour), pc.ID)
+			require.NoError(t, err)
+		}
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTPPublished(
+			q,
+			communityapi.HTTPPublishedOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+			communityapi.HTTPPublishedOptionHTTPClient(&http.Client{}),
+			communityapi.HTTPPublishedOptionPublishQueue(eqtestx.NewDisk(t)),
+			communityapi.HTTPPublishedOptionMediaStorage(fsx.DirVirtual(mediaDir)),
+			communityapi.HTTPPublishedOptionTorrentStorage(fsx.DirVirtual(torrentDir)),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+		token := "Bearer " + httpauthtest.UnsafeToken(claims, httpauthtest.UnsafeJWTSecretSource)
+
+		for _, tc := range []struct {
+			name     string
+			created  *meta.DateRange
+			expected []string
+		}{
+			{
+				name:     "oldest bound only",
+				created:  &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-60 * time.Hour))},
+				expected: []string{middle.ID, newest.ID},
+			},
+			{
+				name:     "newest bound only",
+				created:  &meta.DateRange{Newest: grpcx.EncodeTime(now.Add(-36 * time.Hour))},
+				expected: []string{oldest.ID, middle.ID},
+			},
+			{
+				name:     "both bounds",
+				created:  &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-60 * time.Hour)), Newest: grpcx.EncodeTime(now.Add(-36 * time.Hour))},
+				expected: []string{middle.ID},
+			},
+			{
+				name:     "range matching nothing",
+				created:  &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-12 * time.Hour))},
+				expected: nil,
+			},
+		} {
+			params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{Created: tc.created})
+			require.NoError(t, err, tc.name)
+
+			resp, req, err := httptestx.BuildRequestContextBytes(
+				ctx,
+				http.MethodGet,
+				"/c/"+communityID+"?"+params.Encode(),
+				nil,
+				httptestx.RequestOptionAuthorization(token),
+			)
+			require.NoError(t, err, tc.name)
+
+			routes.ServeHTTP(resp, req)
+			require.Equal(t, http.StatusOK, resp.Code, tc.name)
+
+			var result communityapi.PublishedContentSearchResponse
+			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+
+			ids := make([]string, 0, len(result.Items))
+			for _, item := range result.Items {
+				ids = append(ids, item.Id)
+			}
+			require.ElementsMatch(t, tc.expected, ids, tc.name)
+		}
+	})
+
+	t.Run("filters content by published date range", func(t *testing.T) {
+		var (
+			ctx, done  = testx.Context(t)
+			q          = sqltestx.Metadatabase(t)
+			p          meta.Profile
+			v          meta.Authz
+			mediaDir   = t.TempDir()
+			torrentDir = t.TempDir()
+		)
+		defer done()
+
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		now := time.Now().UTC()
+
+		// uploaded 48h ago, uploaded 24h ago and not yet uploaded (infinity).
+		var older, newer, pending community.PublishedContent
+		for _, pc := range []*community.PublishedContent{&older, &newer, &pending} {
+			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+				c.CommunityID = communityID
+				c.LibraryID = uuidx.NewV7().String()
+				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			}))
+			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
+		}
+		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, older.ID, now.Add(-48*time.Hour)).Scan(&older))
+		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, newer.ID, now.Add(-24*time.Hour)).Scan(&newer))
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTPPublished(
+			q,
+			communityapi.HTTPPublishedOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+			communityapi.HTTPPublishedOptionHTTPClient(&http.Client{}),
+			communityapi.HTTPPublishedOptionPublishQueue(eqtestx.NewDisk(t)),
+			communityapi.HTTPPublishedOptionMediaStorage(fsx.DirVirtual(mediaDir)),
+			communityapi.HTTPPublishedOptionTorrentStorage(fsx.DirVirtual(torrentDir)),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+		token := "Bearer " + httpauthtest.UnsafeToken(claims, httpauthtest.UnsafeJWTSecretSource)
+
+		for _, tc := range []struct {
+			name      string
+			published *meta.DateRange
+			expected  []string
+		}{
+			{
+				name:      "no range returns everything",
+				published: nil,
+				expected:  []string{older.ID, newer.ID, pending.ID},
+			},
+			{
+				name:      "oldest of infinity returns only content not yet uploaded",
+				published: &meta.DateRange{Oldest: grpcx.EncodeTime(timex.RFC3339Inf())},
+				expected:  []string{pending.ID},
+			},
+			{
+				name:      "newest of now returns only uploaded content",
+				published: &meta.DateRange{Newest: grpcx.EncodeTime(now)},
+				expected:  []string{older.ID, newer.ID},
+			},
+			{
+				name:      "both bounds",
+				published: &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-36 * time.Hour)), Newest: grpcx.EncodeTime(now)},
+				expected:  []string{newer.ID},
+			},
+		} {
+			params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{Published: tc.published})
+			require.NoError(t, err, tc.name)
+
+			resp, req, err := httptestx.BuildRequestContextBytes(
+				ctx,
+				http.MethodGet,
+				"/c/"+communityID+"?"+params.Encode(),
+				nil,
+				httptestx.RequestOptionAuthorization(token),
+			)
+			require.NoError(t, err, tc.name)
+
+			routes.ServeHTTP(resp, req)
+			require.Equal(t, http.StatusOK, resp.Code, tc.name)
+
+			var result communityapi.PublishedContentSearchResponse
+			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+
+			ids := make([]string, 0, len(result.Items))
+			for _, item := range result.Items {
+				ids = append(ids, item.Id)
+			}
+			require.ElementsMatch(t, tc.expected, ids, tc.name)
+		}
+	})
+
+	t.Run("filters content to ids after the sync cursor", func(t *testing.T) {
+		var (
+			ctx, done  = testx.Context(t)
+			q          = sqltestx.Metadatabase(t)
+			p          meta.Profile
+			v          meta.Authz
+			mediaDir   = t.TempDir()
+			torrentDir = t.TempDir()
+		)
+		defer done()
+
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		// ids are uuidv7, space the inserts out so they sort in insertion order.
+		var first, second, third community.PublishedContent
+		for _, pc := range []*community.PublishedContent{&first, &second, &third} {
+			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+				c.CommunityID = communityID
+				c.LibraryID = uuidx.NewV7().String()
+				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			}))
+			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
+			time.Sleep(5 * time.Millisecond)
+		}
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTPPublished(
+			q,
+			communityapi.HTTPPublishedOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+			communityapi.HTTPPublishedOptionHTTPClient(&http.Client{}),
+			communityapi.HTTPPublishedOptionPublishQueue(eqtestx.NewDisk(t)),
+			communityapi.HTTPPublishedOptionMediaStorage(fsx.DirVirtual(mediaDir)),
+			communityapi.HTTPPublishedOptionTorrentStorage(fsx.DirVirtual(torrentDir)),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+		token := "Bearer " + httpauthtest.UnsafeToken(claims, httpauthtest.UnsafeJWTSecretSource)
+
+		for _, tc := range []struct {
+			name     string
+			sync     string
+			expected []string
+		}{
+			{
+				name:     "blank cursor returns everything",
+				sync:     "",
+				expected: []string{first.ID, second.ID, third.ID},
+			},
+			{
+				name:     "cursor before everything returns everything",
+				sync:     uuidx.NewV7AtTime(time.Now().Add(-time.Hour)).String(),
+				expected: []string{first.ID, second.ID, third.ID},
+			},
+			{
+				name:     "cursor is exclusive",
+				sync:     first.ID,
+				expected: []string{second.ID, third.ID},
+			},
+			{
+				name:     "cursor on the last item returns nothing",
+				sync:     third.ID,
+				expected: nil,
+			},
+		} {
+			params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{Sync: tc.sync})
+			require.NoError(t, err, tc.name)
+
+			resp, req, err := httptestx.BuildRequestContextBytes(
+				ctx,
+				http.MethodGet,
+				"/c/"+communityID+"?"+params.Encode(),
+				nil,
+				httptestx.RequestOptionAuthorization(token),
+			)
+			require.NoError(t, err, tc.name)
+
+			routes.ServeHTTP(resp, req)
+			require.Equal(t, http.StatusOK, resp.Code, tc.name)
+
+			var result communityapi.PublishedContentSearchResponse
+			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+
+			ids := make([]string, 0, len(result.Items))
+			for _, item := range result.Items {
+				ids = append(ids, item.Id)
+			}
+			require.ElementsMatch(t, tc.expected, ids, tc.name)
+		}
+	})
+
+	t.Run("ignores an invalid date bound", func(t *testing.T) {
+		var (
+			ctx, done  = testx.Context(t)
+			q          = sqltestx.Metadatabase(t)
+			p          meta.Profile
+			v          meta.Authz
+			mediaDir   = t.TempDir()
+			torrentDir = t.TempDir()
+		)
+		defer done()
+
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		var pc community.PublishedContent
+		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+			c.CommunityID = communityID
+			c.LibraryID = uuidx.NewV7().String()
+			c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+		}))
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTPPublished(
+			q,
+			communityapi.HTTPPublishedOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+			communityapi.HTTPPublishedOptionHTTPClient(&http.Client{}),
+			communityapi.HTTPPublishedOptionPublishQueue(eqtestx.NewDisk(t)),
+			communityapi.HTTPPublishedOptionMediaStorage(fsx.DirVirtual(mediaDir)),
+			communityapi.HTTPPublishedOptionTorrentStorage(fsx.DirVirtual(torrentDir)),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+		token := "Bearer " + httpauthtest.UnsafeToken(claims, httpauthtest.UnsafeJWTSecretSource)
+
+		// an unparseable bound is treated as absent, so the content is not filtered out.
+		for _, tc := range []struct {
+			name   string
+			params *communityapi.PublishedContentSearchRequest
+		}{
+			{name: "created", params: &communityapi.PublishedContentSearchRequest{Created: &meta.DateRange{Oldest: "yesterday"}}},
+			{name: "published", params: &communityapi.PublishedContentSearchRequest{Published: &meta.DateRange{Newest: "tomorrow"}}},
+		} {
+			params, err := formx.NewEncoder().Encode(tc.params)
+			require.NoError(t, err, tc.name)
+
+			resp, req, err := httptestx.BuildRequestContextBytes(
+				ctx,
+				http.MethodGet,
+				"/c/"+communityID+"?"+params.Encode(),
+				nil,
+				httptestx.RequestOptionAuthorization(token),
+			)
+			require.NoError(t, err, tc.name)
+
+			routes.ServeHTTP(resp, req)
+			require.Equal(t, http.StatusOK, resp.Code, tc.name)
+
+			var result communityapi.PublishedContentSearchResponse
+			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+			require.Len(t, result.Items, 1, tc.name)
+			require.Equal(t, pc.ID, result.Items[0].Id, tc.name)
+		}
 	})
 }

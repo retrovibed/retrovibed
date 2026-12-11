@@ -172,11 +172,27 @@ const PublishedContentSearchRequest$json = {
     {'1': 'community_id', '3': 1, '4': 1, '5': 9, '10': 'community_id'},
     {'1': 'query', '3': 2, '4': 1, '5': 9, '10': 'query'},
     {'1': 'sync', '3': 3, '4': 1, '5': 9, '10': 'sync'},
+    {
+      '1': 'created',
+      '3': 4,
+      '4': 1,
+      '5': 11,
+      '6': '.meta.DateRange',
+      '10': 'created'
+    },
+    {
+      '1': 'published',
+      '3': 5,
+      '4': 1,
+      '5': 11,
+      '6': '.meta.DateRange',
+      '10': 'published'
+    },
     {'1': 'offset', '3': 900, '4': 1, '5': 4, '10': 'offset'},
     {'1': 'limit', '3': 901, '4': 1, '5': 4, '10': 'limit'},
   ],
   '9': [
-    {'1': 4, '2': 900},
+    {'1': 6, '2': 900},
     {'1': 902, '2': 1000},
   ],
 };
@@ -184,9 +200,10 @@ const PublishedContentSearchRequest$json = {
 /// Descriptor for `PublishedContentSearchRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List publishedContentSearchRequestDescriptor = $convert.base64Decode(
     'Ch1QdWJsaXNoZWRDb250ZW50U2VhcmNoUmVxdWVzdBIiCgxjb21tdW5pdHlfaWQYASABKAlSDG'
-    'NvbW11bml0eV9pZBIUCgVxdWVyeRgCIAEoCVIFcXVlcnkSEgoEc3luYxgDIAEoCVIEc3luYxIX'
-    'CgZvZmZzZXQYhAcgASgEUgZvZmZzZXQSFQoFbGltaXQYhQcgASgEUgVsaW1pdEoFCAQQhAdKBg'
-    'iGBxDoBw==');
+    'NvbW11bml0eV9pZBIUCgVxdWVyeRgCIAEoCVIFcXVlcnkSEgoEc3luYxgDIAEoCVIEc3luYxIp'
+    'CgdjcmVhdGVkGAQgASgLMg8ubWV0YS5EYXRlUmFuZ2VSB2NyZWF0ZWQSLQoJcHVibGlzaGVkGA'
+    'UgASgLMg8ubWV0YS5EYXRlUmFuZ2VSCXB1Ymxpc2hlZBIXCgZvZmZzZXQYhAcgASgEUgZvZmZz'
+    'ZXQSFQoFbGltaXQYhQcgASgEUgVsaW1pdEoFCAYQhAdKBgiGBxDoBw==');
 
 @$core.Deprecated('Use publishedContentSearchResponseDescriptor instead')
 const PublishedContentSearchResponse$json = {

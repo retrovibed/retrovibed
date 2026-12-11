@@ -29,6 +29,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	meta "github.com/retrovibed/retrovibed/shallows/meta"
 )
 
 type HTTPPublishedOption func(*HTTPPublished)
@@ -278,11 +279,13 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 }
 
 func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
-	communityID := mux.Vars(r)["cid"]
+	cid := mux.Vars(r)["cid"]
 
 	var msg PublishedContentSearchResponse
 	msg.Next = &PublishedContentSearchRequest{
-		CommunityId: communityID,
+		CommunityId: cid,
+		Created:     meta.NewDateRange(timex.NewRangeEverything()),
+		Published:   meta.NewDateRange(timex.NewRangeEverything()),
 		Limit:       100,
 	}
 
@@ -295,11 +298,14 @@ func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 
 	q := community.PublishedContentSearch(r.Context(), t.q, community.PublishedContentSearchBuilder().Where(
 		squirrel.And{
-			community.PublishedContentQueryCommunityID(communityID),
+			community.PublishedContentQueryCommunityID(cid),
 			community.PublishedContentQueryNotTombstoned(),
+			community.PublishedContentQuerySync(msg.Next.Sync),
+			community.PublishedContentQueryCreated(meta.TimexRange(msg.Next.Created, timex.NewRangeEverything())),
+			community.PublishedContentQueryPublished(meta.TimexRange(msg.Next.Published, timex.NewRangeEverything())),
 			lucenex.Query(t.lucene, msg.Next.Query, lucenex.WithDefaultField("title")),
 		},
-	).OrderBy("published_at DESC").Offset(msg.Next.Offset*msg.Next.Limit).Limit(msg.Next.Limit))
+	).OrderBy("published_at DESC", "id ASC").Offset(msg.Next.Offset*msg.Next.Limit).Limit(msg.Next.Limit))
 
 	qi := sqlx.Scan(q)
 

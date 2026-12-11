@@ -3,6 +3,7 @@ syntax = "proto3";
 package retrovibed.community;
 
 import "community/community.proto";
+import "meta/meta.search.proto";
 
 message PublishedContent {
   string id = 1 [ json_name = "id" ];
@@ -52,7 +53,12 @@ message PublishedContentSearchRequest {
   string community_id = 1 [ json_name = "community_id" ];
   string query = 2 [ json_name = "query" ];
   string sync = 3 [ json_name = "sync" ];
-  reserved 4 to 899;
+  // when the content was created.
+  meta.DateRange created = 4 [ json_name = "created" ];
+  // when the content was uploaded to deeppool. content that is not yet uploaded is at the
+  // infinity timestamp (9999-12-31T23:59:59.999Z), so an oldest of infinity selects unpublished content.
+  meta.DateRange published = 5 [ json_name = "published" ];
+  reserved 6 to 899;
   uint64 offset = 900 [ json_name = "offset" ];
   uint64 limit = 901 [ json_name = "limit" ];
   reserved 902 to 999;

@@ -5,6 +5,7 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/internal/ducktype"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/squirrelx"
@@ -50,6 +51,27 @@ func PublishedContentSearchBuilder() squirrel.SelectBuilder {
 
 func PublishedContentQueryCommunityID(cid string) squirrel.Sqlizer {
 	return squirrel.Expr("published_content.community_id = ?", cid)
+}
+
+// PublishedContentQuerySync restricts the results to content created after the sync uid.
+// ids are uuidv7 so they sort by creation time, any uuidv7 acts as a cursor.
+func PublishedContentQuerySync(sync string) squirrel.Sqlizer {
+	if sync == "" {
+		return squirrelx.Noop{}
+	}
+
+	return squirrel.Gt{"published_content.id": sync}
+}
+
+// PublishedContentQueryCreated restricts the results to content created within the range.
+func PublishedContentQueryCreated(r timex.Range) squirrel.Sqlizer {
+	return squirrelx.Between("published_content.created_at", ducktype.NewNullTime(r.Start), ducktype.NewNullTime(r.End))
+}
+
+// PublishedContentQueryPublished restricts the results to content uploaded to deeppool within the range.
+// content that is not yet uploaded is at infinity, so a range of only infinity selects just that content.
+func PublishedContentQueryPublished(r timex.Range) squirrel.Sqlizer {
+	return squirrelx.Between("published_content.published_at", ducktype.NewNullTime(r.Start), ducktype.NewNullTime(r.End))
 }
 
 func PublishedContentQueryNotTombstoned() squirrel.Sqlizer {

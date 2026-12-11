@@ -15,7 +15,8 @@ import 'dart:core' as $core;
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import 'community.pb.dart' as $0;
+import '../meta/meta.search.pb.dart' as $0;
+import 'community.pb.dart' as $1;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
@@ -264,7 +265,7 @@ class PublishedContent extends $pb.GeneratedMessage {
 class PublishContentRequest extends $pb.GeneratedMessage {
   factory PublishContentRequest({
     PublishedContent? publishedContent,
-    $0.PublishMode? publishMode,
+    $1.PublishMode? publishMode,
   }) {
     final result = PublishContentRequest._();
     if (publishedContent != null) result.publishedContent = publishedContent;
@@ -288,8 +289,8 @@ class PublishContentRequest extends $pb.GeneratedMessage {
       createEmptyInstance: PublishContentRequest.$_createMessage)
     ..aOM<PublishedContent>(1, _omitFieldNames ? '' : 'published_content',
         subBuilder: PublishedContent.$_createMessage)
-    ..aE<$0.PublishMode>(2, _omitFieldNames ? '' : 'publish_mode',
-        enumValues: $0.PublishMode.values)
+    ..aE<$1.PublishMode>(2, _omitFieldNames ? '' : 'publish_mode',
+        enumValues: $1.PublishMode.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -328,9 +329,9 @@ class PublishContentRequest extends $pb.GeneratedMessage {
   PublishedContent ensurePublishedContent() => $_ensure(0);
 
   @$pb.TagNumber(2)
-  $0.PublishMode get publishMode => $_getN(1);
+  $1.PublishMode get publishMode => $_getN(1);
   @$pb.TagNumber(2)
-  set publishMode($0.PublishMode value) => $_setField(2, value);
+  set publishMode($1.PublishMode value) => $_setField(2, value);
   @$pb.TagNumber(2)
   $core.bool hasPublishMode() => $_has(1);
   @$pb.TagNumber(2)
@@ -582,6 +583,8 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     $core.String? communityId,
     $core.String? query,
     $core.String? sync,
+    $0.DateRange? created,
+    $0.DateRange? published,
     $fixnum.Int64? offset,
     $fixnum.Int64? limit,
   }) {
@@ -589,6 +592,8 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     if (communityId != null) result.communityId = communityId;
     if (query != null) result.query = query;
     if (sync != null) result.sync = sync;
+    if (created != null) result.created = created;
+    if (published != null) result.published = published;
     if (offset != null) result.offset = offset;
     if (limit != null) result.limit = limit;
     return result;
@@ -611,6 +616,10 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'community_id')
     ..aOS(2, _omitFieldNames ? '' : 'query')
     ..aOS(3, _omitFieldNames ? '' : 'sync')
+    ..aOM<$0.DateRange>(4, _omitFieldNames ? '' : 'created',
+        subBuilder: $0.DateRange.$_createMessage)
+    ..aOM<$0.DateRange>(5, _omitFieldNames ? '' : 'published',
+        subBuilder: $0.DateRange.$_createMessage)
     ..a<$fixnum.Int64>(
         900, _omitFieldNames ? '' : 'offset', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -673,28 +682,53 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(3)
   void clearSync() => $_clearField(3);
 
+  /// when the content was created.
+  @$pb.TagNumber(4)
+  $0.DateRange get created => $_getN(3);
+  @$pb.TagNumber(4)
+  set created($0.DateRange value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCreated() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCreated() => $_clearField(4);
+  @$pb.TagNumber(4)
+  $0.DateRange ensureCreated() => $_ensure(3);
+
+  /// when the content was uploaded to deeppool. content that is not yet uploaded is at the
+  /// infinity timestamp (9999-12-31T23:59:59.999Z), so an oldest of infinity selects unpublished content.
+  @$pb.TagNumber(5)
+  $0.DateRange get published => $_getN(4);
+  @$pb.TagNumber(5)
+  set published($0.DateRange value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasPublished() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearPublished() => $_clearField(5);
+  @$pb.TagNumber(5)
+  $0.DateRange ensurePublished() => $_ensure(4);
+
   @$pb.TagNumber(900)
-  $fixnum.Int64 get offset => $_getI64(3);
+  $fixnum.Int64 get offset => $_getI64(5);
   @$pb.TagNumber(900)
-  set offset($fixnum.Int64 value) => $_setInt64(3, value);
+  set offset($fixnum.Int64 value) => $_setInt64(5, value);
   @$pb.TagNumber(900)
-  $core.bool hasOffset() => $_has(3);
+  $core.bool hasOffset() => $_has(5);
   @$pb.TagNumber(900)
   void clearOffset() => $_clearField(900);
 
   @$pb.TagNumber(901)
-  $fixnum.Int64 get limit => $_getI64(4);
+  $fixnum.Int64 get limit => $_getI64(6);
   @$pb.TagNumber(901)
-  set limit($fixnum.Int64 value) => $_setInt64(4, value);
+  set limit($fixnum.Int64 value) => $_setInt64(6, value);
   @$pb.TagNumber(901)
-  $core.bool hasLimit() => $_has(4);
+  $core.bool hasLimit() => $_has(6);
   @$pb.TagNumber(901)
   void clearLimit() => $_clearField(901);
 }
 
 class PublishedContentSearchResponse extends $pb.GeneratedMessage {
   factory PublishedContentSearchResponse({
-    $0.Community? community,
+    $1.Community? community,
     PublishedContentSearchRequest? next,
     $core.Iterable<PublishedContent>? items,
   }) {
@@ -719,8 +753,8 @@ class PublishedContentSearchResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'retrovibed.community'),
       createEmptyInstance: PublishedContentSearchResponse.$_createMessage)
-    ..aOM<$0.Community>(1, _omitFieldNames ? '' : 'community',
-        subBuilder: $0.Community.$_createMessage)
+    ..aOM<$1.Community>(1, _omitFieldNames ? '' : 'community',
+        subBuilder: $1.Community.$_createMessage)
     ..aOM<PublishedContentSearchRequest>(2, _omitFieldNames ? '' : 'next',
         subBuilder: PublishedContentSearchRequest.$_createMessage)
     ..pPM<PublishedContent>(3, _omitFieldNames ? '' : 'items',
@@ -756,15 +790,15 @@ class PublishedContentSearchResponse extends $pb.GeneratedMessage {
   static PublishedContentSearchResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $0.Community get community => $_getN(0);
+  $1.Community get community => $_getN(0);
   @$pb.TagNumber(1)
-  set community($0.Community value) => $_setField(1, value);
+  set community($1.Community value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasCommunity() => $_has(0);
   @$pb.TagNumber(1)
   void clearCommunity() => $_clearField(1);
   @$pb.TagNumber(1)
-  $0.Community ensureCommunity() => $_ensure(0);
+  $1.Community ensureCommunity() => $_ensure(0);
 
   @$pb.TagNumber(2)
   PublishedContentSearchRequest get next => $_getN(1);
