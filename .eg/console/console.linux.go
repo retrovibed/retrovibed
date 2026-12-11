@@ -26,6 +26,7 @@ func BuildLinux(ctx context.Context, _ eg.Op) error {
 	runtime := flutterRuntimev2(shell.Runtime())
 	return shell.Run(
 		ctx,
-		runtime.New("flutter build linux --release lib/main.dart").Timeout(egenv.TTL()),
+		runtime.New("flutter build linux -v --release lib/main.dart").
+			Timeout(egenv.TTL()),
 	)
 }
