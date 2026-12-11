@@ -12,6 +12,7 @@ import (
 	"github.com/james-lawrence/torrent"
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
+	"github.com/james-lawrence/torrent/metainfo"
 	"github.com/james-lawrence/torrent/storage"
 	"github.com/james-lawrence/torrent/tracker"
 	"github.com/retrovibed/retrovibed/retroapi/asynccompute"
@@ -19,8 +20,8 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
+	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
-	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/library"
@@ -109,8 +110,10 @@ func VerifyTorrents(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual,
 	errorsx.Log(errorsx.Wrap(iter.Err(), "failed to resume all downloads"))
 }
 
-func AnnounceSeeded(ctx context.Context, q sqlx.Queryer, dhts *dht.Server, rootstore fsx.Virtual, tclient *torrent.Client, tstore storage.ClientImpl) {
-	const defaultDelay = 40 * time.Minute
+// AnnounceSeeded periodically announces seeded torrents to the dht and trackers, trackers returns the public trackers
+// announced to for non-private torrents in addition to the torrent's own tracker.
+func AnnounceSeeded(ctx context.Context, q sqlx.Queryer, dhts *dht.Server, rootstore fsx.Virtual, tclient *torrent.Client, tstore storage.ClientImpl, trackers func() []string) {
+	const defaultDelay = time.Hour
 
 	defer log.Println("announce seeded completed")
 
@@ -129,13 +132,25 @@ func AnnounceSeeded(ctx context.Context, q sqlx.Queryer, dhts *dht.Server, roots
 	}
 
 	announceTracker := func(cctx context.Context, md tracking.Metadata) time.Duration {
-		if stringsx.Blank(md.Tracker) {
+		// the torrent's own tracker, followed by the public trackers for non-private torrents.
+		tmd, err := torrent.New(
+			metainfo.Hash(md.Infohash),
+			torrent.OptionTrackers(md.Tracker),
+			torrent.OptionPublicTrackers(md.Private, trackers()...),
+		)
+		if err != nil {
+			log.Println(errorsx.Wrapf(err, "unable to determine trackers for torrent: %s", md.ID))
+			return 0
+		}
+
+		if len(tmd.Trackers) == 0 {
 			return 0
 		}
 
 		// the dht port is 0 while the dht is still setting up, trackers reject it.
 		port := dhts.DynamicAddrPort().Port()
 		if port == 0 {
+			log.Println("skipping tracker announce, dht port not ready", md.ID, len(tmd.Trackers))
 			return 0
 		}
 
@@ -149,17 +164,17 @@ func AnnounceSeeded(ctx context.Context, q sqlx.Queryer, dhts *dht.Server, roots
 			tracker.AnnounceOptionSeeding,
 		)
 
-		log.Println("announcing tracker", md.ID, int160.FromBytes(md.Infohash).String())
-		announced, err := announcer.ForTracker(md.Tracker).Do(cctx, req)
+		log.Println("announcing tracker", md.ID, int160.FromBytes(md.Infohash).String(), len(tmd.Trackers))
+		// the next announce is due when the last tracker is due, every tracker is announced to each time.
+		next, err := torrent.TrackersAnnounceOnce(cctx, announcer, req, tmd.Trackers...)
 		if errors.Is(err, tracker.ErrMissingInfoHash) {
 			errorsx.Log(errorsx.Wrapf(tracking.MetadataDisableAnnounced(cctx, q, md.ID).Scan(&md), "unable to disable announcements for torrent: %s", md.ID))
 			return defaultDelay
 		} else if err != nil {
 			log.Println("failed to announce seeded torrent", md.ID, int160.FromBytes(md.Infohash).String(), err)
-			return defaultDelay
 		}
 
-		return timex.DurationMax(time.Duration(announced.Interval)*time.Second, 10*time.Minute)
+		return langx.FirstNonZero(next, defaultDelay)
 	}
 
 	pool := asynccompute.New(func(ctx context.Context, i tracking.Metadata) error {

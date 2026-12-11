@@ -796,7 +796,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	})
 
 	if cfg.Resumable {
-		go AnnounceSeeded(dctx, t.db, dhts, t.rootstore, tclient, t.tstore)
+		go AnnounceSeeded(dctx, t.db, dhts, t.rootstore, tclient, t.tstore, t.PublicTrackers)
 		go ResumeDownloads(dctx, t.db, t.rootstore, t.mc, tclient, t.tstore, t.pub, cfg.Trackers...)
 	} else {
 		log.Println("announce/resume disabled")

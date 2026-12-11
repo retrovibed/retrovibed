@@ -64,7 +64,7 @@ func TestAnnounceSeeded(t *testing.T) {
 		}))
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, md).Scan(&md))
 
-		go daemons.AnnounceSeeded(ctx, q, dhts, fsx.DirVirtual(t.TempDir()), tclient, tstore)
+		go daemons.AnnounceSeeded(ctx, q, dhts, fsx.DirVirtual(t.TempDir()), tclient, tstore, func() []string { return nil })
 
 		select {
 		case <-started:
@@ -122,7 +122,7 @@ func TestAnnounceSeeded(t *testing.T) {
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, md).Scan(&md))
 
 		start := time.Now()
-		go daemons.AnnounceSeeded(ctx, q, dhts, fsx.DirVirtual(t.TempDir()), tclient, tstore)
+		go daemons.AnnounceSeeded(ctx, q, dhts, fsx.DirVirtual(t.TempDir()), tclient, tstore, func() []string { return nil })
 
 		var got tracking.Metadata
 		require.Eventually(t, func() bool {
