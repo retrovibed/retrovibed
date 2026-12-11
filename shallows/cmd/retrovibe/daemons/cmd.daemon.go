@@ -478,10 +478,6 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		b := backoffx.New(backoffx.Constant(15*time.Minute), backoffx.JitterRandom(time.Second))
 		go asyncx.Periodic(gctx.Context, mediaidentification, b, "automatic media identification - periodic")
 		asyncx.Background(gctx.Context, mediaidentification, func(ctx context.Context) error {
-			return errorsx.Wrap(IdentifyTorrentMedia(gctx.Context, db, mc), "failed to identify media")
-		})
-
-		asyncx.Background(gctx.Context, mediaidentification, func(ctx context.Context) error {
 			return errorsx.Wrap(IdentifyLibraryMedia(gctx.Context, db, mc), "failed to identify media")
 		})
 	} else {
