@@ -465,8 +465,8 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			ceiling,
 			int(langx.FirstNonZero(cfg.Outbound.Burst, 16)),
 		),
-		// start at the ceiling, the pace only backs off when the network pushes back.
-		ratex.Initial(ceiling),
+		// start at half the ceiling, the pace backs off when the network pushes back and grows while it tolerates it.
+		ratex.Initial(ceiling/2),
 		ratex.Min(rate.Every(time.Minute)),
 		ratex.Unit(1),
 	)
