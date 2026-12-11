@@ -356,7 +356,7 @@ func MetadataQueryNotPublishModule() squirrel.Sqlizer {
 }
 
 func MetadataQueryCreatedAfter(ts time.Time) squirrel.Sqlizer {
-	return squirrel.Expr("torrents_metadata.created_at BETWEEN ? AND NOW()", ts)
+	return squirrel.Expr("torrents_metadata.created_at BETWEEN ? AND NOW()", timex.RFC3339NanoMin(ts))
 }
 
 func MetadataQueryNotImported() squirrel.Sqlizer {
