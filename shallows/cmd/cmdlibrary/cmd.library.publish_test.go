@@ -2,12 +2,14 @@ package cmdlibrary
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -320,5 +322,251 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		}
 
 		require.Error(t, cmd.run(ctx, srv.URL, jsonl.NewEncoder(&bytes.Buffer{}), &input, c))
+	})
+
+	t.Run("sync waits until the daemon uploads everything created after the cursor", func(t *testing.T) {
+		var (
+			p meta.Profile
+			v meta.Authz
+		)
+
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
+		defer srv.Close()
+
+		token := httpauthtest.UnsafeToken(metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v))), httpauthtest.UnsafeJWTSecretSource)
+		c := &http.Client{
+			Transport: httpx.NewHeadersTransport(http.Header{"Authorization": []string{"Bearer " + token}}),
+		}
+
+		sync := uuidx.NewV7().String()
+		time.Sleep(5 * time.Millisecond) // ids created after this are greater than the cursor.
+
+		var pc1, pc2 community.PublishedContent
+		for _, pc := range []*community.PublishedContent{&pc1, &pc2} {
+			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+				c.CommunityID = communityID
+				c.LibraryID = uuidx.NewV7().String()
+				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			}))
+			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
+		}
+
+		// stands in for the daemon's background worker uploading the content.
+		uploaded := make(chan error, 1)
+		go func() {
+			time.Sleep(500 * time.Millisecond)
+			var synced community.PublishedContent
+			for _, id := range []string{pc1.ID, pc2.ID} {
+				if err := community.PublishedContentUpdatePublishedAt(ctx, q, id, time.Now()).Scan(&synced); err != nil {
+					uploaded <- err
+					return
+				}
+			}
+			uploaded <- nil
+		}()
+
+		start := time.Now()
+		require.NoError(t, cmdPublish{Sync: true}.waitSynced(ctx, srv.URL, c, communityID, sync))
+		require.NoError(t, <-uploaded)
+		require.GreaterOrEqual(t, time.Since(start), 500*time.Millisecond, "must not return before the content is uploaded")
+	})
+
+	t.Run("sync ignores unsynced content created before the cursor", func(t *testing.T) {
+		var (
+			p meta.Profile
+			v meta.Authz
+		)
+
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		var before community.PublishedContent
+		require.NoError(t, testx.Fake(&before, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+			c.CommunityID = communityID
+			c.LibraryID = uuidx.NewV7().String()
+			c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+		}))
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, before).Scan(&before))
+
+		time.Sleep(5 * time.Millisecond)
+		sync := uuidx.NewV7().String()
+
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
+		defer srv.Close()
+
+		token := httpauthtest.UnsafeToken(metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v))), httpauthtest.UnsafeJWTSecretSource)
+		c := &http.Client{
+			Transport: httpx.NewHeadersTransport(http.Header{"Authorization": []string{"Bearer " + token}}),
+		}
+
+		require.NoError(t, cmdPublish{Sync: true}.waitSynced(ctx, srv.URL, c, communityID, sync))
+	})
+
+	t.Run("sync does not wait for tombstoned content", func(t *testing.T) {
+		var (
+			p meta.Profile
+			v meta.Authz
+		)
+
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		sync := uuidx.NewV7().String()
+		time.Sleep(5 * time.Millisecond)
+
+		var pc community.PublishedContent
+		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+			c.CommunityID = communityID
+			c.LibraryID = uuidx.NewV7().String()
+			c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+		}))
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
+		require.NoError(t, community.PublishedContentTombstone(ctx, q, pc.ID).Scan(&pc))
+
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
+		defer srv.Close()
+
+		token := httpauthtest.UnsafeToken(metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v))), httpauthtest.UnsafeJWTSecretSource)
+		c := &http.Client{
+			Transport: httpx.NewHeadersTransport(http.Header{"Authorization": []string{"Bearer " + token}}),
+		}
+
+		require.NoError(t, cmdPublish{Sync: true}.waitSynced(ctx, srv.URL, c, communityID, sync))
+	})
+
+	t.Run("sync is not complete while any content is unpublished", func(t *testing.T) {
+		var (
+			p meta.Profile
+			v meta.Authz
+		)
+
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		sync := uuidx.NewV7().String()
+		time.Sleep(5 * time.Millisecond)
+
+		var pc1, pc2 community.PublishedContent
+		for _, pc := range []*community.PublishedContent{&pc1, &pc2} {
+			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
+				c.CommunityID = communityID
+				c.LibraryID = uuidx.NewV7().String()
+				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			}))
+			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
+		}
+
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
+		defer srv.Close()
+
+		token := httpauthtest.UnsafeToken(metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v))), httpauthtest.UnsafeJWTSecretSource)
+		c := &http.Client{
+			Transport: httpx.NewHeadersTransport(http.Header{"Authorization": []string{"Bearer " + token}}),
+		}
+
+		pending, err := cmdPublish{}.unsynced(ctx, srv.URL, c, communityID, sync)
+		require.NoError(t, err)
+		require.NotNil(t, pending, "both items are unpublished")
+		require.Contains(t, []string{pc1.ID, pc2.ID}, pending.Id)
+
+		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc1.ID, time.Now()).Scan(&pc1))
+
+		pending, err = cmdPublish{}.unsynced(ctx, srv.URL, c, communityID, sync)
+		require.NoError(t, err)
+		require.NotNil(t, pending, "one item is still unpublished")
+		require.Equal(t, pc2.ID, pending.Id)
+
+		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc2.ID, time.Now()).Scan(&pc2))
+
+		pending, err = cmdPublish{}.unsynced(ctx, srv.URL, c, communityID, sync)
+		require.NoError(t, err)
+		require.Nil(t, pending, "everything is published")
+	})
+
+	t.Run("sync gives up when the context ends before the daemon uploads", func(t *testing.T) {
+		var (
+			p meta.Profile
+			v meta.Authz
+		)
+
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+		communityID := uuidx.NewV7().String()
+		libraryID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		lmd := library.Metadata{
+			ID:             libraryID,
+			Description:    "test media",
+			Bytes:          1024,
+			TorrentID:      uuidx.Nil().String(),
+			KnownMediaID:   uuidx.Nil().String(),
+			ArchiveID:      uuidx.Nil().String(),
+			DirectoryID:    uuidx.Nil().String(),
+			EncryptionSeed: uuidx.NewV4().String(),
+			Mimetype:       mimex.RetrovibedMediaArchive,
+		}
+		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
+
+		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
+		defer srv.Close()
+
+		com := &communityapi.Community{Id: communityID}
+		var input bytes.Buffer
+		require.NoError(t, json.NewEncoder(&input).Encode(com))
+		require.NoError(t, jsonl.NewEncoder(&input).Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))
+
+		token := httpauthtest.UnsafeToken(metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v))), httpauthtest.UnsafeJWTSecretSource)
+		c := &http.Client{
+			Transport: httpx.NewHeadersTransport(http.Header{"Authorization": []string{"Bearer " + token}}),
+		}
+
+		// no daemon worker runs in the test, so the published content is never uploaded.
+		tctx, tdone := context.WithTimeout(ctx, 300*time.Millisecond)
+		defer tdone()
+
+		err := cmdPublish{Sync: true}.run(tctx, srv.URL, jsonl.NewEncoder(&bytes.Buffer{}), &input, c)
+		require.ErrorIs(t, err, context.DeadlineExceeded)
 	})
 }
