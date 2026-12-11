@@ -26,6 +26,10 @@ func BuildLinux(ctx context.Context, _ eg.Op) error {
 	runtime := flutterRuntimev2(shell.Runtime())
 	return shell.Run(
 		ctx,
-		runtime.New("flutter build linux --release lib/main.dart").Timeout(egenv.TTL()),
+		runtime.New("flutter build linux -v --release lib/main.dart").Debug().
+			// serialize the cmake/ninja compile jobs; parallel jobs plus gen_snapshot
+			// exceed the 3.6g arm64 builder and get the container OOM killed (exit 137).
+			Environ("CMAKE_BUILD_PARALLEL_LEVEL", "1").
+			Timeout(egenv.TTL()),
 	)
 }
