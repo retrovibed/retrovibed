@@ -157,6 +157,10 @@ func GenerateFlutter(ctx context.Context, _ eg.Op) error {
 		runtime.New("mkdir -p ${GOTMPDIR}"),
 		runtime.New("flutter create --org space.retrovibe --platforms=linux,macos,ios,android .").Timeout(egenv.TTL()),
 		runtime.New("flutter config --enable-native-assets"),
+		// these two commands are intended to fix corrupted dart cache from package updates results in failed builds.
+		// the problem presents as an OOM kill but is really just a shitty dart implementation.
+		runtime.New("dart pub cache gc"),
+		runtime.New("dart pub cache repair"),
 		runtime.New("flutter pub get"),
 		runtime.New("dart run flutter_launcher_icons"),
 	)
