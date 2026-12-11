@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math"
 	"net"
 	"os"
 	"path/filepath"
@@ -111,6 +112,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 			"vars_timestamp_started":            tsstarted.UTC().Format(time.RFC3339),
 			"vars_random_seed":                  uuidx.NewV4().String(),
 			"vars_cores":                        strconv.Itoa(runtime.GOMAXPROCS(0)),
+			"vars_limit_max":                    strconv.FormatInt(math.MaxInt64, 10),
 			"vars_downloads_directory":          userx.DefaultDownloadDirectory(),
 			"vars_media_directory":              env.MediaDir(),
 			"env_http_endpoint":                 env.Endpoint,

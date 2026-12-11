@@ -1,7 +1,9 @@
 package cmdtestx
 
 import (
+	"math"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/alecthomas/kong"
@@ -38,6 +40,7 @@ func Standard(t *testing.T) kong.Option {
 				"vars_private_key":                  env.PrivateKeyPath(),
 				"vars_user_configuration_directory": t.TempDir(),
 				"vars_user_cache_directory":         t.TempDir(),
+				"vars_limit_max":                    strconv.FormatInt(math.MaxInt64, 10),
 				"env_http_endpoint":                 env.Endpoint,
 				"env_torrent_public_trackers":       env.TorrentPublicTrackers,
 			},
