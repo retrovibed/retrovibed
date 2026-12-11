@@ -369,7 +369,7 @@ func NewDiscoveredFromImport(imp *ddiscapi.Import, options ...DiscoveredOption) 
 		PosterURI:              imp.PosterPath,
 		Health:                 imp.Health,
 		Bytes:                  imp.Bytes,
-		KnownMediaID:           uuidx.Nil().String(),
+		KnownMediaID:           uuidx.Max().String(),
 		Mimetype:               mimex.Binary,
 		Contentmime:            mimex.Bittorrent,
 		Category:               mimex.Application,

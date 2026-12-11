@@ -63,9 +63,11 @@ func TestNewDiscoveredFromImport(t *testing.T) {
 		require.Equal(t, "the source", d.Source)
 	})
 
-	t.Run("defaults known media id to the nil uuid", func(t *testing.T) {
+	t.Run("defaults known media id to the max uuid", func(t *testing.T) {
+		// we do this to ensure that the library gets a crack at properly
+		// identifying the media after its been downloaded.
 		d := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{Uri: "https://tracker.example/download/1.torrent"})
-		require.Equal(t, uuidx.Nil().String(), d.KnownMediaID)
+		require.Equal(t, uuidx.Max().String(), d.KnownMediaID)
 	})
 
 	t.Run("defaults mimetype to binary since the import carries none", func(t *testing.T) {
