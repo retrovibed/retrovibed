@@ -149,7 +149,7 @@ retrovibed community create --name="foo" --description="my special feed"
 
 retrovibed torrent import directory --peer="localhost:9998" {directory} | retrovibed community publish --dry-run foo
 # future work will allow using the exporting functionality to publish. either torrents or media.
-# retrovibed torrent export "query" | retrovibed community publish --dry-run foo
+# retrovibed torrent export query --format magnet --no-unidentified | retrovibed community publish --dry-run foo
 ```
 
 #### installing search plugins
@@ -243,5 +243,5 @@ on the device you're exporting from:
 ```bash
 retrovibed library export --no-torrent | ssh user@newdevicehost "~/go/bin/retrovibed library import jsonl"
 
-retrovibed torrent export | ssh user@newdevicehost "retrovibed torrent import peer --peer='olddevicehost:port'"
+retrovibed torrent export query --format magnet --no-unidentified | ssh user@newdevicehost "retrovibed torrent import peer --peer='olddevicehost:port'"
 ```

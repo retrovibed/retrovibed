@@ -35,6 +35,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/media"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
@@ -55,8 +56,8 @@ type importPeer struct {
 	Concurrency    uint16   `flag:"" name:"concurrency" help:"specify the number of workers" default:"${vars_cores}"`
 }
 
-func (t importPeer) torrents(tstore fsx.Virtual) iter.Seq2[torrentRecord, torrent.Metadata] {
-	return func(yield func(torrentRecord, torrent.Metadata) bool) {
+func (t importPeer) torrents(tstore fsx.Virtual) iter.Seq2[*media.Media, torrent.Metadata] {
+	return func(yield func(*media.Media, torrent.Metadata) bool) {
 		src := os.Stdin
 
 		if stringsx.Present(t.Magnets) {
@@ -71,13 +72,13 @@ func (t importPeer) torrents(tstore fsx.Virtual) iter.Seq2[torrentRecord, torren
 
 		dec := json.NewDecoder(src)
 		for dec.More() {
-			var rec torrentRecord
-			if err := dec.Decode(&rec); err != nil {
+			rec := new(media.Media)
+			if err := dec.Decode(rec); err != nil {
 				log.Println("unable to decode torrent record", err)
 				return
 			}
 
-			magnet, err := torrent.NewFromMagnet(rec.Magnet)
+			magnet, err := torrent.NewFromMagnet(rec.Uri)
 			if err != nil {
 				log.Println("unable to parse magnet link", err)
 				return
@@ -99,7 +100,7 @@ func (t importPeer) torrents(tstore fsx.Virtual) iter.Seq2[torrentRecord, torren
 
 func (t importPeer) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) (err error) {
 	type workload struct {
-		record torrentRecord
+		record *media.Media
 		meta   torrent.Metadata
 	}
 
@@ -313,7 +314,7 @@ func (t importPeer) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) (err error) 
 
 	arena := asynccompute.New(func(ctx context.Context, w workload) error {
 		if err := importfn(ctx, w); err != nil {
-			fmt.Println(w.record.Magnet)
+			fmt.Println(w.record.Uri)
 			return err
 		}
 
