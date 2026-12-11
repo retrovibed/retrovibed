@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/downloads/download.queue.dart';
@@ -72,6 +73,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('First Download'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows the active download with the most bytes downloaded, ignoring completed ones', (tester) async {
+      final watch = _FakeWatch();
+      final downloads = [
+        _download(id: 'a', description: 'Least Progress', completedAt: _infString)..downloaded = fixnum.Int64(10),
+        _download(id: 'b', description: 'Most Progress', completedAt: _infString)..downloaded = fixnum.Int64(900),
+        _download(id: 'c', description: 'Some Progress', completedAt: _infString)..downloaded = fixnum.Int64(500),
+        // completed downloads are not active, so they must not win despite having the most bytes.
+        _download(id: 'd', description: 'Finished', completedAt: '2025-01-02T00:00:00Z')
+          ..downloaded = fixnum.Int64(5000),
+      ];
+
+      await tester.pumpApp(
+        DownloadQueue(
+          ValueNotifier(Future.value(const [])),
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(items: downloads),
+          apiwatch: watch.call,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Most Progress'), findsOneWidget);
+      expect(find.text('Least Progress'), findsNothing);
+      expect(find.text('Some Progress'), findsNothing);
+      expect(find.text('Finished'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

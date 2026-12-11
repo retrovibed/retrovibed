@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
@@ -91,7 +92,7 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-    final downloading = _pending.where(api.download.downloading);
+    final downloading = _pending.where(api.download.downloading).sorted((a, b) => b.downloaded.compareTo(a.downloaded));
     return ds.Loading(
       loading: loading,
       cause: cause,
