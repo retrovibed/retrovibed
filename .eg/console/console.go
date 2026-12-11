@@ -159,7 +159,7 @@ func GenerateFlutter(ctx context.Context, _ eg.Op) error {
 		runtime.New("flutter config --enable-native-assets"),
 		// these two commands are intended to fix corrupted dart cache from package updates results in failed builds.
 		// the problem presents as an OOM kill but is really just a shitty dart implementation.
-		runtime.New("dart pub cache gc"),
+		runtime.New("dart pub cache gc --force"),
 		runtime.New("dart pub cache repair"),
 		runtime.New("flutter pub get"),
 		runtime.New("dart run flutter_launcher_icons"),
