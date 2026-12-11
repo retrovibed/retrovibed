@@ -39,6 +39,7 @@ func Standard(t *testing.T) kong.Option {
 				"vars_user_configuration_directory": t.TempDir(),
 				"vars_user_cache_directory":         t.TempDir(),
 				"env_http_endpoint":                 env.Endpoint,
+				"env_torrent_public_trackers":       env.TorrentPublicTrackers,
 			},
 			kong.NamedMapper("durationinf", kong.MapperFunc(cmdopts.ParseDurationInf)),
 			kong.NamedMapper("envvar", kong.MapperFunc(cmdopts.ParseEnviron)),

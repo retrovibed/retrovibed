@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/james-lawrence/torrent/dht"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/wireguardx"
 	"github.com/stretchr/testify/require"
 )
@@ -70,7 +71,7 @@ func TestAutomaticIP(t *testing.T) {
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
-			s.Close()
+			errorsx.Log(errorsx.Wrap(s.Close(), "failed to close dht"))
 		}()
 
 		select {

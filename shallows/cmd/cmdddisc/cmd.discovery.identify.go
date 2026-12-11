@@ -107,7 +107,7 @@ func (t cmdDiscoveryIdentify) peerTuners(gctx *cmdopts.Global) (_ []torrent.Tune
 			return nil, errorsx.Wrapf(err, "invalid peer address %s", p)
 		}
 
-		addrs, err := net.DefaultResolver.LookupIP(gctx.Context, "ip4", host)
+		addrs, err := net.DefaultResolver.LookupIP(gctx.Context, "ip", host)
 		if err != nil {
 			return nil, errorsx.Wrapf(err, "unable to resolve peer %s", p)
 		}

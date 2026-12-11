@@ -196,7 +196,7 @@ func (t *_torrenting) resetPrevious() {
 	}
 
 	if d := t._dhts.Load(); d != nil {
-		d.Close()
+		errorsx.Log(errorsx.Wrap(d.Close(), "failed to close previous dht"))
 	}
 }
 

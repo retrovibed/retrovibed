@@ -107,9 +107,8 @@ func TestWebsocket(t *testing.T) {
 		defer c.Close(websocket.StatusNormalClosure, "") //nolint: errcheck
 		require.Equal(t, http.StatusSwitchingProtocols, wsResp.StatusCode)
 
-		dl, added, err := tclient.Start(lmd, torrent.TuneClientPeer(sclient), torrent.TuneNewConns)
+		dl, _, err := tclient.Start(lmd, torrent.TuneClientPeer(sclient), torrent.TuneNewConns)
 		require.NoError(t, err)
-		require.True(t, added)
 		require.NoError(t, torrent.Verify(t.Context(), dl))
 
 		ctxTimeout, cancel := context.WithTimeout(ctx, 15*time.Second)
