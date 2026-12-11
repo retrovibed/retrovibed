@@ -114,6 +114,15 @@ func (u UUID) Version() byte {
 	return u[6] >> 4
 }
 
+// Time returns the timestamp embedded in a v7 uuid, see NewV7AtTime.
+// the result is meaningless for other versions.
+func (u UUID) Time() time.Time {
+	var ms [8]byte
+	copy(ms[2:], u[:6])
+
+	return time.UnixMilli(int64(binary.BigEndian.Uint64(ms[:])))
+}
+
 func (u UUID) IsMax() bool {
 	return u == Max()
 }
