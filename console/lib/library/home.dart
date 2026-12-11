@@ -50,61 +50,62 @@ class _HomeState extends State<Home> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<media.SearchMode>(
-      valueListenable: _mode,
-      builder: (context, mode, _) => switch (mode) {
-        media.SearchMode.library => Search(
-          apisearch: widget.apisearch,
-          apiupload: widget.apiupload,
-          apidownloading: widget.apidownloading,
-          controller: widget.controller,
-          focus: widget.focus,
-          highlighted: widget.highlighted,
-          search: widget.search,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-          downloading: _downloading,
-        ),
-        media.SearchMode.discovery => disc.Search(
-          apiupload: widget.apiupload,
-          apidownloading: widget.apidownloading,
-          controller: widget.controller,
-          focus: widget.focus,
-          search: widget.search,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-          downloading: _downloading,
-        ),
-        media.SearchMode.filesystem => filesystem.FilesystemBrowser(
-          search: widget.search,
-          apiupload: widget.apiupload,
-          controller: widget.controller,
-          focus: widget.focus,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-        ),
-        media.SearchMode.downloads => downloads.AutoHelp(
-          downloads.MeteredWarning(
-            downloads.Display(
-              leading: [
-                ds.CompactingMenu.pinned(
-                  DropdownNavMenu.options(
-                    icon: const Icon(Icons.download),
-                    search: widget.search,
-                    mode: _mode,
-                    onModeChanged: _switchToMode,
+    return downloads.DownloadingScope(
+      downloading: _downloading,
+      child: ValueListenableBuilder<media.SearchMode>(
+        valueListenable: _mode,
+        builder: (context, mode, _) => switch (mode) {
+          media.SearchMode.library => Search(
+            apisearch: widget.apisearch,
+            apiupload: widget.apiupload,
+            apidownloading: widget.apidownloading,
+            controller: widget.controller,
+            focus: widget.focus,
+            highlighted: widget.highlighted,
+            search: widget.search,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+          media.SearchMode.discovery => disc.Search(
+            apiupload: widget.apiupload,
+            apidownloading: widget.apidownloading,
+            controller: widget.controller,
+            focus: widget.focus,
+            search: widget.search,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+          media.SearchMode.filesystem => filesystem.FilesystemBrowser(
+            search: widget.search,
+            apiupload: widget.apiupload,
+            controller: widget.controller,
+            focus: widget.focus,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+          media.SearchMode.downloads => downloads.AutoHelp(
+            downloads.MeteredWarning(
+              downloads.Display(
+                leading: [
+                  ds.CompactingMenu.pinned(
+                    DropdownNavMenu.options(
+                      icon: const Icon(Icons.download),
+                      search: widget.search,
+                      mode: _mode,
+                      onModeChanged: _switchToMode,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        media.SearchMode.social => social.SocialHome(
-          search: widget.search,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-        ),
-      },
+          media.SearchMode.social => social.SocialHome(
+            search: widget.search,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+        },
+      ),
     );
   }
 }

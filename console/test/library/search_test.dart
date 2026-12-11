@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/library/search.dart';
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/library/dropdown.nav.menu.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -80,14 +81,16 @@ Widget _buildSearch({
   void Function(media.SearchMode)? onModeChanged,
   String highlighted = '',
 }) {
-  return Search(
-    apisearch: apisearch,
-    highlighted: highlighted,
-    search: search,
-    mode: mode ?? ValueNotifier(media.SearchMode.library),
-    onModeChanged: onModeChanged ?? (_) {},
-    apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+  return DownloadingScope(
     downloading: ValueNotifier(Future.value(const [])),
+    child: Search(
+      apisearch: apisearch,
+      highlighted: highlighted,
+      search: search,
+      mode: mode ?? ValueNotifier(media.SearchMode.library),
+      onModeChanged: onModeChanged ?? (_) {},
+      apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+    ),
   );
 }
 

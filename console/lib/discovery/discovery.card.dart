@@ -3,6 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/ddisc.dart' as ddisc;
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'discovery.details.dart';
@@ -18,7 +19,6 @@ class DiscoveredCard extends StatefulWidget {
   })
   download;
   final Future<void> Function(BuildContext context, {List<httpx.Option> options}) ensureP2P;
-  final void Function(ddisc.Discovery current) onDownloaded;
   final Widget help;
 
   const DiscoveredCard(
@@ -26,7 +26,6 @@ class DiscoveredCard extends StatefulWidget {
     super.key,
     this.download = ddisc.api.download,
     this.ensureP2P = p2p.ensureP2P,
-    this.onDownloaded = ds.fnNoop,
     this.help = ds.HelpScope.None,
   });
 
@@ -84,8 +83,9 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
           ),
         )
         .then((v) {
-          widget.onDownloaded(widget.current);
           setState(() {
+            // notify the download queue so it refreshes and displays the new download.
+            context.downloading.value = Future.value(const []);
             _queued = true;
             loading = false;
           });

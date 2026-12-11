@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/ddisc.dart' as ddisc;
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/discovery/discovery.card.dart';
 import 'package:retrovibed/discovery/locate.p2p.prompt.dart' as p2p;
 import 'package:retrovibed/library/known.media.card.dart';
@@ -19,13 +21,16 @@ void main() {
       String? downloadedId;
       final current = ddisc.Discovery(id: 'd-1', title: 'Ubuntu', description: 'iso');
       await tester.pumpApp(
-        DiscoveredCard(
-          current,
-          ensureP2P: (context, {options = const []}) async {},
-          download: (id, {discovery, autodownload = false, options = const []}) async {
-            downloadedId = id;
-            return ddisc.DiscoveryDownloadResponse.create();
-          },
+        DownloadingScope(
+          downloading: ValueNotifier(Future.value(const [])),
+          child: DiscoveredCard(
+            current,
+            ensureP2P: (context, {options = const []}) async {},
+            download: (id, {discovery, autodownload = false, options = const []}) async {
+              downloadedId = id;
+              return ddisc.DiscoveryDownloadResponse.create();
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();

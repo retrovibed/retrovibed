@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/downloads.dart' as downloads;
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'dropdown.nav.menu.dart';
@@ -13,7 +14,6 @@ class SearchUploadDropdown extends StatelessWidget {
   final ValueNotifier<media.SearchMode> mode;
   final void Function(media.SearchMode) onModeChanged;
   final media.FnUploadRequest apiupload;
-  final ValueNotifier<Future<List<media.Download>>> downloading;
 
   const SearchUploadDropdown({
     super.key,
@@ -21,7 +21,6 @@ class SearchUploadDropdown extends StatelessWidget {
     required this.mode,
     required this.onModeChanged,
     required this.apiupload,
-    required this.downloading,
   });
 
   @override
@@ -52,11 +51,11 @@ class SearchUploadDropdown extends StatelessWidget {
             apiupload: apiupload,
           ),
           downloads.MenuItemDownloadTorrent(context, (d) {
-            downloading.value = d;
+            context.downloading.value = d;
             print("downloading torrents ${d}");
           }),
           downloads.MenuItemDownloadMagnet(context, (d) {
-            downloading.value = d;
+            context.downloading.value = d;
             print("downloading magnets ${d}");
           }),
         ],

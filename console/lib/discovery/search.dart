@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/downloads.dart' as downloads;
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/library/search.dropdown.dart';
 import 'grid.dart';
@@ -15,7 +16,6 @@ class Search extends StatefulWidget {
   final ValueNotifier<media.MediaSearchState> search;
   final ValueNotifier<media.SearchMode> mode;
   final void Function(media.SearchMode) onModeChanged;
-  final ValueNotifier<Future<List<media.Download>>> downloading;
 
   const Search({
     super.key,
@@ -26,7 +26,6 @@ class Search extends StatefulWidget {
     required this.search,
     required this.mode,
     required this.onModeChanged,
-    required this.downloading,
   });
 
   @override
@@ -80,7 +79,6 @@ class _SearchState extends State<Search> {
                   mode: widget.mode,
                   onModeChanged: widget.onModeChanged,
                   apiupload: widget.apiupload,
-                  downloading: widget.downloading,
                 ),
               ),
             ],
@@ -92,7 +90,7 @@ class _SearchState extends State<Search> {
           child: DiscoveryGrid(
             search: widget.search,
             leading: [
-              downloads.DownloadQueue(widget.downloading, apidownloading: widget.apidownloading),
+              downloads.DownloadQueue(context.downloading, apidownloading: widget.apidownloading),
             ],
           ),
         ),
