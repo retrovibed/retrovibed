@@ -158,6 +158,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 		),
 		kong.BindTo(shellcli.Context, (*context.Context)(nil)),
 		kong.BindTo(os.Stdin, (*cmdopts.Stdin)(nil)),
+		kong.BindTo(os.Stdout, (*cmdopts.Stdout)(nil)),
 		kong.BindTo(cmdopts.DeeppoolClientDefault{SSHID: &shellcli.SSHID, Global: &shellcli.Global}, (*cmdopts.DeeppoolClient)(nil)),
 		kong.TypeMapper(reflect.TypeOf(&net.IP{}), kong.MapperFunc(cmdopts.ParseIP)),
 		kong.TypeMapper(reflect.TypeOf(&net.TCPAddr{}), kong.MapperFunc(cmdopts.ParseTCPAddr)),
