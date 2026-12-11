@@ -441,7 +441,7 @@ func NewResumableMetadata(vfs fsx.Virtual, tstore storage.ClientImpl, md Metadat
 	return torrent.New(
 		id,
 		torrent.OptionStorage(tstore),
-		torrentx.OptionTracker(md.Tracker),
+		torrent.OptionTrackers(md.Tracker),
 		torrentx.OptionInfoFromFile(vfs.Path(rootenv.TorrentDirName, fmt.Sprintf("%s.torrent", id))),
 		torrent.OptionPublicTrackers(md.Private, trackers...),
 		torrent.OptionDisplayName(md.Description),

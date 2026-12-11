@@ -153,7 +153,7 @@ func (t cmdLocateRun) awaitDownload(ctx context.Context, db sqlx.Queryer, rootst
 	metadata, err := torrent.New(
 		metainfo.Hash(md.Infohash),
 		torrent.OptionStorage(tstore),
-		torrentx.OptionTracker(md.Tracker),
+		torrent.OptionTrackers(md.Tracker),
 		torrentx.OptionInfoFromFile(infopath),
 		torrent.OptionPublicTrackers(md.Private, t.Trackers...),
 		torrent.OptionDisplayName(md.Description),

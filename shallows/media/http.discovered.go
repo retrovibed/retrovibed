@@ -44,7 +44,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
-	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/internal/websocketx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
@@ -243,7 +242,7 @@ func (t *HTTPDiscovered) magnet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	metadata, err := torrent.New(metainfo.Hash(lmd.Infohash), torrent.OptionStorage(t.c), torrentx.OptionTracker(lmd.Tracker), torrent.OptionPublicTrackers(lmd.Private, t.trackers()...))
+	metadata, err := torrent.New(metainfo.Hash(lmd.Infohash), torrent.OptionStorage(t.c), torrent.OptionTrackers(lmd.Tracker), torrent.OptionPublicTrackers(lmd.Private, t.trackers()...))
 	if err != nil {
 		log.Println(errorsx.Wrapf(err, "unable to create torrent from metadata %s", lmd.ID))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
@@ -480,7 +479,7 @@ func (t *HTTPDiscovered) upload(w http.ResponseWriter, r *http.Request) {
 		metainfo.Hash(lmd.Infohash),
 		torrent.OptionStorage(t.c),
 		torrent.OptionNodes(meta.NodeList()...),
-		torrentx.OptionTracker(lmd.Tracker),
+		torrent.OptionTrackers(lmd.Tracker),
 		torrent.OptionWebseeds(meta.UrlList),
 		torrent.OptionPublicTrackers(lmd.Private, t.trackers()...),
 	)

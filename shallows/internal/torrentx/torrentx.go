@@ -29,7 +29,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/natpmp"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
 	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
-	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/internal/wireguardx"
 	"golang.org/x/time/rate"
@@ -332,14 +331,6 @@ func OptionInfoFromFile(path string) torrent.Option {
 	}
 
 	return torrent.OptionNoop
-}
-
-func OptionTracker(tracker string) torrent.Option {
-	if stringsx.Blank(tracker) {
-		return torrent.OptionNoop
-	}
-
-	return torrent.OptionTrackers(tracker)
 }
 
 func Info(dl torrent.Torrent) func(ctx context.Context) error {
