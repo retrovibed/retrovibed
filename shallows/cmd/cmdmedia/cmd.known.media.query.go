@@ -17,6 +17,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/media"
 )
 
 type knownquery struct {
@@ -46,10 +47,6 @@ func (t knownquery) Run(gctx *cmdopts.Global) (err error) {
 }
 
 func (t knownquery) run(ctx context.Context, in io.Reader, db *sql.DB, cleaner library.QueryCleaner) (err error) {
-	type input struct {
-		Query string `json:"query"`
-	}
-
 	type report struct {
 		Input  string
 		Result library.KnownScored
@@ -98,7 +95,7 @@ func (t knownquery) run(ctx context.Context, in io.Reader, db *sql.DB, cleaner l
 		return nil
 	}, asynccompute.Backlog[report](t.Backlog), asynccompute.Workers[report](1))
 
-	queries := asynccompute.New(func(ctx context.Context, rec input) (err error) {
+	queries := asynccompute.New(func(ctx context.Context, rec *media.KnownMatchRequest) (err error) {
 		var res library.KnownScored
 
 		if res, err = identifier.Identify(ctx, "", rec.Query); err != nil {
@@ -106,13 +103,13 @@ func (t knownquery) run(ctx context.Context, in io.Reader, db *sql.DB, cleaner l
 		}
 
 		return printer.Run(ctx, report{Input: rec.Query, Result: res})
-	}, asynccompute.Backlog[input](t.Backlog), asynccompute.Workers[input](t.Workers))
+	}, asynccompute.Backlog[*media.KnownMatchRequest](t.Backlog), asynccompute.Workers[*media.KnownMatchRequest](t.Workers))
 
 	defer func() {
 		err = errorsx.Compact(err, asynccompute.Shutdown(ctx, queries, printer))
 	}()
 
-	seq := jsonl.Iter[input](jsonl.NewDecoder(in))
+	seq := jsonl.Iter[*media.KnownMatchRequest](jsonl.NewDecoder(in))
 	for rec := range seq.Each(ctx) {
 		count++
 
