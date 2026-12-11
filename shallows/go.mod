@@ -31,7 +31,7 @@ require (
 	github.com/grindlemire/go-lucene v0.3.1
 	github.com/hashicorp/mdns v1.0.7
 	github.com/james-lawrence/genieql v0.0.0-20260917171911-8038e3e1d315
-	github.com/james-lawrence/torrent v0.0.0-20261211031741-8b842ac76702
+	github.com/james-lawrence/torrent v0.0.0-20261211160008-edac57d33a78
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/justinas/alice v1.2.0
 	github.com/logrusorgru/aurora v2.0.3+incompatible
