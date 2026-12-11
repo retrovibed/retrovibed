@@ -163,6 +163,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 		kong.TypeMapper(reflect.TypeOf(&net.TCPAddr{}), kong.MapperFunc(cmdopts.ParseTCPAddr)),
 		kong.TypeMapper(reflect.TypeOf([]*net.TCPAddr(nil)), kong.MapperFunc(cmdopts.ParseTCPAddrArray)),
 		kong.NamedMapper("durationinf", kong.MapperFunc(cmdopts.ParseDurationInf)),
+		kong.NamedMapper("timestampinf", kong.MapperFunc(cmdopts.ParseTimestampInf)),
 		kong.NamedMapper("envvar", kong.MapperFunc(cmdopts.ParseEnviron)),
 	)
 

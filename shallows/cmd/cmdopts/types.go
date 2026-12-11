@@ -15,6 +15,7 @@ import (
 	"github.com/alecthomas/kong"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/envx"
+	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 )
 
 // ParseIP addresses
@@ -51,6 +52,36 @@ func ParseDurationInf(ctx *kong.DecodeContext, target reflect.Value) (err error)
 	}
 
 	target.Set(reflect.ValueOf(d))
+	return nil
+}
+
+// ParseTimestampInf parses a time.Time flag value. In addition to RFC3339 it
+// accepts "-inf"/"-infinity" (timex.NegInf) and "inf"/"infinity" (timex.Inf),
+// case-insensitive, for open ended ranges.
+func ParseTimestampInf(ctx *kong.DecodeContext, target reflect.Value) (err error) {
+	t, err := ctx.Scan.PopValue("timestamp")
+	if err != nil {
+		return err
+	}
+
+	v, ok := t.Value.(string)
+	if !ok {
+		return fmt.Errorf("expected timestamp but got %v", t.Value)
+	}
+
+	var ts time.Time
+	switch {
+	case strings.EqualFold(v, "-inf"), strings.EqualFold(v, "-infinity"):
+		ts = timex.NegInf()
+	case strings.EqualFold(v, "inf"), strings.EqualFold(v, "infinity"):
+		ts = timex.Inf()
+	default:
+		if ts, err = time.Parse(time.RFC3339, v); err != nil {
+			return errorsx.Wrapf(err, "expected RFC3339 timestamp, -inf, or inf but got %q", v)
+		}
+	}
+
+	target.Set(reflect.ValueOf(ts))
 	return nil
 }
 

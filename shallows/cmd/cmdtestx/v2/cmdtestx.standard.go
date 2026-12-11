@@ -42,6 +42,7 @@ func Standard(t *testing.T) kong.Option {
 				"env_torrent_public_trackers":       env.TorrentPublicTrackers,
 			},
 			kong.NamedMapper("durationinf", kong.MapperFunc(cmdopts.ParseDurationInf)),
+			kong.NamedMapper("timestampinf", kong.MapperFunc(cmdopts.ParseTimestampInf)),
 			kong.NamedMapper("envvar", kong.MapperFunc(cmdopts.ParseEnviron)),
 		} {
 			if err := opt.Apply(k); err != nil {
