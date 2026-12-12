@@ -48,8 +48,8 @@ type cmdLocateRun struct {
 	Query         string        `arg:"" name:"query" help:"title or free-text search to locate media for"`
 	Mimetype      string        `flag:"" name:"mimetype" help:"mimetype/category (video, audio, image, text, application) to search for" required:""`
 	KnownMediaID  string        `flag:"" name:"known-media-id" help:"known media id, if already resolved from a catalog search" optional:""`
-	Partitions    uint8         `flag:"" name:"discovery-partition" help:"number of partitions to split the infohash space into, must match the swarm's configuration" default:"128"`
-	Seed          string        `flag:"" name:"discovery-seed" help:"seed to generate partition spaces, must match the swarm's configuration" default:"retrovibed-ddisc"`
+	Partitions    uint8         `flag:"" name:"discovery-partition" help:"number of partitions to split the infohash space into, must match the swarm's configuration" default:"${vars_ddisc_partition_count}"`
+	Seed          string        `flag:"" name:"discovery-seed" help:"seed to generate partition spaces, must match the swarm's configuration" default:"${vars_ddisc_partition_seed}"`
 	Interval      time.Duration `flag:"" name:"interval" help:"how often to re-run the discover/rank pass while waiting on async DHT responses" default:"20s"`
 	Timeout       time.Duration `flag:"" name:"timeout" type:"durationinf" help:"give up waiting for a candidate after this long, use 'infinity' to wait forever; the locate request itself remains queued for a running daemon to pick up later" default:"infinity"`
 	Bootstrap     bool          `flag:"" name:"dht-bootstrap" help:"bootstrap the DHT using well-known trackers" negatable:"" default:"true"`

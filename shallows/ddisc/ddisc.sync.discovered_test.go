@@ -8,6 +8,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 	"github.com/retrovibed/retrovibed/retroapi/iterx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
+	"github.com/retrovibed/retrovibed/retroapi/rendezvous"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
@@ -25,7 +26,7 @@ func TestSyncDiscovered(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		partitions := ddisc.Partitions(128, cryptox.NewChaCha8(t.Name()))
+		partitions := ddisc.Partitions(rendezvous.DefaultPartitionCount, cryptox.NewChaCha8(t.Name()))
 		p0 := uuidx.NewV4()
 		p1 := uuidx.NewV4()
 

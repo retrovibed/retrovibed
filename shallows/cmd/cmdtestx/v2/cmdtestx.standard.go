@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/alecthomas/kong"
+	"github.com/retrovibed/retrovibed/retroapi/rendezvous"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
 )
@@ -41,6 +42,8 @@ func Standard(t *testing.T) kong.Option {
 				"vars_user_configuration_directory": t.TempDir(),
 				"vars_user_cache_directory":         t.TempDir(),
 				"vars_limit_max":                    strconv.FormatInt(math.MaxInt64, 10),
+				"vars_ddisc_partition_seed":         rendezvous.DefaultPartitionSeed,
+				"vars_ddisc_partition_count":        strconv.FormatUint(uint64(rendezvous.DefaultPartitionCount), 10),
 				"env_http_endpoint":                 env.Endpoint,
 				"env_torrent_public_trackers":       env.TorrentPublicTrackers,
 			},

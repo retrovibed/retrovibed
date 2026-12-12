@@ -20,6 +20,7 @@ import (
 	"github.com/egdaemon/gdx/konggdx"
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/rendezvous"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdcommunity"
@@ -115,6 +116,8 @@ func Main(mctx context.Context, args ...string) (err error) {
 			"vars_limit_max":                    strconv.FormatInt(math.MaxInt64, 10),
 			"vars_downloads_directory":          userx.DefaultDownloadDirectory(),
 			"vars_media_directory":              env.MediaDir(),
+			"vars_ddisc_partition_seed":         rendezvous.DefaultPartitionSeed,
+			"vars_ddisc_partition_count":        strconv.FormatUint(uint64(rendezvous.DefaultPartitionCount), 10),
 			"env_http_endpoint":                 env.Endpoint,
 			"env_mdns_advertise":                env.MDNSAdvertise,
 			"env_mdns_discovery":                env.MDNSDiscovery,
