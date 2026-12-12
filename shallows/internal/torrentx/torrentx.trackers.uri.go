@@ -37,7 +37,7 @@ func TrackersURI(endpoints ...string) *asynccompute.Pool[TrackerRequest] {
 	}
 
 	return asynccompute.New(func(ctx context.Context, c TrackerRequest) error {
-		ctx, done := context.WithTimeout(context.Background(), 30*time.Second)
+		ctx, done := context.WithTimeout(ctx, 30*time.Second)
 		defer done()
 
 		var trackers []string
