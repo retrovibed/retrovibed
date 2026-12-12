@@ -13,6 +13,7 @@ class TableRow extends StatefulWidget {
   final List<Widget> children;
   final void Function()? onTap;
   final EdgeInsets? padding;
+  final EdgeInsets margin;
   final Widget expanded;
   final bool maintainState;
   final List<BoxShadow> tint;
@@ -25,6 +26,7 @@ class TableRow extends StatefulWidget {
     super.key,
     this.onTap,
     this.padding,
+    this.margin = EdgeInsets.zero,
     this.expanded = Empty,
     this.maintainState = true,
     this.tint = const [],
@@ -37,6 +39,7 @@ class TableRow extends StatefulWidget {
     Key? key,
     void Function()? onTap,
     EdgeInsets? padding,
+    EdgeInsets margin = EdgeInsets.zero,
     Widget expanded = Empty,
     bool maintainState = true,
     List<BoxShadow> tint = const [],
@@ -48,6 +51,7 @@ class TableRow extends StatefulWidget {
       key: key,
       onTap: onTap,
       padding: padding,
+      margin: margin,
       expanded: expanded,
       maintainState: maintainState,
       tint: tint,
@@ -81,22 +85,25 @@ class _TableRowState extends State<TableRow> {
     final row = Material(
       // Ensure Material doesn't block underlying colors
       color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: onTap != null ? themex.hoverColor : Colors.transparent,
-        mouseCursor: onTap != null ? SystemMouseCursors.click : null,
-        borderRadius: defaults.borderRadius,
-        child: Container(
-          padding: widget.padding ?? defaults.padding / 2,
-          decoration: BoxDecoration(
-            boxShadow: widget.tint,
-            border: widget.border ?? defaults.border,
-            borderRadius: defaults.borderRadius,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.max,
-            spacing: defaults.spacing,
-            children: widget.children,
+      child: Container(
+        margin: widget.margin,
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: onTap != null ? themex.hoverColor : Colors.transparent,
+          mouseCursor: onTap != null ? SystemMouseCursors.click : null,
+          borderRadius: defaults.borderRadius,
+          child: Container(
+            padding: widget.padding ?? defaults.padding / 2,
+            decoration: BoxDecoration(
+              boxShadow: widget.tint,
+              border: widget.border ?? defaults.border,
+              borderRadius: defaults.borderRadius,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.max,
+              spacing: defaults.spacing,
+              children: widget.children,
+            ),
           ),
         ),
       ),
