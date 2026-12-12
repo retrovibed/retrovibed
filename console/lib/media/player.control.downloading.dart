@@ -9,12 +9,12 @@ class PlayerControlDownloading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<api.Download?>(
+    return ValueListenableBuilder<api.Download>(
       valueListenable: context.downloading.current,
       // AnimatedSize so the control bar eases closed instead of jumping.
       builder: (context, current, _) => AnimatedSize(
         duration: const Duration(milliseconds: 150),
-        child: current == null ? const SizedBox.shrink() : _indicator(current),
+        child: api.download.isEmpty(current) ? const SizedBox.shrink() : _indicator(current),
       ),
     );
   }

@@ -12,8 +12,8 @@ class Downloading {
   // writers assign a new future to refresh the queue, DownloadQueue listens and reloads.
   final DownloadingNotifier list;
 
-  // the active download furthest along (null when none), kept live by a socket to it.
-  final ValueNotifier<api.Download?> current;
+  // the active download furthest along (api.download.empty() when none), kept live by a socket to it.
+  final ValueNotifier<api.Download> current;
 
   const Downloading(this.list, this.current);
 }
@@ -41,7 +41,7 @@ class DownloadingScope extends StatefulWidget {
 class _DownloadingState extends State<DownloadingScope> {
   final Downloading _downloading = Downloading(
     ValueNotifier(Future.value(const [])),
-    ValueNotifier<api.Download?>(null),
+    ValueNotifier<api.Download>(api.download.empty()),
   );
   Timer _timer = Timer(Duration.zero, () {});
   // hash of the active download ids last published.
@@ -58,7 +58,7 @@ class _DownloadingState extends State<DownloadingScope> {
   void _update(api.Download v) {
     if (!mounted || v.media.id != _watching) return;
     // a download that completed or paused is no longer current, the next poll picks the next one.
-    _downloading.current.value = _active(v) ? v : null;
+    _downloading.current.value = _active(v) ? v : api.download.empty();
   }
 
   void _connect(String id, int generation) {
@@ -85,7 +85,7 @@ class _DownloadingState extends State<DownloadingScope> {
     _generation++;
     _socket?.cancel();
     _socket = null;
-    _downloading.current.value = furthest;
+    _downloading.current.value = furthest ?? api.download.empty();
     if (furthest != null) _connect(id, _generation);
   }
 

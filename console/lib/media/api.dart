@@ -270,6 +270,8 @@ abstract class media {
 }
 
 abstract class download {
+  static Download empty() => Download();
+  static bool isEmpty(Download d) => d.media.id.isEmpty;
   static bool paused(Download d) => timex.iso8601(d.pausedAt).isBefore(timex.inf);
   static bool downloading(Download d) =>
       timex.iso8601(d.initiatedAt).isBefore(timex.inf) &&

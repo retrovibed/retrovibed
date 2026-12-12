@@ -72,7 +72,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
     super.initState();
     subscription = widget.events.stream.listen((v) {
       // an empty download signals a full refresh instead of an in place update.
-      if (v.media.id == "") {
+      if (media.download.isEmpty(v)) {
         refresh(_res.next);
         return;
       }
