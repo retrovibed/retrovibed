@@ -5,6 +5,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/mimex.dart' as mimex;
+import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'nettype.icon.dart';
 import 'api.dart' as api;
 import 'list.row.dart';
@@ -205,6 +206,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                 });
               });
         };
+
         return ListRow(
           v,
           key: ValueKey(v.id),
@@ -228,7 +230,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
             });
           },
           leading: [
-            NettypeIcon(v, onTap: onNettype),
+            NettypeIcon(v, key: ValueKey(uuidx.protobuf(v)), onTap: onNettype),
           ],
         );
       }),
