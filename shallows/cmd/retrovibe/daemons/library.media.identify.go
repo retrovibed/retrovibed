@@ -13,7 +13,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/library"
 )
 
-func IdentifyLibraryMedia(ctx context.Context, db sqlx.Queryer, mc library.QueryCleaner) error {
+func IdentifyLibraryMedia(ctx context.Context, db sqlx.Queryer, mc library.QueryCleaner, options ...func(*library.KnownIdentifier)) error {
 	q := library.MetadataSearchBuilder().Where(
 		squirrel.And{
 			library.MetadataQueryNeedsKnownMediaID(),
@@ -26,7 +26,7 @@ func IdentifyLibraryMedia(ctx context.Context, db sqlx.Queryer, mc library.Query
 	log.Println("attempting to identify library media initiated")
 	defer log.Println("attempting to identify library media completed")
 
-	identifier := library.NewKnownIdentifier(db, mc)
+	identifier := library.NewKnownIdentifier(db, mc, options...)
 
 	for md := range iter.Iter() {
 		var (

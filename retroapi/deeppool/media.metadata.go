@@ -83,13 +83,15 @@ func (t MediaMetadataClient) Upload(ctx context.Context, items ...*MediaMetadata
 }
 
 // Sync pages through all media metadata changed after the cursor (a uuidv7 sync id).
-func (t MediaMetadataClient) Sync(ctx context.Context, cursor string) (*MediaMetadataSyncResponse, error) {
+// partition restricts the results to a single ddisc partition, blank syncs everything.
+func (t MediaMetadataClient) Sync(ctx context.Context, cursor string, partition string) (*MediaMetadataSyncResponse, error) {
 	var (
 		msg MediaMetadataSyncResponse
 	)
 
 	params := url.Values{}
 	params.Set("sync", cursor)
+	params.Set("partition", partition)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("https://%s/mm/sync?%s", t.endpoint, params.Encode()), nil)
 	if err != nil {

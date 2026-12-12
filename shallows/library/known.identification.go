@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/duckdbx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/lucenex"
@@ -30,7 +31,15 @@ func NewKnownIdentifier(q sqlx.Queryer, c QueryCleaner, options ...func(*KnownId
 	}, options...))
 }
 
+// KnownIdentifierOptionDeeppool caches the closest deeppool search results on a local miss.
+func KnownIdentifierOptionDeeppool(c KnownDeeppoolSearcher) func(*KnownIdentifier) {
+	return func(t *KnownIdentifier) {
+		t.deeppool = c
+	}
+}
+
 type KnownIdentifier struct {
+	deeppool     KnownDeeppoolSearcher
 	q            sqlx.Queryer
 	cleaner      QueryCleaner
 	Cutoff       float32
@@ -91,23 +100,37 @@ func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string
 		OrderByClause(KnownOrderTitleSimilarity(squery, t.Threshold)).
 		OrderByClause(KnownOrderSubtitleSimilarity(ssubquery, t.Threshold)).
 		Limit(uint64(t.Limit))
-	scanner := sqlx.Scan(KnownSearch(ctx, t.q, q))
 
-	for v := range scanner.Iter() {
-		cur := KnownScored{Known: v}
-		if err := KnownScoreByID(ctx, t.q, v.UID, squery, t.Cutoff).Scan(&cur.Relevance); err != nil {
-			log.Println("unable to score", v.UID, err)
-			continue
+	search := func() error {
+		scanner := sqlx.Scan(KnownSearch(ctx, t.q, q))
+
+		for v := range scanner.Iter() {
+			cur := KnownScored{Known: v}
+			if err := KnownScoreByID(ctx, t.q, v.UID, squery, t.Cutoff).Scan(&cur.Relevance); err != nil {
+				log.Println("unable to score", v.UID, err)
+				continue
+			}
+
+			// only candidates exceeding the minimum relevance can be identified.
+			if cur.Relevance > max(res.Relevance, t.MinRelevance) {
+				res = cur
+			}
 		}
 
-		// only candidates exceeding the minimum relevance can be identified.
-		if cur.Relevance > max(res.Relevance, t.MinRelevance) {
-			res = cur
-		}
+		return scanner.Err()
 	}
 
-	if err := scanner.Err(); err != nil {
+	if err := search(); err != nil {
 		return res, err
+	}
+
+	// a local miss, cache the closest deeppool matches and try again.
+	if t.deeppool != nil && uuidx.FromStringOrNil(res.UID).IsZero() {
+		if err := KnownCacheFromDeeppool(ctx, t.q, t.deeppool, mimetype, query); err != nil {
+			log.Println("unable to cache deeppool known media", err)
+		} else if err := search(); err != nil {
+			return res, err
+		}
 	}
 
 	trace.Logf(ctx, "result", "title: %q relevance: %v", res.Title, res.Relevance)

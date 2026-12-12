@@ -3,7 +3,6 @@ package cmdmedia
 import (
 	"context"
 	"database/sql"
-	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"io"
@@ -214,7 +213,7 @@ func (t goldensync) run(ctx context.Context, enc *json.Encoder, httpc *http.Clie
 	cursor := t.Sync
 
 	for {
-		resp, err := client.Sync(ctx, cursor)
+		resp, err := client.Sync(ctx, cursor, "")
 		if err != nil {
 			return errorsx.Wrap(err, "failed to sync media metadata from deeppool")
 		}
@@ -224,40 +223,7 @@ func (t goldensync) run(ctx context.Context, enc *json.Encoder, httpc *http.Clie
 		}
 
 		for _, m := range resp.Items {
-			released, err := time.Parse(time.RFC3339Nano, m.Released)
-			if err != nil {
-				return errorsx.Wrapf(err, "invalid released timestamp: %s", m.Uid)
-			}
-
-			tombstoned, err := time.Parse(time.RFC3339Nano, m.TombstonedAt)
-			if err != nil {
-				return errorsx.Wrapf(err, "invalid tombstoned timestamp: %s", m.Uid)
-			}
-
-			md5 := uuidx.FromStringOrNil(m.Md5)
-
-			if err := enc.Encode(library.Known{
-				UID:              m.Uid,
-				SyncID:           m.SyncId,
-				Md5:              md5.String(),
-				Md5Lower:         binary.LittleEndian.Uint64(uuidx.LowN(md5, 64)),
-				Source:           m.Source,
-				ID:               m.Id,
-				TombstonedAt:     tombstoned,
-				Released:         released,
-				Title:            m.Title,
-				Popularity:       m.Popularity,
-				Adult:            m.Adult,
-				BackdropPath:     m.BackdropPath,
-				PosterPath:       m.PosterPath,
-				OriginalLanguage: m.OriginalLanguage,
-				OriginalTitle:    m.OriginalTitle,
-				Overview:         m.Overview,
-				Mimetype:         m.Mimetype,
-				Collation:        m.Collation,
-				Subtitle:         m.Subtitle,
-				ParentUID:        m.ParentUid,
-			}); err != nil {
+			if err := enc.Encode(library.KnownFromDeeppool(m)); err != nil {
 				return errorsx.Wrap(err, "unable to encode media")
 			}
 		}

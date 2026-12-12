@@ -18,6 +18,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/authn"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/blockcache"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
@@ -413,9 +414,6 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
-		return errorsx.Wrap(MediaMetadataImport(ctx, db, tvfs, tstore), "media metadata import failed")
-	})
-	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
 		return errorsx.Wrap(NeuralImport(ctx, db, userx.DefaultCacheDirectory(userx.DefaultRelRoot()), tvfs, tstore), "media metadata import failed")
 	})
 	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
@@ -478,7 +476,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		b := backoffx.New(backoffx.Constant(15*time.Minute), backoffx.JitterRandom(time.Second))
 		go asyncx.Periodic(gctx.Context, mediaidentification, b, "automatic media identification - periodic")
 		asyncx.Background(gctx.Context, mediaidentification, func(ctx context.Context) error {
-			return errorsx.Wrap(IdentifyLibraryMedia(gctx.Context, db, mc), "failed to identify media")
+			return errorsx.Wrap(IdentifyLibraryMedia(gctx.Context, db, mc, library.KnownIdentifierOptionDeeppool(deeppool.NewMediaMetadata(deepjwt))), "failed to identify media")
 		})
 	} else {
 		log.Println("auto identify media is disabled, to enable add --auto-identify-media flag, this is an experimental feature.")
