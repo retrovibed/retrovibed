@@ -71,54 +71,68 @@ class _EditState extends State<Edit> with LoadingState {
     final current = _current;
     return forms.Container(
       cause: cause,
-      padding: defaults.padding,
       margin: defaults.margin,
       Column(
         mainAxisSize: MainAxisSize.min,
         spacing: defaults.spacing,
         children: [
           forms.Field(
+            padding: defaults.padding,
             label: Text("description"),
+            help: ds.Hint(Text("a name to identify this tunnel")),
             input: TextFormField(
               initialValue: current.description,
               maxLines: 1,
               onChanged: (v) => _onChange(current..description = v),
             ),
             trailing: [
+              forms.presets.Dropdown<api.Wireguard>(
+                current: current,
+                tooltip: "presets",
+                help: ds.Hint(
+                  Text("apply recommended settings for providers, custom means the values match no preset"),
+                ),
+                presets: [
+                  (label: 'Proton', apply: (w) => w..rateLimitOutbound = 28),
+                ],
+                onSelected: _onChange,
+              ),
               wgicons.Icons.delete(
                 current,
-                onPressed: () async {
-                  ds.modals.asyncfn(context, (c) {
-                    return ds.Confirmation.yesNo(
-                      content: Text('Delete ${current.description}?'),
-                      onCancel: (_) => c.complete(),
-                      onConfirm: (_) {
-                        api.wireguard
-                            .delete(current.id)
-                            .then((_) {
-                              widget.onDelete(current).then(c.complete);
-                            })
-                            .catchError((error) {
-                              setState(() {
-                                loading = false;
-                                cause = ds.Errors.httpauto(error, onTap: reseterr);
-                              });
-                            }, test: httpx.ErrorsTest.httpauto)
-                            .catchError((error) {
-                              setState(() {
-                                loading = false;
-                                cause = ds.Error.unknown(error, onTap: reseterr);
-                              });
-                            });
-                      },
-                    );
-                  });
+                color: defaults.danger,
+                tooltip: "delete tunnel",
+                onPressed: () {
+                  return ds.modals
+                      .asyncfn(
+                        context,
+                        ds.Confirmation.dangerous(
+                          content: Text('Delete ${current.description}?'),
+                          onConfirm: (_) => httpx
+                              .withRetry(() => api.wireguard.delete(current.id))
+                              .then((_) => widget.onDelete(current))
+                              .catchError((_) => widget.onDelete(current), test: httpx.ErrorsTest.err404),
+                        ),
+                      )
+                      .catchError((error) {
+                        setState(() {
+                          loading = false;
+                          cause = ds.Errors.httpauto(error, onTap: reseterr);
+                        });
+                      }, test: httpx.ErrorsTest.httpauto)
+                      .catchError((error) {
+                        setState(() {
+                          loading = false;
+                          cause = ds.Error.unknown(error, onTap: reseterr);
+                        });
+                      });
                 },
               ),
             ],
           ),
           forms.Field(
+            padding: defaults.padding,
             label: Text("port"),
+            help: ds.Hint(Text("the local UDP port the tunnel listens on, 0 means automatic port detection")),
             input: TextFormField(
               decoration: InputDecoration(
                 helperText: "0 means automatic port detection",
@@ -134,13 +148,15 @@ class _EditState extends State<Edit> with LoadingState {
             ),
           ),
           forms.Field(
+            padding: defaults.padding,
             label: Text("dns rate limit"),
+            help: ds.Hint(Text("the maximum number of dns lookups per second made through the tunnel")),
             input: inputs.RateLimit(
               value: current.rateLimitDns,
               presets: const [
-                (label: '10/sec', value: 10, unit: 'sec'),
-                (label: '100/sec', value: 100, unit: 'sec'),
-                (label: '1000/sec', value: 1000, unit: 'sec'),
+                (label: '10 / sec', value: 10, unit: 'sec'),
+                (label: '100 / sec', value: 100, unit: 'sec'),
+                (label: '1000 / sec', value: 1000, unit: 'sec'),
               ],
               onChanged: (v) {
                 _onChange(current..rateLimitDns = v);
@@ -148,13 +164,16 @@ class _EditState extends State<Edit> with LoadingState {
             ),
           ),
           forms.Field(
+            padding: defaults.padding,
             label: Text("outbound rate limit"),
+            help: ds.Hint(Text("the maximum number of new outbound connections per second through the tunnel")),
             input: inputs.RateLimit(
               value: current.rateLimitOutbound,
               presets: const [
-                (label: '4/sec', value: 4, unit: 'sec'),
-                (label: '10/sec', value: 10, unit: 'sec'),
-                (label: '100/sec', value: 100, unit: 'sec'),
+                (label: '4 / sec', value: 4, unit: 'sec'),
+                (label: '8 / sec', value: 8, unit: 'sec'),
+                (label: '32 / sec', value: 32, unit: 'sec'),
+                (label: '64 / sec', value: 64, unit: 'sec'),
               ],
               onChanged: (v) {
                 _onChange(current..rateLimitOutbound = v);
@@ -162,13 +181,16 @@ class _EditState extends State<Edit> with LoadingState {
             ),
           ),
           forms.Field(
+            padding: defaults.padding,
             label: Text("inbound rate limit"),
+            help: ds.Hint(Text("the maximum number of new inbound connections per second accepted through the tunnel")),
             input: inputs.RateLimit(
               value: current.rateLimitInbound,
               presets: const [
-                (label: '4/sec', value: 4, unit: 'sec'),
-                (label: '10/sec', value: 10, unit: 'sec'),
-                (label: '100/sec', value: 100, unit: 'sec'),
+                (label: '4 / sec', value: 4, unit: 'sec'),
+                (label: '8 / sec', value: 8, unit: 'sec'),
+                (label: '32 / sec', value: 32, unit: 'sec'),
+                (label: '64 / sec', value: 64, unit: 'sec'),
               ],
               onChanged: (v) {
                 _onChange(current..rateLimitInbound = v);
@@ -176,11 +198,13 @@ class _EditState extends State<Edit> with LoadingState {
             ),
           ),
           forms.Field(
+            padding: defaults.padding,
             label: Text("autoheal expiry"),
             help: ds.Hint(
               Text("how long to wait for a handshake before declaring the tunnel dead, empty uses the default (3m5s)"),
             ),
             input: inputs.Duration(
+              tooltip: "how long to wait for a handshake before declaring the tunnel dead",
               // the api carries a time.Duration, nanoseconds.
               value: timex.durations.nanoseconds(current.autohealExpiry),
               onChanged: (v) {
@@ -189,9 +213,11 @@ class _EditState extends State<Edit> with LoadingState {
             ),
           ),
           forms.Field(
+            padding: defaults.padding,
             label: Text("autoheal max"),
             help: ds.Hint(Text("the cap autoheal backs off to between recoveries, empty uses the default (30m)")),
             input: inputs.Duration(
+              tooltip: "the cap autoheal backs off to between recoveries",
               value: timex.durations.nanoseconds(current.autohealMax),
               onChanged: (v) {
                 _onChange(current..autohealMax = timex.durations.toNanoseconds(v));
@@ -199,8 +225,15 @@ class _EditState extends State<Edit> with LoadingState {
             ),
           ),
           forms.Field(
+            padding: defaults.padding,
             label: Text("maximum connections"),
+            help: ds.Hint(
+              Text(
+                "the maximum number of concurrent connections allowed through the tunnel, unlimited removes the cap",
+              ),
+            ),
             input: inputs.Uint64(
+              tooltip: "the maximum number of concurrent connections allowed through the tunnel",
               value: current.maximumConnections,
               presets: [
                 (label: '16', value: ds.Int64(16)),
@@ -215,18 +248,12 @@ class _EditState extends State<Edit> with LoadingState {
           ),
           forms.Checkbox(
             const Text("dht"),
+            tooltip: "allow dht peer discovery through the tunnel",
+            help: ds.Hint(Text("allow dht (distributed hash table) peer discovery through the tunnel")),
             value: current.dht,
             onChanged: (v) {
               _onChange(current..dht = v ?? current.dht);
             },
-          ),
-          const Divider(),
-          forms.Presets<api.Wireguard>(
-            current: current,
-            presets: [
-              (label: 'ProtonVPN', apply: (w) => w..rateLimitOutbound = 28),
-            ],
-            onSelected: _onChange,
           ),
         ],
       ),

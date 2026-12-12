@@ -10,9 +10,11 @@ abstract class Icons {
     ds.AsyncVoidCallback? onPressed,
     Key? key,
     String? tooltip,
+    Color? color,
   }) {
     return ds.LoadingIconButton.delete(
       key: key,
+      color: color,
       tooltip: tooltip,
       onPressed: onPressed ?? () => api.wireguard.delete(current.id),
     );
