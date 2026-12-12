@@ -131,7 +131,7 @@ class _FilesystemBrowser extends State<FilesystemBrowser> with ds.LoadingState {
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
     final upload = (FilesEvent v, {StreamSink<httpx.UploadProgress>? progress}) {
-      final tracked = meta.UploadNode.of(context).progress;
+      final tracked = context.uploading.progress;
 
       return Future.microtask(() {
         return Future.wait(

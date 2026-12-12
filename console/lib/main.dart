@@ -53,13 +53,13 @@ void main(List<String> args) async {
       FlutterError.dumpErrorToConsole(details);
       return Material(
         child: InkWell(
-          onTap: () => ds.postframe(() => runApp(meta.UploadNode(Retrovibed()))),
+          onTap: () => ds.postframe(() => runApp(meta.UploadScope(Retrovibed()))),
           child: const Center(child: Text('Something went wrong. Tap to restart.')),
         ),
       );
     };
 
-    runApp(meta.UploadNode(Retrovibed()));
+    runApp(meta.UploadScope(Retrovibed()));
   });
 }
 

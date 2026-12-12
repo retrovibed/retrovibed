@@ -13,7 +13,7 @@ Future<List<media.Download>> uploadTorrent(
   BuildContext context, {
   media.FnUploadRequest upload = media.discovered.upload,
 }) {
-  final tracked = meta.UploadNode.of(context).progress;
+  final tracked = context.uploading.progress;
   final work = FileDropWell.files(mimetypes: [mimex.bittorrent]).then((evt) {
     return Future.wait(
       evt.files.map((c) {

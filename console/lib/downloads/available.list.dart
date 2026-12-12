@@ -105,7 +105,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
             loading = true;
           });
 
-          final tracked = meta.UploadNode.of(context).progress;
+          final tracked = context.uploading.progress;
 
           return Future.microtask(() {
             return Future.wait(

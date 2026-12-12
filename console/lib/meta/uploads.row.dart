@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/mimex.dart' as mimex;
-import 'uploads.node.dart';
+import 'uploads.scope.dart';
 
 // an inline strip of the uploads currently in flight, meant to sit alongside
 // things like FileDropWell in a toolbar/leading area rather than as its own screen.
@@ -13,7 +13,7 @@ class UploadsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final uploads = UploadNode.of(context).uploading.values.toList();
+    final uploads = context.uploading.list;
     if (uploads.isEmpty) return ds.Empty;
     final defaults = ds.Defaults.of(context);
 
@@ -68,7 +68,7 @@ class _UploadChip extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.close, size: 16.0),
                 visualDensity: VisualDensity.compact,
-                onPressed: () => UploadNode.of(context).remove(id),
+                onPressed: () => context.uploading.remove(id),
               ),
               ds.Hint(Text("clear the upload from the list")),
             )
@@ -79,7 +79,7 @@ class _UploadChip extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 onPressed: () {
                   cancel();
-                  UploadNode.of(context).remove(id);
+                  context.uploading.remove(id);
                 },
               ),
               ds.Hint(Text("cancel the upload")),

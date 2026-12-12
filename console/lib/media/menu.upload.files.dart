@@ -15,7 +15,7 @@ Future<void> uploadfiles(
   api.FnUploadRequest apiupload = api.media.upload,
   List<String> mimetypes = const [],
 }) {
-  final progress = meta.UploadNode.of(context).progress;
+  final progress = context.uploading.progress;
   return FileDropWell.files(mimetypes: mimetypes).then((evt) {
     return Future.wait(
       evt.files.map((c) {

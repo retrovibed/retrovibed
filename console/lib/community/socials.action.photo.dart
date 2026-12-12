@@ -113,7 +113,7 @@ class SocialActionPhoto extends StatelessWidget {
                   photo.path,
                   photo.name,
                   mimetype,
-                  progress: meta.UploadNode.of(context).progress,
+                  progress: context.uploading.progress,
                 ),
               );
             });
@@ -131,7 +131,7 @@ class SocialActionPhoto extends StatelessWidget {
               f.path,
               f.name,
               f.mimeType!,
-              progress: meta.UploadNode.of(context).progress,
+              progress: context.uploading.progress,
             ),
           ),
         ).then((_) => null);

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
-import 'package:retrovibed/meta/uploads.node.dart';
+import 'package:retrovibed/meta/uploads.scope.dart';
 import 'package:retrovibed/meta/uploads.row.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -13,7 +13,7 @@ httpx.UploadProgress _event(String id, String name, {required int uploaded, requ
 void main() {
   group('UploadsRow', () {
     testWidgets('renders nothing when there are no uploads in flight', (tester) async {
-      await tester.pumpApp(UploadNode(const UploadsRow()));
+      await tester.pumpApp(UploadScope(const UploadsRow()));
       await tester.pump();
 
       expect(find.byType(UploadsRow), findsOneWidget);
@@ -21,8 +21,8 @@ void main() {
     });
 
     testWidgets('shows a chip for an upload in progress', (tester) async {
-      await tester.pumpApp(UploadNode(const UploadsRow()));
-      final state = UploadNode.of(tester.element(find.byType(UploadsRow)));
+      await tester.pumpApp(UploadScope(const UploadsRow()));
+      final state = tester.element(find.byType(UploadsRow)).uploading;
 
       state.progress.add(_event('a', 'movie.mp4', uploaded: 40, total: 100));
       await tester.pump();
@@ -32,8 +32,8 @@ void main() {
     });
 
     testWidgets('keeps showing a completed upload until the removal delay elapses', (tester) async {
-      await tester.pumpApp(UploadNode(const UploadsRow(), delay: _removalDelay));
-      final state = UploadNode.of(tester.element(find.byType(UploadsRow)));
+      await tester.pumpApp(UploadScope(const UploadsRow(), delay: _removalDelay));
+      final state = tester.element(find.byType(UploadsRow)).uploading;
 
       state.progress.add(_event('a', 'movie.mp4', uploaded: 100, total: 100));
       await tester.pump();
@@ -48,8 +48,8 @@ void main() {
     });
 
     testWidgets('removing a completed upload leaves one still in flight alone', (tester) async {
-      await tester.pumpApp(UploadNode(const UploadsRow(), delay: _removalDelay));
-      final state = UploadNode.of(tester.element(find.byType(UploadsRow)));
+      await tester.pumpApp(UploadScope(const UploadsRow(), delay: _removalDelay));
+      final state = tester.element(find.byType(UploadsRow)).uploading;
 
       state.progress.add(_event('a', 'done.mp4', uploaded: 100, total: 100));
       state.progress.add(_event('b', 'inflight.mp4', uploaded: 40, total: 100));
@@ -66,8 +66,8 @@ void main() {
       // documents current behavior rather than a desired one: the removal callback clears every
       // completed entry, not just the one that scheduled it, so two completions coalesce onto
       // whichever timer fires first instead of each being removed `delay` after its own completion.
-      await tester.pumpApp(UploadNode(const UploadsRow(), delay: _removalDelay));
-      final state = UploadNode.of(tester.element(find.byType(UploadsRow)));
+      await tester.pumpApp(UploadScope(const UploadsRow(), delay: _removalDelay));
+      final state = tester.element(find.byType(UploadsRow)).uploading;
 
       state.progress.add(_event('a', 'first.mp4', uploaded: 100, total: 100));
       await tester.pump();
@@ -90,8 +90,8 @@ void main() {
     });
 
     testWidgets('a later progress event for the same id replaces the earlier one', (tester) async {
-      await tester.pumpApp(UploadNode(const UploadsRow()));
-      final state = UploadNode.of(tester.element(find.byType(UploadsRow)));
+      await tester.pumpApp(UploadScope(const UploadsRow()));
+      final state = tester.element(find.byType(UploadsRow)).uploading;
 
       state.progress.add(_event('a', 'movie.mp4', uploaded: 10, total: 100));
       await tester.pump();

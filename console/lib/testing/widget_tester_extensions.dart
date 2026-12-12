@@ -63,7 +63,7 @@ extension WidgetTesterExtensions on WidgetTester {
     );
 
     return pumpWidget(
-      meta.UploadNode(
+      meta.UploadScope(
         MaterialApp(
           theme: merged,
           home: Material(
