@@ -54,6 +54,10 @@ class _RateLimitState extends State<RateLimit> {
     }
   }
 
+  void _toggle() {
+    setState(() => _expanded = !_expanded);
+  }
+
   void _selectUnit(String unit) {
     setState(() {
       _unit = unit;
@@ -97,21 +101,30 @@ class _RateLimitState extends State<RateLimit> {
             isDense: true,
             hintText: "0",
             helperText: "0 means no limit",
-            // unit and arrow share one centered row so they align vertically.
-            suffixIcon: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(_unit),
-                IconButton(
-                  onPressed: () => setState(() => _expanded = !_expanded),
-                  icon: Icon(
-                    _expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+            // the default suffix icon box is taller than a dense field, which centres the unit
+            // below the value, so the suffix is sized by its content.
+            suffixIconConstraints: const BoxConstraints(),
+            // unit and arrow are one control so they hover, splash and toggle the panel together
+            // and align vertically. ink is painted on the nearest Material, which sits below the
+            // form container's background; a transparent Material keeps the splash visible.
+            suffixIcon: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: _toggle,
+                mouseCursor: SystemMouseCursors.click,
+                borderRadius: defaults.borderRadius,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: defaults.spacing / 2, vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(_unit),
+                      Icon(_expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down),
+                    ],
                   ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
                 ),
-              ],
+              ),
             ),
           ),
           onChanged: _onTextChanged,

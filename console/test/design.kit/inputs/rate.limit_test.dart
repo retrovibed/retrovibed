@@ -50,7 +50,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(TextFormField), findsOneWidget);
-        expect(find.byType(IconButton), findsOneWidget);
+        expect(find.byType(Icon), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
@@ -92,7 +92,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(TextFormField), findsOneWidget);
-        expect(find.byType(IconButton), findsOneWidget);
+        expect(find.byType(Icon), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
@@ -113,7 +113,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(TextFormField), findsOneWidget);
-        expect(find.byType(IconButton), findsOneWidget);
+        expect(find.byType(Icon), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     });
@@ -200,7 +200,7 @@ void main() {
       expect(find.byKey(const ValueKey('presets')), findsNothing);
 
       // Tap dropdown to expand
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
 
       // Now expanded should be true - presets visible
@@ -221,7 +221,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
 
       expect(find.byType(Chip), findsNothing);
@@ -241,7 +241,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
 
       expect(find.text('low'), findsOneWidget);
@@ -264,7 +264,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('low'));
@@ -286,7 +286,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('medium'));
@@ -310,7 +310,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('low'));
@@ -333,7 +333,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('presets')), findsNothing);
@@ -377,7 +377,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Select a preset so _preset becomes non-null.
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(Icon));
       await tester.pumpAndSettle();
       await tester.tap(find.text('low'));
       await tester.pumpAndSettle();
