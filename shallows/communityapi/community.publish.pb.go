@@ -419,7 +419,10 @@ type PublishedContentSearchRequest struct {
 	Created *meta.DateRange `protobuf:"bytes,4,opt,name=created,proto3" json:"created,omitempty"`
 	// when the content was uploaded to deeppool. content that is not yet uploaded is at the
 	// infinity timestamp (9999-12-31T23:59:59.999Z), so an oldest of infinity selects unpublished content.
-	Published     *meta.DateRange `protobuf:"bytes,5,opt,name=published,proto3" json:"published,omitempty"`
+	Published *meta.DateRange `protobuf:"bytes,5,opt,name=published,proto3" json:"published,omitempty"`
+	// when the content failed to upload to deeppool. content that has not failed is at the
+	// infinity timestamp, so any range that excludes infinity selects failed content.
+	Failed        *meta.DateRange `protobuf:"bytes,6,opt,name=failed,proto3" json:"failed,omitempty"`
 	Offset        uint64          `protobuf:"varint,900,opt,name=offset,proto3" json:"offset,omitempty"`
 	Limit         uint64          `protobuf:"varint,901,opt,name=limit,proto3" json:"limit,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -487,6 +490,13 @@ func (x *PublishedContentSearchRequest) GetCreated() *meta.DateRange {
 func (x *PublishedContentSearchRequest) GetPublished() *meta.DateRange {
 	if x != nil {
 		return x.Published
+	}
+	return nil
+}
+
+func (x *PublishedContentSearchRequest) GetFailed() *meta.DateRange {
+	if x != nil {
+		return x.Failed
 	}
 	return nil
 }
@@ -607,15 +617,16 @@ const file_community_community_publish_proto_rawDesc = "" +
 	"\x1cPublishContentDeleteResponse\x12T\n" +
 	"\x11published_content\x18\x01 \x01(\v2&.retrovibed.community.PublishedContentR\x11published_content\"c\n" +
 	"#PublishContentDeleteLineageResponse\x12<\n" +
-	"\x05items\x18\x01 \x03(\v2&.retrovibed.community.PublishedContentR\x05items\"\x86\x02\n" +
+	"\x05items\x18\x01 \x03(\v2&.retrovibed.community.PublishedContentR\x05items\"\xaf\x02\n" +
 	"\x1dPublishedContentSearchRequest\x12\"\n" +
 	"\fcommunity_id\x18\x01 \x01(\tR\fcommunity_id\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12\x12\n" +
 	"\x04sync\x18\x03 \x01(\tR\x04sync\x12)\n" +
 	"\acreated\x18\x04 \x01(\v2\x0f.meta.DateRangeR\acreated\x12-\n" +
-	"\tpublished\x18\x05 \x01(\v2\x0f.meta.DateRangeR\tpublished\x12\x17\n" +
+	"\tpublished\x18\x05 \x01(\v2\x0f.meta.DateRangeR\tpublished\x12'\n" +
+	"\x06failed\x18\x06 \x01(\v2\x0f.meta.DateRangeR\x06failed\x12\x17\n" +
 	"\x06offset\x18\x84\a \x01(\x04R\x06offset\x12\x15\n" +
-	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\x06\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"\xe6\x01\n" +
+	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\a\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"\xe6\x01\n" +
 	"\x1ePublishedContentSearchResponse\x12=\n" +
 	"\tcommunity\x18\x01 \x01(\v2\x1f.retrovibed.community.CommunityR\tcommunity\x12G\n" +
 	"\x04next\x18\x02 \x01(\v23.retrovibed.community.PublishedContentSearchRequestR\x04next\x12<\n" +
@@ -655,14 +666,15 @@ var file_community_community_publish_proto_depIdxs = []int32{
 	0,  // 4: retrovibed.community.PublishContentDeleteLineageResponse.items:type_name -> retrovibed.community.PublishedContent
 	9,  // 5: retrovibed.community.PublishedContentSearchRequest.created:type_name -> meta.DateRange
 	9,  // 6: retrovibed.community.PublishedContentSearchRequest.published:type_name -> meta.DateRange
-	10, // 7: retrovibed.community.PublishedContentSearchResponse.community:type_name -> retrovibed.community.Community
-	6,  // 8: retrovibed.community.PublishedContentSearchResponse.next:type_name -> retrovibed.community.PublishedContentSearchRequest
-	0,  // 9: retrovibed.community.PublishedContentSearchResponse.items:type_name -> retrovibed.community.PublishedContent
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	9,  // 7: retrovibed.community.PublishedContentSearchRequest.failed:type_name -> meta.DateRange
+	10, // 8: retrovibed.community.PublishedContentSearchResponse.community:type_name -> retrovibed.community.Community
+	6,  // 9: retrovibed.community.PublishedContentSearchResponse.next:type_name -> retrovibed.community.PublishedContentSearchRequest
+	0,  // 10: retrovibed.community.PublishedContentSearchResponse.items:type_name -> retrovibed.community.PublishedContent
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_community_community_publish_proto_init() }

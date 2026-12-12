@@ -27,7 +27,7 @@ func PublishedContentInsertWithDefaults(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a PublishedContent) NewPublishedContentScannerStaticRow,
 ) {
-	gql.Into("published_content").Default("id", "created_at", "updated_at", "tombstoned_at").Conflict("ON CONFLICT (community_id, library_id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), known_media_id = EXCLUDED.known_media_id, publish_mode = EXCLUDED.publish_mode, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = DEFAULT, updated_at = DEFAULT")
+	gql.Into("published_content").Default("id", "created_at", "updated_at", "tombstoned_at", "failed_at").Conflict("ON CONFLICT (community_id, library_id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), known_media_id = EXCLUDED.known_media_id, publish_mode = EXCLUDED.publish_mode, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = DEFAULT, failed_at = DEFAULT, updated_at = DEFAULT")
 }
 
 func PublishedContentFindByID(
@@ -69,7 +69,14 @@ func PublishedContentUpdatePublishedAt(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer, id string, publishedAt time.Time) NewPublishedContentScannerStaticRow,
 ) {
-	gql = gql.Query(`UPDATE published_content SET published_at = {publishedAt}, updated_at = now() WHERE id = {id} RETURNING ` + PublishedContentScannerStaticColumns)
+	gql = gql.Query(`UPDATE published_content SET published_at = {publishedAt}, failed_at = 'infinity', updated_at = now() WHERE id = {id} RETURNING ` + PublishedContentScannerStaticColumns)
+}
+
+func PublishedContentUpdateFailedAt(
+	gql genieql.Function,
+	pattern func(ctx context.Context, q sqlx.Queryer, id string, failedAt time.Time) NewPublishedContentScannerStaticRow,
+) {
+	gql = gql.Query(`UPDATE published_content SET failed_at = {failedAt}, updated_at = now() WHERE id = {id} RETURNING ` + PublishedContentScannerStaticColumns)
 }
 
 func PublishedContentTombstone(

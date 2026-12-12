@@ -585,6 +585,7 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     $core.String? sync,
     $0.DateRange? created,
     $0.DateRange? published,
+    $0.DateRange? failed,
     $fixnum.Int64? offset,
     $fixnum.Int64? limit,
   }) {
@@ -594,6 +595,7 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     if (sync != null) result.sync = sync;
     if (created != null) result.created = created;
     if (published != null) result.published = published;
+    if (failed != null) result.failed = failed;
     if (offset != null) result.offset = offset;
     if (limit != null) result.limit = limit;
     return result;
@@ -619,6 +621,8 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     ..aOM<$0.DateRange>(4, _omitFieldNames ? '' : 'created',
         subBuilder: $0.DateRange.$_createMessage)
     ..aOM<$0.DateRange>(5, _omitFieldNames ? '' : 'published',
+        subBuilder: $0.DateRange.$_createMessage)
+    ..aOM<$0.DateRange>(6, _omitFieldNames ? '' : 'failed',
         subBuilder: $0.DateRange.$_createMessage)
     ..a<$fixnum.Int64>(
         900, _omitFieldNames ? '' : 'offset', $pb.PbFieldType.OU6,
@@ -707,21 +711,34 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   $0.DateRange ensurePublished() => $_ensure(4);
 
+  /// when the content failed to upload to deeppool. content that has not failed is at the
+  /// infinity timestamp, so any range that excludes infinity selects failed content.
+  @$pb.TagNumber(6)
+  $0.DateRange get failed => $_getN(5);
+  @$pb.TagNumber(6)
+  set failed($0.DateRange value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasFailed() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearFailed() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $0.DateRange ensureFailed() => $_ensure(5);
+
   @$pb.TagNumber(900)
-  $fixnum.Int64 get offset => $_getI64(5);
+  $fixnum.Int64 get offset => $_getI64(6);
   @$pb.TagNumber(900)
-  set offset($fixnum.Int64 value) => $_setInt64(5, value);
+  set offset($fixnum.Int64 value) => $_setInt64(6, value);
   @$pb.TagNumber(900)
-  $core.bool hasOffset() => $_has(5);
+  $core.bool hasOffset() => $_has(6);
   @$pb.TagNumber(900)
   void clearOffset() => $_clearField(900);
 
   @$pb.TagNumber(901)
-  $fixnum.Int64 get limit => $_getI64(6);
+  $fixnum.Int64 get limit => $_getI64(7);
   @$pb.TagNumber(901)
-  set limit($fixnum.Int64 value) => $_setInt64(6, value);
+  set limit($fixnum.Int64 value) => $_setInt64(7, value);
   @$pb.TagNumber(901)
-  $core.bool hasLimit() => $_has(6);
+  $core.bool hasLimit() => $_has(7);
   @$pb.TagNumber(901)
   void clearLimit() => $_clearField(901);
 }

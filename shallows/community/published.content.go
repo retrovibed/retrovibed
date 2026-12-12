@@ -39,6 +39,7 @@ func PublishedContentOptionTestDefaults(t *PublishedContent) {
 	t.PublishMode = 0
 	t.PublishedAt = timex.Inf()
 	t.TombstonedAt = timex.Inf()
+	t.FailedAt = timex.Inf()
 }
 
 func PublishedContentSearch(ctx context.Context, q sqlx.Queryer, b squirrel.SelectBuilder) PublishedContentScanner {
@@ -72,6 +73,10 @@ func PublishedContentQueryCreated(r timex.Range) squirrel.Sqlizer {
 // content that is not yet uploaded is at infinity, so a range of only infinity selects just that content.
 func PublishedContentQueryPublished(r timex.Range) squirrel.Sqlizer {
 	return squirrelx.Between("published_content.published_at", ducktype.NewNullTime(r.Start), ducktype.NewNullTime(r.End))
+}
+
+func PublishedContentQueryFailed(r timex.Range) squirrel.Sqlizer {
+	return squirrelx.Between("published_content.failed_at", ducktype.NewNullTime(r.Start), ducktype.NewNullTime(r.End))
 }
 
 func PublishedContentQueryNotTombstoned() squirrel.Sqlizer {

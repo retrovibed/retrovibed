@@ -125,6 +125,7 @@ func (t cmdPublish) publishItem(ctx context.Context, endpoint string, c *http.Cl
 // items that were superseded or tombstoned are not listed and so never block.
 func (t cmdPublish) waitSynced(ctx context.Context, endpoint string, c *http.Client, communityID string, sync string) error {
 	var logged string
+	var fatal error
 
 	bs := backoffx.New(
 		backoffx.Exponential(time.Second),
@@ -133,6 +134,15 @@ func (t cmdPublish) waitSynced(ctx context.Context, endpoint string, c *http.Cli
 	)
 
 	err := backoffx.Attempt(ctx, bs, func(ctx context.Context, _ uint) error {
+		// fail fast, the daemon does not retry a failed item until its next periodic sync.
+		failed, err := t.failed(ctx, endpoint, c, communityID, sync)
+		if err != nil {
+			return err
+		} else if failed != nil {
+			fatal = fmt.Errorf("published item %s failed to sync: %s (library %s)", failed.Id, failed.Title, failed.LibraryId)
+			return backoffx.ErrStopAttempts
+		}
+
 		pending, err := t.unsynced(ctx, endpoint, c, communityID, sync)
 		if err != nil {
 			return err
@@ -151,7 +161,53 @@ func (t cmdPublish) waitSynced(ctx context.Context, endpoint string, c *http.Cli
 		return fmt.Errorf("published item %s is not synced", pending.Id)
 	})
 
+	if fatal != nil {
+		return fatal
+	}
+
 	return errorsx.Wrap(err, "gave up waiting for published items to sync")
+}
+
+// failed returns a live item in the community created after the sync uid that the daemon failed to
+// upload to deeppool, or nil when none have failed.
+func (t cmdPublish) failed(ctx context.Context, endpoint string, c *http.Client, communityID string, sync string) (*communityapi.PublishedContent, error) {
+	var (
+		err  error
+		req  *http.Request
+		resp *http.Response
+		msg  communityapi.PublishedContentSearchResponse
+	)
+
+	params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{
+		CommunityId: communityID,
+		Sync:        sync,
+		// content that has not failed is at the infinity timestamp.
+		Failed: meta.NewDateRange(timex.Range{Start: time.UnixMilli(0), End: time.Now().Add(time.Hour)}),
+		Limit:  1,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	uri := fmt.Sprintf("%s/c/p/%s?%s", endpoint, communityID, params.Encode())
+	if req, err = http.NewRequestWithContext(ctx, http.MethodGet, uri, nil); err != nil {
+		return nil, err
+	}
+
+	if resp, err = httpx.AsError(c.Do(req)); err != nil {
+		return nil, errorsx.Wrap(err, "failed to list failed published content")
+	}
+	defer resp.Body.Close()
+
+	if err = jsonx.UnmarshalRead(resp.Body, &msg); err != nil {
+		return nil, errorsx.Wrap(err, "failed to decode failed published content")
+	}
+
+	if len(msg.Items) == 0 {
+		return nil, nil
+	}
+
+	return msg.Items[0], nil
 }
 
 // unsynced returns a live item in the community created after the sync uid that has not yet

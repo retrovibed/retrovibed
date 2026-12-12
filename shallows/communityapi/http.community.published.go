@@ -286,6 +286,7 @@ func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 		CommunityId: cid,
 		Created:     meta.NewDateRange(timex.NewRangeEverything()),
 		Published:   meta.NewDateRange(timex.NewRangeEverything()),
+		Failed:      meta.NewDateRange(timex.NewRangeEverything()),
 		Limit:       100,
 	}
 
@@ -303,6 +304,7 @@ func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 			community.PublishedContentQuerySync(msg.Next.Sync),
 			community.PublishedContentQueryCreated(meta.TimexRange(msg.Next.Created, timex.NewRangeEverything())),
 			community.PublishedContentQueryPublished(meta.TimexRange(msg.Next.Published, timex.NewRangeEverything())),
+			community.PublishedContentQueryFailed(meta.TimexRange(msg.Next.Failed, timex.NewRangeEverything())),
 			lucenex.Query(t.lucene, msg.Next.Query, lucenex.WithDefaultField("title")),
 		},
 	).OrderBy("published_at DESC", "id ASC").Offset(msg.Next.Offset*msg.Next.Limit).Limit(msg.Next.Limit))

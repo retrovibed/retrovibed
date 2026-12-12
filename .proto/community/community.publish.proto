@@ -58,7 +58,10 @@ message PublishedContentSearchRequest {
   // when the content was uploaded to deeppool. content that is not yet uploaded is at the
   // infinity timestamp (9999-12-31T23:59:59.999Z), so an oldest of infinity selects unpublished content.
   meta.DateRange published = 5 [ json_name = "published" ];
-  reserved 6 to 899;
+  // when the content failed to upload to deeppool. content that has not failed is at the
+  // infinity timestamp, so any range that excludes infinity selects failed content.
+  meta.DateRange failed = 6 [ json_name = "failed" ];
+  reserved 7 to 899;
   uint64 offset = 900 [ json_name = "offset" ];
   uint64 limit = 901 [ json_name = "limit" ];
   reserved 902 to 999;
