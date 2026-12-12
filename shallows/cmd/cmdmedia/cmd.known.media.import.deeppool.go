@@ -83,14 +83,19 @@ func (t deeppoolimport) knownFromPublished(pc *communityapi.PublishedContent) li
 	_md5 := md5x.JSON(pc)
 	uidmd5 := uuidx.FromBytesOrNil(_md5.Sum(nil))
 
-	uid := stringsx.First(pc.KnownMediaId, ddiscapi.ImportedMediaUUID(t.Source, uuidx.FromStringOrNil(pc.Id)).String())
-
 	return library.Known{
-		Source:    t.Source,
-		UID:       uid,
-		Md5:       uidmd5.String(),
-		Md5Lower:  binary.LittleEndian.Uint64(uuidx.LowN(uidmd5, 64)),
-		ID:        pc.Id,
+		Source: t.Source,
+		UID: uuidx.FirstNonBoundary(
+			uuidx.FromStringOrNil(pc.KnownMediaId),
+			ddiscapi.ImportedMediaUUID(t.Source, uuidx.FromStringOrNil(pc.Id)),
+		).String(),
+		Md5:      uidmd5.String(),
+		Md5Lower: binary.LittleEndian.Uint64(uuidx.LowN(uidmd5, 64)),
+		ID:       pc.Id,
+		Released: timex.FirstNonZero(
+			errorsx.ZeroSilent(time.Parse(time.RFC3339Nano, pc.PublishedAt)),
+			errorsx.ZeroSilent(time.Parse(time.RFC3339Nano, pc.CreatedAt)),
+		),
 		Title:     pc.Title,
 		Overview:  pc.Description,
 		Mimetype:  stringsx.First(pc.Mimetype, mimex.Video),

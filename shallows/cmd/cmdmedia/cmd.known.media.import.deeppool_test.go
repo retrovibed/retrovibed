@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -56,6 +57,26 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 		known := m.knownFromPublished(pc)
 		require.NotEmpty(t, known.UID)
 		require.NotEqual(t, id.String(), known.UID, "uid should be namespaced, not the raw id")
+	})
+
+	// unidentified published content carries the max uuid as its known_media_id, using it as the uid
+	// collapsed every unidentified item onto a single record.
+	t.Run("falls back to namespaced pc id when known_media_id is the max uuid", func(t *testing.T) {
+		first := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Max().String()}
+		second := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Max().String()}
+
+		a := m.knownFromPublished(first)
+		b := m.knownFromPublished(second)
+
+		require.NotEqual(t, uuidx.Max().String(), a.UID)
+		require.Equal(t, ddiscapi.ImportedMediaUUID("deeppool", uuidx.FromStringOrNil(first.Id)).String(), a.UID)
+		require.NotEqual(t, a.UID, b.UID, "distinct items must not share a uid")
+	})
+
+	t.Run("falls back to namespaced pc id when known_media_id is the nil uuid", func(t *testing.T) {
+		pc := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Nil().String()}
+		known := m.knownFromPublished(pc)
+		require.Equal(t, ddiscapi.ImportedMediaUUID("deeppool", uuidx.FromStringOrNil(pc.Id)).String(), known.UID)
 	})
 
 	t.Run("defaults mimetype to video when blank", func(t *testing.T) {
