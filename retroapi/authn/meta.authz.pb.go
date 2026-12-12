@@ -136,6 +136,8 @@ type Token struct {
 	CommunitySync       bool   `protobuf:"varint,1010,opt,name=community_sync,proto3" json:"community_sync,omitempty"`
 	DeviceBackup        bool   `protobuf:"varint,1011,opt,name=device_backup,proto3" json:"device_backup,omitempty"`
 	MediaMetadataUpload bool   `protobuf:"varint,1012,opt,name=media_metadata_upload,proto3" json:"media_metadata_upload,omitempty"`
+	// the account has an active paid plan, deeppool only grants billing dependent permissions (community_modify) when set.
+	Paid bool `protobuf:"varint,1013,opt,name=paid,proto3" json:"paid,omitempty"`
 	// START OF RETROVIBE LOCAL FIELDS
 	RemoteControl bool `protobuf:"varint,2000,opt,name=remote_control,proto3" json:"remote_control,omitempty"`
 	LocalOnly     bool `protobuf:"varint,2001,opt,name=local_only,proto3" json:"local_only,omitempty"`
@@ -302,6 +304,13 @@ func (x *Token) GetDeviceBackup() bool {
 func (x *Token) GetMediaMetadataUpload() bool {
 	if x != nil {
 		return x.MediaMetadataUpload
+	}
+	return false
+}
+
+func (x *Token) GetPaid() bool {
+	if x != nil {
+		return x.Paid
 	}
 	return false
 }
@@ -684,7 +693,7 @@ const file_meta_meta_authz_proto_rawDesc = "" +
 	"\x03sid\x18\x04 \x01(\tR\x03sid\x12\x10\n" +
 	"\x03iat\x18\x05 \x01(\x03R\x03iat\x12\x10\n" +
 	"\x03exp\x18\x06 \x01(\x03R\x03exp\x12\x10\n" +
-	"\x03nbf\x18\a \x01(\x03R\x03nbf\"\xd2\x05\n" +
+	"\x03nbf\x18\a \x01(\x03R\x03nbf\"\xe7\x05\n" +
 	"\x05Token\x12\x10\n" +
 	"\x03jti\x18\x01 \x01(\tR\x03jti\x12\x10\n" +
 	"\x03iss\x18\x02 \x01(\tR\x03iss\x12\x10\n" +
@@ -704,11 +713,12 @@ const file_meta_meta_authz_proto_rawDesc = "" +
 	"\farchive_sync\x18\xf1\a \x01(\bR\farchive_sync\x12'\n" +
 	"\x0ecommunity_sync\x18\xf2\a \x01(\bR\x0ecommunity_sync\x12%\n" +
 	"\rdevice_backup\x18\xf3\a \x01(\bR\rdevice_backup\x125\n" +
-	"\x15media_metadata_upload\x18\xf4\a \x01(\bR\x15media_metadata_upload\x12'\n" +
+	"\x15media_metadata_upload\x18\xf4\a \x01(\bR\x15media_metadata_upload\x12\x13\n" +
+	"\x04paid\x18\xf5\a \x01(\bR\x04paid\x12'\n" +
 	"\x0eremote_control\x18\xd0\x0f \x01(\bR\x0eremote_control\x12\x1f\n" +
 	"\n" +
 	"local_only\x18\xd1\x0f \x01(\bR\n" +
-	"local_onlyJ\x05\b\t\x10\xe8\aJ\x06\b\xf5\a\x10\xd0\x0f\"\x0e\n" +
+	"local_onlyJ\x05\b\t\x10\xe8\aJ\x06\b\xf6\a\x10\xd0\x0f\"\x0e\n" +
 	"\fAuthzRequest\"J\n" +
 	"\rAuthzResponse\x12\x16\n" +
 	"\x06bearer\x18\x01 \x01(\tR\x06bearer\x12!\n" +

@@ -2,6 +2,7 @@ package cmdmeta
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"os"
 
@@ -43,5 +44,13 @@ func (t CloudDisplay) run(ctx context.Context, w io.Writer, id ssh.Signer, accou
 		return err
 	}
 
-	return authn.PrintPermissions(w, authz.Token)
+	if _, err = fmt.Fprintln(w, "paid", authz.Token.Paid); err != nil {
+		return err
+	}
+
+	if err = authn.PrintPermissions(w, authz.Token); err != nil {
+		return err
+	}
+
+	return err
 }

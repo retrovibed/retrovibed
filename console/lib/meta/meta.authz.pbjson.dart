@@ -76,12 +76,13 @@ const Token$json = {
       '5': 8,
       '10': 'media_metadata_upload'
     },
+    {'1': 'paid', '3': 1013, '4': 1, '5': 8, '10': 'paid'},
     {'1': 'remote_control', '3': 2000, '4': 1, '5': 8, '10': 'remote_control'},
     {'1': 'local_only', '3': 2001, '4': 1, '5': 8, '10': 'local_only'},
   ],
   '9': [
     {'1': 9, '2': 1000},
-    {'1': 1013, '2': 2000},
+    {'1': 1014, '2': 2000},
   ],
 };
 
@@ -98,9 +99,9 @@ final $typed_data.Uint8List tokenDescriptor = $convert.base64Decode(
     'CFIObGlicmFyeV9tb2RpZnkSIwoMYXJjaGl2ZV9zeW5jGPEHIAEoCFIMYXJjaGl2ZV9zeW5jEi'
     'cKDmNvbW11bml0eV9zeW5jGPIHIAEoCFIOY29tbXVuaXR5X3N5bmMSJQoNZGV2aWNlX2JhY2t1'
     'cBjzByABKAhSDWRldmljZV9iYWNrdXASNQoVbWVkaWFfbWV0YWRhdGFfdXBsb2FkGPQHIAEoCF'
-    'IVbWVkaWFfbWV0YWRhdGFfdXBsb2FkEicKDnJlbW90ZV9jb250cm9sGNAPIAEoCFIOcmVtb3Rl'
-    'X2NvbnRyb2wSHwoKbG9jYWxfb25seRjRDyABKAhSCmxvY2FsX29ubHlKBQgJEOgHSgYI9QcQ0A'
-    '8=');
+    'IVbWVkaWFfbWV0YWRhdGFfdXBsb2FkEhMKBHBhaWQY9QcgASgIUgRwYWlkEicKDnJlbW90ZV9j'
+    'b250cm9sGNAPIAEoCFIOcmVtb3RlX2NvbnRyb2wSHwoKbG9jYWxfb25seRjRDyABKAhSCmxvY2'
+    'FsX29ubHlKBQgJEOgHSgYI9gcQ0A8=');
 
 @$core.Deprecated('Use authzRequestDescriptor instead')
 const AuthzRequest$json = {
