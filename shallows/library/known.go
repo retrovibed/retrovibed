@@ -203,6 +203,7 @@ func KnownOptionTestDefaults(t *Known) {
 	t.Popularity = 0
 	t.ParentUID = uuidx.Nil().String()
 	t.SyncID = uuidx.Nil().String()
+	t.Partition = uuidx.Nil().String()
 	t.OriginalLanguage = userx.LocaleLanguage()
 }
 

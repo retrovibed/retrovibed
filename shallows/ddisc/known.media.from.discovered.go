@@ -40,6 +40,7 @@ func KnownMediaFromDiscovered(kid uuidx.UUID, d Discovered) library.Known {
 		AutoDescription: d.Title,
 		ParentUID:       uuidx.Nil().String(), // standalone entry - discovery never yields episodes/children directly
 		SyncID:          uuidx.Nil().String(), // not sourced from the deeppool golden copy
+		Partition:       uuidx.Nil().String(), // not sourced from the deeppool golden copy
 		TombstonedAt:    time.Now().Add(knownMediaTOFUTTL),
 	}
 }

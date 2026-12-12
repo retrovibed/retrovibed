@@ -44,6 +44,7 @@ type MediaMetadata struct {
 	Collation        uint32                 `protobuf:"varint,19,opt,name=collation,proto3" json:"collation,omitempty"`
 	Subtitle         string                 `protobuf:"bytes,20,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
 	ParentUid        string                 `protobuf:"bytes,21,opt,name=parent_uid,proto3" json:"parent_uid,omitempty"`
+	Partition        string                 `protobuf:"bytes,22,opt,name=partition,proto3" json:"partition,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -225,6 +226,13 @@ func (x *MediaMetadata) GetParentUid() string {
 	return ""
 }
 
+func (x *MediaMetadata) GetPartition() string {
+	if x != nil {
+		return x.Partition
+	}
+	return ""
+}
+
 type MediaMetadataSearchRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
@@ -356,6 +364,7 @@ func (x *MediaMetadataSearchResponse) GetItems() []*MediaMetadata {
 type MediaMetadataSyncRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Sync          string                 `protobuf:"bytes,1,opt,name=sync,proto3" json:"sync,omitempty"`
+	Partition     string                 `protobuf:"bytes,2,opt,name=partition,proto3" json:"partition,omitempty"`
 	Limit         uint64                 `protobuf:"varint,901,opt,name=limit,proto3" json:"limit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -394,6 +403,13 @@ func (*MediaMetadataSyncRequest) Descriptor() ([]byte, []int) {
 func (x *MediaMetadataSyncRequest) GetSync() string {
 	if x != nil {
 		return x.Sync
+	}
+	return ""
+}
+
+func (x *MediaMetadataSyncRequest) GetPartition() string {
+	if x != nil {
+		return x.Partition
 	}
 	return ""
 }
@@ -669,7 +685,7 @@ var File_media_deeppool_media_metadata_proto protoreflect.FileDescriptor
 
 const file_media_deeppool_media_metadata_proto_rawDesc = "" +
 	"\n" +
-	"#media/deeppool.media.metadata.proto\x12\"retrovibed.deeppool.media.metadata\"\xf3\x04\n" +
+	"#media/deeppool.media.metadata.proto\x12\"retrovibed.deeppool.media.metadata\"\x91\x05\n" +
 	"\rMediaMetadata\x12\x10\n" +
 	"\x03uid\x18\x01 \x01(\tR\x03uid\x12\x18\n" +
 	"\async_id\x18\x02 \x01(\tR\async_id\x12\x10\n" +
@@ -700,7 +716,8 @@ const file_media_deeppool_media_metadata_proto_rawDesc = "" +
 	"\bsubtitle\x18\x14 \x01(\tR\bsubtitle\x12\x1e\n" +
 	"\n" +
 	"parent_uid\x18\x15 \x01(\tR\n" +
-	"parent_uid\"\xa5\x01\n" +
+	"parent_uid\x12\x1c\n" +
+	"\tpartition\x18\x16 \x01(\tR\tpartition\"\xa5\x01\n" +
 	"\x1aMediaMetadataSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
 	"\x06source\x18\x02 \x03(\tR\x06source\x12\x1a\n" +
@@ -709,10 +726,11 @@ const file_media_deeppool_media_metadata_proto_rawDesc = "" +
 	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\x04\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"\xba\x01\n" +
 	"\x1bMediaMetadataSearchResponse\x12R\n" +
 	"\x04next\x18\x01 \x01(\v2>.retrovibed.deeppool.media.metadata.MediaMetadataSearchRequestR\x04next\x12G\n" +
-	"\x05items\x18\x02 \x03(\v21.retrovibed.deeppool.media.metadata.MediaMetadataR\x05items\"T\n" +
+	"\x05items\x18\x02 \x03(\v21.retrovibed.deeppool.media.metadata.MediaMetadataR\x05items\"r\n" +
 	"\x18MediaMetadataSyncRequest\x12\x12\n" +
-	"\x04sync\x18\x01 \x01(\tR\x04sync\x12\x15\n" +
-	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\x02\x10\x85\aJ\x06\b\x86\a\x10\xe8\a\"\xb6\x01\n" +
+	"\x04sync\x18\x01 \x01(\tR\x04sync\x12\x1c\n" +
+	"\tpartition\x18\x02 \x01(\tR\tpartition\x12\x15\n" +
+	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\x03\x10\x85\aJ\x06\b\x86\a\x10\xe8\a\"\xb6\x01\n" +
 	"\x19MediaMetadataSyncResponse\x12P\n" +
 	"\x04next\x18\x01 \x01(\v2<.retrovibed.deeppool.media.metadata.MediaMetadataSyncRequestR\x04next\x12G\n" +
 	"\x05items\x18\x02 \x03(\v21.retrovibed.deeppool.media.metadata.MediaMetadataR\x05items\"e\n" +

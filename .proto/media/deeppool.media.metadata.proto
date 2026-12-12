@@ -26,6 +26,7 @@ message MediaMetadata {
   uint32 collation = 19 [ json_name = "collation" ];
   string subtitle = 20 [ json_name = "subtitle" ];
   string parent_uid = 21 [ json_name = "parent_uid" ];
+  string partition = 22 [ json_name = "partition" ];
 }
 
 message MediaMetadataSearchRequest {
@@ -45,7 +46,8 @@ message MediaMetadataSearchResponse {
 
 message MediaMetadataSyncRequest {
   string sync = 1 [ json_name = "sync" ];
-  reserved 2 to 900;
+  string partition = 2 [ json_name = "partition" ];
+  reserved 3 to 900;
   uint64 limit = 901 [ json_name = "limit" ];
   reserved 902 to 999;
 }
