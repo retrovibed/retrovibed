@@ -14,6 +14,7 @@ import './player.control.next.dart';
 import './player.control.title.dart';
 import './player.control.settings.dart';
 import './player.control.filedrop.dart';
+import './player.control.downloading.dart';
 import './player.control.stream.dart';
 import './player.control.fullscreen.dart';
 import './player.control.resume.dart';
@@ -113,6 +114,7 @@ class _VideoState extends State<VideoScreen> {
       SizedBox.square(dimension: defaults.spacing),
       PlayerControlFiledrop(widget.player),
       SizedBox.square(dimension: defaults.spacing),
+      PlayerControlDownloading(),
       if (authn.developer(context).debug) PlayerControlStream(widget.player),
       if (authn.developer(context).debug) SizedBox.square(dimension: defaults.spacing),
       PlayerControlFullscreen(widget.player),

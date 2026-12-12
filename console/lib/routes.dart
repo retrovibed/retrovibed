@@ -9,6 +9,7 @@ import 'package:retrovibed/library.dart' as medialib;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/modals.dart' as modals;
 import 'package:retrovibed/community.dart' as community;
+import 'package:retrovibed/downloads.dart' as downloads;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
 
@@ -83,17 +84,19 @@ class Routes extends StatelessWidget {
                 modals.Node(
                   media.AutoHelp(
                     media.Playlist.wrap((ctx, s) {
-                      return media.VideoScreen(
-                        medialib.Home(
-                          key: ValueKey("library"),
-                          focus: defaults.mobile ? null : s.searchfocus,
-                          controller: s.controller,
-                          highlighted: s.known.id,
-                          search: s.search,
+                      return downloads.Ancestor(
+                        media.VideoScreen(
+                          medialib.Home(
+                            key: ValueKey("library"),
+                            focus: defaults.mobile ? null : s.searchfocus,
+                            controller: s.controller,
+                            highlighted: s.known.id,
+                            search: s.search,
+                          ),
+                          s.player,
+                          s.playerfocus,
+                          s.overlay,
                         ),
-                        s.player,
-                        s.playerfocus,
-                        s.overlay,
                       );
                     }),
                   ),

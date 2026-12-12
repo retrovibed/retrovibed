@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/discovery.dart' as disc;
+import 'package:retrovibed/downloads.dart' show DownloadingScope;
 import 'package:retrovibed/library/dropdown.nav.menu.dart';
 import 'package:retrovibed/library/home.dart';
 import 'package:retrovibed/library/known.media.display.dart';
@@ -28,26 +29,29 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Home(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(
-              items: [
-                media.Media(
-                  id: uuidx.withSuffix(1),
-                  description: 'Test Media One',
-                  mimetype: 'video/mp4',
-                  createdAt: '2025-01-01T00:00:00Z',
-                  archiveId: uuidx.min(),
-                  torrentId: uuidx.min(),
-                  knownMediaId: uuidx.min(),
-                ),
-              ],
-              next: req,
-            );
-          },
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
-          search: search,
-          highlighted: '',
+        DownloadingScope(
+          downloading: ValueNotifier(Future.value(const [])),
+          child: Home(
+            apisearch: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(
+                items: [
+                  media.Media(
+                    id: uuidx.withSuffix(1),
+                    description: 'Test Media One',
+                    mimetype: 'video/mp4',
+                    createdAt: '2025-01-01T00:00:00Z',
+                    archiveId: uuidx.min(),
+                    torrentId: uuidx.min(),
+                    knownMediaId: uuidx.min(),
+                  ),
+                ],
+                next: req,
+              );
+            },
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            search: search,
+            highlighted: '',
+          ),
         ),
         physicalSize: entry.value,
       );
@@ -72,13 +76,16 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Home(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(items: [], next: req);
-          },
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
-          search: search,
-          highlighted: '',
+        DownloadingScope(
+          downloading: ValueNotifier(Future.value(const [])),
+          child: Home(
+            apisearch: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(items: [], next: req);
+            },
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            search: search,
+            highlighted: '',
+          ),
         ),
         physicalSize: entry.value,
       );
@@ -118,13 +125,16 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Home(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(items: [], next: req);
-          },
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
-          search: search,
-          highlighted: '',
+        DownloadingScope(
+          downloading: ValueNotifier(Future.value(const [])),
+          child: Home(
+            apisearch: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(items: [], next: req);
+            },
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            search: search,
+            highlighted: '',
+          ),
         ),
         physicalSize: entry.value,
       );
@@ -158,13 +168,16 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Home(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(items: [], next: req);
-          },
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
-          search: search,
-          highlighted: '',
+        DownloadingScope(
+          downloading: ValueNotifier(Future.value(const [])),
+          child: Home(
+            apisearch: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(items: [], next: req);
+            },
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            search: search,
+            highlighted: '',
+          ),
         ),
         physicalSize: entry.value,
       );
