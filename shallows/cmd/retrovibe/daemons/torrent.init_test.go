@@ -22,10 +22,12 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/dnscache"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
+	"github.com/retrovibed/retrovibed/shallows/internal/cachex"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sshx"
+	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
 	"golang.zx2c4.com/wireguard/device"
@@ -58,7 +60,8 @@ func newTestTorrenting(t *testing.T, q *sql.DB) _torrenting {
 		tvfs:             vfs,
 		tstore:           tstore,
 		_tclient:         &atomic.Pointer[torrent.Client]{},
-		_trackers:        &atomic.Pointer[[]string]{},
+		_trackers:        &cachex.Ptr[[]string]{},
+		_trackerpool:     torrentx.TrackersURI(),
 		_dnscache:        dnscache.AutoProxyResolver(),
 		_wgdev:           &atomic.Pointer[device.Device]{},
 		_dhts:            &atomic.Pointer[dht.Server]{},
@@ -119,7 +122,8 @@ func TestInit(t *testing.T) {
 			tvfs:          vfs,
 			tstore:        tstore,
 			_tclient:      &atomic.Pointer[torrent.Client]{},
-			_trackers:     &atomic.Pointer[[]string]{},
+			_trackers:     &cachex.Ptr[[]string]{},
+			_trackerpool:  torrentx.TrackersURI(),
 			_dnscache:     dnscache.AutoProxyResolver(),
 			_wgdev:        &atomic.Pointer[device.Device]{},
 			_dhts:         &atomic.Pointer[dht.Server]{},

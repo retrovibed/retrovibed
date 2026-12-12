@@ -45,6 +45,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sshx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
+	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/internal/wireguardx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/media"
@@ -91,6 +92,7 @@ type Command struct {
 	TorrentDebug             bool             `flag:"" name:"torrent-debug" help:"enable torrent debug logging" default:"false" negatable:"" env:"${env_torrent_debug}"`
 	TorrentPort              uint16           `flag:"" name:"torrent-port" help:"port to use for torrenting" env:"${env_torrent_port}" default:"10000"`
 	TorrentPublicTrackers    []string         `flag:"" name:"torrent-public-trackers" help:"trackers to add to public (non-private) torrents, can also be set via trackers in torrent.cfg" env:"${env_torrent_public_trackers}"`
+	TorrentPublicTrackersURI []string         `flag:"" name:"torrent-public-trackers-uri" help:"urls returning one tracker per line, refreshed daily and added to public (non-private) torrents" env:"${env_torrent_public_trackers_uri}"`
 	TorrentPublicIP4         string           `flag:"" name:"torrent-ipv4" help:"public ipv4 address of the torrent" env:"${env_torrent_ipv4}"`
 	TorrentPublicIP6         string           `flag:"" name:"torrent-ipv6" help:"public ipv6 address of the torrent" env:"${env_torrent_ipv6}"`
 	TorrentMaxRequests       uint32           `flag:"" name:"torrent-max-outstanding" help:"maximum piece requests to allow" default:"1024"`
@@ -366,6 +368,8 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		}, t.PeerTubeDomain)
 	}
 
+	tpool := torrentx.TrackersURI(t.TorrentPublicTrackersURI...)
+
 	torrenting := newTorrenting(
 		db,
 		id,
@@ -381,6 +385,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		peertube,
 		distributionringDialer,
 		distributionringResolver,
+		tpool,
 	)
 
 	log.Println("checkpoint - distribution")

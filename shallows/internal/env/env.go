@@ -58,6 +58,7 @@ const (
 	TorrentHTTPAgent            = "RETROVIBED_TORRENT_HTTP_AGENT"               // specify the http agent for torrents
 	TorrentPort                 = "RETROVIBED_TORRENT_PORT"                     // specify the port to listen to torrents on
 	TorrentPublicTrackers       = "RETROVIBED_TORRENT_PUBLIC_TRACKERS"          // comma separated list of trackers added to public (non-private) torrents.
+	TorrentPublicTrackersURI    = "RETROVIBED_TORRENT_PUBLIC_TRACKERS_URI"      // comma separated list of urls, each returning one tracker per line, added to public (non-private) torrents.
 	TorrentPublicIP4            = "RETROVIBED_TORRENT_PUBLIC_IP4"               // specify the public ipv4 address the torrent service.
 	TorrentPublicIP6            = "RETROVIBED_TORRENT_PUBLIC_IP6"               // specify the public ipv6 address the torrent service.
 	TorrentLogging              = "RETROVIBED_TORRENT_LOGGING"                  // enable/disable torrent logging. strconv.ParseBool

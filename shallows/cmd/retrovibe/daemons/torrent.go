@@ -25,6 +25,7 @@ import (
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/james-lawrence/torrent/dht/krpc"
 	"github.com/james-lawrence/torrent/storage"
+	"github.com/retrovibed/retrovibed/retroapi/asynccompute"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
@@ -43,6 +44,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/ddisc/ddisctorrent"
 	"github.com/retrovibed/retrovibed/shallows/dnscache"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
+	"github.com/retrovibed/retrovibed/shallows/internal/cachex"
 	"github.com/retrovibed/retrovibed/shallows/internal/contextx"
 	"github.com/retrovibed/retrovibed/shallows/internal/cryptox"
 	"github.com/retrovibed/retrovibed/shallows/internal/dhtx"
@@ -87,7 +89,21 @@ func AutoTorrentSettings(defaults *TorrentSettings, options ...func(*TorrentSett
 	}, options...))
 }
 
-func newTorrenting(db *sql.DB, id ssh.Signer, root, media, tvfs fsx.Virtual, mc library.QueryCleaner, tstore storage.ClientImpl, socks5 net.Listener, pub *asyncx.Wakeup, locate *asyncx.Wakeup, plugins searchplugin.T, peertube ddisc.DiscoverStrategy, dialer netx.DialerProxy, dnscacheResolver *dnscache.ProxyPtr) _torrenting {
+func newTorrenting(
+	db *sql.DB,
+	id ssh.Signer,
+	root, media, tvfs fsx.Virtual,
+	mc library.QueryCleaner,
+	tstore storage.ClientImpl,
+	socks5 net.Listener,
+	pub *asyncx.Wakeup,
+	locate *asyncx.Wakeup,
+	plugins searchplugin.T,
+	peertube ddisc.DiscoverStrategy,
+	dialer netx.DialerProxy,
+	dnscacheResolver *dnscache.ProxyPtr,
+	tpool *asynccompute.Pool[torrentx.TrackerRequest],
+) _torrenting {
 	return _torrenting{
 		pub:              pub,
 		locate:           locate,
@@ -111,7 +127,8 @@ func newTorrenting(db *sql.DB, id ssh.Signer, root, media, tvfs fsx.Virtual, mc 
 		plugins:          plugins,
 		peertube:         peertube,
 		_tclient:         &atomic.Pointer[torrent.Client]{},
-		_trackers:        &atomic.Pointer[[]string]{},
+		_trackers:        &cachex.Ptr[[]string]{},
+		_trackerpool:     tpool,
 		_dnscache:        dnscacheResolver,
 		_wgdev:           &atomic.Pointer[device.Device]{},
 		_dhts:            &atomic.Pointer[dht.Server]{},
@@ -142,12 +159,13 @@ type _torrenting struct {
 	plugins          searchplugin.T
 	peertube         ddisc.DiscoverStrategy
 	_tclient         *atomic.Pointer[torrent.Client]
-	_trackers        *atomic.Pointer[[]string]
+	_trackers        *cachex.Ptr[[]string]
 	_dnscache        *dnscache.ProxyPtr
 	_wgdev           *atomic.Pointer[device.Device]
 	_dhts            *atomic.Pointer[dht.Server]
 	_discovery       *atomic.Pointer[ddisc.Snapshot]
 	_dialer          netx.DialerProxy
+	_trackerpool     *asynccompute.Pool[torrentx.TrackerRequest]
 	cond             *sync.Cond
 	_reloadStopped   chan struct{}
 }
@@ -155,11 +173,7 @@ type _torrenting struct {
 // PublicTrackers returns the trackers to add to public torrents from the active torrent settings.
 // empty until the settings are loaded.
 func (t _torrenting) PublicTrackers() []string {
-	if v := t._trackers.Load(); v != nil {
-		return *v
-	}
-
-	return nil
+	return t._trackers.Load()
 }
 
 func (t _torrenting) loadcfg(path string, v proto.Message) error {
@@ -643,6 +657,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	// the shared dialer is how the tracker announces, webseeds, importer and plugins reach the network, those open
 	// their own sockets on the tunnel so they are paced here, the binder only paces the peer sockets it was given.
+	t._trackers.Store(cachex.NewStatic(cfg.Trackers))
 	t._dialer.Store(guard.Dialer(wireguardx.DefaultDialer(wgnet, t._dnscache)))
 
 	torconfig := torrent.NewDefaultClientConfig(
@@ -704,6 +719,10 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	}, http.StatusTooManyRequests, http.StatusBadGateway)
 
 	importer := tracking.NewURIImport(t.db, c, t.rootstore)
+
+	go timex.NowAndEveryVoid(dctx, 24*time.Hour, func(ctx context.Context) {
+		errorsx.Log(errorsx.Wrap(t._trackerpool.Run(ctx, torrentx.TrackerRequest{Client: c, Static: cfg.Trackers, Cached: t._trackers}), "unable to refresh trackers"))
+	})
 
 	// TODO: AutoLocateMedia should be located within distributed indexing.
 	if cfg.AutoLocateMedia {
@@ -821,7 +840,6 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	}
 
 	t._tclient.Store(tclient)
-	t._trackers.Store(&cfg.Trackers)
 
 	return nil
 }

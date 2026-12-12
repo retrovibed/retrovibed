@@ -46,6 +46,7 @@ func Standard(t *testing.T) kong.Option {
 				"vars_ddisc_partition_count":        strconv.FormatUint(uint64(rendezvous.DefaultPartitionCount), 10),
 				"env_http_endpoint":                 env.Endpoint,
 				"env_torrent_public_trackers":       env.TorrentPublicTrackers,
+				"env_torrent_public_trackers_uri":   env.TorrentPublicTrackersURI,
 			},
 			kong.NamedMapper("durationinf", kong.MapperFunc(cmdopts.ParseDurationInf)),
 			kong.NamedMapper("timestampinf", kong.MapperFunc(cmdopts.ParseTimestampInf)),
