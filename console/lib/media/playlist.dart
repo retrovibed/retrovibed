@@ -240,7 +240,7 @@ class Playlist extends StatefulWidget {
   }
 }
 
-class _PlaylistState extends State<Playlist> implements PlaylistControl {
+class _PlaylistState extends State<Playlist> with ds.LoadingState implements PlaylistControl {
   final playqueue.PlayQueue _queue = playqueue.PlayQueue();
   final Player player = Player(
     configuration: PlayerConfiguration(
@@ -299,11 +299,6 @@ class _PlaylistState extends State<Playlist> implements PlaylistControl {
   void playOrPause() => player.playOrPause();
   @override
   Future<void> setVolume(double volume) => player.setVolume(volume);
-
-  void setState(VoidCallback fn) {
-    if (!mounted) return;
-    super.setState(fn);
-  }
 
   @override
   void initState() {
