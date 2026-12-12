@@ -104,64 +104,69 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
       children: _resp.items,
       overlay: _overlay,
       empty: Center(child: Text('No communities found')),
-      leading: ds.SearchTray(
-        autoscroll: true,
-        decoration: InputDecoration(hintText: "search communities"),
-        autofocus: defaults.desktop,
-        onSubmitted: (v) {
-          setState(() {
-            _resp.next
-              ..query = v
-              ..offset = ds.Int64(0);
-          });
-          return _refresh(_resp.next);
-        },
-        next: (i) {
-          setState(() {
-            _resp.next..offset = i;
-          });
-          _refresh(_resp.next);
-        },
-        current: _resp.next.offset,
-        empty: ds.Int64(_resp.items.length) < _resp.next.limit,
-        help: ds.Hint(const Text("find communities by name or description")),
-        leading: [
-          ds.CompactingMenu.pinned(
-            ds.LoadingIconButton(
-              icon: Icon(_overlay == ds.Empty ? Icons.add : Icons.remove),
-              onPressed: () async {
-                setState(() {
-                  _overlay = _overlay == ds.Empty ? communitycreation : ds.Empty;
-                });
-              },
-              help: ds.Hint(const Text("create a new community with a url and description")),
-            ),
-          ),
-        ],
-        trailing: [
-          if (!defaults.desktop)
+      padding: defaults.padding / 2,
+      leading: Container(
+        decoration: BoxDecoration(border: defaults.border, borderRadius: defaults.borderRadius),
+        margin: defaults.margin.copyWith(left: 0, right: 0, top: 0),
+        child: ds.SearchTray(
+          autoscroll: true,
+          decoration: InputDecoration(hintText: "search communities"),
+          autofocus: defaults.desktop,
+          onSubmitted: (v) {
+            setState(() {
+              _resp.next
+                ..query = v
+                ..offset = ds.Int64(0);
+            });
+            return _refresh(_resp.next);
+          },
+          next: (i) {
+            setState(() {
+              _resp.next..offset = i;
+            });
+            _refresh(_resp.next);
+          },
+          current: _resp.next.offset,
+          empty: ds.Int64(_resp.items.length) < _resp.next.limit,
+          help: ds.Hint(const Text("find communities by name or description")),
+          leading: [
             ds.CompactingMenu.pinned(
               ds.LoadingIconButton(
-                icon: Icon(Icons.qr_code_scanner),
-                onPressed: () {
+                icon: Icon(_overlay == ds.Empty ? Icons.add : Icons.remove),
+                onPressed: () async {
                   setState(() {
-                    _overlay = QRScannerModal(
-                      onScanned: (community, attribution) =>
-                          handleSubscribeAction(context, community, attribution).then(
-                            (_) {
-                              _resetoverlay();
-                              return _refresh(_resp.next);
-                            },
-                          ),
-                      onCancel: _resetoverlay,
-                    );
+                    _overlay = _overlay == ds.Empty ? communitycreation : ds.Empty;
                   });
-                  return Future.value();
                 },
-                help: ds.Hint(const Text("scan a QR code to subscribe to content")),
+                help: ds.Hint(const Text("create a new community with a url and description")),
               ),
             ),
-        ],
+          ],
+          trailing: [
+            if (!defaults.desktop)
+              ds.CompactingMenu.pinned(
+                ds.LoadingIconButton(
+                  icon: Icon(Icons.qr_code_scanner),
+                  onPressed: () {
+                    setState(() {
+                      _overlay = QRScannerModal(
+                        onScanned: (community, attribution) =>
+                            handleSubscribeAction(context, community, attribution).then(
+                              (_) {
+                                _resetoverlay();
+                                return _refresh(_resp.next);
+                              },
+                            ),
+                        onCancel: _resetoverlay,
+                      );
+                    });
+                    return Future.value();
+                  },
+                  help: ds.Hint(const Text("scan a QR code to subscribe to content")),
+                ),
+              ),
+          ],
+        ),
       ),
       ds.Table.expanded<Community>(
         (v) => ListDisplayItem(

@@ -29,13 +29,6 @@ class Management extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ds.build((context) {
-      final defaults = ds.Defaults.of(context);
-      return ds.Container(
-        margin: EdgeInsets.zero,
-        padding: defaults.padding,
-        ListDisplay(),
-      );
-    });
+    return ListDisplay();
   }
 }
