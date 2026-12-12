@@ -165,6 +165,7 @@ class _DisplayState extends State<Display> {
         final compact = defaults.isCompact;
         final _billing = billing.Registered.of(context);
         final _displaybilling = (_billing.current.subscriptionId.isNotEmpty && authn.developer(context).subscription);
+        final padding = defaults.padding / 2;
 
         return SelectionArea(
           child: Column(
@@ -174,6 +175,7 @@ class _DisplayState extends State<Display> {
                 library: _library,
                 search: widget.daemonSearch,
                 discover: widget.daemonDiscover,
+                padding: padding,
                 trailing: [
                   _overlay == ds.Empty
                       ? ds.Empty
@@ -188,9 +190,7 @@ class _DisplayState extends State<Display> {
               Expanded(
                 child: ds.Constrained(
                   Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: defaults.padding.horizontal / 2,
-                    ),
+                    padding: padding.copyWith(top: 0),
                     child: ds.Overlay(
                       ds.layout((context, constraints) {
                         const mainAxisExtent = 192.0;
