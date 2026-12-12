@@ -21,11 +21,15 @@ class Edit extends StatefulWidget {
   });
 
   @override
-  State<Edit> createState() => _EditState();
+  State<Edit> createState() => _EditState(current: current);
 }
 
 class _EditState extends State<Edit> with LoadingState {
-  late api.Wireguard _current = widget.current;
+  api.Wireguard _current;
+
+  _EditState({
+    required api.Wireguard current,
+  }) : _current = current;
 
   @override
   void initState() {
