@@ -12,6 +12,7 @@ class Uint64 extends StatefulWidget {
   final ValueChanged<Int64> onChanged;
   final List<({String label, Int64 value})> presets;
   final InputDecoration decoration;
+  final String tooltip;
 
   const Uint64({
     super.key,
@@ -19,6 +20,7 @@ class Uint64 extends StatefulWidget {
     required this.onChanged,
     this.presets = const [],
     this.decoration = const InputDecoration(),
+    this.tooltip = '',
   });
 
   @override
@@ -70,18 +72,19 @@ class _Uint64State extends State<Uint64> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: defaults.spacing,
       children: [
-        TextFormField(
-          key: ValueKey(_generation),
-          initialValue: _display(widget.value),
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: widget.decoration.copyWith(
-            isDense: true,
-            hintText: widget.decoration.hintText ?? "0",
-            suffixIcon:
-                widget.presets.isEmpty
-                    ? widget.decoration.suffixIcon
-                    : IconButton(
+        Tooltip(
+          message: widget.tooltip,
+          child: TextFormField(
+            key: ValueKey(_generation),
+            initialValue: _display(widget.value),
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: widget.decoration.copyWith(
+              isDense: true,
+              hintText: widget.decoration.hintText ?? "0",
+              suffixIcon: widget.presets.isEmpty
+                  ? widget.decoration.suffixIcon
+                  : IconButton(
                       onPressed: () => setState(() => _expanded = !_expanded),
                       icon: Icon(
                         _expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
@@ -89,8 +92,9 @@ class _Uint64State extends State<Uint64> {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
+            ),
+            onChanged: _onTextChanged,
           ),
-          onChanged: _onTextChanged,
         ),
         if (_expanded && widget.presets.isNotEmpty)
           LayoutBuilder(
@@ -100,27 +104,26 @@ class _Uint64State extends State<Uint64> {
               return Wrap(
                 spacing: defaults.spacing,
                 runSpacing: defaults.spacing,
-                children:
-                    widget.presets
-                        .map(
-                          (p) => SizedBox(
-                            width: buttonWidth,
-                            child: OutlinedButton(
-                              onPressed: () => _selectPreset(p),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              child: Text(p.label),
+                children: widget.presets
+                    .map(
+                      (p) => SizedBox(
+                        width: buttonWidth,
+                        child: OutlinedButton(
+                          onPressed: () => _selectPreset(p),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                        )
-                        .toList(),
+                          child: Text(p.label),
+                        ),
+                      ),
+                    )
+                    .toList(),
               );
             },
           ),
