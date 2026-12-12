@@ -84,7 +84,7 @@ class Routes extends StatelessWidget {
                 modals.Node(
                   media.AutoHelp(
                     media.Playlist.wrap((ctx, s) {
-                      return downloads.Ancestor(
+                      return downloads.DownloadingScope(
                         media.VideoScreen(
                           medialib.Home(
                             key: ValueKey("library"),

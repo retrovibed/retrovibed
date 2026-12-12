@@ -114,7 +114,7 @@ class _SearchState extends State<Search> with ds.LoadingState {
             empty: EmptyResults(onDiscover: () => widget.onModeChanged(media.SearchMode.discovery)),
             leading: [
               _tuning,
-              downloads.DownloadQueue(context.downloading, apidownloading: widget.apidownloading),
+              downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
             ],
           ),
         ),

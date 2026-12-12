@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/ddisc.dart' as ddisc;
 import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/discovery/discovery.card.dart';
 import 'package:retrovibed/discovery/locate.p2p.prompt.dart' as p2p;
 import 'package:retrovibed/library/known.media.card.dart';
+import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 void main() {
@@ -22,8 +22,8 @@ void main() {
       final current = ddisc.Discovery(id: 'd-1', title: 'Ubuntu', description: 'iso');
       await tester.pumpApp(
         DownloadingScope(
-          downloading: ValueNotifier(Future.value(const [])),
-          child: DiscoveredCard(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          DiscoveredCard(
             current,
             ensureP2P: (context, {options = const []}) async {},
             download: (id, {discovery, autodownload = false, options = const []}) async {

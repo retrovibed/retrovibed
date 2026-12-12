@@ -85,7 +85,7 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
         .then((v) {
           setState(() {
             // notify the download queue so it refreshes and displays the new download.
-            context.downloading.value = Future.value(const []);
+            context.downloading.list.value = Future.value(const []);
             _queued = true;
             loading = false;
           });

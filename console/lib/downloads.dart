@@ -8,4 +8,3 @@ export 'package:retrovibed/downloads/downloading.scope.dart';
 export 'package:retrovibed/downloads/autohelp.dart';
 export 'package:retrovibed/downloads/menu.download.torrent.dart';
 export 'package:retrovibed/downloads/menu.download.magnet.dart';
-export 'package:retrovibed/downloads/downloading.ancestor.dart';

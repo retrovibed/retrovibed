@@ -51,11 +51,11 @@ class SearchUploadDropdown extends StatelessWidget {
             apiupload: apiupload,
           ),
           downloads.MenuItemDownloadTorrent(context, (d) {
-            context.downloading.value = d;
+            context.downloading.list.value = d;
             print("downloading torrents ${d}");
           }),
           downloads.MenuItemDownloadMagnet(context, (d) {
-            context.downloading.value = d;
+            context.downloading.list.value = d;
             print("downloading magnets ${d}");
           }),
         ],

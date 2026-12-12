@@ -30,8 +30,8 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          downloading: ValueNotifier(Future.value(const [])),
-          child: Home(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(
                 items: [
@@ -77,8 +77,8 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          downloading: ValueNotifier(Future.value(const [])),
-          child: Home(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(items: [], next: req);
             },
@@ -126,8 +126,8 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          downloading: ValueNotifier(Future.value(const [])),
-          child: Home(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(items: [], next: req);
             },
@@ -169,8 +169,8 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          downloading: ValueNotifier(Future.value(const [])),
-          child: Home(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(items: [], next: req);
             },

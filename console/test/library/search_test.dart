@@ -82,8 +82,8 @@ Widget _buildSearch({
   String highlighted = '',
 }) {
   return DownloadingScope(
-    downloading: ValueNotifier(Future.value(const [])),
-    child: Search(
+    apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+    Search(
       apisearch: apisearch,
       highlighted: highlighted,
       search: search,

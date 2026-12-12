@@ -90,7 +90,7 @@ class _SearchState extends State<Search> {
           child: DiscoveryGrid(
             search: widget.search,
             leading: [
-              downloads.DownloadQueue(context.downloading, apidownloading: widget.apidownloading),
+              downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
             ],
           ),
         ),
