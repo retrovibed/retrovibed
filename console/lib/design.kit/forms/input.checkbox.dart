@@ -7,6 +7,7 @@ class Checkbox extends m.StatelessWidget {
   final m.Widget? description;
   final m.Widget? trailing;
   final m.Widget help;
+  final String tooltip;
   final bool dense;
   final bool value;
   final m.Alignment alignment;
@@ -18,6 +19,7 @@ class Checkbox extends m.StatelessWidget {
     this.trailing,
     this.description,
     this.help = HelpScope.None,
+    this.tooltip = "",
     this.value = false,
     this.dense = false,
     this.alignment = m.Alignment.center,
@@ -27,20 +29,23 @@ class Checkbox extends m.StatelessWidget {
   m.Widget build(m.BuildContext context) {
     final defaults = theming.Defaults.of(context);
     return Help(
-      m.Material(
-        color: m.Colors.transparent,
-        child: m.CheckboxListTile(
-          dense: dense,
-          title: label,
-          secondary: trailing,
-          subtitle: description,
-          value: value,
-          onChanged: onChanged,
-          controlAffinity: m.ListTileControlAffinity.leading,
-          visualDensity: m.VisualDensity.compact,
-          materialTapTargetSize: m.MaterialTapTargetSize.shrinkWrap,
-          contentPadding: m.EdgeInsets.zero,
-          shape: m.RoundedRectangleBorder(borderRadius: defaults.borderRadius),
+      m.Tooltip(
+        message: tooltip,
+        child: m.Material(
+          color: m.Colors.transparent,
+          child: m.CheckboxListTile(
+            dense: dense,
+            title: label,
+            secondary: trailing,
+            subtitle: description,
+            value: value,
+            onChanged: onChanged,
+            controlAffinity: m.ListTileControlAffinity.leading,
+            visualDensity: m.VisualDensity.compact,
+            materialTapTargetSize: m.MaterialTapTargetSize.shrinkWrap,
+            contentPadding: m.EdgeInsets.zero,
+            shape: m.RoundedRectangleBorder(borderRadius: defaults.borderRadius),
+          ),
         ),
       ),
       help,
