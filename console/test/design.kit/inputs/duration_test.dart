@@ -44,7 +44,7 @@ void main() {
             )
             .value!
             .label;
-        expect(unit, 's');
+        expect(unit, 'sec');
       });
 
       testWidgets('shows m unit for a whole-minute duration', (tester) async {
@@ -64,7 +64,7 @@ void main() {
             )
             .value!
             .label;
-        expect(unit, 'm');
+        expect(unit, 'min');
       });
 
       testWidgets('shows hr unit for a whole-hour duration', (tester) async {
@@ -232,7 +232,7 @@ void main() {
             )
             .value!
             .label;
-        expect(before, 'm');
+        expect(before, 'min');
 
         await tester.tap(
           find.byType(DropdownButton<({String label, Duration duration})>),
@@ -272,7 +272,7 @@ void main() {
           find.byType(DropdownButton<({String label, Duration duration})>),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('m').last);
+        await tester.tap(find.text('min').last);
         await tester.pumpAndSettle();
 
         // Type and submit 5 in m.
