@@ -421,6 +421,9 @@ class _PlaylistState extends State<Playlist> with ds.LoadingState implements Pla
 
   // jump start playback if its not already running, otherwise just ignore.
   void maybeNext(playqueue.PlayableMedia m) {
+    // only used for remote control, which traces playback itself; traced media
+    // is skipped by the local tracer so its request is never recorded.
+    assert(m.traced, "maybeNext is remote-only, media must be marked traced");
     print(
       "maybe next initiated: ${player.state.playing} ${_queue.previous} | ${known.description} - ${_queue.pos} | ${_queue.upcoming}",
     );
