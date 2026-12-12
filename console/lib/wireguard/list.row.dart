@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
 import 'edit.dart';
 
@@ -26,8 +25,13 @@ class ListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final defaults = ds.Defaults.of(context);
     return ds.TableRow(
-      key: ValueKey(uuidx.protobuf(current)),
+      key: ValueKey(current.id),
+      margin: defaults.margin.copyWith(
+        top: defaults.margin.top / 4,
+        bottom: defaults.margin.bottom / 4,
+      ),
       expanded: Edit(
         current,
         onChange: (o, upd) {
