@@ -20,7 +20,7 @@ class UploadsRow extends StatelessWidget {
     return ds.Container(
       margin: margin,
       padding: padding,
-      Row(
+      Column(
         spacing: defaults.spacing,
         children: uploads.map((u) => Expanded(child: _UploadChip(u))).toList(),
       ),
