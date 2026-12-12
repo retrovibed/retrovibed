@@ -7,6 +7,6 @@ Type=Application
 Categories=Player;Utility;Archiving;AudioVideo;
 Terminal=false
 StartupNotify=true
-StartupWMClass=space.retrovibe.Console
+StartupWMClass=space.retrovibe.retrovibed
 Keywords=retro;console;emulator;game;archive;data;media;player;video;audio;
 X-AppImage-UpdateInformation=gh-releases-zsync|retrovibed|retrovibed|latest|retrovibed-*-${ARCH}.AppImage.zsync
