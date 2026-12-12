@@ -18,7 +18,12 @@ class _FakePlatformPlayer extends PlatformPlayer {
 Player _fakePlayer() => Player(platformPlayer: _FakePlatformPlayer());
 
 PlayableMedia _media(String id, String title) =>
-    PlayableMedia(api.Media(id: id, description: title), profileId: uuidx.min(), sessionId: uuidx.min());
+    PlayableMedia(
+      api.Media(id: id, description: title),
+      profileId: uuidx.min(),
+      sessionId: uuidx.min(),
+      request: api.media.request(),
+    );
 
 void main() {
   group('PlayQueue.current', () {
@@ -37,7 +42,11 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.fromIterable([_media('abc', 'My Song')]), api.Media(id: 'abc', description: 'My Song'));
+      q.reset(
+        Stream.fromIterable([_media('abc', 'My Song')]),
+        api.Media(id: 'abc', description: 'My Song'),
+        api.media.request(),
+      );
       await q.advance("", player);
 
       expect(q.known.id, 'abc');
@@ -55,6 +64,7 @@ void main() {
       q.reset(
         Stream.empty(),
         api.Media(id: 'a', description: 'A'),
+        api.media.request(),
         pos: const Duration(seconds: 5),
       );
       expect(q.pos, const Duration(seconds: 5));
@@ -75,12 +85,16 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.fromIterable([_media('a', 'A'), _media('b', 'B')]), api.Media(id: 'a', description: 'A'));
+      q.reset(
+        Stream.fromIterable([_media('a', 'A'), _media('b', 'B')]),
+        api.Media(id: 'a', description: 'A'),
+        api.media.request(),
+      );
       await q.advance("", player); // pulls 'a' into current, nothing in upcoming yet
       await q.advance("", player); // pulls 'b' into current, 'a' moves to previous
 
       // reset should clear upcoming
-      q.reset(Stream.empty(), api.Media(id: 'z', description: 'Z'));
+      q.reset(Stream.empty(), api.Media(id: 'z', description: 'Z'), api.media.request());
       expect(q.upcoming, 0);
     });
 
@@ -89,12 +103,16 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.fromIterable([_media('a', 'A'), _media('b', 'B')]), api.Media(id: 'a', description: 'A'));
+      q.reset(
+        Stream.fromIterable([_media('a', 'A'), _media('b', 'B')]),
+        api.Media(id: 'a', description: 'A'),
+        api.media.request(),
+      );
       await q.advance("", player);
       await q.advance("", player);
       expect(q.previous, 1);
 
-      q.reset(Stream.empty(), api.Media(id: 'z', description: 'Z'));
+      q.reset(Stream.empty(), api.Media(id: 'z', description: 'Z'), api.media.request());
       expect(q.previous, 0);
       expect(q.recent.map((m) => m.current.id), ['z']); // recent always includes whatever's now current
     });
@@ -106,7 +124,7 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.empty(), api.Media(id: 'seed', description: 'Seed'));
+      q.reset(Stream.empty(), api.Media(id: 'seed', description: 'Seed'), api.media.request());
       final result = await q.advance("", player);
 
       expect(result, isNull);
@@ -121,6 +139,7 @@ void main() {
       q.reset(
         Stream.fromIterable([_media('1', 'First'), _media('2', 'Second')]),
         api.Media(id: '1', description: 'First'),
+        api.media.request(),
       );
 
       await q.advance("", player);
@@ -137,7 +156,11 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.fromIterable([_media('a', 'A'), _media('b', 'B')]), api.Media(id: 'a', description: 'A'));
+      q.reset(
+        Stream.fromIterable([_media('a', 'A'), _media('b', 'B')]),
+        api.Media(id: 'a', description: 'A'),
+        api.media.request(),
+      );
       await q.advance("", player); // current = 'a'
       await q.advance("", player); // current = 'b', previous has 'a'
 
@@ -159,7 +182,7 @@ void main() {
       // Provide a stream that errors on open by using a player override
       // Instead: test the catch path by exhausting the stream first
       final q = PlayQueue();
-      q.reset(Stream.empty(), api.Media(id: 'seed', description: 'Seed'));
+      q.reset(Stream.empty(), api.Media(id: 'seed', description: 'Seed'), api.media.request());
       final result = await q.advance("", player);
 
       expect(result, isNull);
@@ -171,7 +194,11 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.fromIterable([_media('x', 'X'), _media('y', 'Y')]), api.Media(id: 'x', description: 'X'));
+      q.reset(
+        Stream.fromIterable([_media('x', 'X'), _media('y', 'Y')]),
+        api.Media(id: 'x', description: 'X'),
+        api.media.request(),
+      );
 
       await q.advance("", player); // current -> stream's 'x'; seed must not land in previous
       expect(q.previous, 0);
@@ -200,7 +227,7 @@ void main() {
 
     test('yields items starting from current', () async {
       final q = PlayQueue();
-      q.reset(Stream.empty(), _m('b'));
+      q.reset(Stream.empty(), _m('b'), api.media.request());
 
       final results = await range(
         _req(10),
@@ -214,9 +241,35 @@ void main() {
       expect(_id(results[2]), 'rand');
     });
 
+    test('stamps every item with a snapshot of the request, unaffected by later mutation of req', () async {
+      final q = PlayQueue();
+      q.reset(Stream.empty(), _m('b'), api.media.request());
+
+      final req = _req(10)..query = 'lower decks';
+      final stream = range(
+        req,
+        q,
+        search: _search([_m('a'), _m('b'), _m('c')], 10),
+        random: _random('rand'),
+      );
+      final it = StreamIterator(stream);
+      await it.moveNext(); // anchor 'b'
+      // the search UX mutates the live request while the queue keeps filling.
+      req.query = 'something else';
+      final results = <PlayableMedia>[it.current];
+      for (var i = 0; i < 2; i++) {
+        await it.moveNext();
+        results.add(it.current);
+      }
+      await it.cancel();
+
+      expect(results.map(_id), ['b', 'c', 'rand']);
+      expect(results.map((m) => m.request.query), ['lower decks', 'lower decks', 'lower decks']);
+    });
+
     test('yields current first even when missing from search results, then falls back to index 0', () async {
       final q = PlayQueue();
-      q.reset(Stream.empty(), _m('missing'));
+      q.reset(Stream.empty(), _m('missing'), api.media.request());
 
       final results = await range(
         _req(10),
@@ -234,7 +287,7 @@ void main() {
       const pos = Duration(seconds: 5);
 
       final q = PlayQueue();
-      q.reset(Stream.empty(), _m('a'), pos: pos);
+      q.reset(Stream.empty(), _m('a'), api.media.request(), pos: pos);
 
       final results = await range(
         _req(10),
@@ -262,7 +315,7 @@ void main() {
       }
 
       final q = PlayQueue();
-      q.reset(Stream.empty(), _m('a'));
+      q.reset(Stream.empty(), _m('a'), api.media.request());
 
       final results = await range(
         _req(2),
@@ -282,7 +335,7 @@ void main() {
       var randomCalled = false;
 
       final q = PlayQueue();
-      q.reset(Stream.empty(), _m('a'));
+      q.reset(Stream.empty(), _m('a'), api.media.request());
 
       final results = await range(
         _req(10),
@@ -302,7 +355,7 @@ void main() {
       var calls = 0;
 
       final q = PlayQueue();
-      q.reset(Stream.empty(), _m('a'));
+      q.reset(Stream.empty(), _m('a'), api.media.request());
 
       final s = range(
         _req(10),
@@ -339,7 +392,11 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.fromIterable([_media('x', 'X'), _media('y', 'Y')]), api.Media(id: 'x', description: 'X'));
+      q.reset(
+        Stream.fromIterable([_media('x', 'X'), _media('y', 'Y')]),
+        api.Media(id: 'x', description: 'X'),
+        api.media.request(),
+      );
       await q.advance("", player); // current = 'x'
       await q.advance("", player); // current = 'y', previous has 'x'
 
@@ -353,7 +410,11 @@ void main() {
       addTearDown(player.dispose);
 
       final q = PlayQueue();
-      q.reset(Stream.fromIterable([_media('x', 'X'), _media('y', 'Y')]), api.Media(id: 'x', description: 'X'));
+      q.reset(
+        Stream.fromIterable([_media('x', 'X'), _media('y', 'Y')]),
+        api.Media(id: 'x', description: 'X'),
+        api.media.request(),
+      );
       await q.advance("", player); // current = 'x'
       await q.advance("", player); // current = 'y'
 
@@ -374,6 +435,7 @@ void main() {
           _media('3', 'Three'),
         ]),
         api.Media(id: '1', description: 'One'),
+        api.media.request(),
       );
       await q.advance("", player);
       await q.advance("", player);

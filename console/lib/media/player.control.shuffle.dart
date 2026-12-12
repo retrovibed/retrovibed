@@ -44,10 +44,10 @@ class PlayerControlShuffle extends StatelessWidget {
                       )
                       .then((mode) {
                         if (mode == playlist.autoqueue) return;
-                        final current = media?.current;
-                        if (current == null) return;
+                        if (media == null) return;
+                        final current = media.current;
                         playlist.setPlaylist(
-                          playlist.search.value.next,
+                          media.request,
                           current,
                           mode,
                           pos: playlist.player.state.position,

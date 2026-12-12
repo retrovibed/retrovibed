@@ -269,6 +269,7 @@ void main() {
                           media.Media(id: "m1"),
                           profileId: uuidx.min(),
                           sessionId: uuidx.min(),
+                          request: media.media.request(),
                         ),
                       );
                     },
@@ -296,6 +297,7 @@ void main() {
         media.Media(id: "m1"),
         profileId: uuidx.min(),
         sessionId: uuidx.min(),
+        request: media.media.request(),
       );
       await _settle(tester);
 
@@ -317,6 +319,7 @@ void main() {
         media.Media(id: "m1"),
         profileId: uuidx.min(),
         sessionId: uuidx.min(),
+        request: media.media.request(),
       );
       await _settle(tester);
       final before = fakeSocket.sent.length;
@@ -334,6 +337,7 @@ void main() {
         media.Media(id: "m1"),
         profileId: uuidx.min(),
         sessionId: uuidx.min(),
+        request: media.media.request(),
       );
       await _settle(tester);
 
@@ -431,6 +435,7 @@ void main() {
         media.Media(id: "now-playing"),
         profileId: uuidx.min(),
         sessionId: uuidx.min(),
+        request: media.media.request(),
       );
       await tester.pump();
 
@@ -553,6 +558,7 @@ void main() {
           media.Media(id: "m1"),
           profileId: uuidx.min(),
           sessionId: uuidx.min(),
+          request: media.media.request(),
         ),
       );
       final (fakeSocket, _) = await mount(tester, withPlaylist: false, fakePlaylist: fake);
@@ -575,6 +581,7 @@ void main() {
           media.Media(id: "m1"),
           profileId: uuidx.min(),
           sessionId: uuidx.min(),
+          request: media.media.request(),
         ),
       );
       final (fakeSocket, _) = await mount(tester, withPlaylist: false, fakePlaylist: fake);
@@ -619,6 +626,7 @@ void main() {
           media.Media(id: "m1"),
           profileId: uuidx.min(),
           sessionId: uuidx.min(),
+          request: media.media.request(),
         ),
       );
       final (fakeSocket, _) = await mount(tester, withPlaylist: false, fakePlaylist: fake);
@@ -705,6 +713,7 @@ void main() {
               media.Media(id: id),
               profileId: uuidx.min(),
               sessionId: uuidx.min(),
+              request: media.media.request(),
             ),
           );
         }

@@ -362,7 +362,7 @@ class _PlaylistState extends State<Playlist> with ds.LoadingState implements Pla
 
       final record = _history.tick(id, playing: player.state.playing);
 
-      widget.tracing(context, search.value.next, record.id, m, _history.watched, pos, player.state.duration);
+      widget.tracing(context, m.request, record.id, m, _history.watched, pos, player.state.duration);
     });
 
     player.stream.completed.listen((completed) {
@@ -411,6 +411,7 @@ class _PlaylistState extends State<Playlist> with ds.LoadingState implements Pla
           options: () => [authn.request(authn.AuthzCache.meta(context))],
         ),
         current,
+        q,
         pos: pos,
       );
       search.value..next = q;

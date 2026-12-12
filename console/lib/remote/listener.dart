@@ -219,6 +219,7 @@ class _State extends State<RemoteControlListener> {
         profileId: msg.profileId,
         sessionId: msg.sessionId,
         traced: true,
+        request: media.media.request(),
       ),
     );
   }

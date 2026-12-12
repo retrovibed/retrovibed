@@ -104,11 +104,22 @@ class PlayQueue {
     if (current.value != null) current.value!,
   ];
 
-  void reset(Stream<PlayableMedia> stream, Media media, {Duration pos = const Duration(milliseconds: 0)}) {
+  void reset(
+    Stream<PlayableMedia> stream,
+    Media media,
+    api.MediaSearchRequest request, {
+    Duration pos = const Duration(milliseconds: 0),
+  }) {
     _stream = StreamIterator(stream);
     _upcoming.clear();
     _previous.clear();
-    current.value = PlayableMedia(media, pos: pos, profileId: uuidx.min(), sessionId: uuidx.min());
+    current.value = PlayableMedia(
+      media,
+      pos: pos,
+      profileId: uuidx.min(),
+      sessionId: uuidx.min(),
+      request: request.deepCopy(),
+    );
     revision.value++;
   }
 
@@ -192,6 +203,7 @@ class PlayQueue {
 }
 
 class PlayableMedia {
+  final api.MediaSearchRequest request;
   final Media current;
   final Duration pos;
   // provenance carried through from a remote enqueue (Stream.profile_id /
@@ -211,6 +223,7 @@ class PlayableMedia {
     required this.profileId,
     required this.sessionId,
     this.traced = false,
+    required this.request,
   });
 
   Known get known => Known(
@@ -254,6 +267,10 @@ Stream<PlayableMedia> range(
   api.FnMediaFind random = api.media.random,
   Duration backoff = const Duration(seconds: 2),
 }) async* {
+  // snapshot of the request the playlist was started from. req is the live
+  // search state which the UX keeps mutating, taken before the first await
+  // since the body of an async* runs lazily.
+  final origin = req.deepCopy();
   final playable = queue.current.value;
 
   MediaSearchResponse i = await search(req, options: options());
@@ -272,17 +289,18 @@ Stream<PlayableMedia> range(
       pos: queue.pos,
       profileId: uuidx.min(),
       sessionId: uuidx.min(),
+      request: origin,
     );
   }
 
   for (var m in initial) {
-    yield PlayableMedia(m, profileId: uuidx.min(), sessionId: uuidx.min());
+    yield PlayableMedia(m, profileId: uuidx.min(), sessionId: uuidx.min(), request: origin);
   }
 
   while (i.items.length == i.next.limit.toInt()) {
     i = await search(i.next, options: options());
     for (var m in i.items) {
-      yield PlayableMedia(m, profileId: uuidx.min(), sessionId: uuidx.min());
+      yield PlayableMedia(m, profileId: uuidx.min(), sessionId: uuidx.min(), request: origin);
     }
     i.next..offset += 1;
   }
@@ -314,7 +332,7 @@ Stream<PlayableMedia> range(
         });
     switch (signal) {
       case Signal.Ok:
-        yield PlayableMedia(v.media, profileId: uuidx.min(), sessionId: uuidx.min());
+        yield PlayableMedia(v.media, profileId: uuidx.min(), sessionId: uuidx.min(), request: origin);
       case Signal.Delay:
         continue;
       case Signal.Stop:

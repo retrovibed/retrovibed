@@ -195,7 +195,7 @@ class _State extends State<Connect> with LoadingState {
         return () async {
           await _autoqueue.cancel();
           final anchor = playqueue.PlayQueue()
-            ..current.value = playqueue.PlayableMedia(current, profileId: uuidx.min(), sessionId: uuidx.min());
+            ..current.value = playqueue.PlayableMedia(current, profileId: uuidx.min(), sessionId: uuidx.min(), request: s.next.deepCopy());
           final queue = playqueue.SafeStreamIterator(
             playqueue.range(s.next, anchor, search: _apisearch, random: _apirandom),
           );
