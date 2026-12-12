@@ -275,6 +275,10 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
       tint: defaults.dangerTint,
       borderRadius: defaults.borderRadius,
       ds.TableRow(
+        margin: defaults.margin.copyWith(
+          top: defaults.margin.top / 4,
+          bottom: defaults.margin.bottom / 4,
+        ),
         expanded: widget.readonly
             ? ds.Empty
             : DaemonEdit(
