@@ -59,6 +59,11 @@ func NewText(path string, options ...func(*Text)) *Text {
 	}, options...))
 }
 
-func (t *Text) Predict(input string) (string, error) {
+// ConfidenceUnknown is reported when the model does not export a confidence output.
+const ConfidenceUnknown float32 = -1
+
+// Predict returns the output and the model's confidence in it as a fraction in [0, 1],
+// or ConfidenceUnknown when the model does not export one.
+func (t *Text) Predict(input string) (string, float32, error) {
 	return predict(t, LimitVocab(input, t.numTokens))
 }

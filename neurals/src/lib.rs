@@ -25,7 +25,7 @@ fn run_predict(
     pad: i64,
     bos: i64,
     eos: i64,
-) -> Result<String, String> {
+) -> Result<(String, f32), String> {
     let instance = INSTANCE.get_or_init(|| {
         let onnx = tract_onnx::onnx();
         let proto = onnx
@@ -103,6 +103,13 @@ fn run_predict(
         .map_err(|e| format!("{0} output type mismatch: {e}", model.path))?
         .into_owned();
 
+    // optional second output, models exported before it was added only define gen_logits.
+    let confidence: f32 = outputs
+        .first()
+        .and_then(|t| t.to_array_view::<f32>().ok())
+        .and_then(|a| a.iter().next().copied())
+        .unwrap_or(CONFIDENCE_UNKNOWN);
+
     let want_shape = [1, seq_len, num_tokens as usize];
     if logits.shape() != want_shape {
         return Err(format!(
@@ -123,11 +130,56 @@ fn run_predict(
         token_ids.push(tok);
     }
 
-    Ok(token_ids
+    let text: String = token_ids
         .iter()
         .filter(|&&t| t != pad && t != bos && t != eos)
         .filter_map(|&t| char::from_u32(t as u32))
-        .collect())
+        .collect();
+
+    Ok((text, confidence))
+}
+
+/// confidence reported when the loaded model does not export the optional `confidence` output.
+const CONFIDENCE_UNKNOWN: f32 = -1.0;
+
+fn write_output(result: &str, output: *mut c_char, output_len: usize) {
+    let s = CString::new(result).unwrap_or_default();
+    let bytes = s.as_bytes_with_nul();
+    let copy_len = bytes.len().min(output_len);
+    unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr() as *const c_char, output, copy_len) };
+}
+
+/// Predict output for input string using the ONNX model at model_path, additionally
+/// writing the model's confidence (fraction in [0, 1], or -1 when the model does not
+/// export one) into confidence.
+/// Returns 0 on success, 1 on error.
+#[no_mangle]
+pub extern "C" fn predict_confidence(
+    model_path: *const c_char,
+    input: *const c_char,
+    seq_len: usize,
+    num_tokens: i64,
+    pad: i64,
+    bos: i64,
+    eos: i64,
+    output: *mut c_char,
+    output_len: usize,
+    confidence: *mut f32,
+) -> c_int {
+    let model_path = unsafe { CStr::from_ptr(model_path) }.to_string_lossy();
+    let input = unsafe { CStr::from_ptr(input) }.to_string_lossy();
+
+    match run_predict(&model_path, &input, seq_len, num_tokens, pad, bos, eos) {
+        Ok((result, c)) => {
+            write_output(&result, output, output_len);
+            unsafe { *confidence = c };
+            0
+        }
+        Err(e) => {
+            eprintln!("predict error: {e}");
+            1
+        }
+    }
 }
 
 /// Predict output for input string using the ONNX model at model_path.
@@ -149,13 +201,8 @@ pub extern "C" fn predict(
     let input = unsafe { CStr::from_ptr(input) }.to_string_lossy();
 
     match run_predict(&model_path, &input, seq_len, num_tokens, pad, bos, eos) {
-        Ok(result) => {
-            let s = CString::new(result).unwrap_or_default();
-            let bytes = s.as_bytes_with_nul();
-            let copy_len = bytes.len().min(output_len);
-            unsafe {
-                std::ptr::copy_nonoverlapping(bytes.as_ptr() as *const c_char, output, copy_len)
-            };
+        Ok((result, _)) => {
+            write_output(&result, output, output_len);
             0
         }
         // The C ABI only carries a 0/1 status back to Go, so the failure

@@ -38,6 +38,7 @@ const (
 	JWTSharedSecret             = "RETROVIBED_JWT_SECRET"
 	Endpoint                    = "RETROVIBED_HTTP_ENDPOINT"                    // http address for the retrovibed daemon
 	NeuralMediaID               = "RETROVIBED_NEURALS_MEDIA_ID"                 // model for extracting media metadata from essentially file names. used in identification of media.
+	NeuralMediaIDMinConfidence  = "RETROVIBED_NEURALS_MEDIA_ID_MIN_CONFIDENCE"  // minimum confidence (0.0-1.0) of a media identification result for it to be used, 0 disables. models without a confidence output are always accepted.
 	MediaIdentificationDisabled = "RETROVIBED_MEDIA_IDENTIFICATION_DISABLED"    // disable loading the media identification neural model, falls back to a noop cleaner.
 	AutoDownloadNeurals         = "RETROVIBED_NEURALS_AUTODOWNLOAD"             // enable/disable automatically downloading ai models.
 	AutoDownloadMetadata        = "RETROVIBED_METADATA_AUTODOWNLOAD"            // enable/disable automatically downloading metadata.

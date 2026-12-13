@@ -21,7 +21,8 @@ const (
 )
 
 type QueryerCleanerV0 struct {
-	text *neurals.Text
+	text          *neurals.Text
+	minConfidence float32
 }
 
 func NewQueryerCleanerAuto() QueryCleaner {
@@ -53,7 +54,10 @@ func NewQueryerCleanerV0(path string, options ...func(*neurals.Text)) *QueryerCl
 
 	log.Println("neural located at", path, "loading...")
 
-	return &QueryerCleanerV0{text: neurals.NewText(path, options...)}
+	return &QueryerCleanerV0{
+		text:          neurals.NewText(path, options...),
+		minConfidence: float32(envx.Float64(0, env.NeuralMediaIDMinConfidence)),
+	}
 }
 
 func (t QueryerCleanerV0) Clean(_ context.Context, input string) (r string, err error) {
@@ -61,8 +65,14 @@ func (t QueryerCleanerV0) Clean(_ context.Context, input string) (r string, err 
 		return "", nil
 	}
 
-	if r, err = t.text.Predict(input); err != nil {
+	var confidence float32
+	if r, confidence, err = t.text.Predict(input); err != nil {
 		return "", errorsx.Wrapf(err, "failed cleaning input: %s", input)
+	}
+
+	// negative means the model does not report a confidence, those are always accepted.
+	if confidence >= 0 && confidence < t.minConfidence {
+		return "", errorsx.Errorf("result confidence too low: %s v %s (%.1f%% < %.1f%%)", input, r, 100*confidence, 100*t.minConfidence)
 	}
 
 	if len(r) > len(input) {

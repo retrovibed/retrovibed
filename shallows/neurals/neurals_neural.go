@@ -9,7 +9,7 @@ package neurals
 // #cgo linux LDFLAGS: -Wl,-Bstatic -lpredicttext -Wl,-Bdynamic
 // #cgo darwin ios LDFLAGS: -lpredicttext
 // #include <stdlib.h>
-// extern int predict(const char* model_path, const char* input, size_t seq_len, long long num_tokens, long long pad, long long bos, long long eos, char* output, size_t output_len);
+// extern int predict_confidence(const char* model_path, const char* input, size_t seq_len, long long num_tokens, long long pad, long long bos, long long eos, char* output, size_t output_len, float* confidence);
 import "C"
 
 import (
@@ -17,14 +17,15 @@ import (
 	"unsafe"
 )
 
-func predict(t *Text, input string) (res string, err error) {
+func predict(t *Text, input string) (res string, confidence float32, err error) {
 	cModel := C.CString(t.model)
 	defer C.free(unsafe.Pointer(cModel))
 	cInput := C.CString(input)
 	defer C.free(unsafe.Pointer(cInput))
 
 	buf := make([]byte, t.outputLen)
-	ret := C.predict(
+	var c C.float
+	ret := C.predict_confidence(
 		cModel,
 		cInput,
 		C.size_t(t.seqLen),
@@ -34,10 +35,11 @@ func predict(t *Text, input string) (res string, err error) {
 		C.longlong(t.eos),
 		(*C.char)(unsafe.Pointer(&buf[0])),
 		C.size_t(t.outputLen),
+		&c,
 	)
 	if ret != 0 {
-		return "", fmt.Errorf("predict failed for %q", input)
+		return "", ConfidenceUnknown, fmt.Errorf("predict failed for %q", input)
 	}
 
-	return C.GoString((*C.char)(unsafe.Pointer(&buf[0]))), nil
+	return C.GoString((*C.char)(unsafe.Pointer(&buf[0]))), float32(c), nil
 }
