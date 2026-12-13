@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:qs_dart/qs_dart.dart' as qs;
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/timex.dart' as timex;
+import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import './meta.authn.pb.dart';
 import './meta.daemon.pb.dart';
@@ -35,6 +37,15 @@ Future<HttpClientResponse> healthz({String? host}) async {
       .catchError((cause) {
         throw cause;
       });
+}
+
+// polls GET /healthz until the daemon answers 2xx, 32 attempts 250ms apart.
+// throws TimeoutException if the daemon is not healthy within timeout.
+Future<void> booting({Duration timeout = const Duration(seconds: 8)}) {
+  return httpx
+      .withRetry(healthz, maxRetries: 31, backoff: (_) => const Duration(milliseconds: 250))
+      .then((_) {})
+      .timeout(timeout);
 }
 
 Future<Authn> current({String? host}) {
@@ -345,12 +356,28 @@ abstract class profiles {
   }
 }
 
+extension TokenAvailable on Token {
+  // false for the pending placeholder and for a failed fetch, so callers must not claim
+  // guest or account from localOnly while it is false.
+  bool get available => exp > 0;
+}
+
 abstract class authz {
   // Placeholder token used while the real /meta/authz/ fetch is still in
   // flight. Defaults local_only to true so anything reading the token before
   // the real one lands fails safe (assumes guest, makes no remote calls)
   // instead of fails open. frozen because it is shared.
   static final Token pending = Token(localOnly: true)..freeze();
+
+  // an authorization response for tests and previews: a bearer and the token, expiring in an hour.
+  static Future<AuthzResponse> fake({String? host, Token? token}) {
+    return Future.value(
+      AuthzResponse(
+        bearer: uuidx.min(),
+        token: (token ?? Token())..exp = fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+      ),
+    );
+  }
 
   static Future<AuthzResponse> current({String? host}) {
     final hostport = host ?? httpx.host();

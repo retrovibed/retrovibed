@@ -1,28 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'api.dart' as api;
+import 'authz.context.dart';
 import 'session.context.dart';
 
 class Authenticated extends StatefulWidget {
   final Widget child;
-  final Future<api.Authed> Function() apissh;
-  final Future<api.Session> Function() apisignup;
-  final Future<api.Session> Function(String token) apicurrent;
 
-  const Authenticated(
-    this.child, {
-    super.key,
-    this.apissh = api.ssh,
-    this.apisignup = api.signup,
-    this.apicurrent = api.current,
-  });
-
-  // the view of the nearest Authenticated, or the zero session view. use context.session.
-  static SessionView view(BuildContext context) {
-    final state = context.findAncestorStateOfType<_AuthenticatedState>();
-    if (state == null) return SessionView(api.sessions.zero, () => Future.value(api.sessions.zero()));
-    return SessionView(state.syncCurrent, state.current);
-  }
+  const Authenticated(this.child, {super.key});
 
   @override
   State<Authenticated> createState() => _AuthenticatedState();
@@ -30,44 +15,45 @@ class Authenticated extends StatefulWidget {
 
 class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
   DateTime _expires = DateTime.timestamp();
-  api.Session _current = api.sessions.zero();
+  api.Session current = api.sessions.zero();
 
-  api.Session syncCurrent() {
-    return _current;
-  }
-
-  Future<api.Session> current() {
+  Future<api.Session> refresh() {
     if (_expires.isAfter(DateTime.timestamp())) {
-      return Future.value(_current);
+      return Future.value(current);
     }
 
-    return widget
-        .apissh()
+    // resolved once, the fetch outlives this call and the context may be gone by its later steps.
+    final calls = SessionAPI.of(context);
+
+    return calls
+        .login()
         .then<api.Session>((v) {
           switch (v.profiles.length) {
             case 0:
-              return widget.apisignup();
+              return calls.signup();
             case 1:
-              return widget.apicurrent(v.profiles.first.token);
+              return calls.current(v.profiles.first.token);
             default:
               return Future.error(
                 new Exception("multiple profiles not currently supported"),
               );
           }
         })
-        .then((v) {
-          setState(() {
-            _expires = DateTime.fromMillisecondsSinceEpoch(
-              (Duration(seconds: v.expires.toInt()) - Duration(seconds: 60)).inMilliseconds,
-            );
-            _current = v;
-          });
-          return v;
-        });
+        .then(replace);
+  }
+
+  api.Session replace(api.Session next) {
+    setState(() {
+      _expires = DateTime.fromMillisecondsSinceEpoch(
+        (Duration(seconds: next.expires.toInt()) - Duration(seconds: 60)).inMilliseconds,
+      );
+      current = next;
+    });
+    return next;
   }
 
   void _refresh() {
-    current()
+    refresh()
         .then((v) {
           setState(() {
             loading = false;
@@ -91,16 +77,32 @@ class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
   @override
   void initState() {
     super.initState();
-    _refresh();
+    // mounted while the meta token may still be pending, so wait for it to resolve.
+    // a guest has no cloud session, and must not reach the cloud to get one.
+    context.authz.meta.auto
+        .then((v) {
+          if (!v.token.localOnly) return _refresh();
+          setState(() => loading = false);
+        })
+        .catchError((cause) {
+          setState(() => loading = false);
+        });
   }
 
   @override
   Widget build(BuildContext context) {
-    return ds.LoadingBoundary(
-      widget.child,
-      loading: loading,
-      cause: cause,
-      origin: '_AuthenticatedState',
+    return SessionData(
+      view: SessionView(() => current, refresh, replace, api: SessionAPI.of(context)),
+      // a different profile is a new subtree: nothing below may hold on to the previous identity.
+      child: KeyedSubtree(
+        key: ValueKey(current.profile.id),
+        child: ds.LoadingBoundary(
+          widget.child,
+          loading: loading,
+          cause: cause,
+          origin: '_AuthenticatedState',
+        ),
+      ),
     );
   }
 }

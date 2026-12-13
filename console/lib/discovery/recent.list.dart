@@ -4,6 +4,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/library.dart' as lib;
+import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:fixnum/fixnum.dart' as fixnum;
@@ -181,6 +182,6 @@ Widget recentListPreviewWrapper(Widget child) {
 Widget recentListPreview() {
   return authn.AuthzCache<authn.AuthzMeta>(
     RecentList(mimex.video, latest: recentListPreviewLatest),
-    current: authn.AuthzCache.fake,
+    current: (context, {host}) => meta.authz.fake(),
   );
 }

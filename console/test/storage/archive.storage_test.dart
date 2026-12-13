@@ -27,15 +27,17 @@ void main() {
   group('ArchiveStorage', () {
     testWidgets('renders within 384 width', (WidgetTester tester) async {
       await tester.pumpApp(
-        authn.Authenticated(
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 384, maxHeight: 384),
-              child: ArchiveStorage(quota: mockQuota),
+        authn.SessionAPI(
+          login: mockAuthSsh,
+          current: (token) async => authn.Session(token: token),
+          child: authn.Authenticated(
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 384, maxHeight: 384),
+                child: ArchiveStorage(quota: mockQuota),
+              ),
             ),
           ),
-          apissh: mockAuthSsh,
-          apicurrent: (token) async => authn.Session(token: token),
         ),
       );
       await tester.pumpAndSettle();

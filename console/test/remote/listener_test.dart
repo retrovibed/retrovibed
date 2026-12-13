@@ -133,7 +133,7 @@ void main() {
   // token as always-stale, and RemoteControlListener re-echoes a sync every
   // time the token cache notifies of a "refresh" - a fixed past timestamp
   // makes that feedback loop spin forever.
-  Future<meta.AuthzResponse> fixedAuth(BuildContext context, {String? host}) async {
+  Future<meta.AuthzResponse> fixedAuth({String? host}) async {
     return meta.AuthzResponse(
       bearer: "test-bearer",
       token: meta.Token(exp: fixnum.Int64((DateTime.now().millisecondsSinceEpoch ~/ 1000) + 3600)),
@@ -669,7 +669,7 @@ void main() {
         // call is treated as stale and re-invokes current()) - every call
         // after it shares the one pending completer below.
         var authResolved = false;
-        Future<meta.AuthzResponse> delayedAuth(BuildContext context, {String? host}) {
+        Future<meta.AuthzResponse> delayedAuth({String? host}) {
           if (!authResolved) {
             authResolved = true;
             return Future.value(

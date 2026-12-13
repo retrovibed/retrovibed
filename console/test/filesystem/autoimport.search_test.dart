@@ -2,7 +2,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/mimex.dart' as mimex;
-import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/filesystem/autoimport.api.dart' as api;
@@ -16,7 +16,7 @@ void main() {
       await tester.pumpApp(
         AutoimportSearch(
           onClose: () {},
-          authz: authn.AuthzCache.fake,
+          authz: (context, {host}) => meta.authz.fake(),
           search: (req, {List<httpx.Option> options = const []}) async => api.AutoimportDirectorySearchResponse(
             next: req,
             items: [
@@ -39,7 +39,7 @@ void main() {
       await tester.pumpApp(
         AutoimportSearch(
           onClose: () {},
-          authz: authn.AuthzCache.fake,
+          authz: (context, {host}) => meta.authz.fake(),
           search: (req, {List<httpx.Option> options = const []}) async {
             requests.add(req.deepCopy());
             return api.AutoimportDirectorySearchResponse(next: req, items: []);
@@ -63,7 +63,7 @@ void main() {
       await tester.pumpApp(
         AutoimportSearch(
           onClose: () {},
-          authz: authn.AuthzCache.fake,
+          authz: (context, {host}) => meta.authz.fake(),
           search: (req, {List<httpx.Option> options = const []}) async {
             searches++;
             return api.AutoimportDirectorySearchResponse(
@@ -109,7 +109,7 @@ void main() {
       await tester.pumpApp(
         AutoimportSearch(
           onClose: () {},
-          authz: authn.AuthzCache.fake,
+          authz: (context, {host}) => meta.authz.fake(),
           search: (req, {List<httpx.Option> options = const []}) async =>
               api.AutoimportDirectorySearchResponse(next: req, items: []),
         ),
@@ -130,7 +130,7 @@ void main() {
       await tester.pumpApp(
         AutoimportSearch(
           onClose: () {},
-          authz: authn.AuthzCache.fake,
+          authz: (context, {host}) => meta.authz.fake(),
           search: (req, {List<httpx.Option> options = const []}) async {
             searches++;
             return api.AutoimportDirectorySearchResponse(next: req, items: []);
@@ -165,7 +165,7 @@ void main() {
       await tester.pumpApp(
         AutoimportSearch(
           onClose: () => closed = true,
-          authz: authn.AuthzCache.fake,
+          authz: (context, {host}) => meta.authz.fake(),
           search: (req, {List<httpx.Option> options = const []}) async =>
               api.AutoimportDirectorySearchResponse(next: req, items: []),
         ),

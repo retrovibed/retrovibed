@@ -31,7 +31,7 @@ void main() {
       BuildContext? captured;
 
       await tester.pumpApp(
-        authzCurrent: (context, {host}) async => meta.AuthzResponse(
+        authzCurrent: ({host}) async => meta.AuthzResponse(
           bearer: 'abc',
           token: meta.Token(
             libraryRead: true,
@@ -52,19 +52,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('meta request sets the same header as authn.request', (tester) async {
+    testWidgets('meta request sets the bearer header', (tester) async {
       httpx.Request? viaextension;
-      httpx.Request? viastatic;
 
       await tester.pumpApp(
-        authzCurrent: (context, {host}) async => meta.AuthzResponse(
+        authzCurrent: ({host}) async => meta.AuthzResponse(
           bearer: 'abc',
           token: meta.Token(exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600)),
         ),
         Builder(
           builder: (context) {
             context.authz.meta.request(httpx.Request()).then((r) => viaextension = r);
-            authn.request(authn.AuthzCache.of(context).meta)(httpx.Request()).then((r) => viastatic = r);
             return const SizedBox();
           },
         ),
@@ -72,7 +70,6 @@ void main() {
       await tester.pumpN(5);
 
       expect(viaextension?.headers, {"Authorization": "bearer abc"});
-      expect(viaextension?.headers, equals(viastatic?.headers));
       expect(tester.takeException(), isNull);
     });
 
@@ -80,7 +77,7 @@ void main() {
       BuildContext? captured;
 
       await tester.pumpApp(
-        authzCurrent: (context, {host}) async => meta.AuthzResponse(
+        authzCurrent: ({host}) async => meta.AuthzResponse(
           bearer: 'abc',
           token: meta.Token(
             libraryRead: true,
@@ -115,7 +112,7 @@ void main() {
       BuildContext? captured;
 
       await tester.pumpApp(
-        authzCurrent: (context, {host}) async => meta.AuthzResponse(
+        authzCurrent: ({host}) async => meta.AuthzResponse(
           bearer: 'abc',
           token: meta.Token(
             libraryRead: true,
@@ -141,7 +138,7 @@ void main() {
       final exp = fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600);
 
       await tester.pumpApp(
-        authzCurrent: (context, {host}) async => meta.AuthzResponse(
+        authzCurrent: ({host}) async => meta.AuthzResponse(
           bearer: 'abc',
           token: meta.Token(libraryRead: true, exp: exp),
         ),
@@ -159,6 +156,43 @@ void main() {
       await captured?.authz.meta.auto;
 
       expect(fired, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('meta refresh fetches again although the cached token is unexpired', (tester) async {
+      BuildContext? captured;
+      var fetches = 0;
+
+      await tester.pumpApp(
+        authzCurrent: ({host}) async {
+          fetches++;
+          return meta.AuthzResponse(
+            bearer: 'abc$fetches',
+            token: meta.Token(
+              libraryRead: true,
+              exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+          );
+        },
+        Builder(
+          builder: (context) {
+            captured = context;
+            return const SizedBox();
+          },
+        ),
+      );
+      await tester.pumpN(5);
+      final before = fetches;
+
+      // auto keeps the unexpired token.
+      await captured?.authz.meta.auto;
+      expect(fetches, before);
+
+      final next = await captured!.authz.meta.refresh();
+
+      expect(fetches, before + 1);
+      expect(next.bearer, 'abc${before + 1}');
+      expect(captured?.authz.meta.current.bearer, 'abc${before + 1}');
       expect(tester.takeException(), isNull);
     });
 

@@ -76,9 +76,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final cache = AuthzCache.of(capturedCtx!);
-        await expectLater(cache.meta.auto(), throwsA(failure));
-        expect(cache.meta.current.bearer, isEmpty);
+        final cache = capturedCtx!.authz.meta;
+        await expectLater(cache.auto, throwsA(failure));
+        expect(cache.current.bearer, isEmpty);
         expect(tester.takeException(), isNull);
       });
 
@@ -131,13 +131,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final cache = AuthzCache.of(capturedCtx!);
-        expect(cache.meta.current.bearer, equals('good-bearer'));
+        final cache = capturedCtx!.authz.meta;
+        expect(cache.current.bearer, equals('good-bearer'));
 
-        await expectLater(cache.meta.auto(), throwsException);
+        await expectLater(cache.auto, throwsException);
         await tester.pumpAndSettle();
 
-        expect(cache.meta.current.bearer, equals('good-bearer'));
+        expect(cache.current.bearer, equals('good-bearer'));
         expect(tester.takeException(), isNull);
       });
     });
@@ -173,7 +173,7 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        final cache = AuthzCache.of(capturedCtx!);
+        final cache = capturedCtx!.authz.meta;
 
         // trigger a second refresh before the first (session 1) fetch has
         // resolved.
@@ -192,14 +192,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(completers.length, equals(2));
-        expect(cache.meta.current.bearer, equals('stale-bearer'));
+        expect(cache.current.bearer, isEmpty);
 
         // session 2's fetch resolves last, deterministically winning because
         // the two fetches are serialized rather than raced.
         completers[1].complete(_response('new-correct-bearer', _futureExpiry()));
         await tester.pumpAndSettle();
 
-        expect(cache.meta.current.bearer, equals('new-correct-bearer'));
+        expect(cache.current.bearer, equals('new-correct-bearer'));
         expect(tester.takeException(), isNull);
       });
     });

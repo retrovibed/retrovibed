@@ -345,7 +345,7 @@ void main() {
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),
-                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: AuthzCache.fake),
+                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: (context, {host}) => meta.authz.fake()),
                 ),
                 current: (context, {host}) => Future.value(localMetaResponse(true)),
               ),
@@ -368,7 +368,7 @@ void main() {
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),
-                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: AuthzCache.fake),
+                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: (context, {host}) => meta.authz.fake()),
                 ),
                 current: (context, {host}) => Future.value(localMetaResponse(false)),
               ),
@@ -395,7 +395,7 @@ void main() {
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),
-                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: AuthzCache.fake),
+                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: (context, {host}) => meta.authz.fake()),
                 ),
                 current: (context, {host}) => Future.value(localMetaResponse(localOnly)),
               ),
@@ -408,7 +408,7 @@ void main() {
       expect(find.byType(AuthzCache<AuthzCloud>), findsNothing);
 
       localOnly = false;
-      AuthzCache.of<AuthzMeta>(tester.element(find.text('protected'))).refresh();
+      tester.element(find.text('protected')).authz.meta.refresh();
       await tester.pump(); // let the new Cached reach AuthzTokenData before forcing a fetch on it
       // refresh() kicks off a fetch of its own, so the pump above already re-parents
       // 'protected' under the guard. resolve a fresh element instead of reusing the
@@ -432,7 +432,7 @@ void main() {
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),
-                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: AuthzCache.fake),
+                  (child) => AuthzCache<AuthzCloud>.lazy(child, current: (context, {host}) => meta.authz.fake()),
                 ),
                 current: (context, {host}) => Future.value(localMetaResponse(localOnly)),
               ),
@@ -445,7 +445,7 @@ void main() {
       expect(find.byType(AuthzCache<AuthzCloud>), findsOneWidget);
 
       localOnly = true;
-      AuthzCache.of<AuthzMeta>(tester.element(find.text('protected'))).refresh();
+      tester.element(find.text('protected')).authz.meta.refresh();
       await tester.pump(); // let the new Cached reach AuthzTokenData before forcing a fetch on it
       // refresh() kicks off a fetch of its own, so the pump above already re-parents
       // 'protected' out of the guard. resolve a fresh element instead of reusing the

@@ -1,11 +1,9 @@
-import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as _meta;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authz.dart' as authz;
-import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'authz.context.dart';
 
 // the context is the cache's own, so a fetch can authenticate through whatever is above the cache.
@@ -35,27 +33,6 @@ class AuthzCache<K> extends StatefulWidget {
   // fetches on the first auto() and never covers its child, for tokens whose service may be
   // unreachable without the app being unusable (e.g. the cloud).
   const AuthzCache.lazy(this.child, {super.key, required this.current}) : gate = false;
-
-  static Future<_meta.AuthzResponse> fake(BuildContext context, {String? host}) {
-    return fakeWith(_meta.Token())(context, host: host);
-  }
-
-  static FnAuthzCurrent fakeWith(_meta.Token token) {
-    return (BuildContext context, {String? host}) {
-      return Future.value(
-        _meta.AuthzResponse(
-          bearer: uuidx.min(),
-          token: token..exp = fixnum.Int64(DateTime.now().millisecondsSinceEpoch + 3600000),
-        ),
-      );
-    };
-  }
-
-  // the owning state, for tests to drive refresh().
-  @visibleForTesting
-  static _AuthzCache<K> of<K>(BuildContext context) {
-    return context.findAncestorStateOfType<_AuthzCache<K>>() ?? _AuthzCache<K>();
-  }
 
   // the Cached is built here, with its refresh, because the widget is what knows how to fetch.
   // loading and cause report the fetch to the boundary rendered by the state.
@@ -135,13 +112,6 @@ class AuthzTokenData<K> extends InheritedWidget {
 }
 
 class _AuthzCache<K> extends State<AuthzCache<K>> {
-  // a state that never fetches, what AuthzCache.of falls back to when there is no cache above it.
-  _AuthzCache()
-    : this._(
-        ValueNotifier(true),
-        ValueNotifier<Widget>(ds.Error.zero),
-        authz.Cached(authz.Bearer(_meta.authz.pending, ""), authz.Cached.pending),
-      );
   _AuthzCache._(this.loading, this.cause, this.meta) : view = AuthzView.of(meta);
 
   // not disposed: a fetch can outlive the state, and writing to a disposed notifier asserts.
@@ -150,15 +120,10 @@ class _AuthzCache<K> extends State<AuthzCache<K>> {
   final authz.Cached<_meta.Token> meta;
   final AuthzView<_meta.Token> view;
 
-  // Mutates the existing Cached in place (current + refresh fn) rather than
-  // replacing the `meta` field with a new instance. `Cached.auto()`'s lock
-  // serializes overlapping fetches against this single shared object, so a
-  // stale fetch started before this call can never resolve later and
-  // clobber the newer result — there is no second object for it to miss.
-  Future<authz.Bearer<_meta.Token>> refresh() {
-    meta.current = authz.Bearer(_meta.authz.pending, "");
-    return view.auto;
-  }
+  // refreshes the existing Cached in place rather than replacing the `meta` field with a new
+  // instance. its lock serializes overlapping fetches against this single shared object, so a
+  // stale fetch started before this call can never resolve later and clobber the newer result.
+  Future<authz.Bearer<_meta.Token>> refresh() => view.refresh();
 
   // a fetch yielded a new token: nothing is loading and any earlier failure is stale.
   // rebuilds so the AuthzTokenData is republished with the new token for its dependents.

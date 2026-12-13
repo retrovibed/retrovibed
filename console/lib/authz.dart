@@ -36,6 +36,19 @@ class Cached<T> {
       });
     });
   }
+
+  // discards what is held for blank and fetches again. the discard happens inside the critical
+  // section, after any fetch in flight has been written, so a fetch started before the
+  // caller's identity changed can never be what is left behind.
+  Future<Bearer<T>> renew(Bearer<T> blank) {
+    return _m.synchronized(() {
+      current = blank;
+      return refresh(this).then((v) {
+        this.current = v;
+        return v;
+      });
+    });
+  }
 }
 
 Future<Bearer<T>> Function(Cached<T>) refresh<T>(

@@ -16,7 +16,10 @@ class AuthzView<T> {
   // token resolves or changes. owned by the view, which its owner holds for its lifetime.
   final ValueNotifier<authz.Bearer<T>> changed;
 
-  AuthzView(this.source, authz.Bearer<T> initial) : changed = ValueNotifier(initial);
+  // what the cache holds before it has fetched, refresh returns to it.
+  final authz.Bearer<T> _blank;
+
+  AuthzView(this.source, authz.Bearer<T> initial) : _blank = initial, changed = ValueNotifier(initial);
 
   // a view over a Cached the owner never replaces.
   AuthzView.of(authz.Cached<T> cached) : this(() => cached, cached.current);
@@ -31,11 +34,17 @@ class AuthzView<T> {
   // the only way to refresh. notifies changed when it yields a different token.
   // the cached is read when called, not when the view is built, so it survives
   // owners that replace their Cached on refresh.
-  Future<authz.Bearer<T>> get auto => source().auto().then((next) {
+  Future<authz.Bearer<T>> get auto => source().auto().then(_seen);
+
+  // the identity behind the token changed: discard what is cached and fetch again. it queues
+  // behind a fetch in flight, so that fetch cannot be what is left. notifies changed like auto.
+  Future<authz.Bearer<T>> refresh() => source().renew(_blank).then(_seen);
+
+  authz.Bearer<T> _seen(authz.Bearer<T> next) {
     final last = changed.value;
     if (next.token != last.token || next.bearer != last.bearer) changed.value = next;
     return next;
-  });
+  }
 
   // the authorization header value, or blank when there is no bearer yet.
   Future<String> get bearer => auto.then((v) => v.bearer.isNotEmpty ? "bearer ${v.bearer}" : "");

@@ -6,6 +6,7 @@ import 'package:retrovibed/authn/authenticated.dart';
 import 'package:retrovibed/authn/api.dart' as api;
 import 'package:retrovibed/authn/session.context.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 api.Session _session({int expiresSeconds = 0}) {
@@ -21,11 +22,11 @@ void main() {
 
       await tester.pumpApp(
         ds.LoadingGuard(
-          Authenticated(
-            const Text('protected content'),
-            apissh: () => completer.future,
-            apisignup: () async => _session(),
-            apicurrent: (token) async => _session(),
+          SessionAPI(
+            login: () => completer.future,
+            signup: () async => _session(),
+            current: (token) async => _session(),
+            child: Authenticated(const Text('protected content')),
           ),
         ),
       );
@@ -50,11 +51,11 @@ void main() {
 
       await tester.pumpApp(
         ds.LoadingGuard(
-          Authenticated(
-            const Text('protected content'),
-            apissh: () => completer.future,
-            apisignup: () async => _session(),
-            apicurrent: (token) async => _session(),
+          SessionAPI(
+            login: () => completer.future,
+            signup: () async => _session(),
+            current: (token) async => _session(),
+            child: Authenticated(const Text('protected content')),
           ),
         ),
       );
@@ -92,16 +93,18 @@ void main() {
 
         await tester.pumpApp(
           ds.LoadingGuard(
-            Authenticated(
-              Builder(
-                builder: (context) {
-                  capturedContext = context;
-                  return const Text('protected content');
-                },
+            SessionAPI(
+              login: apissh,
+              signup: () async => _session(),
+              current: (token) async => _session(),
+              child: Authenticated(
+                Builder(
+                  builder: (context) {
+                    capturedContext = context;
+                    return const Text('protected content');
+                  },
+                ),
               ),
-              apissh: apissh,
-              apisignup: () async => _session(),
-              apicurrent: (token) async => _session(),
             ),
           ),
         );
@@ -123,5 +126,32 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('a guest does not fetch a session and clears the loading boundary', (
+      WidgetTester tester,
+    ) async {
+      var sshCalls = 0;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          SessionAPI(
+            login: () {
+              sshCalls++;
+              return Future.value(api.Authed(profiles: const []));
+            },
+            signup: () async => _session(),
+            current: (token) async => _session(),
+            child: Authenticated(const Text('protected content')),
+          ),
+        ),
+        authzCurrent: ({host}) => meta.authz.fake(host: host, token: meta.Token(localOnly: true)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(sshCalls, equals(0));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('protected content'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

@@ -31,7 +31,7 @@ extension WidgetTesterExtensions on WidgetTester {
     AlignmentGeometry alignment = Alignment.center,
     FlexFit fit = FlexFit.loose,
     Size physicalSize = const Size(800, 600),
-    authn.FnAuthzCurrent authzCurrent = authn.AuthzCache.fake,
+    Future<meta.AuthzResponse> Function({String? host}) authzCurrent = meta.authz.fake,
   }) async {
     view.physicalSize = physicalSize;
     view.devicePixelRatio = 1.0;
@@ -95,7 +95,7 @@ extension WidgetTesterExtensions on WidgetTester {
                             );
                           },
                         ),
-                        current: authzCurrent,
+                        current: (context, {host}) => authzCurrent(host: host),
                       ),
                     ),
                   ),

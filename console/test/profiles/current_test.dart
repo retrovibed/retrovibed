@@ -33,11 +33,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        authn.Authenticated(
-          profiles.Current(),
-          apissh: () => Future.error(Exception('ssh failed')),
-          apisignup: () async => authn.Session(),
-          apicurrent: (token) async => authn.Session(),
+        authn.SessionAPI(
+          login: () => Future.error(Exception('ssh failed')),
+          signup: () async => authn.Session(),
+          current: (token) async => authn.Session(),
+          child: authn.Authenticated(profiles.Current()),
         ),
       );
       await tester.pumpAndSettle();

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/billing/cancellation.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
-import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/design.kit/modals.dart' as modals;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -179,7 +178,7 @@ void main() {
       Future<void> pumpWithBilling(WidgetTester tester, Widget child) {
         return tester.pumpApp(
           child,
-          authzCurrent: authn.AuthzCache.fakeWith(meta.Token()..billingModify = true),
+          authzCurrent: ({host}) => meta.authz.fake(host: host, token: meta.Token()..billingModify = true),
         );
       }
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/uuidx.dart' as uuidx;
 
@@ -67,19 +68,21 @@ void main() {
 
       await tester.pumpApp(
         ds.LoadingGuard(
-          authn.Authenticated(
-            Builder(
-              builder: (context) {
-                captured = context;
-                return const SizedBox();
-              },
-            ),
-            apissh: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
-            apisignup: () async => authn.Session(),
-            apicurrent: (token) async => authn.Session(
+          authn.SessionAPI(
+            login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            signup: () async => authn.Session(),
+            current: (token) async => authn.Session(
               token: 'session-token',
               account: authn.Account(id: 'account-1'),
               expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+            child: authn.Authenticated(
+              Builder(
+                builder: (context) {
+                  captured = context;
+                  return const SizedBox();
+                },
+              ),
             ),
           ),
         ),
@@ -96,19 +99,21 @@ void main() {
 
       await tester.pumpApp(
         ds.LoadingGuard(
-          authn.Authenticated(
-            Builder(
-              builder: (context) {
-                captured = context;
-                return const SizedBox();
-              },
-            ),
-            apissh: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
-            apisignup: () async => authn.Session(),
-            apicurrent: (token) async => authn.Session(
+          authn.SessionAPI(
+            login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            signup: () async => authn.Session(),
+            current: (token) async => authn.Session(
               token: 'session-token',
               account: authn.Account(id: 'account-1'),
               expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+            child: authn.Authenticated(
+              Builder(
+                builder: (context) {
+                  captured = context;
+                  return const SizedBox();
+                },
+              ),
             ),
           ),
         ),
@@ -127,19 +132,21 @@ void main() {
 
       await tester.pumpApp(
         ds.LoadingGuard(
-          authn.Authenticated(
-            Builder(
-              builder: (context) {
-                captured = context;
-                return const SizedBox();
-              },
-            ),
-            apissh: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
-            apisignup: () async => authn.Session(),
-            apicurrent: (token) async => authn.Session(
+          authn.SessionAPI(
+            login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            signup: () async => authn.Session(),
+            current: (token) async => authn.Session(
               token: 'session-token',
               account: authn.Account(id: 'account-1'),
               expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+            child: authn.Authenticated(
+              Builder(
+                builder: (context) {
+                  captured = context;
+                  return const SizedBox();
+                },
+              ),
             ),
           ),
         ),
@@ -149,6 +156,123 @@ void main() {
       await tester.pumpN(3);
 
       expect(request?.headers, {"Authorization": "Bearer session-token"});
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('replace swaps the session held by the nearest Authenticated', (tester) async {
+      BuildContext? captured;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          authn.SessionAPI(
+            login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            signup: () async => authn.Session(),
+            current: (token) async => authn.Session(
+              token: 'session-token',
+              profile: meta.Profile(id: 'profile-1'),
+              expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+            child: authn.Authenticated(
+              Builder(
+                builder: (context) {
+                  captured = context;
+                  return const Text('probe');
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpN(5);
+      captured?.session.replace(
+        authn.Session(
+          token: 'replaced-token',
+          profile: meta.Profile(id: 'profile-1'),
+          expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+        ),
+      );
+      await tester.pumpN(3);
+
+      expect(captured?.session.current.token, 'replaced-token');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('replace with another profile remounts everything below Authenticated', (tester) async {
+      BuildContext? captured;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          authn.SessionAPI(
+            login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            signup: () async => authn.Session(),
+            current: (token) async => authn.Session(
+              token: 'session-token',
+              profile: meta.Profile(id: 'profile-1'),
+              expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+            child: authn.Authenticated(
+              Builder(
+                builder: (context) {
+                  captured = context;
+                  return const Text('probe');
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpN(5);
+      final before = tester.element(find.text('probe'));
+      captured?.session.replace(
+        authn.Session(
+          token: 'replaced-token',
+          profile: meta.Profile(id: 'profile-2'),
+          expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+        ),
+      );
+      await tester.pumpN(3);
+
+      expect(tester.element(find.text('probe')), isNot(same(before)));
+      expect(captured?.session.current.profile.id, 'profile-2');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('replace with the same profile rebuilds without remounting', (tester) async {
+      BuildContext? captured;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          authn.SessionAPI(
+            login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            signup: () async => authn.Session(),
+            current: (token) async => authn.Session(
+              token: 'session-token',
+              profile: meta.Profile(id: 'profile-1'),
+              expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+            child: authn.Authenticated(
+              Builder(
+                builder: (context) {
+                  captured = context;
+                  return const Text('probe');
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpN(5);
+      final before = tester.element(find.text('probe'));
+      captured?.session.replace(
+        authn.Session(
+          token: 'replaced-token',
+          profile: meta.Profile(id: 'profile-1'),
+          expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+        ),
+      );
+      await tester.pumpN(3);
+
+      expect(tester.element(find.text('probe')), same(before));
       expect(tester.takeException(), isNull);
     });
   });

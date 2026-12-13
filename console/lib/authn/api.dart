@@ -3,11 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta/meta.account.pb.dart';
 import 'package:retrovibed/meta/meta.authn.pb.dart';
+import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'session.context.dart';
 
 export 'package:retrovibed/meta/meta.account.pb.dart';
 export 'package:retrovibed/meta/meta.authn.pb.dart';
+
+// reports whether this device already has credentials.
+Future<bool> checkkey() {
+  return Future.value(retro.public_key().isNotEmpty);
+}
 
 Future<Session> current(String token) async {
   return httpx

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/profiles.dart' as profiles;
 import 'package:retrovibed/meta.dart' as meta;
@@ -163,7 +162,7 @@ void main() {
               changedToken = t;
             },
           ),
-          authzCurrent: authn.AuthzCache.fakeWith(meta.Token()..usermanagement = true),
+          authzCurrent: ({host}) => meta.authz.fake(host: host, token: meta.Token()..usermanagement = true),
         );
         await tester.pumpAndSettle();
 
