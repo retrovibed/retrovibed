@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/meta.dart' as _meta;
 import 'package:retrovibed/authz.dart' as authz;
+import 'api.dart' show sessions;
 import 'authz.context.dart';
+import 'session.context.dart';
 
 // Decides whether guarded should even be mounted: a local_only
 // (guest) identity should never make the deeppool calls that
@@ -24,7 +26,10 @@ class LocalOnlyGuard extends StatelessWidget {
     return ValueListenableBuilder<authz.Bearer<_meta.Token>>(
       valueListenable: context.authz.meta.changed,
       builder: (context, bearer, _) {
-        if (bearer.token.localOnly) {
+        // the meta token stops being a guest before the session has been replaced, until then
+        // guarded would call the cloud with an empty session token. replacing the session
+        // remounts everything below Authenticated when the profile differs, rebuilding this.
+        if (bearer.token.localOnly || context.session.current.isZero) {
           return child;
         }
         return guarded(child);
