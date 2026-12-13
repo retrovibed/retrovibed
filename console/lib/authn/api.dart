@@ -1,6 +1,10 @@
 import 'dart:convert';
+import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/meta/meta.account.pb.dart';
 import 'package:retrovibed/meta/meta.authn.pb.dart';
+import 'package:retrovibed/uuidx.dart' as uuidx;
+import 'session.context.dart';
 
 export 'package:retrovibed/meta/meta.account.pb.dart';
 export 'package:retrovibed/meta/meta.authn.pb.dart';
@@ -50,7 +54,19 @@ Future<Session> signup() {
       });
 }
 
+extension accounts on Account {
+  // an unloaded/unauthenticated account must never carry an empty id -
+  // it would coincidentally equal other records whose account id also isn't
+  // populated yet, producing a false-positive ownership match.
+  static Account zero() => Account(id: uuidx.min());
+}
+
 extension sessions on Session {
+  static Session zero() => Session(account: accounts.zero());
+
+  // the session of the nearest Authenticated, refreshed first if it has expired.
+  static Future<Session> auto(BuildContext context) => context.session.auto;
+
   bool get isZero {
     return !profile.hasId();
   }

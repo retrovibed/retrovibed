@@ -76,7 +76,7 @@ class MediaEdit extends StatelessWidget {
           onPressed: () => media.media
               .unarchive(
                 current.archiveId,
-                options: [authn.Authenticated.bearer(context)],
+                options: [context.session.request],
               )
               .then(
                 (v) => media.media.update(

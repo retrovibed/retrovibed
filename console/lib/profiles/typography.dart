@@ -45,7 +45,7 @@ class Typography extends StatelessWidget {
             id,
             () => meta.profiles.find(
               id,
-              options: [authn.Authenticated.bearer(context)],
+              options: [context.session.request],
             ),
           ).then((w) => w.profile),
           builder: (BuildContext ctx, AsyncSnapshot<meta.Profile> snapshot) {

@@ -1,13 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/httpx.dart' as httpx;
-import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
-
-// an unloaded/unauthenticated session must never carry an empty account id -
-// it would coincidentally equal other records whose account id also isn't
-// populated yet, producing a false-positive ownership match.
-api.Session _zeroSession() => api.Session(account: api.Account(id: uuidx.min()));
+import 'session.context.dart';
 
 class Authenticated extends StatefulWidget {
   final Widget child;
@@ -23,20 +17,11 @@ class Authenticated extends StatefulWidget {
     this.apicurrent = api.current,
   });
 
-  static api.Session syncSession(BuildContext context) {
-    return context.findAncestorStateOfType<_AuthenticatedState>()?.syncCurrent() ?? _zeroSession();
-  }
-
-  static Future<api.Session> session(BuildContext context) {
-    return context.findAncestorStateOfType<_AuthenticatedState>()?.current() ?? Future.value(_zeroSession());
-  }
-
-  static httpx.Option bearer(BuildContext context) {
-    return httpx.Request.bearer(
-      () => session(context).then((s) {
-        return s.token;
-      }),
-    );
+  // the view of the nearest Authenticated, or the zero session view. use context.session.
+  static SessionView view(BuildContext context) {
+    final state = context.findAncestorStateOfType<_AuthenticatedState>();
+    if (state == null) return SessionView(api.sessions.zero, () => Future.value(api.sessions.zero()));
+    return SessionView(state.syncCurrent, state.current);
   }
 
   @override
@@ -45,7 +30,7 @@ class Authenticated extends StatefulWidget {
 
 class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
   DateTime _expires = DateTime.timestamp();
-  api.Session _current = _zeroSession();
+  api.Session _current = api.sessions.zero();
 
   api.Session syncCurrent() {
     return _current;

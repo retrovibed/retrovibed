@@ -49,7 +49,7 @@ class RegisteredState extends State<Registered> with ds.LoadingState {
 
     httpx
         .withRetry(
-          () => widget.lookup(options: [authn.Authenticated.bearer(context)]),
+          () => widget.lookup(options: [context.session.request]),
         )
         .then((v) {
           setState(() {
@@ -60,7 +60,7 @@ class RegisteredState extends State<Registered> with ds.LoadingState {
 
           if (v.billing.customerId.isEmpty) {
             return httpx.withRetry(
-              () => widget.create(options: [authn.Authenticated.bearer(context)]).then((v) => v.billing),
+              () => widget.create(options: [context.session.request]).then((v) => v.billing),
             );
           }
           return Future.value(v.billing);

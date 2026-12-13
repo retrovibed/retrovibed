@@ -7,6 +7,6 @@ import 'package:retrovibed/community/community.pb.dart';
 
 Future<void> handleSubscribeAction(BuildContext context, Community community, String attribution) {
   final auth = [context.authz.meta.request];
-  billing.consumeAttribution(attribution, options: [authn.Authenticated.bearer(context)]).ignore();
+  billing.consumeAttribution(attribution, options: [context.session.request]).ignore();
   return httpx.withRetry(() => api.communities.subscribe(community.id, options: auth));
 }

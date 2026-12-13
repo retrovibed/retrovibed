@@ -13,7 +13,7 @@ class Current extends StatefulWidget {
 }
 
 class _CurrentState extends State<Current> with ds.LoadingState {
-  authn.Session current = authn.Session();
+  authn.Session current = authn.sessions.zero();
 
   void refresh() {
     setState(() {
@@ -21,7 +21,7 @@ class _CurrentState extends State<Current> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    authn.Authenticated.session(context)
+    context.session.auto
         .then((session) {
           setState(() {
             loading = false;

@@ -48,7 +48,7 @@ class _Settings extends State<Settings> with ds.LoadingState {
     return httpx
         .withRetry(
           () => widget.apibillingplans(
-            options: [authn.Authenticated.bearer(context)],
+            options: [context.session.request],
           ),
         )
         .then((resp) {

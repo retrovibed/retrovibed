@@ -11,7 +11,7 @@ class ArchiveStorage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-    final authz = authn.Authenticated.bearer(context);
+    final authz = context.session.request;
     return ds.Container(
       padding: defaults.padding,
       quotas.Typography.future(

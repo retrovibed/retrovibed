@@ -95,7 +95,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
 
     return widget.consumeAttribution(
       attribution,
-      options: [authn.Authenticated.bearer(context)],
+      options: [context.session.request],
     );
   }
 

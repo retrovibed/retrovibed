@@ -28,7 +28,7 @@ class _CardState extends State<Card> {
     super.initState();
     _storageFuture = httpx.withRetry(
       () => quotas.api
-          .get(Storage.sku, options: [authn.Authenticated.bearer(context)])
+          .get(Storage.sku, options: [context.session.request])
           .then((v) => v.quota..description = Storage.description)
           .catchError((cause) {
             return Storage;
@@ -37,7 +37,7 @@ class _CardState extends State<Card> {
 
     _bandwidthFuture = httpx.withRetry(
       () => quotas.api
-          .get(Bandwidth.sku, options: [authn.Authenticated.bearer(context)])
+          .get(Bandwidth.sku, options: [context.session.request])
           .then((v) => v.quota..description = Bandwidth.description)
           .catchError((cause) {
             return Bandwidth;

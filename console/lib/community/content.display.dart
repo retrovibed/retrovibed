@@ -91,7 +91,7 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
-    final session = authn.Authenticated.syncSession(context);
+    final session = context.session.current;
     final owned = session.account.id == widget.community.accountId;
 
     return ds.Table<api.PublishedContent>(

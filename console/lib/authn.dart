@@ -5,6 +5,7 @@ export 'authn/authenticated.dart';
 export 'authn/login.dart';
 export 'authn/cache.dart';
 export 'authn/authz.context.dart';
+export 'authn/session.context.dart';
 export 'authn/attribution.cache.dart';
 export 'authn/api.dart';
 export 'authn/developer.mode.dart';

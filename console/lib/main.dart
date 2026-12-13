@@ -192,7 +192,7 @@ class Retrovibed extends StatelessWidget {
                             (child) => authn.Authenticated(
                               authn.AuthzCache<authn.AuthzCloud>.lazy(
                                 current: (context, {host}) => httpx.withRetry(
-                                  () => deeppool.authz(options: [authn.Authenticated.bearer(context)]),
+                                  () => deeppool.authz(options: [context.session.request]),
                                   checks: const [...httpx.RetryChecks.auto, httpx.RetryChecks.unauthorized],
                                 ),
                                 authn.AttributionCache(

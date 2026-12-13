@@ -19,7 +19,7 @@ class ListDisplayItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final session = authn.Authenticated.syncSession(context);
+    final session = context.session.current;
     final owned = session.account.id == community.accountId;
 
     return ds.Guarded(

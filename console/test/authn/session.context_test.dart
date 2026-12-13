@@ -1,0 +1,155 @@
+import 'package:fixnum/fixnum.dart' as fixnum;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/testing/widget_tester_extensions.dart';
+import 'package:retrovibed/uuidx.dart' as uuidx;
+
+void main() {
+  group('SessionContext', () {
+    testWidgets('current is the zero session without an ancestor', (tester) async {
+      authn.Session? current;
+
+      await tester.pumpApp(
+        Builder(
+          builder: (context) {
+            current = context.session.current;
+            return const SizedBox();
+          },
+        ),
+      );
+
+      expect(uuidx.isMin(uuidx.fromString(current!.account.id)), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('auto is the zero session without an ancestor', (tester) async {
+      authn.Session? resolved;
+
+      await tester.pumpApp(
+        Builder(
+          builder: (context) {
+            context.session.auto.then((v) => resolved = v);
+            return const SizedBox();
+          },
+        ),
+      );
+      await tester.pumpN(3);
+
+      expect(uuidx.isMin(uuidx.fromString(resolved!.account.id)), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('request fails as a missing token without an ancestor', (tester) async {
+      Object? cause;
+
+      await tester.pumpApp(
+        Builder(
+          builder: (context) {
+            context.session.request(httpx.Request()).catchError((e) {
+              cause = e;
+              return httpx.Request();
+            });
+            return const SizedBox();
+          },
+        ),
+      );
+      await tester.pumpN(3);
+
+      expect(cause, isA<httpx.MissingTokenError>());
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('current is the session of the nearest Authenticated once loaded', (tester) async {
+      BuildContext? captured;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          authn.Authenticated(
+            Builder(
+              builder: (context) {
+                captured = context;
+                return const SizedBox();
+              },
+            ),
+            apissh: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            apisignup: () async => authn.Session(),
+            apicurrent: (token) async => authn.Session(
+              token: 'session-token',
+              account: authn.Account(id: 'account-1'),
+              expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpN(5);
+
+      expect(captured?.session.current.account.id, 'account-1');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('auto resolves the session of the nearest Authenticated', (tester) async {
+      BuildContext? captured;
+      authn.Session? resolved;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          authn.Authenticated(
+            Builder(
+              builder: (context) {
+                captured = context;
+                return const SizedBox();
+              },
+            ),
+            apissh: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            apisignup: () async => authn.Session(),
+            apicurrent: (token) async => authn.Session(
+              token: 'session-token',
+              account: authn.Account(id: 'account-1'),
+              expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpN(5);
+      captured?.session.auto.then((v) => resolved = v);
+      await tester.pumpN(3);
+
+      expect(resolved?.token, 'session-token');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('request sets the session token as the bearer', (tester) async {
+      BuildContext? captured;
+      httpx.Request? request;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          authn.Authenticated(
+            Builder(
+              builder: (context) {
+                captured = context;
+                return const SizedBox();
+              },
+            ),
+            apissh: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
+            apisignup: () async => authn.Session(),
+            apicurrent: (token) async => authn.Session(
+              token: 'session-token',
+              account: authn.Account(id: 'account-1'),
+              expires: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpN(5);
+      captured?.session.request(httpx.Request()).then((v) => request = v);
+      await tester.pumpN(3);
+
+      expect(request?.headers, {"Authorization": "Bearer session-token"});
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

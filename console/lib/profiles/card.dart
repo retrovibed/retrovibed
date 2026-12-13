@@ -17,7 +17,7 @@ class Card extends StatefulWidget {
     super.key,
     this.margin = EdgeInsets.zero,
     this.onPressed,
-    this.session = authn.Authenticated.session,
+    this.session = authn.sessions.auto,
     this.current = meta.current,
   });
 
@@ -27,7 +27,7 @@ class Card extends StatefulWidget {
 
 class _CardState extends State<Card> with ds.LoadingState {
   String _fallbackUsername = retro.username();
-  authn.Session _session = authn.Session();
+  authn.Session _session = authn.sessions.zero();
   meta.Authn _authn = meta.Authn();
 
   @override

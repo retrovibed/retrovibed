@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/billing/api.dart' as billing;
 import 'package:retrovibed/httpx.dart' as httpx;
-import 'authenticated.dart';
+import 'session.context.dart';
 
 typedef FnAttribution = Future<billing.AttributionTokenResponse> Function({List<httpx.Option> options});
 
@@ -34,7 +34,7 @@ class _AttributionCache extends State<AttributionCache> {
   Future<String> _token() {
     return httpx
         .withRetry(
-          () => widget.apibillingattribution(options: [Authenticated.bearer(context)]),
+          () => widget.apibillingattribution(options: [context.session.request]),
         )
         .then((v) => _attribution ??= v.token);
   }

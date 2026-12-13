@@ -36,7 +36,7 @@ class Purchase extends StatelessWidget {
   }
 
   Future<api.BillingLookupResponse> poll(BuildContext context) {
-    return httpx.withRetry(() => lookup(options: [authn.Authenticated.bearer(context)])).then((v) {
+    return httpx.withRetry(() => lookup(options: [context.session.request])).then((v) {
       if (!context.mounted) return v;
       if (v.billing.planId == desired.stripeId) return v;
       return Future.delayed(interval).then((_) => poll(context));
@@ -54,7 +54,7 @@ class Purchase extends StatelessWidget {
               .withRetry(
                 () => session(
                   desired.token,
-                  options: [authn.Authenticated.bearer(context)],
+                  options: [context.session.request],
                 ),
               )
               .then((_) => poll(context)),
