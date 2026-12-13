@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
-import 'package:retrovibed/authn/login.dart';
+import 'package:retrovibed/authn/developer.context.dart';
 
 class DeveloperSettings extends StatelessWidget {
   final EdgeInsets margin;
@@ -10,7 +10,7 @@ class DeveloperSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final flags = Login.cached(context).flags;
+    final flags = context.developer;
     final theme = Theme.of(context);
 
     return ds.Card(
@@ -27,55 +27,37 @@ class DeveloperSettings extends StatelessWidget {
               const Text('Alpha'),
               description: const Text('Enable alpha functionality'),
               value: flags.alpha,
-              onChanged: (v) {
-                final s = Login.of(context);
-                s?.setState(() => s.flags = flags.copyWith(alpha: v ?? false));
-              },
+              onChanged: (v) => flags.alpha = v ?? false,
             ),
             forms.Checkbox(
               const Text('Debug'),
               description: const Text('Enable debug-only UX and tuning panels'),
               value: flags.debug,
-              onChanged: (v) {
-                final s = Login.of(context);
-                s?.setState(() => s.flags = flags.copyWith(debug: v ?? false));
-              },
+              onChanged: (v) => flags.debug = v ?? false,
             ),
             forms.Checkbox(
               const Text('Networking'),
               description: const Text('Enable networking functionality UX'),
               value: flags.networking,
-              onChanged: (v) {
-                final s = Login.of(context);
-                s?.setState(() => s.flags = flags.copyWith(networking: v ?? false));
-              },
+              onChanged: (v) => flags.networking = v ?? false,
             ),
             forms.Checkbox(
               const Text('Subscription'),
               description: const Text('Force enable subscription management UX'),
               value: flags.subscription,
-              onChanged: (v) {
-                final s = Login.of(context);
-                s?.setState(() => s.flags = flags.copyWith(subscription: v ?? false));
-              },
+              onChanged: (v) => flags.subscription = v ?? false,
             ),
             forms.Checkbox(
               const Text('Recommendations'),
               description: const Text('Toggle recommendations panel'),
               value: flags.recommendations,
-              onChanged: (v) {
-                final s = Login.of(context);
-                s?.setState(() => s.flags = flags.copyWith(recommendations: v ?? false));
-              },
+              onChanged: (v) => flags.recommendations = v ?? false,
             ),
             forms.Checkbox(
               const Text('Releases'),
               description: const Text('Toggle releases panel'),
               value: flags.releases,
-              onChanged: (v) {
-                final s = Login.of(context);
-                s?.setState(() => s.flags = flags.copyWith(releases: v ?? false));
-              },
+              onChanged: (v) => flags.releases = v ?? false,
             ),
           ],
         ),

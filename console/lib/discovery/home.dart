@@ -45,7 +45,7 @@ class Home extends StatelessWidget {
           children: [
             Recent(mimetype),
             Recommendations(mimetype),
-            if (authn.developer(context).releases) NewReleases(mimetype),
+            if (context.developer.releases) NewReleases(mimetype),
           ],
         ),
       );

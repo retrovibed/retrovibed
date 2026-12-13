@@ -62,7 +62,7 @@ class DropdownNavMenu extends StatelessWidget {
             label: "Downloads",
             onSelect: onModeChanged,
           ),
-          if (authn.developer(context).alpha)
+          if (context.developer.alpha)
             media.SearchModeToggle(
               mode: media.SearchMode.social,
               current: mode,

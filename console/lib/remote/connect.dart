@@ -651,7 +651,7 @@ class _State extends State<Connect> with LoadingState {
                                       const Text("search the remote device's library to queue media on it"),
                                     ),
                                   ),
-                                  if (authn.developer(context).debug)
+                                  if (context.developer.debug)
                                     PlayerControlSync(socket: _socket, sessionId: _sessionID),
                                 ],
                               ),

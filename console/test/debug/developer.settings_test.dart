@@ -1,17 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:retrovibed/authn/login.dart' as authn;
+import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/debug/developer.settings.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _resolutions = Resolutions.variant();
 
 Widget _authenticated(Widget child) {
-  return authn.Login(
-    child,
-    publicKey: () => 'ssh-ed25519 AAAA...',
-    seed: (_, __) => Future.value(),
-  );
+  return authn.DevelopmentScope(child);
 }
 
 void main() {
@@ -50,7 +46,7 @@ void main() {
           _authenticated(
             Builder(
               builder: (context) {
-                final flags = authn.Login.cached(context).flags;
+                final flags = context.developer;
                 return Column(
                   children: [
                     const DeveloperSettings(),
@@ -79,7 +75,7 @@ void main() {
           _authenticated(
             Builder(
               builder: (context) {
-                final flags = authn.Login.cached(context).flags;
+                final flags = context.developer;
                 return Column(
                   children: [
                     const DeveloperSettings(),
@@ -108,7 +104,7 @@ void main() {
           _authenticated(
             Builder(
               builder: (context) {
-                final flags = authn.Login.cached(context).flags;
+                final flags = context.developer;
                 return Column(
                   children: [
                     const DeveloperSettings(),
@@ -137,7 +133,7 @@ void main() {
           _authenticated(
             Builder(
               builder: (context) {
-                final flags = authn.Login.cached(context).flags;
+                final flags = context.developer;
                 return Column(
                   children: [
                     const DeveloperSettings(),
@@ -166,7 +162,7 @@ void main() {
           _authenticated(
             Builder(
               builder: (context) {
-                final flags = authn.Login.cached(context).flags;
+                final flags = context.developer;
                 return Column(
                   children: [
                     const DeveloperSettings(),
@@ -195,7 +191,7 @@ void main() {
           _authenticated(
             Builder(
               builder: (context) {
-                final flags = authn.Login.cached(context).flags;
+                final flags = context.developer;
                 return Column(
                   children: [
                     const DeveloperSettings(),

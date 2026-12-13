@@ -115,8 +115,8 @@ class _VideoState extends State<VideoScreen> {
       PlayerControlFiledrop(widget.player),
       SizedBox.square(dimension: defaults.spacing),
       PlayerControlDownloading(),
-      if (authn.developer(context).debug) PlayerControlStream(widget.player),
-      if (authn.developer(context).debug) SizedBox.square(dimension: defaults.spacing),
+      if (context.developer.debug) PlayerControlStream(widget.player),
+      if (context.developer.debug) SizedBox.square(dimension: defaults.spacing),
       PlayerControlFullscreen(widget.player),
     ];
   }

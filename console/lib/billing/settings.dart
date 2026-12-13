@@ -104,7 +104,7 @@ class _Settings extends State<Settings> with ds.LoadingState {
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (authn.developer(context).subscription) ...[
+          if (context.developer.subscription) ...[
             forms.Field(
               label: Text("plan"),
               input: DropdownButton(

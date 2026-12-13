@@ -16,15 +16,11 @@ api.Plan _plan(String id, {bool hidden = false}) {
   return api.Plan(id: id, token: 'tok.$id', stripeId: id, hidden: hidden);
 }
 
-// Settings gates the plan dropdown on authn.developer(context).subscription,
-// which is read from the Login ancestor's cached flags. Without a real Login
-// ancestor (as in plain pumpApp), those flags default to all-false.
+// Settings gates the plan dropdown on context.developer.subscription,
+// which is read from the DevelopmentScope ancestor's flags. Without a
+// DevelopmentScope ancestor (as in plain pumpApp), those flags default to all-false.
 Widget _withLogin(Widget child) {
-  return authn.Login(
-    child,
-    publicKey: () => 'ssh-ed25519 AAAA...',
-    seed: (_, __) => Future.value(),
-  );
+  return authn.DevelopmentScope(child);
 }
 
 Widget _withRegistered(Widget child, {String planId = '', String customerId = ''}) {

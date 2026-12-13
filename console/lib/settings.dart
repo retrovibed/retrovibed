@@ -164,7 +164,7 @@ class _DisplayState extends State<Display> {
         final defaults = ds.Defaults.of(context);
         final compact = defaults.isCompact;
         final _billing = billing.Registered.of(context);
-        final _displaybilling = (_billing.current.subscriptionId.isNotEmpty && authn.developer(context).subscription);
+        final _displaybilling = (_billing.current.subscriptionId.isNotEmpty && context.developer.subscription);
         final padding = defaults.padding / 2;
 
         return SelectionArea(
@@ -226,7 +226,7 @@ class _DisplayState extends State<Display> {
                               quotas.Card(),
                             ],
                             profiles.Card(
-                              onPressed: authn.developer(context).debug ? full : null,
+                              onPressed: context.developer.debug ? full : null,
                             ),
                             meta.Card(
                               onPressed: full,
@@ -265,9 +265,9 @@ class _DisplayState extends State<Display> {
                               onPressed: full,
                               margin: EdgeInsets.zero,
                             ),
-                            if (authn.developer(context).debug)
+                            if (context.developer.debug)
                               debug.MeteredCard(onPressed: full, margin: EdgeInsets.zero),
-                            if (authn.developer(context).debug)
+                            if (context.developer.debug)
                               debug.DiagnosticsCard(onPressed: full, margin: EdgeInsets.zero),
                           ],
                         );

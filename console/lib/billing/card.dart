@@ -17,7 +17,7 @@ class Card extends StatelessWidget {
     final defaults = ds.Defaults.of(context);
     final billing = Registered.of(context);
     final plan = PlanSummary.fromID(billing.plan.id);
-    final tappable = authn.developer(context).subscription;
+    final tappable = context.developer.subscription;
     final tap = () => onPressed(
       Settings(margin: EdgeInsets.zero, padding: defaults.padding),
     );

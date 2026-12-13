@@ -148,7 +148,7 @@ class _CardState extends State<Card> with ds.LoadingState {
                     ),
               ),
             ),
-            if (authn.developer(context).subscription)
+            if (context.developer.subscription)
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(

@@ -71,7 +71,7 @@ class _CurrentState extends State<Current> with ds.LoadingState {
             label: Text("id"),
             input: Text(current.account.id),
             trailing: [
-              if (authn.developer(context).subscription)
+              if (context.developer.subscription)
                 ds.LoadingIconButton(
                   icon: Icon(Icons.public),
                   tooltip: "open web console with this account",
