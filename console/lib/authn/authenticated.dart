@@ -24,22 +24,29 @@ class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
 
     // resolved once, the fetch outlives this call and the context may be gone by its later steps.
     final calls = SessionAPI.of(context);
+    final meta = context.authz.meta;
 
-    return calls
-        .login()
-        .then<api.Session>((v) {
-          switch (v.profiles.length) {
-            case 0:
-              return calls.signup();
-            case 1:
-              return calls.current(v.profiles.first.token);
-            default:
-              return Future.error(
-                new Exception("multiple profiles not currently supported"),
-              );
-          }
-        })
-        .then(replace);
+    // a guest has no cloud session, and must not reach the cloud to get one. waits for the meta
+    // token to resolve, until then it cannot be told apart from an account.
+    return meta.auto.then<api.Session>((bearer) {
+      if (bearer.token.localOnly) return api.sessions.zero();
+
+      return calls
+          .login()
+          .then<api.Session>((v) {
+            switch (v.profiles.length) {
+              case 0:
+                return calls.signup();
+              case 1:
+                return calls.current(v.profiles.first.token);
+              default:
+                return Future.error(
+                  new Exception("multiple profiles not currently supported"),
+                );
+            }
+          })
+          .then(replace);
+    });
   }
 
   api.Session replace(api.Session next) {

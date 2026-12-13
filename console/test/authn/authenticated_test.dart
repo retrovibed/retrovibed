@@ -153,5 +153,39 @@ void main() {
       expect(find.text('protected content'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('a guest resolves the zero session without fetching one when asked for it', (
+      WidgetTester tester,
+    ) async {
+      var sshCalls = 0;
+      api.Session? resolved;
+
+      await tester.pumpApp(
+        ds.LoadingGuard(
+          SessionAPI(
+            login: () {
+              sshCalls++;
+              return Future.value(api.Authed(profiles: const []));
+            },
+            signup: () async => _session(),
+            current: (token) async => _session(),
+            child: Authenticated(
+              Builder(
+                builder: (context) {
+                  context.session.auto.then((v) => resolved = v);
+                  return const Text('protected content');
+                },
+              ),
+            ),
+          ),
+        ),
+        authzCurrent: ({host}) => meta.authz.fake(host: host, token: meta.Token(localOnly: true)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(sshCalls, equals(0));
+      expect(resolved!.isZero, isTrue);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
