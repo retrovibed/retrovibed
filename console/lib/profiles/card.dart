@@ -68,7 +68,7 @@ class _CardState extends State<Card> with ds.LoadingState {
     final _openWebConsole = () {
       httpx
           .withRetry(
-            () => authn.otp(options: [authn.DeeppoolAuthzCache.bearer(context)]),
+            () => authn.otp(options: [context.authz.cloud.request]),
           )
           .then((r) {
             final Uri q = Uri.https(httpx.consoleendpoint(), "/", {

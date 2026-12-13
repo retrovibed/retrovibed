@@ -10,6 +10,8 @@ import 'package:retrovibed/remote.dart' as remote;
 import 'package:retrovibed/library.dart' as medialib;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
+import 'package:retrovibed/meta/api.deeppool.dart' as deeppool;
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/deeplink.dart';
 import 'package:retrovibed/design.kit/theme.defaults.dart' as theming;
@@ -132,7 +134,8 @@ class Retrovibed extends StatelessWidget {
                   authn.Login(
                     authenticated: _startdaemon,
                     meta.EndpointAuto(
-                      authn.AuthzCache(
+                      authn.AuthzCache<authn.AuthzMeta>(
+                        current: authn.AuthzCache.retrying((context, {host}) => meta.authz.current(host: host)),
                         authn.LocalOnlyGuard(
                           DeepLink(
                             media.Playlist(
@@ -147,7 +150,7 @@ class Retrovibed extends StatelessWidget {
                                         query: q,
                                         mimetype: mimex.category([m.current.mimetype]),
                                       ),
-                                      options: [authn.request(authn.AuthzCache.meta(ctx))],
+                                      options: [ctx.authz.meta.request],
                                     )
                                     .then((v) {})
                                     .catchError((cause) {
@@ -166,7 +169,7 @@ class Retrovibed extends StatelessWidget {
                                           duration: ds.Int64(watched.inMilliseconds),
                                         ),
                                       ),
-                                      options: [authn.request(authn.AuthzCache.meta(ctx))],
+                                      options: [ctx.authz.meta.request],
                                     )
                                     .then((v) {
                                       print(
@@ -186,8 +189,14 @@ class Retrovibed extends StatelessWidget {
                             ),
                           ),
                           (child) => authn.Authenticated(
-                            authn.DeeppoolAuthzCache(
-                              billing.Registered(child),
+                            authn.AuthzCache<authn.AuthzCloud>.lazy(
+                              current: (context, {host}) => httpx.withRetry(
+                                () => deeppool.authz(options: [authn.Authenticated.bearer(context)]),
+                                checks: const [...httpx.RetryChecks.auto, httpx.RetryChecks.unauthorized],
+                              ),
+                              authn.AttributionCache(
+                                billing.Registered(child),
+                              ),
                             ),
                           ),
                         ),

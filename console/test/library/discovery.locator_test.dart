@@ -178,7 +178,9 @@ void main() {
           locate: (req, {options = const []}) async => api.LocateCreateResponse(locate: (req..id = 'locate-1')),
           lookup: (id, {options = const []}) async {
             lookupCalls++;
-            return api.LocateLookupResponse(locate: api.Locate(id: id, locatedTorrentId: 'torrent-1'));
+            return api.LocateLookupResponse(
+              locate: api.Locate(id: id, locatedTorrentId: 'torrent-1'),
+            );
           },
         ),
       );

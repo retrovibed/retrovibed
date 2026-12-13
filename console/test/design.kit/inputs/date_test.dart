@@ -9,7 +9,9 @@ void main() {
       final initial = DateTime.utc(2024, 6, 15);
 
       await tester.pumpApp(
-        Scaffold(body: DateInput(value: initial, onChanged: (_) {})),
+        Scaffold(
+          body: DateInput(value: initial, onChanged: (_) {}),
+        ),
       );
       await tester.pumpAndSettle();
 

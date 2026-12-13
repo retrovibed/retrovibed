@@ -15,12 +15,12 @@ Future<List<media.Download>> addMagnetLinks(BuildContext context) {
           (v) => media.discovered
               .magnet(
                 media.MagnetCreateRequest(uri: v),
-                options: [authn.request(authn.AuthzCache.meta(context))],
+                options: [context.authz.meta.request],
               )
               .then((created) {
                 return media.discovered.download(
                   created.download.media.id,
-                  options: [authn.request(authn.AuthzCache.meta(context))],
+                  options: [context.authz.meta.request],
                 );
               }),
         );

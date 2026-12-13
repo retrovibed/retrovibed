@@ -34,7 +34,7 @@ class _NewReleasesState extends State<NewReleases> with ds.LoadingState {
 
   Future<void> _load() async {
     setState(() => loading = true);
-    final auth = authn.request(authn.AuthzCache.meta(context));
+    final auth = context.authz.meta.request;
 
     return httpx
         .withRetry(

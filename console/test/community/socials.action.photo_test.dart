@@ -53,7 +53,9 @@ void main() {
           _community,
           apiupload: (mkreq) async {
             uploaded++;
-            return MediaUploadResponse(media: Media(id: 'm1', knownMediaId: 'k1'));
+            return MediaUploadResponse(
+              media: Media(id: 'm1', knownMediaId: 'k1'),
+            );
           },
           apipublish: (cid, req, {options = const []}) async {
             publishedTo = cid;

@@ -69,7 +69,9 @@ void main() {
 
     testWidgets('renders media info row when knownMedia is provided', (tester) async {
       await tester.pumpApp(
-        _build(knownMedia: Known(id: 'k', description: 'Known Title')),
+        _build(
+          knownMedia: Known(id: 'k', description: 'Known Title'),
+        ),
       );
       await tester.pumpAndSettle();
 

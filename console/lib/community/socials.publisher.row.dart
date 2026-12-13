@@ -44,7 +44,7 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
   // the authz token comes from an inherited widget, which initState is too
   // early to read, hence the postframe.
   void _refresh() {
-    final authz = [authn.request(authn.AuthzCache.meta(context))];
+    final authz = [context.authz.meta.request];
     setState(() {
       _pending = widget.find(widget.current.publisherId, options: authz);
       _environment = api.publisherenvironment.get(widget.current.publisherId, options: authz);
@@ -69,7 +69,7 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
           SocialUpdate(
             compub: widget.current,
             update: (v) {
-              return api.socials.update(v.id, v, options: [authn.request(authn.AuthzCache.meta(context))]);
+              return api.socials.update(v.id, v, options: [context.authz.meta.request]);
             },
             onUpdate: ds.fnNoop,
             actions: [
@@ -81,7 +81,7 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
                       .disable(
                         widget.current.communityId,
                         widget.current.publisherId,
-                        options: [authn.request(authn.AuthzCache.meta(context))],
+                        options: [context.authz.meta.request],
                       )
                       .then((_) => widget.onDetach(widget.current));
                 },
@@ -100,7 +100,7 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
                     () => api.publisherenvironment.update(
                       widget.current.publisherId,
                       content,
-                      options: [authn.request(authn.AuthzCache.meta(context))],
+                      options: [context.authz.meta.request],
                     ),
                   )
                   .catchError((cause) {

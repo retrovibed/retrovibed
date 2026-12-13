@@ -21,7 +21,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
 
   Future<void> refresh(BuildContext context, api.PluginSearchRequest req) {
     return api.plugins
-        .search(req, options: [authn.request(authn.AuthzCache.meta(context))])
+        .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;
@@ -80,7 +80,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                               req.files.add(file);
                               return req;
                             },
-                            options: [authn.request(authn.AuthzCache.meta(context))],
+                            options: [context.authz.meta.request],
                           )
                           .then((created) {
                             setState(() {

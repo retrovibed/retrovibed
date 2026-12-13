@@ -91,7 +91,13 @@ abstract class syncmut {
   // until the real echoed Sync arrives with the server-stamped value.
   static rc.Sync Function(rc.Sync) queue(media.Media m, {required String sessionId}) {
     return (v) {
-      v.queue.add(rc.Stream(sid: uuidx.v7(), sessionId: sessionId, queue: rc.Queue(media: m)));
+      v.queue.add(
+        rc.Stream(
+          sid: uuidx.v7(),
+          sessionId: sessionId,
+          queue: rc.Queue(media: m),
+        ),
+      );
       return v;
     };
   }

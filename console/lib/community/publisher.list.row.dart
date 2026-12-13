@@ -46,7 +46,7 @@ class PublisherRow extends StatelessWidget {
                     api.publishers
                         .clone(
                           current.id,
-                          options: [authn.request(authn.AuthzCache.meta(context))],
+                          options: [context.authz.meta.request],
                         )
                         .then((created) => onClone(created.publisher));
                   },
@@ -63,7 +63,7 @@ class PublisherRow extends StatelessWidget {
                           api.publishers
                               .delete(
                                 current.id,
-                                options: [authn.request(authn.AuthzCache.meta(context))],
+                                options: [context.authz.meta.request],
                               )
                               .then((_) {
                                 modal.push(null);
@@ -84,7 +84,7 @@ class PublisherRow extends StatelessWidget {
               current.id,
               api.publisherenvironment.get(
                 current.id,
-                options: [authn.request(authn.AuthzCache.meta(context))],
+                options: [context.authz.meta.request],
               ),
               onChange: (content) {
                 httpx
@@ -92,7 +92,7 @@ class PublisherRow extends StatelessWidget {
                       () => api.publisherenvironment.update(
                         current.id,
                         content,
-                        options: [authn.request(authn.AuthzCache.meta(context))],
+                        options: [context.authz.meta.request],
                       ),
                     )
                     .catchError((cause) {

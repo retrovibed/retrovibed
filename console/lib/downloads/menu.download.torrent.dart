@@ -28,7 +28,7 @@ Future<List<media.Download>> uploadTorrent(
             .then<media.DownloadBeginResponse?>((uploaded) {
               return media.discovered.download(
                 uploaded.media.id,
-                options: [authn.request(authn.AuthzCache.meta(context))],
+                options: [context.authz.meta.request],
               );
             })
             .catchError((_) => null, test: httpx.ErrorsTest.aborted);

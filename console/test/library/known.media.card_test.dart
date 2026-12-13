@@ -128,7 +128,9 @@ void main() {
       await tester.pumpApp(
         KnownMediaCard(
           api.Known(description: 'Test', summary: 'summary'),
-          onTap: () { tapped = true; },
+          onTap: () {
+            tapped = true;
+          },
         ),
       );
       await tester.pumpAndSettle();

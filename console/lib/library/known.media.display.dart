@@ -93,14 +93,13 @@ class KnownMediaDisplay extends StatefulWidget {
       );
     }
 
-    final authz = authn.AuthzCache.meta(context);
     return KnownMediaDisplay(
       api.known
           .cached(
             m.knownMediaId,
             () => api.known.get(
               m.knownMediaId,
-              options: [authn.request(authz)],
+              options: [context.authz.meta.request],
             ),
           )
           .then((w) => (w.known..description = m.description)),

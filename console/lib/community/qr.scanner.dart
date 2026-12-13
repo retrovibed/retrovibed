@@ -54,26 +54,25 @@ class _QRScannerModalState extends State<QRScannerModal> {
     }
 
     setState(
-      () =>
-          _cause = ds.Masked(
-            alignment: Alignment.center,
-            ds.Confirmation.yesNo(
-              content: Column(
-                children: [
-                  CommunityDetail(
-                    community: community,
-                  ),
-                ],
+      () => _cause = ds.Masked(
+        alignment: Alignment.center,
+        ds.Confirmation.yesNo(
+          content: Column(
+            children: [
+              CommunityDetail(
+                community: community,
               ),
-              onConfirm: (_) {
-                widget.onScanned(community, attribution).catchError((e, s) {
-                  setState(() => _cause = ds.Error.unknown(e, onTap: _reseterr));
-                  return Future.error(e);
-                }).ignore();
-              },
-              onCancel: (_) => _reseterr(),
-            ),
+            ],
           ),
+          onConfirm: (_) {
+            widget.onScanned(community, attribution).catchError((e, s) {
+              setState(() => _cause = ds.Error.unknown(e, onTap: _reseterr));
+              return Future.error(e);
+            }).ignore();
+          },
+          onCancel: (_) => _reseterr(),
+        ),
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/authz.dart' as authz;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/timex.dart' as timex;
 import 'cache.dart';
@@ -54,10 +55,10 @@ class Typography extends StatelessWidget {
               snapshot.data == null
                   ? SizedBox()
                   : Typography(
-                    snapshot.data!,
-                    leading: leading,
-                    trailing: trailing,
-                  ),
+                      snapshot.data!,
+                      leading: leading,
+                      trailing: trailing,
+                    ),
             );
           },
         );
@@ -68,7 +69,6 @@ class Typography extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-    final authzmd = authn.AuthzCache.authzmetadata(context);
     final defaultDisplay = current.display.isEmpty ? "-" : current.display;
 
     return Builder(
@@ -87,20 +87,18 @@ class Typography extends StatelessWidget {
                   timex.iso8601(current.disabledPendingApprovalAt),
                 ],
                 onTap: (enabled) {
-                  final disable =
-                      () => meta.profiles
-                          .disable(
-                            current.id,
-                            options: [authn.request(authn.AuthzCache.meta(context))],
-                          )
-                          .then((v) => v.profile);
-                  final enable =
-                      () => meta.profiles
-                          .enable(
-                            current,
-                            options: [authn.request(authn.AuthzCache.meta(context))],
-                          )
-                          .then((v) => v.profile);
+                  final disable = () => meta.profiles
+                      .disable(
+                        current.id,
+                        options: [context.authz.meta.request],
+                      )
+                      .then((v) => v.profile);
+                  final enable = () => meta.profiles
+                      .enable(
+                        current,
+                        options: [context.authz.meta.request],
+                      )
+                      .then((v) => v.profile);
                   final pending = enabled ? disable() : enable();
                   this.onChange(pending);
                   return pending;
@@ -111,9 +109,12 @@ class Typography extends StatelessWidget {
                   child: Text(current.id, overflow: TextOverflow.ellipsis),
                 ),
               Expanded(
-                child: Text(
-                  authzmd.sub == current.id ? "you" : defaultDisplay,
-                  overflow: TextOverflow.ellipsis,
+                child: ValueListenableBuilder<authz.Bearer<meta.Token>>(
+                  valueListenable: context.authz.meta.changed,
+                  builder: (context, bearer, _) => Text(
+                    bearer.token.sub == current.id ? "you" : defaultDisplay,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
               if (!compact) Expanded(child: ds.Timestamp.iso8601(current.updatedAt)),

@@ -29,11 +29,10 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
   Future<void> _submit() {
     if (_publicKey.isEmpty) {
       setState(
-        () =>
-            cause = ds.Error.text(
-              "Public key is required",
-              onTap: reseterr,
-            ),
+        () => cause = ds.Error.text(
+          "Public key is required",
+          onTap: reseterr,
+        ),
       );
       return Future.value();
     }
@@ -43,20 +42,19 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    final request =
-        meta.ProfileCreateRequest()
-          ..profile = _profile
-          ..publicKey = _publicKey;
+    final request = meta.ProfileCreateRequest()
+      ..profile = _profile
+      ..publicKey = _publicKey;
 
     return httpx
         .withRetry(
-          () => meta.profiles.create(request, options: [authn.request(authn.AuthzCache.meta(context))]).then((v) {
+          () => meta.profiles.create(request, options: [context.authz.meta.request]).then((v) {
             return httpx.withRetry(
               () => meta.authz
                   .grant(
                     v.profile.id,
                     _token,
-                    options: [authn.request(authn.AuthzCache.meta(context))],
+                    options: [context.authz.meta.request],
                   )
                   .then((_) => v.profile),
             );
@@ -92,12 +90,11 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
               _profile,
               _publicKey,
               _token,
-              onChange:
-                  (profile, key, token) => setState(() {
-                    _profile = profile;
-                    _publicKey = key;
-                    _token = token;
-                  }),
+              onChange: (profile, key, token) => setState(() {
+                _profile = profile;
+                _publicKey = key;
+                _token = token;
+              }),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

@@ -31,8 +31,7 @@ Future<void> _hover(WidgetTester tester) async {
 }
 
 void _resolutionTests(String description, Media media, [api.Known? known]) {
-  Future<api.Known> pending(Media m) =>
-      known != null ? Future.value(known) : api.known.autodetect(m);
+  Future<api.Known> pending(Media m) => known != null ? Future.value(known) : api.known.autodetect(m);
 
   group(description, () {
     testWidgets('renders without overflow', (WidgetTester tester) async {
@@ -116,7 +115,9 @@ void main() {
         KnownMediaDisplay(
           api.known.autodetect(media),
           media: media,
-          onTap: () { tapped = true; },
+          onTap: () {
+            tapped = true;
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -131,7 +132,9 @@ void main() {
       await tester.pumpApp(
         KnownMediaDisplay.missing(
           media,
-          onTap: () { tapped = true; },
+          onTap: () {
+            tapped = true;
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -162,7 +165,9 @@ void main() {
         KnownMediaDisplay(
           api.known.autodetect(media),
           media: media,
-          onDoubleTap: () { doubleTapped = true; },
+          onDoubleTap: () {
+            doubleTapped = true;
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -179,7 +184,9 @@ void main() {
       await tester.pumpApp(
         KnownMediaDisplay.missing(
           media,
-          onDoubleTap: () { doubleTapped = true; },
+          onDoubleTap: () {
+            doubleTapped = true;
+          },
         ),
       );
       await tester.pumpAndSettle();

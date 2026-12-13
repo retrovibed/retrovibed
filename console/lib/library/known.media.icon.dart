@@ -14,10 +14,9 @@ class KnownMediaIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallback = Icon(mimex.icon(media.mimetype), size: size);
-    final authz = authn.AuthzCache.meta(context);
 
     return FutureBuilder<api.Known>(
-      future: api.known.autodetect(media, options: [authn.request(authz)]),
+      future: api.known.autodetect(media, options: [context.authz.meta.request]),
       builder: (context, snapshot) {
         final image = snapshot.data?.image ?? "";
         if (image.isEmpty) return fallback;

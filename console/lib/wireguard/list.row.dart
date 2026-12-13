@@ -39,7 +39,7 @@ class ListRow extends StatelessWidget {
               .withRetry(
                 () => api.wireguard.update(
                   upd,
-                  options: [authn.request(authn.AuthzCache.meta(context))],
+                  options: [context.authz.meta.request],
                 ),
               )
               .then((resp) {
@@ -52,7 +52,7 @@ class ListRow extends StatelessWidget {
                       .touch(
                         resp.wireguard.id,
                         resp.wireguard.nettype,
-                        options: [authn.request(authn.AuthzCache.meta(context))],
+                        options: [context.authz.meta.request],
                       )
                       .then((_) => resp),
                 );

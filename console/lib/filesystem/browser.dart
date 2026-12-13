@@ -73,7 +73,7 @@ class _FilesystemBrowser extends State<FilesystemBrowser> with ds.LoadingState {
 
   Future<void> refresh(api.FilesystemSearchRequest req) {
     return widget
-        .apisearch(req, options: [authn.request(authn.AuthzCache.meta(context))])
+        .apisearch(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;

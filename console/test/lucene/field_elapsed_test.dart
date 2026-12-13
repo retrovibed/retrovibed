@@ -44,8 +44,11 @@ void main() {
       test('completion round-trips through parse', () {
         for (final s in field.suggestions('')) {
           final raw = s.completion.substring(s.completion.indexOf(':') + 1);
-          expect(field.parse(raw), isNot(Duration.zero),
-              reason: '${s.label} completion "$raw" did not parse to a non-zero Duration');
+          expect(
+            field.parse(raw),
+            isNot(Duration.zero),
+            reason: '${s.label} completion "$raw" did not parse to a non-zero Duration',
+          );
         }
       });
     });

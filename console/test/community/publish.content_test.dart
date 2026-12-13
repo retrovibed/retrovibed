@@ -32,8 +32,7 @@ void main() {
       expect(tester.takeException(), isNull);
     }, variant: _resolutions);
 
-    testWidgets('selecting an item calls onSelect with the download',
-        (tester) async {
+    testWidgets('selecting an item calls onSelect with the download', (tester) async {
       Download? received;
       final item = Media(description: 'My Video', mimetype: 'video/mp4');
 

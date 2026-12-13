@@ -50,17 +50,16 @@ class _MimetypeState extends State<Mimetype> {
           initialValue: widget.value,
           decoration: widget.decoration.copyWith(
             isDense: true,
-            suffixIcon:
-                widget.presets.isEmpty
-                    ? widget.decoration.suffixIcon
-                    : IconButton(
-                      onPressed: () => setState(() => _expanded = !_expanded),
-                      icon: Icon(
-                        _expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                      ),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
+            suffixIcon: widget.presets.isEmpty
+                ? widget.decoration.suffixIcon
+                : IconButton(
+                    onPressed: () => setState(() => _expanded = !_expanded),
+                    icon: Icon(
+                      _expanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
                     ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
           ),
           onChanged: _onTextChanged,
         ),
@@ -85,24 +84,23 @@ class _MimetypeState extends State<Mimetype> {
                     spacing: defaults.spacing,
                     runSpacing: defaults.spacing,
                     alignment: WrapAlignment.start,
-                    children:
-                        widget.presets
-                            .map(
-                              (p) => OutlinedButton(
-                                onPressed: () => _selectPreset(p),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 8,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                child: p.label,
+                    children: widget.presets
+                        .map(
+                          (p) => OutlinedButton(
+                            onPressed: () => _selectPreset(p),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
                               ),
-                            )
-                            .toList(),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: p.label,
+                          ),
+                        )
+                        .toList(),
                   );
                 },
               ),

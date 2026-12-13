@@ -16,17 +16,16 @@ class CancellationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authzmd = authn.AuthzCache.authzmetadata(context);
-    final Future<void> Function() deleteaccount =
-        () => apibillingdelete(
-          options: [authn.DeeppoolAuthzCache.bearer(context)],
+    final Future<void> Function() deleteaccount = () =>
+        apibillingdelete(
+          options: [context.authz.cloud.request],
         ).then((_) {
           authn.Login.logout(context);
         });
 
-    final Future<void> Function() deleteidentity =
-        () => apiidentitydelete(
-          options: [authn.DeeppoolAuthzCache.bearer(context)],
+    final Future<void> Function() deleteidentity = () =>
+        apiidentitydelete(
+          options: [context.authz.cloud.request],
         ).then((_) {
           authn.Login.logout(context);
         });
@@ -34,20 +33,19 @@ class CancellationButton extends StatelessWidget {
     return ds.LoadingIconButton.delete(
       tooltip: 'Delete Account',
       help: ds.Hint(const Text('permanently remove this account')),
-      onPressed:
-          () => ds.modals.asyncfn<void>(
-            context,
-            (completion) => ds.Confirmation.yesNo(
-              content: const Text(
-                'Are you sure you want to delete your account? This action cannot be undone.',
-              ),
-              onConfirm: (_) {
-                final pending = authzmd.billingModify ? deleteaccount() : deleteidentity();
-                pending.then((_) => completion.complete()).catchError(completion.completeError);
-              },
-              onCancel: (_) => completion.complete(),
-            ),
+      onPressed: () => ds.modals.asyncfn<void>(
+        context,
+        (completion) => ds.Confirmation.yesNo(
+          content: const Text(
+            'Are you sure you want to delete your account? This action cannot be undone.',
           ),
+          onConfirm: (_) {
+            final pending = context.authz.meta.token.billingModify ? deleteaccount() : deleteidentity();
+            pending.then((_) => completion.complete()).catchError(completion.completeError);
+          },
+          onCancel: (_) => completion.complete(),
+        ),
+      ),
     );
   }
 }

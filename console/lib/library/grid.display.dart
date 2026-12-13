@@ -44,7 +44,7 @@ class _GridState extends State<Grid> with ds.LoadingState {
     final req = widget.search.value.next;
     return httpx
         .withRetry(
-          () => widget.apisearch(req, options: [authn.request(authn.AuthzCache.meta(context))]),
+          () => widget.apisearch(req, options: [context.authz.meta.request]),
         )
         .then((v) {
           setState(() {

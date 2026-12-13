@@ -23,7 +23,7 @@ class SubscribeButton extends StatelessWidget {
         color: subscribed ? theme.colorScheme.primary : null,
       ),
       onPressed: () {
-        final auth = [authn.request(authn.AuthzCache.meta(context))];
+        final auth = [context.authz.meta.request];
         return httpx.withRetry(() => subscribe(community.id, options: auth)).then((v) => onChanged?.call(v.community));
       },
       tooltip: subscribed ? 'Unsubscribe' : 'Subscribe',

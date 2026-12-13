@@ -20,51 +20,48 @@ class _StepIndicator extends StatelessWidget {
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children:
-          steps.asMap().entries.map((entry) {
-            final index = entry.key;
-            final (_, indicator, _) = entry.value;
-            final isActive = current == index;
-            final isPast = current > index;
+      children: steps.asMap().entries.map((entry) {
+        final index = entry.key;
+        final (_, indicator, _) = entry.value;
+        final isActive = current == index;
+        final isPast = current > index;
 
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (index > 0)
-                  Container(
-                    width: 24,
-                    height: 2,
-                    color: isPast ? theme.colorScheme.primary : theme.colorScheme.outline,
-                  ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color:
-                        isActive
-                            ? theme.colorScheme.primary
-                            : isPast
-                            ? theme.colorScheme.primaryContainer
-                            : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isActive || isPast ? theme.colorScheme.primary : theme.colorScheme.outline,
-                    ),
-                  ),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.labelSmall!.copyWith(
-                      color:
-                          isActive
-                              ? theme.colorScheme.onPrimary
-                              : isPast
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outline,
-                    ),
-                    child: indicator,
-                  ),
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (index > 0)
+              Container(
+                width: 24,
+                height: 2,
+                color: isPast ? theme.colorScheme.primary : theme.colorScheme.outline,
+              ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: isActive
+                    ? theme.colorScheme.primary
+                    : isPast
+                    ? theme.colorScheme.primaryContainer
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isActive || isPast ? theme.colorScheme.primary : theme.colorScheme.outline,
                 ),
-              ],
-            );
-          }).toList(),
+              ),
+              child: DefaultTextStyle(
+                style: theme.textTheme.labelSmall!.copyWith(
+                  color: isActive
+                      ? theme.colorScheme.onPrimary
+                      : isPast
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.outline,
+                ),
+                child: indicator,
+              ),
+            ),
+          ],
+        );
+      }).toList(),
     );
   }
 }
@@ -121,11 +118,10 @@ class _PublishContainerState extends State<PublishContainer> with ds.LoadingStat
       (s) => PublishContent(
         search: s.widget.search,
         upload: s.widget.upload,
-        onSelect:
-            (item) => s._mutate((state) {
-              state._download = item;
-              state._step = 1;
-            }),
+        onSelect: (item) => s._mutate((state) {
+          state._download = item;
+          state._step = 1;
+        }),
       ),
     ),
     (
@@ -133,11 +129,10 @@ class _PublishContainerState extends State<PublishContainer> with ds.LoadingStat
       const Text('Media'),
       (s) => PublishMetadata(
         download: s._download,
-        onConfirm:
-            (known) => s._mutate((state) {
-              state._known = known;
-              state._step = 2;
-            }),
+        onConfirm: (known) => s._mutate((state) {
+          state._known = known;
+          state._step = 2;
+        }),
       ),
     ),
     (

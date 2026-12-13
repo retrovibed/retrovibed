@@ -33,7 +33,7 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
         .withRetry(
           () => widget.search(
             _res.next,
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then((v) {

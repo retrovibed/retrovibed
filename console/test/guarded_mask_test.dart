@@ -4,15 +4,19 @@ import 'package:retrovibed/design.kit/screens/guarded.mask.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 void main() {
-  Finder maskIgnorePointer() => find.descendant(
+  Finder maskIgnorePointer() => find
+      .descendant(
         of: find.byType(GuardedMask),
         matching: find.byType(IgnorePointer),
-      ).first;
+      )
+      .first;
 
-  Finder maskOpacity() => find.descendant(
+  Finder maskOpacity() => find
+      .descendant(
         of: find.byType(GuardedMask),
         matching: find.byType(Opacity),
-      ).first;
+      )
+      .first;
 
   group('GuardedMask', () {
     group('unprotected', () {
@@ -32,13 +36,15 @@ void main() {
 
       testWidgets('pointer events pass through', (tester) async {
         var tapped = false;
-        await tester.pumpApp(GuardedMask(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => tapped = true,
-            child: const SizedBox(width: 100, height: 100),
+        await tester.pumpApp(
+          GuardedMask(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => tapped = true,
+              child: const SizedBox(width: 100, height: 100),
+            ),
           ),
-        ));
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.byType(GestureDetector));
@@ -63,14 +69,16 @@ void main() {
 
       testWidgets('pointer events are blocked', (tester) async {
         var tapped = false;
-        await tester.pumpApp(GuardedMask(
-          protected: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => tapped = true,
-            child: const SizedBox(width: 100, height: 100),
+        await tester.pumpApp(
+          GuardedMask(
+            protected: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => tapped = true,
+              child: const SizedBox(width: 100, height: 100),
+            ),
           ),
-        ));
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.byType(GestureDetector), warnIfMissed: false);

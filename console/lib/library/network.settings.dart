@@ -24,13 +24,13 @@ class NetworkSettings extends StatelessWidget {
       children: [
         ds.Heading(Text("sharing")),
         torrents.Settings.future(
-          torrent(options: [authn.request(authn.AuthzCache.meta(context))]),
-          onChange: (v) => torrents.api.create(v, options: [authn.request(authn.AuthzCache.meta(context))]),
+          torrent(options: [context.authz.meta.request]),
+          onChange: (v) => torrents.api.create(v, options: [context.authz.meta.request]),
         ),
         ds.Heading(Text("dht")),
         dht.Settings.future(
-          dhts(options: [authn.request(authn.AuthzCache.meta(context))]),
-          onChange: (v) => dht.api.create(v, options: [authn.request(authn.AuthzCache.meta(context))]),
+          dhts(options: [context.authz.meta.request]),
+          onChange: (v) => dht.api.create(v, options: [context.authz.meta.request]),
         ),
       ],
     );

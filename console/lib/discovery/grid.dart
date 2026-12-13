@@ -59,7 +59,7 @@ class _DiscoveryGridState extends State<DiscoveryGrid> with ds.LoadingState {
         .withRetry(
           () => ddisc.api.locate(
             media.Locate(query: req.query, mimetype: category, adult: req.adult),
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then((stream) {

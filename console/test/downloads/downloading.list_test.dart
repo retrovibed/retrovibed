@@ -127,7 +127,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('renders without overflow',(WidgetTester tester) async {
+    testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         DownloadingListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),

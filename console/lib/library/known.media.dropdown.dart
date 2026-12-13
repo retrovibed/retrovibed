@@ -55,7 +55,7 @@ class KnownMediaDropdown extends StatefulWidget {
   }) {
     return () {
       // Capture auth while the caller's context is still valid (modal opening).
-      final authOptions = [authn.request(authn.AuthzCache.meta(context))];
+      final authOptions = [context.authz.meta.request];
       return ds.modals.asyncfn<void>(
         context,
         (completion) => ConstrainedBox(
@@ -98,7 +98,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.LoadingState
 
   Future<void> refresh(api.KnownSearchRequest req) {
     return widget
-        .search(req..mimetype = widget.mimetype, options: [authn.request(authn.AuthzCache.meta(context))])
+        .search(req..mimetype = widget.mimetype, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;
@@ -141,7 +141,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.LoadingState
       api.known
           .cached(
             widget.current,
-            () => api.known.get(widget.current, options: [authn.request(authn.AuthzCache.meta(context))]),
+            () => api.known.get(widget.current, options: [context.authz.meta.request]),
           )
           .then(
             (w) => setState(() {

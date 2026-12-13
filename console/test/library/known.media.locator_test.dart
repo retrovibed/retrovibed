@@ -78,8 +78,13 @@ void main() {
 
     testWidgets('a declined p2p consent blocks download and shows no error', (tester) async {
       bool downloadCalled = false;
-      final item =
-          api.Known(id: 'known-1', uid: 'known-1', description: 'Test', summary: 'summary', source: ddisc.sources.discovered);
+      final item = api.Known(
+        id: 'known-1',
+        uid: 'known-1',
+        description: 'Test',
+        summary: 'summary',
+        source: ddisc.sources.discovered,
+      );
       await tester.pumpApp(
         KnownMediaLocator(
           item,
@@ -157,8 +162,13 @@ void main() {
     testWidgets('tapping a discovered known item calls download with the uid and skips locate', (tester) async {
       String? downloadedId;
       bool locateCalled = false;
-      final item =
-          api.Known(id: 'known-1', uid: 'known-1', description: 'Test', summary: 'summary', source: ddisc.sources.discovered);
+      final item = api.Known(
+        id: 'known-1',
+        uid: 'known-1',
+        description: 'Test',
+        summary: 'summary',
+        source: ddisc.sources.discovered,
+      );
       await tester.pumpApp(
         KnownMediaLocator(
           item,

@@ -78,7 +78,7 @@ class _CurrentState extends State<Current> with ds.LoadingState {
                   onPressed: () async {
                     httpx
                         .withRetry(
-                          () => authn.otp(options: [authn.DeeppoolAuthzCache.bearer(context)]),
+                          () => authn.otp(options: [context.authz.cloud.request]),
                         )
                         .then((r) {
                           final Uri q = Uri.https(httpx.consoleendpoint(), "/", {

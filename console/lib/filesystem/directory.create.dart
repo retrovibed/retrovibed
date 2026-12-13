@@ -44,7 +44,7 @@ class _DirectoryCreate extends State<DirectoryCreate> with ds.LoadingState {
         .withRetry(
           () => widget.create(
             api.FilesystemCreateRequest(name: name, directoryId: widget.parent),
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then((v) => widget.onCreated(v.media))

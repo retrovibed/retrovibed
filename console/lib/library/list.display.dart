@@ -45,7 +45,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
 
   Future<void> refresh(media.MediaSearchRequest req) {
     return widget
-        .search(req, options: [authn.request(authn.AuthzCache.meta(context))])
+        .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;

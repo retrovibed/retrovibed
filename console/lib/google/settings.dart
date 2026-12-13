@@ -36,7 +36,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
     httpx
         .withRetry(() => api.YouTube.status(options: auth))
         .then((v) {
@@ -59,7 +59,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
 
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
     return ds.Loading(
       loading: loading,
       cause: cause,
@@ -76,38 +76,37 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
             ),
             SizedBox(
               width: double.infinity,
-              child:
-                  _youtube.linked
-                      ? ds.LoadingButton(
-                        Text("Unlink"),
-                        onPressed: () {
-                          return httpx
-                              .withRetry(
-                                () => api.YouTube.unlink(options: auth),
-                              )
-                              .then((_) => _fetch())
-                              .catchError((e) {
-                                setState(() {
-                                  cause = ds.Error.unknown(e, onTap: _fetch);
-                                });
+              child: _youtube.linked
+                  ? ds.LoadingButton(
+                      Text("Unlink"),
+                      onPressed: () {
+                        return httpx
+                            .withRetry(
+                              () => api.YouTube.unlink(options: auth),
+                            )
+                            .then((_) => _fetch())
+                            .catchError((e) {
+                              setState(() {
+                                cause = ds.Error.unknown(e, onTap: _fetch);
                               });
-                        },
-                      )
-                      : OutlinedButton(
-                        onPressed: () {
-                          authn.otp(options: [authn.DeeppoolAuthzCache.bearer(context)]).then((session) {
-                            launchUrl(
-                              api.YouTube.authUri(token: session.token),
-                            );
-                            _poll?.cancel();
-                            _poll = Timer.periodic(
-                              const Duration(seconds: 3),
-                              (_) => _fetch(),
-                            );
-                          });
-                        },
-                        child: Text("Link YouTube"),
-                      ),
+                            });
+                      },
+                    )
+                  : OutlinedButton(
+                      onPressed: () {
+                        authn.otp(options: [context.authz.cloud.request]).then((session) {
+                          launchUrl(
+                            api.YouTube.authUri(token: session.token),
+                          );
+                          _poll?.cancel();
+                          _poll = Timer.periodic(
+                            const Duration(seconds: 3),
+                            (_) => _fetch(),
+                          );
+                        });
+                      },
+                      child: Text("Link YouTube"),
+                    ),
             ),
           ],
         ),

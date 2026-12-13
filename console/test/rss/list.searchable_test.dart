@@ -55,10 +55,7 @@ void main() {
       // Get the initial height of the table
       final heightlookup = () async {
         await tester.pump();
-        return tester
-            .renderObject<RenderBox>(find.byType(ListSearchable))
-            .size
-            .height;
+        return tester.renderObject<RenderBox>(find.byType(ListSearchable)).size.height;
       };
       final initialHeight = await tester.runAsync(heightlookup) ?? -1;
 

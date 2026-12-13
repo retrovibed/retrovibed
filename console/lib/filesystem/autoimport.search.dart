@@ -13,7 +13,8 @@ import 'autoimport.list.dart';
 
 // monitored directories are paths on this machine, so authorization is always obtained from the
 // local daemon regardless of which library is currently selected.
-Future<meta.AuthzResponse> localauthz({String? host}) => meta.authz.current(host: httpx.localhost());
+Future<meta.AuthzResponse> localauthz(BuildContext context, {String? host}) =>
+    meta.authz.current(host: httpx.localhost());
 
 // searchable listing of the directories the local daemon monitors for automatic import.
 //
@@ -108,7 +109,7 @@ class _AutoimportSearchState extends State<AutoimportSearch> {
           ],
         ),
         Expanded(
-          child: authn.AuthzCache(
+          child: authn.AuthzCache<authn.AuthzMeta>(
             _AutoImportListing(
               padding: defaults.padding / 2,
               margin: defaults.margin / 2,
@@ -120,7 +121,7 @@ class _AutoimportSearchState extends State<AutoimportSearch> {
               update: widget.update,
               delete: widget.delete,
             ),
-            current: widget.authz,
+            current: authn.AuthzCache.retrying(widget.authz),
           ),
         ),
       ],
@@ -162,7 +163,7 @@ class _AutoImportListingState extends State<_AutoImportListing> with ds.LoadingS
     final next = widget.current.next;
     setState(() => loading = true);
     return widget
-        .search(next, options: [authn.request(authn.AuthzCache.meta(context))])
+        .search(next, options: [context.authz.meta.request])
         .then((r) {
           // keep the same next instance so reporting the results doesn't trigger another search.
           widget.onChange(api.AutoimportDirectorySearchResponse(next: next, items: r.items));
@@ -192,7 +193,7 @@ class _AutoImportListingState extends State<_AutoImportListing> with ds.LoadingS
   // monitors each dropped directory with the default debounce and mode. dropped paths are local,
   // matching the local daemon every autoimport request is sent to.
   Future<Widget?> dropped(ds.FilesEvent evt, {StreamSink<httpx.UploadProgress>? progress}) {
-    final authz = authn.request(authn.AuthzCache.meta(context));
+    final authz = context.authz.meta.request;
     return evt.files
         .fold<Future<void>>(Future.value(), (prev, f) {
           return prev.then(
@@ -282,7 +283,7 @@ class _AutoImportCreateState extends State<_AutoImportCreate> with ds.LoadingSta
     return widget
         .create(
           api.AutoimportDirectoryCreateRequest(directory: _current),
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         )
         .then((v) => widget.onCreated(v.directory))
         .catchError((e) {

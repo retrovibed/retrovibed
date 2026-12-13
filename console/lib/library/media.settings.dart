@@ -70,7 +70,7 @@ class _MediaSettingsState extends State<MediaSettings> {
   void deactivate() {
     if (_dirty) {
       widget
-          .mediaUpdate(_modified.id, _modified, options: [authn.request(authn.AuthzCache.meta(context))])
+          .mediaUpdate(_modified.id, _modified, options: [context.authz.meta.request])
           .then((v) => widget.onChange(Future.value(v.media)));
     }
 
@@ -106,7 +106,7 @@ class _MediaSettingsState extends State<MediaSettings> {
                         .withRetry(
                           () => widget.mediaDelete(
                             _modified.id,
-                            options: [authn.request(authn.AuthzCache.meta(ctx))],
+                            options: [ctx.authz.meta.request],
                           ),
                         )
                         .then((_) {
@@ -128,7 +128,7 @@ class _MediaSettingsState extends State<MediaSettings> {
               },
             ),
             KnownMediaAccordian(
-              api.known.autodetect(_modified, options: [authn.request(authn.AuthzCache.meta(context))]),
+              api.known.autodetect(_modified, options: [context.authz.meta.request]),
             ),
             if (!uuidx.isMinMax(uuidx.fromString(_modified.torrentId)))
               MediaDownloadAccordian(

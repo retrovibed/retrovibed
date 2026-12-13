@@ -40,7 +40,7 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
   Future<void> _refresh(CommunitySearchRequest req) {
     setState(() => loading = true);
     return httpx
-        .withRetry(() => widget.search(req, options: [authn.request(authn.AuthzCache.meta(context))]))
+        .withRetry(() => widget.search(req, options: [context.authz.meta.request]))
         .then((response) {
           setState(() {
             _resp = response;
@@ -86,7 +86,7 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
             return httpx.withRetry(
               () => communities.create(
                 CommunityCreateRequest(community: c),
-                options: [authn.DeeppoolAuthzCache.bearer(context)],
+                options: [context.authz.cloud.request],
               ),
             );
           },

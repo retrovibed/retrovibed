@@ -35,7 +35,7 @@ class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState
     _sinks = [];
 
     api.sinks
-        .listen(options: [authn.request(authn.AuthzCache.meta(context))])
+        .listen(options: [context.authz.meta.request])
         .then((stream) {
           _subscription = stream.listen(
             (v) {
@@ -62,7 +62,7 @@ class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState
         });
 
     api.sinks
-        .current(options: [authn.request(authn.AuthzCache.meta(context))])
+        .current(options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _currentId = v.sink.id;
@@ -86,7 +86,7 @@ class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState
     setState(() => loading = true);
 
     api.sinks
-        .activate(id, options: [authn.request(authn.AuthzCache.meta(context))])
+        .activate(id, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _currentId = v.sink.id;

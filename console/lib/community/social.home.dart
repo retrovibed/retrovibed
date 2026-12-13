@@ -47,7 +47,7 @@ class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
   Future<void> _refresh() {
     setState(() => loading = true);
     return httpx
-        .withRetry(() => widget.apisearch(_resp.next, options: [authn.request(authn.AuthzCache.meta(context))]))
+        .withRetry(() => widget.apisearch(_resp.next, options: [context.authz.meta.request]))
         .then((response) {
           setState(() {
             _resp = response;

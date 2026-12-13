@@ -6,11 +6,14 @@ const _example = "FOO=\"bar\" # derp 0\n# derp 1\nBAR=\"baz\"\nBIZ=\"BAN\"\n# de
 void main() {
   group('parseEnv', () {
     test('comment block and inline comment both attach as hints', () {
-      expect(parseEnv(_example), equals([
-        Variable('FOO', 'bar', 'derp 0'),
-        Variable('BAR', 'baz', 'derp 1'),
-        Variable('BIZ', 'BAN', ''),
-      ]));
+      expect(
+        parseEnv(_example),
+        equals([
+          Variable('FOO', 'bar', 'derp 0'),
+          Variable('BAR', 'baz', 'derp 1'),
+          Variable('BIZ', 'BAN', ''),
+        ]),
+      );
     });
 
     test('empty content yields no variables', () {

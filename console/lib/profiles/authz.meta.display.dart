@@ -13,7 +13,7 @@ class AuthzMetaDisplay extends StatelessWidget {
   static Widget current() {
     return ds.build((context) {
       return AuthzMetaDisplay(
-        authn.AuthzCache.of(context).meta.current.token,
+        context.authz.meta.token,
       );
     });
   }

@@ -103,7 +103,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                                 .touch(
                                   v.wireguard.id,
                                   v.wireguard.nettype,
-                                  options: [authn.request(authn.AuthzCache.meta(context))],
+                                  options: [context.authz.meta.request],
                                 )
                                 .then((_) => v),
                           )
@@ -176,7 +176,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
               .touch(
                 v.id,
                 nettype.value,
-                options: [authn.request(authn.AuthzCache.meta(context))],
+                options: [context.authz.meta.request],
               )
               .then((r) {
                 final reset = (api.Wireguard v) {

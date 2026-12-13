@@ -333,31 +333,31 @@ class DateRange extends RangeField<DateTime> {
     void Function(timex.Range) setter, {
     Widget help = ds.HelpScope.None,
   }) : super(
-        name,
-        (min: v.begin, max: v.end),
-        (min: defaultValue.begin, max: defaultValue.end),
-        (p) => setter(timex.Range(p.min, p.max)),
-        Timestamp(
-          name,
-          v.begin,
-          defaultValue.begin,
-          (d) => setter(timex.Range(d, v.end)),
-        ),
-        Timestamp(
-          name,
-          v.end,
-          defaultValue.end,
-          (d) => setter(timex.Range(v.begin, d)),
-        ),
-        display: (v) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('$name: '),
-            tr.TimeRange(timex.Range(v.min, v.max)),
-          ],
-        ),
-        help: help,
-      );
+         name,
+         (min: v.begin, max: v.end),
+         (min: defaultValue.begin, max: defaultValue.end),
+         (p) => setter(timex.Range(p.min, p.max)),
+         Timestamp(
+           name,
+           v.begin,
+           defaultValue.begin,
+           (d) => setter(timex.Range(d, v.end)),
+         ),
+         Timestamp(
+           name,
+           v.end,
+           defaultValue.end,
+           (d) => setter(timex.Range(v.begin, d)),
+         ),
+         display: (v) => Row(
+           mainAxisSize: MainAxisSize.min,
+           children: [
+             Text('$name: '),
+             tr.TimeRange(timex.Range(v.min, v.max)),
+           ],
+         ),
+         help: help,
+       );
 
   factory DateRange.auto(
     String name,

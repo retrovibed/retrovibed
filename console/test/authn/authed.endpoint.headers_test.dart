@@ -14,7 +14,7 @@ void main() {
       await tester.pumpApp(
         authn.AuthedEndpoint(
           initial: meta.Daemon(hostname: 'remote:1'),
-          current: ({String? host}) async => meta.AuthzResponse(
+          current: (context, {host}) async => meta.AuthzResponse(
             bearer: 'bearer abc',
             token: meta.Token(exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600)),
           ),
@@ -38,7 +38,7 @@ void main() {
       await tester.pumpApp(
         authn.AuthedEndpoint(
           initial: meta.Daemon(hostname: 'remote:1'),
-          current: ({String? host}) async => meta.AuthzResponse(
+          current: (context, {host}) async => meta.AuthzResponse(
             bearer: 'abc',
             token: meta.Token(exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600)),
           ),
@@ -62,7 +62,7 @@ void main() {
       await tester.pumpApp(
         authn.AuthedEndpoint(
           initial: meta.Daemon(hostname: 'remote:1'),
-          current: ({String? host}) async => meta.AuthzResponse(
+          current: (context, {host}) async => meta.AuthzResponse(
             bearer: 'bearer abc',
             token: meta.Token(exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600)),
           ),

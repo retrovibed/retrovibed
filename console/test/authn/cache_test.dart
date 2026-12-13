@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:retrovibed/authn/authz.context.dart';
 import 'package:retrovibed/authn/cache.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
@@ -30,9 +32,9 @@ void main() {
         MaterialApp(
           home: Material(
             child: ds.LoadingGuard(
-              AuthzCache(
+              AuthzCache<AuthzMeta>(
                 const Text('protected content'),
-                current: ({String? host}) => completer.future,
+                current: (context, {host}) => completer.future,
               ),
             ),
           ),
@@ -59,14 +61,14 @@ void main() {
           MaterialApp(
             home: Material(
               child: ds.LoadingGuard(
-                AuthzCache(
+                AuthzCache<AuthzMeta>(
                   Builder(
                     builder: (ctx) {
                       capturedCtx = ctx;
                       return const Text('protected content');
                     },
                   ),
-                  current: ({String? host}) => Future.error(failure),
+                  current: (context, {host}) => Future.error(failure),
                 ),
               ),
             ),
@@ -80,6 +82,26 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('payment required is not shown as an error and does not keep the child covered', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Material(
+              child: AuthzCache<AuthzMeta>(
+                const Text('protected content'),
+                current: (context, {host}) => Future.error(http.Response('', 402)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('protected content'), findsOneWidget);
+        expect(find.text('this feature requires an upgraded plan'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('does not overwrite a previously cached bearer on a later failure', (WidgetTester tester) async {
         var callCount = 0;
         BuildContext? capturedCtx;
@@ -88,14 +110,14 @@ void main() {
           MaterialApp(
             home: Material(
               child: ds.LoadingGuard(
-                AuthzCache(
+                AuthzCache<AuthzMeta>(
                   Builder(
                     builder: (ctx) {
                       capturedCtx = ctx;
                       return const Text('protected content');
                     },
                   ),
-                  current: ({String? host}) {
+                  current: (context, {host}) {
                     callCount++;
                     if (callCount == 1) {
                       return Future.value(_response('good-bearer', _pastExpiry()));
@@ -131,14 +153,14 @@ void main() {
           MaterialApp(
             home: Material(
               child: ds.LoadingGuard(
-                AuthzCache(
+                AuthzCache<AuthzMeta>(
                   Builder(
                     builder: (ctx) {
                       capturedCtx = ctx;
                       return const Text('protected content');
                     },
                   ),
-                  current: ({String? host}) {
+                  current: (context, {host}) {
                     final c = Completer<meta.AuthzResponse>();
                     completers.add(c);
                     return c.future;
@@ -157,7 +179,7 @@ void main() {
         // resolved.
         cache.refresh();
         await tester.pump(); // let the new Cached reach AuthzTokenData before forcing a fetch on it
-        AuthzCache.meta(capturedCtx!).auto();
+        capturedCtx!.authz.meta.auto;
 
         // the second refresh must not start its own fetch concurrently with
         // the first — it queues behind the shared lock instead.

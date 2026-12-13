@@ -70,7 +70,7 @@ class ManagementListDisplayItem extends StatelessWidget {
               ),
               community: community,
               update: (updated) {
-                var auth = [authn.DeeppoolAuthzCache.bearer(context)];
+                var auth = [context.authz.cloud.request];
                 return httpx.withRetry(
                   () {
                     return communities.update(

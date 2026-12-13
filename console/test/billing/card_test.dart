@@ -69,7 +69,9 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
-          Column(children: [Expanded(child: billing.Card(onPressed: (_) {}))]),
+          Column(
+            children: [Expanded(child: billing.Card(onPressed: (_) {}))],
+          ),
         );
         await tester.pumpAndSettle();
 

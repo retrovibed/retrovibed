@@ -6,8 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('ci environment validation', (WidgetTester tester) async {
     const cursor = SystemMouseCursors.forbidden;
-    final platform =
-        debugDefaultTargetPlatformOverride ?? defaultTargetPlatform;
+    final platform = debugDefaultTargetPlatformOverride ?? defaultTargetPlatform;
     printOnFailure('Dart version: ${Platform.version}');
     printOnFailure('Target Platform: $platform');
     printOnFailure('Screen Size: ${tester.view.physicalSize}');
@@ -22,8 +21,7 @@ void main() {
     expect(
       cursor.kind,
       isNot('basic'),
-      reason:
-          "If this returns 'basic' in CI, the Docker image is missing cursor libraries/themes",
+      reason: "If this returns 'basic' in CI, the Docker image is missing cursor libraries/themes",
     );
   }, variant: TargetPlatformVariant.all());
 }

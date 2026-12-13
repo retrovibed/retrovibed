@@ -11,13 +11,12 @@ final _resolutions = Resolutions.variant();
 
 Widget _withPlan(String planId, Widget child) => Registered(
   child,
-  lookup:
-      ({options = const []}) => Future.value(
-        BillingLookupResponse(
-          billing: Billing(customerId: 'cust', planId: planId),
-          plan: PlanSummary.plan(family()),
-        ),
-      ),
+  lookup: ({options = const []}) => Future.value(
+    BillingLookupResponse(
+      billing: Billing(customerId: 'cust', planId: planId),
+      plan: PlanSummary.plan(family()),
+    ),
+  ),
   create: ({options = const []}) => Future.value(BillingCreateResponse()),
 );
 

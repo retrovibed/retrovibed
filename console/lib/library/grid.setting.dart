@@ -57,13 +57,13 @@ class GridSettings extends StatelessWidget {
         libstorage.MinimalSettings.future(
           httpx.withRetry(
             () => storage(
-              options: [authn.request(authn.AuthzCache.meta(context))],
+              options: [context.authz.meta.request],
             ),
           ),
           onChange: (v) {
             return libstorage.api.create(
               v,
-              options: [authn.request(authn.AuthzCache.meta(context))],
+              options: [context.authz.meta.request],
             );
           },
         ),

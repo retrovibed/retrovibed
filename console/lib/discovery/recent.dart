@@ -45,7 +45,7 @@ class _RecentState extends State<Recent> with ds.LoadingState {
         .withRetry(
           () => widget.latest(
             lib.recent.request(mimetype: widget.mimetype),
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then(
@@ -86,13 +86,11 @@ class _RecentState extends State<Recent> with ds.LoadingState {
       items: _result.items.map((item) {
         final deletion = () {
           return httpx.withRetry(
-            () => widget
-                .tombstone(item.id, options: [authn.request(authn.AuthzCache.meta(context))])
-                .then((_) => _load(context)),
+            () => widget.tombstone(item.id, options: [context.authz.meta.request]).then((_) => _load(context)),
           );
         };
         return lib.KnownMediaCard.future(
-          lib.known.autodetect(item.media, options: [authn.request(authn.AuthzCache.meta(context))]),
+          lib.known.autodetect(item.media, options: [context.authz.meta.request]),
           onTap: () {
             final pos = Duration(milliseconds: item.position.toInt());
             final dur = Duration(milliseconds: item.duration.toInt());

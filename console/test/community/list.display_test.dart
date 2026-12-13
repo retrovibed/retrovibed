@@ -39,7 +39,12 @@ Future<CommunitySearchResponse> _withSubscription(
 }) async {
   return CommunitySearchResponse(
     items: [
-      Community(id: '1', url: 'https://alpha.community.retrovibe.space', accountId: 'other', subscribedAt: '2026-03-20T00:00:00Z'),
+      Community(
+        id: '1',
+        url: 'https://alpha.community.retrovibe.space',
+        accountId: 'other',
+        subscribedAt: '2026-03-20T00:00:00Z',
+      ),
       Community(id: '2', url: 'https://beta.community.retrovibe.space', accountId: 'other'),
     ],
   );

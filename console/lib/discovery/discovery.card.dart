@@ -58,11 +58,10 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
     if (uuidx.isMinMax(uuidx.fromString(widget.current.knownMediaId))) return;
     _resolved = true;
 
-    final authz = authn.AuthzCache.meta(context);
     lib.known
         .cached(
           widget.current.knownMediaId,
-          () => lib.known.get(widget.current.knownMediaId, options: [authn.request(authz)]),
+          () => lib.known.get(widget.current.knownMediaId, options: [context.authz.meta.request]),
         )
         .then((w) => setState(() => _known = w.known..description = widget.current.title));
   }
@@ -73,7 +72,7 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    final options = [authn.request(authn.AuthzCache.meta(context))];
+    final options = [context.authz.meta.request];
 
     widget
         .ensureP2P(context, options: options)

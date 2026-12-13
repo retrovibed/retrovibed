@@ -66,27 +66,26 @@ class _ShortcutsState extends State<Shortcuts> {
       return;
     }
     _helpScope = scope;
-    _registered =
-        widget.bindings.entries.where((v) => v.value.$1 != HelpScope.None).map((e) {
-          final activator = e.key;
-          String labelText = '';
+    _registered = widget.bindings.entries.where((v) => v.value.$1 != HelpScope.None).map((e) {
+      final activator = e.key;
+      String labelText = '';
 
-          if (activator is SingleActivator) {
-            // Formats as "Ctrl+Shift+S" etc.
-            final modifiers = [
-              if (activator.control) 'Ctrl',
-              if (activator.alt) 'Alt',
-              if (activator.shift) 'Shift',
-              if (activator.meta) 'Meta',
-              activator.trigger.keyLabel,
-            ];
-            labelText = modifiers.join('+');
-          } else if (activator is SequenceActivator) {
-            labelText = activator.sequence.map((k) => k.keyLabel).join(' ');
-          }
+      if (activator is SingleActivator) {
+        // Formats as "Ctrl+Shift+S" etc.
+        final modifiers = [
+          if (activator.control) 'Ctrl',
+          if (activator.alt) 'Alt',
+          if (activator.shift) 'Shift',
+          if (activator.meta) 'Meta',
+          activator.trigger.keyLabel,
+        ];
+        labelText = modifiers.join('+');
+      } else if (activator is SequenceActivator) {
+        labelText = activator.sequence.map((k) => k.keyLabel).join(' ');
+      }
 
-          return HelpLabelled(label: Text(labelText), description: e.value.$1);
-        }).toList();
+      return HelpLabelled(label: Text(labelText), description: e.value.$1);
+    }).toList();
     for (final w in _registered) {
       scope?.registerGlobal(w);
     }

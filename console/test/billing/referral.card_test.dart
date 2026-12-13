@@ -11,21 +11,19 @@ final _resolutions = Resolutions.variant();
 Widget _wrap(Widget child, {api.BillingLookupResponse? response}) {
   return Registered(
     child,
-    lookup:
-        ({options = const []}) => Future.value(
-          response ??
-              api.BillingLookupResponse(
-                billing: api.Billing(customerId: 'cus_123'),
-                attributionCount: Int64(7),
-                attributionRate: 10,
-              ),
-        ),
-    create:
-        ({options = const []}) => Future.value(
-          api.BillingCreateResponse(
+    lookup: ({options = const []}) => Future.value(
+      response ??
+          api.BillingLookupResponse(
             billing: api.Billing(customerId: 'cus_123'),
+            attributionCount: Int64(7),
+            attributionRate: 10,
           ),
-        ),
+    ),
+    create: ({options = const []}) => Future.value(
+      api.BillingCreateResponse(
+        billing: api.Billing(customerId: 'cus_123'),
+      ),
+    ),
   );
 }
 

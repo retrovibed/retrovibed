@@ -33,15 +33,14 @@ class TimeRange extends StatelessWidget {
 
   Widget _buildSegmented(BuildContext context) {
     return SegmentedButton<timex.Range>(
-      segments:
-          segments
-              .map(
-                (range) => ButtonSegment(
-                  value: range,
-                  label: typography.TimeRange(range),
-                ),
-              )
-              .toList(),
+      segments: segments
+          .map(
+            (range) => ButtonSegment(
+              value: range,
+              label: typography.TimeRange(range),
+            ),
+          )
+          .toList(),
       selected: {selected},
       onSelectionChanged: (selection) => onChanged(selection.first),
     );
@@ -55,15 +54,14 @@ class TimeRange extends StatelessWidget {
       onChanged: (value) {
         if (value != null) onChanged(value);
       },
-      items:
-          segments
-              .map(
-                (range) => DropdownMenuItem(
-                  value: range,
-                  child: typography.TimeRange(range),
-                ),
-              )
-              .toList(),
+      items: segments
+          .map(
+            (range) => DropdownMenuItem(
+              value: range,
+              child: typography.TimeRange(range),
+            ),
+          )
+          .toList(),
     );
   }
 }

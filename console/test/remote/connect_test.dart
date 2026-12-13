@@ -539,7 +539,10 @@ void main() {
         vid: fixnum.Int64(++socket._vid),
         sync: remote.Sync(
           queue: List.of(socket._acked),
-          current: remote.Stream(sessionId: sessionId, queue: remote.Queue(media: item)),
+          current: remote.Stream(
+            sessionId: sessionId,
+            queue: remote.Queue(media: item),
+          ),
         ),
       ),
     );
@@ -591,7 +594,9 @@ void main() {
         vid: fixnum.Int64(1),
         sync: remote.Sync(
           current: remote.Stream(
-            queue: remote.Queue(media: media.Media(id: 'v1', mimetype: 'video/mp4')),
+            queue: remote.Queue(
+              media: media.Media(id: 'v1', mimetype: 'video/mp4'),
+            ),
           ),
         ),
       ),
@@ -606,7 +611,9 @@ void main() {
         vid: fixnum.Int64(2),
         sync: remote.Sync(
           current: remote.Stream(
-            queue: remote.Queue(media: media.Media(id: 'a1', mimetype: 'audio/mp3')),
+            queue: remote.Queue(
+              media: media.Media(id: 'a1', mimetype: 'audio/mp3'),
+            ),
           ),
         ),
       ),

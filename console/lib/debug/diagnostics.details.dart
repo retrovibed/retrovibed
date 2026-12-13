@@ -42,7 +42,7 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Loading
       cause = ds.Error.zero;
     });
 
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
     Future.wait([
           httpx.withRetry(() => widget.apitorrent(options: auth)),
           httpx.withRetry(() => widget.apidht(options: auth)),

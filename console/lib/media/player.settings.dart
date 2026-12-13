@@ -56,27 +56,24 @@ class _PlayerSettingsState extends State<PlayerSettings> {
 
   @override
   Widget build(BuildContext context) {
-    final _audiolist =
-        widget.current.state.tracks.audio.map((v) {
-          return DropdownMenuItem(
-            child: Text(_PlayerSettingsState.audio(v) ?? v.id),
-            value: v,
-          );
-        }).toList();
-    final _videolist =
-        widget.current.state.tracks.video.map((v) {
-          return DropdownMenuItem(
-            child: Text(_PlayerSettingsState.video(v) ?? v.id),
-            value: v,
-          );
-        }).toList();
-    final _subtitlelist =
-        widget.current.state.tracks.subtitle.map((v) {
-          return DropdownMenuItem(
-            child: Text(_PlayerSettingsState.subtitle(v) ?? v.id),
-            value: v,
-          );
-        }).toList();
+    final _audiolist = widget.current.state.tracks.audio.map((v) {
+      return DropdownMenuItem(
+        child: Text(_PlayerSettingsState.audio(v) ?? v.id),
+        value: v,
+      );
+    }).toList();
+    final _videolist = widget.current.state.tracks.video.map((v) {
+      return DropdownMenuItem(
+        child: Text(_PlayerSettingsState.video(v) ?? v.id),
+        value: v,
+      );
+    }).toList();
+    final _subtitlelist = widget.current.state.tracks.subtitle.map((v) {
+      return DropdownMenuItem(
+        child: Text(_PlayerSettingsState.subtitle(v) ?? v.id),
+        value: v,
+      );
+    }).toList();
 
     return ds.Container(
       Column(

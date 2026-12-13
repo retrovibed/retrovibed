@@ -40,7 +40,7 @@ class KnownMediaTypography extends StatelessWidget {
                 id,
                 () => api.known.get(
                   id,
-                  options: [authn.request(authn.AuthzCache.meta(context))],
+                  options: [context.authz.meta.request],
                 ),
               )
               .then((w) => w.known),
@@ -51,11 +51,11 @@ class KnownMediaTypography extends StatelessWidget {
               snapshot.data == null
                   ? SizedBox()
                   : KnownMediaTypography(
-                    snapshot.data!,
-                    leading: leading,
-                    trailing: trailing,
-                    decoration: decoration,
-                  ),
+                      snapshot.data!,
+                      leading: leading,
+                      trailing: trailing,
+                      decoration: decoration,
+                    ),
             );
           },
         );

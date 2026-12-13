@@ -62,7 +62,7 @@ class ListRow extends StatelessWidget {
               onChange: (u, _) {
                 apiprofileupdate(
                   meta.ProfileUpdateRequest(profile: u),
-                  options: [authn.request(authn.AuthzCache.meta(context))],
+                  options: [context.authz.meta.request],
                 ).then((resp) {
                   onChange(resp.profile);
                 });
@@ -72,11 +72,11 @@ class ListRow extends StatelessWidget {
               () => httpx.withRetry(
                 () => apiauthzget(
                   current.id,
-                  options: [authn.request(authn.AuthzCache.meta(context))],
+                  options: [context.authz.meta.request],
                 ).then((v) => v.token),
               ),
               onChange: (t) {
-                apiauthzgrant(current.id, t, options: [authn.request(authn.AuthzCache.meta(context))]).then((_) {
+                apiauthzgrant(current.id, t, options: [context.authz.meta.request]).then((_) {
                   onChange(current);
                 });
               },

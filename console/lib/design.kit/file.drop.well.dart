@@ -122,13 +122,17 @@ class FileDropWell extends StatefulWidget {
     return openFiles(acceptedTypeGroups: [filter]).then((files) {
       final eventfiles = files.map((f) {
         final n = File(f.path).openSync();
-        return n.read(mimex.defaultMagicNumbersMaxLength).then((v) => v.toList()).then((bits) {
-          return DropItemFile(
-            f.path,
-            name: f.name,
-            mimeType: mimex.fromFile(f.name, magicbits: bits).toString(),
-          );
-        }).whenComplete(n.closeSync);
+        return n
+            .read(mimex.defaultMagicNumbersMaxLength)
+            .then((v) => v.toList())
+            .then((bits) {
+              return DropItemFile(
+                f.path,
+                name: f.name,
+                mimeType: mimex.fromFile(f.name, magicbits: bits).toString(),
+              );
+            })
+            .whenComplete(n.closeSync);
       }).toList();
 
       return Future.wait(eventfiles).then((files) => FilesEvent(files: files));

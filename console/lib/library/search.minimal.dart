@@ -40,7 +40,7 @@ class _SearchMinimal extends State<SearchMinimal> with ds.LoadingState {
 
   Future<void> refresh(media.MediaSearchRequest req) {
     return widget
-        .apisearch(req, options: [authn.request(authn.AuthzCache.meta(context))])
+        .apisearch(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;

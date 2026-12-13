@@ -11,7 +11,9 @@ Future<api.FilesystemCreateResponse> _mockCreate(
   List<httpx.Option> options = const [],
 }) {
   return Future.value(
-    api.FilesystemCreateResponse(media: media.Media(id: 'created-id', description: req.name)),
+    api.FilesystemCreateResponse(
+      media: media.Media(id: 'created-id', description: req.name),
+    ),
   );
 }
 

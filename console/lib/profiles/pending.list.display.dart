@@ -32,7 +32,7 @@ class _PendingListDisplay extends State<PendingListDisplay> with ds.LoadingState
 
   Future<void> refresh(meta.ProfileSearchRequest req) {
     return widget
-        .search(req, options: [authn.request(authn.AuthzCache.meta(context))])
+        .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;
@@ -58,77 +58,77 @@ class _PendingListDisplay extends State<PendingListDisplay> with ds.LoadingState
     final defaults = ds.Defaults.of(context);
     return _res.items.length > 0
         ? ds.Table(
-          loading: loading,
-          cause: cause,
-          children: _res.items,
-          leading: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ds.SearchTray(
-                autofocus: defaults.desktop,
-                decoration: InputDecoration(
-                  hintText: "search access requests",
-                ),
-                controller: widget.controller,
-                onSubmitted: (v) {
-                  setState(() {
-                    _res.next.query = v;
-                    _res.next.offset = ds.Table.offset(0);
-                  });
-                  return refresh(_res.next);
-                },
-                next: (i) {
-                  setState(() {
-                    _res.next.offset = i;
-                  });
-                  refresh(_res.next);
-                },
-                current: _res.next.offset,
-                empty: ds.Table.offset(_res.items.length) < _res.next.limit,
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: defaults.spacing,
-                children: [
-                  SizedBox.fromSize(size: Size(90.0, 1.0)),
-                  Expanded(child: Text("id")),
-                  Expanded(child: Text("description")),
-                  Expanded(child: Text("updated")),
-                ],
-              ),
-            ],
-          ),
-          ds.Table.expanded<meta.Profile>(
-            (v) => local.Typography(
-              leading: [
-                local.Typography.approvebtn(
-                  context,
-                  v.id,
-                  onPressed: () {
-                    meta.profiles
-                        .update(
-                          meta.ProfileUpdateRequest(
-                            profile: v..disabledPendingApprovalAt = timex.inf.toIso8601String(),
-                          ),
-                          options: [authn.request(authn.AuthzCache.meta(context))],
-                        )
-                        .then((v) => refresh(_res.next..offset = ds.Table.offset(0)));
+            loading: loading,
+            cause: cause,
+            children: _res.items,
+            leading: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ds.SearchTray(
+                  autofocus: defaults.desktop,
+                  decoration: InputDecoration(
+                    hintText: "search access requests",
+                  ),
+                  controller: widget.controller,
+                  onSubmitted: (v) {
+                    setState(() {
+                      _res.next.query = v;
+                      _res.next.offset = ds.Table.offset(0);
+                    });
+                    return refresh(_res.next);
                   },
-                ),
-                local.Typography.removebtn(
-                  context,
-                  v.id,
-                  onPressed: () {
-                    meta.profiles
-                        .disable(v.id, options: [authn.request(authn.AuthzCache.meta(context))])
-                        .then((v) => refresh(_res.next..offset = ds.Table.offset(0)));
+                  next: (i) {
+                    setState(() {
+                      _res.next.offset = i;
+                    });
+                    refresh(_res.next);
                   },
+                  current: _res.next.offset,
+                  empty: ds.Table.offset(_res.items.length) < _res.next.limit,
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: defaults.spacing,
+                  children: [
+                    SizedBox.fromSize(size: Size(90.0, 1.0)),
+                    Expanded(child: Text("id")),
+                    Expanded(child: Text("description")),
+                    Expanded(child: Text("updated")),
+                  ],
                 ),
               ],
-              v,
             ),
-          ),
-        )
+            ds.Table.expanded<meta.Profile>(
+              (v) => local.Typography(
+                leading: [
+                  local.Typography.approvebtn(
+                    context,
+                    v.id,
+                    onPressed: () {
+                      meta.profiles
+                          .update(
+                            meta.ProfileUpdateRequest(
+                              profile: v..disabledPendingApprovalAt = timex.inf.toIso8601String(),
+                            ),
+                            options: [context.authz.meta.request],
+                          )
+                          .then((v) => refresh(_res.next..offset = ds.Table.offset(0)));
+                    },
+                  ),
+                  local.Typography.removebtn(
+                    context,
+                    v.id,
+                    onPressed: () {
+                      meta.profiles
+                          .disable(v.id, options: [context.authz.meta.request])
+                          .then((v) => refresh(_res.next..offset = ds.Table.offset(0)));
+                    },
+                  ),
+                ],
+                v,
+              ),
+            ),
+          )
         : const SizedBox();
   }
 }

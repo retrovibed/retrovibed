@@ -29,7 +29,7 @@ class SearchableView extends State<ListSearchable> with ds.LoadingState {
 
   Future<api.FeedSearchResponse> refresh(api.FeedSearchRequest next) {
     return widget
-        .search(next, options: [authn.request(authn.AuthzCache.meta(context))])
+        .search(next, options: [context.authz.meta.request])
         .then((r) {
           setState(() {
             _res = r;
@@ -77,7 +77,7 @@ class SearchableView extends State<ListSearchable> with ds.LoadingState {
     api
         .create(
           api.FeedCreateRequest(feed: n),
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         )
         .then((v) {
           refresh(_res.next);

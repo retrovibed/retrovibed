@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:fixnum/fixnum.dart' as fixnum;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:stream_transform/stream_transform.dart';
 import 'package:retrovibed/authn.dart' as authn;
@@ -54,7 +55,7 @@ class _State extends State<RemoteControlListener> {
   StreamSubscription<remote.Stream>? _rcSubscription;
   StreamSubscription<Duration>? _positionSubscription;
   ValueNotifier<meta.Daemon> _library = ValueNotifier(meta.Daemon());
-  ValueNotifier<authz.Bearer<meta.Token>> _authz = ValueNotifier(authz.Bearer(meta.Token(), ""));
+  ValueListenable<authz.Bearer<meta.Token>> _authz = ValueNotifier(authz.Bearer(meta.Token(), ""));
   playqueue.PlayQueue _queue = playqueue.PlayQueue();
   late media.PlaylistControl _playlistControl;
   bool _muted = false;
@@ -103,9 +104,8 @@ class _State extends State<RemoteControlListener> {
       vid: fixnum.Int64(++_vid),
       playback: _buildPlayback(),
     );
-    final cached = authn.AuthzCache.meta(context);
     // forces a refresh if expired, so token is never blank
-    return cached.auto().then((bearer) {
+    return context.authz.meta.auto.then((bearer) {
       if (!mounted) return;
       msg.sync
         ..token = httpx.bearer(bearer.bearer)
@@ -302,7 +302,7 @@ class _State extends State<RemoteControlListener> {
     _library = meta.EndpointAuto.of(context)?.changed ?? _library;
     _library.addListener(_echoSync);
 
-    _authz = authn.AuthzCache.of(context).changed;
+    _authz = context.authz.meta.changed;
     _authz.addListener(_echoSync);
 
     _rcConnect();

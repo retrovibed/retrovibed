@@ -76,7 +76,7 @@ class _DownloadingState extends State<RefreshingDownload> with ds.LoadingState {
     widget
         .watch(
           current.media.id,
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         )
         .then((socket) {
           final c = Completer();

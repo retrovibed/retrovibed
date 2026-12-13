@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/meta.dart' as _meta;
 import 'package:retrovibed/authz.dart' as authz;
-import 'cache.dart';
+import 'authz.context.dart';
 
 // Decides whether guarded should even be mounted: a local_only
 // (guest) identity should never make the deeppool calls that
@@ -21,9 +21,8 @@ class LocalOnlyGuard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cache = AuthzCache.of(context);
     return ValueListenableBuilder<authz.Bearer<_meta.Token>>(
-      valueListenable: cache.changed,
+      valueListenable: context.authz.meta.changed,
       builder: (context, bearer, _) {
         if (bearer.token.localOnly) {
           return child;

@@ -19,9 +19,9 @@ Future<meta.ProfileLookupResponse> cached(
     final c = cache[id];
     return c == null
         ? fetch().then((v) {
-          cache[id] = v.profile.writeToBuffer();
-          return v;
-        })
+            cache[id] = v.profile.writeToBuffer();
+            return v;
+          })
         : Future.value(meta.ProfileLookupResponse(profile: meta.Profile.fromBuffer(c)));
   });
 }

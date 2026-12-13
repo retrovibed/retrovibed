@@ -61,7 +61,7 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
       cause = ds.Error.zero;
     });
 
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
 
     return httpx
         .withRetry(() => widget.apicommunitysync(widget.community.id, options: auth))
@@ -84,7 +84,7 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
   }
 
   Future<void> _loadMetrics() {
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
 
     return httpx
         .withRetry(
@@ -148,31 +148,30 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
       ),
     );
 
-    final metricsContent =
-        _metrics.hasSummary()
-            ? Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MetricCard(
-                        title: 'Subscribers',
-                        value: _metrics.summary.subscribers.toString(),
-                        icon: Icons.people,
-                      ),
+    final metricsContent = _metrics.hasSummary()
+        ? Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _MetricCard(
+                      title: 'Subscribers',
+                      value: _metrics.summary.subscribers.toString(),
+                      icon: Icons.people,
                     ),
-                    Expanded(
-                      child: _MetricCard(
-                        title: 'Archivers',
-                        value: _metrics.totalArchivers.toString(),
-                        icon: Icons.archive,
-                      ),
+                  ),
+                  Expanded(
+                    child: _MetricCard(
+                      title: 'Archivers',
+                      value: _metrics.totalArchivers.toString(),
+                      icon: Icons.archive,
                     ),
-                  ],
-                ),
-              ],
-            )
-            : emptyState;
+                  ),
+                ],
+              ),
+            ],
+          )
+        : emptyState;
 
     return ds.Loading(
       loading: loading,

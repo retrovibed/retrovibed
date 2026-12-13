@@ -107,7 +107,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
         .withRetry(
           () => widget.search(
             community.CommunitySearchRequest(query: domain),
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then((response) {

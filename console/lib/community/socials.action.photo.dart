@@ -109,7 +109,7 @@ class SocialActionPhoto extends StatelessWidget {
               if (photo == null) return null;
               return _mimetype(photo).then(
                 (mimetype) => _publish(
-                  [authn.request(authn.AuthzCache.meta(context))],
+                  [context.authz.meta.request],
                   photo.path,
                   photo.name,
                   mimetype,
@@ -127,7 +127,7 @@ class SocialActionPhoto extends StatelessWidget {
         return Future.wait(
           evt.files.map(
             (f) => _publish(
-              [authn.request(authn.AuthzCache.meta(context))],
+              [context.authz.meta.request],
               f.path,
               f.name,
               f.mimeType!,

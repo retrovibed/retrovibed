@@ -41,7 +41,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
 
   Future<void> _load() async {
     setState(() => loading = true);
-    final auth = authn.request(authn.AuthzCache.meta(context));
+    final auth = context.authz.meta.request;
     return httpx
         .withRetry(
           () => widget.apilatest(
@@ -98,7 +98,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
                           adult: false,
                           limit: ds.Int64(5),
                         ),
-                        options: [authn.request(authn.AuthzCache.meta(context))],
+                        options: [context.authz.meta.request],
                       ),
                     )
                     .then((_) => _load())

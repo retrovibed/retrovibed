@@ -51,10 +51,10 @@ class Typography extends StatelessWidget {
               snapshot.data == null
                   ? SizedBox()
                   : Typography(
-                    snapshot.data!,
-                    leading: leading,
-                    trailing: trailing,
-                  ),
+                      snapshot.data!,
+                      leading: leading,
+                      trailing: trailing,
+                    ),
             );
           },
         );

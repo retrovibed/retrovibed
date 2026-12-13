@@ -86,9 +86,8 @@ class KnownMediaCard extends StatelessWidget {
     Widget? overlay,
     BoxConstraints? constraints,
   }) {
-    final authz = authn.AuthzCache.meta(context);
     return KnownMediaCard.future(
-      api.known.autodetect(m, options: [authn.request(authz)]),
+      api.known.autodetect(m, options: [context.authz.meta.request]),
       key: key ?? ValueKey(uuidx.md5x("${m.id}.${m.updatedAt}")),
       onTap: onTap,
       onDoubleTap: onDoubleTap,
@@ -168,7 +167,9 @@ class KnownMediaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-    final poster = ds.Image.precache(context, current.image, headers: authn.AuthedEndpoint.headers(context, current.image)) ?? ds.Empty;
+    final poster =
+        ds.Image.precache(context, current.image, headers: authn.AuthedEndpoint.headers(context, current.image)) ??
+        ds.Empty;
 
     return ConstrainedBox(
       constraints: constraints ?? const BoxConstraints(),

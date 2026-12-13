@@ -25,33 +25,29 @@ _loading(Future<lib.KnownLatestResponse> pending) {
 Future<lib.KnownLatestResponse> _notimplemented(
   lib.KnownLatestRequest req, {
   List<httpx.Option> options = const [],
-}) =>
-    Future.error(http.Response('', 501));
+}) => Future.error(http.Response('', 501));
 
 Future<lib.KnownLatestResponse> _unauthorized(
   lib.KnownLatestRequest req, {
   List<httpx.Option> options = const [],
-}) =>
-    Future.error(http.Response('', 401));
+}) => Future.error(http.Response('', 401));
 
 Future<lib.KnownLatestResponse> _empty(
   lib.KnownLatestRequest req, {
   List<httpx.Option> options = const [],
-}) =>
-    Future.value(lib.KnownLatestResponse(items: []));
+}) => Future.value(lib.KnownLatestResponse(items: []));
 
 Future<lib.KnownLatestResponse> _withItems(
   lib.KnownLatestRequest req, {
   List<httpx.Option> options = const [],
-}) =>
-    Future.value(
-      lib.KnownLatestResponse(
-        items: [
-          lib.Known(id: 'id-1', description: 'Release One'),
-          lib.Known(id: 'id-2', description: 'Release Two'),
-        ],
-      ),
-    );
+}) => Future.value(
+  lib.KnownLatestResponse(
+    items: [
+      lib.Known(id: 'id-1', description: 'Release One'),
+      lib.Known(id: 'id-2', description: 'Release Two'),
+    ],
+  ),
+);
 
 void main() {
   group('Releases', () {
@@ -109,27 +105,27 @@ void main() {
     });
 
     testWidgets('displays empty state after loading', (tester) async {
-      await tester.pumpApp(NewReleases(mimex.video, latest:_empty));
+      await tester.pumpApp(NewReleases(mimex.video, latest: _empty));
       await tester.pumpAndSettle();
       expect(find.text('New Releases'), findsOneWidget);
     });
 
     testWidgets('silently ignores not implemented response', (tester) async {
-      await tester.pumpApp(NewReleases(mimex.video, latest:_notimplemented));
+      await tester.pumpApp(NewReleases(mimex.video, latest: _notimplemented));
       await tester.pumpAndSettle();
       expect(find.text('New Releases'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('displays error on unauthorized response', (tester) async {
-      await tester.pumpApp(NewReleases(mimex.video, latest:_unauthorized));
+      await tester.pumpApp(NewReleases(mimex.video, latest: _unauthorized));
       await tester.pumpAndSettle();
       expect(find.text('New Releases'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('renders at all resolutions', (tester) async {
-      await tester.pumpApp(NewReleases(mimex.video, latest:_empty));
+      await tester.pumpApp(NewReleases(mimex.video, latest: _empty));
       await tester.pumpAndSettle();
       expect(find.text('New Releases'), findsOneWidget);
     });

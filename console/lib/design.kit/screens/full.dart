@@ -54,13 +54,16 @@ class _FullState extends State<Full> {
   void initState() {
     super.initState();
     widget.windowManager.addListener(_events);
-    widget.windowManager.isFullScreen().then((kFullscreen) {
-      setState(() {
-        chromeless = kFullscreen;
-      });
-    }).catchError((cause) {
-      print("failed to read initial fullscreen state ${cause}");
-    });
+    widget.windowManager
+        .isFullScreen()
+        .then((kFullscreen) {
+          setState(() {
+            chromeless = kFullscreen;
+          });
+        })
+        .catchError((cause) {
+          print("failed to read initial fullscreen state ${cause}");
+        });
   }
 
   @override

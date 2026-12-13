@@ -29,7 +29,7 @@ class TorrentDisplay extends StatelessWidget {
           future:
               get(
                 id,
-                options: [authn.request(authn.AuthzCache.meta(context))],
+                options: [context.authz.meta.request],
               ).catchError((e) {
                 return api.TorrentInfoResponse();
               }, test: httpx.ErrorsTest.err404),

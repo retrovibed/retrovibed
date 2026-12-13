@@ -93,7 +93,7 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    final options = [authn.request(authn.AuthzCache.meta(context))];
+    final options = [context.authz.meta.request];
 
     Future<void> complete(Future<void> Function() request) {
       return httpx
@@ -167,7 +167,7 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    final options = [authn.request(authn.AuthzCache.meta(context))];
+    final options = [context.authz.meta.request];
 
     httpx
         .withRetry(

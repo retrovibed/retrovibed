@@ -31,7 +31,7 @@ extension WidgetTesterExtensions on WidgetTester {
     AlignmentGeometry alignment = Alignment.center,
     FlexFit fit = FlexFit.loose,
     Size physicalSize = const Size(800, 600),
-    Future<meta.AuthzResponse> Function({String? host}) authzCurrent = authn.AuthzCache.fake,
+    authn.FnAuthzCurrent authzCurrent = authn.AuthzCache.fake,
   }) async {
     view.physicalSize = physicalSize;
     view.devicePixelRatio = 1.0;
@@ -82,7 +82,7 @@ extension WidgetTesterExtensions on WidgetTester {
                           return host == 'localhost' || (InternetAddress.tryParse(host)?.isLoopback ?? false);
                         },
                       ),
-                      child: authn.AuthzCache(
+                      child: authn.AuthzCache<authn.AuthzMeta>(
                         LayoutBuilder(
                           builder: (context, constraints) {
                             final defaults = ds.Defaults.of(context);

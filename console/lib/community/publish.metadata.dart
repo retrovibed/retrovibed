@@ -65,7 +65,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
     });
 
     ds.postframe(() {
-      final authOptions = [authn.request(authn.AuthzCache.meta(context))];
+      final authOptions = [context.authz.meta.request];
       widget
           .knownGet(knownMediaId, options: [httpx.Accept.json, ...authOptions])
           .then((response) {
@@ -115,7 +115,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
       cause = ds.Error.zero;
     });
 
-    final authOptions = [authn.request(authn.AuthzCache.meta(context))];
+    final authOptions = [context.authz.meta.request];
     final updatedMedia = widget.download!.media..knownMediaId = known.uid;
 
     httpx
@@ -157,7 +157,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
       cause = ds.Error.zero;
     });
 
-    final authOptions = [authn.request(authn.AuthzCache.meta(context))];
+    final authOptions = [context.authz.meta.request];
     final req = KnownCreateRequest(known: _formData);
 
     widget

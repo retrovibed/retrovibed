@@ -84,8 +84,7 @@ void main() {
 
     test('a file written by a prior run is served without fetching', () async {
       const url = 'https://example.com/f.png';
-      File(path.join(images.path, md5.convert(utf8.encode(url)).toString()))
-          .writeAsBytesSync([15, 16]);
+      File(path.join(images.path, md5.convert(utf8.encode(url)).toString())).writeAsBytesSync([15, 16]);
 
       var calls = 0;
       final file = await imagecache.cached(url, () async {
@@ -121,8 +120,7 @@ void main() {
       );
 
       expect(
-        File(path.join(images.path, md5.convert(utf8.encode(url)).toString()))
-            .existsSync(),
+        File(path.join(images.path, md5.convert(utf8.encode(url)).toString())).existsSync(),
         isFalse,
       );
     });

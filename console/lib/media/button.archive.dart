@@ -12,7 +12,7 @@ class ButtonArchive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final disabled = authn.AuthzCache.of(context).meta.current.token.archiveUpload.toInt() <= 0;
+    final disabled = context.authz.meta.token.archiveUpload.toInt() <= 0;
     final archivable = ds.LoadingIconButton(
       disabled: disabled,
       tooltip: "mark this file to be archived to cloud storage",

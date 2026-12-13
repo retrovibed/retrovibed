@@ -44,7 +44,7 @@ Future<void> Function() DownloadAction(BuildContext context, Media current) {
         final dst = File('${downloads.path}/$fname');
         final sink = dst.openWrite();
         return api.media
-            .download(current.id, options: [authn.request(authn.AuthzCache.meta(context))])
+            .download(current.id, options: [context.authz.meta.request])
             .then((resp) => resp.stream.pipe(sink))
             .whenComplete(() {
               return sink.close().then((v) {
@@ -62,7 +62,7 @@ Future<void> Function() DownloadAction(BuildContext context, Media current) {
         '${downloads!.path}/${current.description.trim().replaceAll(" ", ".")}',
       ).openWrite();
       return api.media
-          .download(current.id, options: [authn.request(authn.AuthzCache.meta(context))])
+          .download(current.id, options: [context.authz.meta.request])
           .then((resp) => resp.stream.pipe(sink))
           .whenComplete(() => sink.close());
     });
@@ -79,7 +79,7 @@ Future<Media> Function() ArchiveAction(
         .update(
           current.id,
           current..archiveId = uuidx.max(),
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         )
         .then((v) => v.media)
         .then(then ?? (v) => v);
@@ -96,7 +96,7 @@ Future<Media> Function() ArchiveCancelAction(
         .update(
           current.id,
           current..archiveId = uuidx.min(),
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         )
         .then((v) => v.media)
         .then(then ?? (v) => v);
@@ -112,7 +112,7 @@ Future<Media> Function() ArchivePurgeAction(
     return api.media
         .unarchive(
           current.archiveId,
-          options: [authn.DeeppoolAuthzCache.bearer(context)],
+          options: [context.authz.cloud.request],
         )
         .then((v) => v.media)
         .then(

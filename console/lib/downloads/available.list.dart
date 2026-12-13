@@ -46,7 +46,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
 
   Future<void> refresh(media.DownloadSearchRequest req) {
     return httpx
-        .withRetry(() => widget.search(req, options: [authn.request(authn.AuthzCache.meta(context))]))
+        .withRetry(() => widget.search(req, options: [context.authz.meta.request]))
         .then((v) {
           setState(() {
             _res = v;
@@ -187,7 +187,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                         final pending = magents.map(
                           (v) => media.discovered.magnet(
                             media.MagnetCreateRequest(uri: v),
-                            options: [authn.request(authn.AuthzCache.meta(context))],
+                            options: [context.authz.meta.request],
                           ),
                         );
                         return Future.wait(pending, eagerError: true).then((_) {
@@ -227,7 +227,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
           return ds.KeyPressAware.delete(
             onPress: () {
               return media.discovered
-                  .reset(v.media.id, options: [authn.request(authn.AuthzCache.meta(context))])
+                  .reset(v.media.id, options: [context.authz.meta.request])
                   .then((_) {
                     widget.events.add(v);
                   })
@@ -273,7 +273,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                       onPressed: () => media.discovered
                           .download(
                             v.media.id,
-                            options: [authn.request(authn.AuthzCache.meta(context))],
+                            options: [context.authz.meta.request],
                           )
                           .then((d) {
                             widget.events.add(d.download);
@@ -307,7 +307,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                                         .update(
                                           v.media.torrentId,
                                           download..verifyAt = DateTime.now().toUtc().toIso8601String(),
-                                          options: [authn.request(authn.AuthzCache.meta(context))],
+                                          options: [context.authz.meta.request],
                                         )
                                         .then((_) => completion.complete())
                                         .catchError((cause) {
@@ -329,7 +329,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                                           () => media.discovered.reset(
                                             v.media.id,
                                             options: [
-                                              authn.request(authn.AuthzCache.meta(context)),
+                                              context.authz.meta.request,
                                             ],
                                           ),
                                         )
@@ -359,7 +359,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                                       .withRetry(
                                         () => media.discovered.delete(
                                           v.media.id,
-                                          options: [authn.request(authn.AuthzCache.meta(ctx))],
+                                          options: [ctx.authz.meta.request],
                                         ),
                                       )
                                       .then((_) {

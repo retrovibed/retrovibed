@@ -29,8 +29,7 @@ void main() {
       expect(result, isA<sm.Value>());
       final v = result as sm.Value;
       final colon = v.ctx.partial.indexOf(':');
-      final valuePartial =
-          colon == -1 ? v.ctx.partial : v.ctx.partial.substring(colon + 1);
+      final valuePartial = colon == -1 ? v.ctx.partial : v.ctx.partial.substring(colon + 1);
       expect(valuePartial, '42');
     });
 
@@ -40,8 +39,7 @@ void main() {
       expect(result, isA<sm.Value>());
       final v = result as sm.Value;
       final colon = v.ctx.partial.indexOf(':');
-      final valuePartial =
-          colon == -1 ? v.ctx.partial : v.ctx.partial.substring(colon + 1);
+      final valuePartial = colon == -1 ? v.ctx.partial : v.ctx.partial.substring(colon + 1);
       expect(valuePartial, '100');
     });
 

@@ -103,12 +103,16 @@ fn run_predict(
         .map_err(|e| format!("{0} output type mismatch: {e}", model.path))?
         .into_owned();
 
-    // optional second output, models exported before it was added only define gen_logits.
-    let confidence: f32 = outputs
-        .first()
-        .and_then(|t| t.to_array_view::<f32>().ok())
-        .and_then(|a| a.iter().next().copied())
-        .unwrap_or(CONFIDENCE_UNKNOWN);
+    // optional trailing outputs, models exported before they were added only define gen_logits.
+    // `confidence` is the second output, `garbled` the third: 0.0 clean, 1.0 suspected garbled.
+    // the confidence reported is `confidence * (1 - garbled)`, a missing garbled output counts as clean.
+    let scalar = |t: &TValue| -> Option<f32> {
+        t.to_array_view::<f32>().ok().and_then(|a| a.iter().next().copied())
+    };
+    let confidence: f32 = match outputs.first().and_then(scalar) {
+        Some(c) => c * (1.0 - outputs.get(1).and_then(scalar).unwrap_or(0.0)),
+        None => CONFIDENCE_UNKNOWN,
+    };
 
     let want_shape = [1, seq_len, num_tokens as usize];
     if logits.shape() != want_shape {

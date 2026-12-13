@@ -17,10 +17,12 @@ PublishContainer _build({
 void main() {
   group('PublishContainer', () {
     testWidgets('renders step 0 with Library indicator', (tester) async {
-      await tester.pumpApp(_build(
-        onCancel: () {},
-        onPublished: () {},
-      ));
+      await tester.pumpApp(
+        _build(
+          onCancel: () {},
+          onPublished: () {},
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Library'), findsOneWidget);

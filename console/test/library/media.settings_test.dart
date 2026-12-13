@@ -61,7 +61,6 @@ void main() {
                 current: testMedia,
                 onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -90,7 +89,6 @@ void main() {
                       current: testMedia,
                       onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                       knownSearch: mockKnownSearch,
-
                     ),
                   ),
                 ),
@@ -117,7 +115,6 @@ void main() {
                       current: testMedia,
                       onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                       knownSearch: mockKnownSearch,
-
                     ),
                   ),
                 ),
@@ -151,7 +148,6 @@ void main() {
                           current: testMedia,
                           onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                           knownSearch: mockKnownSearch,
-
                         ),
                       ),
                     ),
@@ -181,7 +177,6 @@ void main() {
                 current: testMedia,
                 onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -205,7 +200,6 @@ void main() {
                 current: testMediaWithTorrent,
                 onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -231,7 +225,6 @@ void main() {
                 current: testMedia,
                 onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -261,7 +254,6 @@ void main() {
                     current: currentMedia,
                     onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                     knownSearch: mockKnownSearch,
-
                   ),
                 ),
               );
@@ -310,7 +302,6 @@ void main() {
                   capturedMedia = await pending;
                 },
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -341,7 +332,6 @@ void main() {
                   capturedMedia = await pending;
                 },
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -366,7 +356,6 @@ void main() {
                 current: testMediaWithTorrent,
                 onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -389,7 +378,6 @@ void main() {
                 current: testMedia,
                 onChange: (pending, {bool forced = false, bool autoclose = false}) {},
                 knownSearch: mockKnownSearch,
-
               ),
             ),
           ),
@@ -690,8 +678,7 @@ void main() {
                 knownSearch: mockKnownSearch,
 
                 discoveredGet: mockDiscoveredGet,
-                discoveredUpdate: (id, download, {options = const []}) async =>
-                    media.DownloadUpdateResponse(),
+                discoveredUpdate: (id, download, {options = const []}) async => media.DownloadUpdateResponse(),
                 discoveredReset: (id, {options = const []}) async {
                   onReset(id);
                   return media.DownloadDeleteResponse();

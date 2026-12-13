@@ -20,8 +20,9 @@ Widget buildTable({
   Widget cause = const SizedBox(),
   bool expanded = true,
 }) {
-  final render =
-      expanded ? ds.Table.expanded<String>((item) => Text(item)) : ds.Table.inline<String>((item) => Text(item));
+  final render = expanded
+      ? ds.Table.expanded<String>((item) => Text(item))
+      : ds.Table.inline<String>((item) => Text(item));
   return ds.Table<String>(
     render,
     children: children,

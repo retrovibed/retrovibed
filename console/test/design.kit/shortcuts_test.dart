@@ -59,8 +59,7 @@ void main() {
       await tester.pumpApp(
         Focus(
           onKeyEvent: (node, event) {
-            if (event is KeyDownEvent &&
-                event.logicalKey == LogicalKeyboardKey.escape) {
+            if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
               outerCalled = true;
             }
             return KeyEventResult.ignored;
@@ -88,8 +87,7 @@ void main() {
       await tester.pumpApp(
         Focus(
           onKeyEvent: (node, event) {
-            if (event is KeyDownEvent &&
-                event.logicalKey == LogicalKeyboardKey.escape) {
+            if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
               outerCalled = true;
             }
             return KeyEventResult.ignored;

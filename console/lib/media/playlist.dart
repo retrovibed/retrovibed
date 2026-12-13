@@ -408,7 +408,7 @@ class _PlaylistState extends State<Playlist> with ds.LoadingState implements Pla
         autoqueue(
           q,
           _queue,
-          options: () => [authn.request(authn.AuthzCache.meta(context))],
+          options: () => [context.authz.meta.request],
         ),
         current,
         q,
@@ -464,8 +464,7 @@ class _PlaylistState extends State<Playlist> with ds.LoadingState implements Pla
 
   Future<playqueue.PlayableMedia?> _reverse() {
     _transitioning = true;
-    return authn
-        .bearer(authn.AuthzCache.meta(context))
+    return context.authz.meta.bearer
         .then((auth) => _queue.reverse(auth, player))
         .then((m) {
           if (m != null) setState(() {});
@@ -479,8 +478,7 @@ class _PlaylistState extends State<Playlist> with ds.LoadingState implements Pla
 
   Future<playqueue.PlayableMedia?> _advance() {
     _transitioning = true;
-    return authn
-        .bearer(authn.AuthzCache.meta(context))
+    return context.authz.meta.bearer
         .then((auth) => _queue.advance(auth, player))
         .then((m) {
           if (m != null) setState(() {});

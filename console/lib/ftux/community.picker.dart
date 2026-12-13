@@ -27,7 +27,7 @@ class _CommunityPickerState extends State<CommunityPicker> with ds.LoadingState 
     if (_fetched) return;
     _fetched = true;
 
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
     ftux
         .defaults(options: auth)
         .then((resp) {
@@ -47,7 +47,7 @@ class _CommunityPickerState extends State<CommunityPicker> with ds.LoadingState 
   void _subscribe() {
     final c = _selected.toList();
     if (c.length == 0) return widget.onDone();
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
     ftux.subscribe(c, options: auth).then((_) => widget.onDone());
   }
 

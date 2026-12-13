@@ -920,13 +920,15 @@ void main() {
 
       // The calendar itself — not the begin-date button — is the autofocus
       // target (DateRangeInput wraps its picker in Focus(autofocus: true)).
-      final calendarWrapper = find.ancestor(
-        of: find.byType(CalendarDatePicker),
-        matching: find.descendant(
-          of: find.byType(DateRangeInput),
-          matching: find.byType(Focus),
-        ),
-      ).last;
+      final calendarWrapper = find
+          .ancestor(
+            of: find.byType(CalendarDatePicker),
+            matching: find.descendant(
+              of: find.byType(DateRangeInput),
+              matching: find.byType(Focus),
+            ),
+          )
+          .last;
       final calendarWrapperElement = tester.element(calendarWrapper);
       final focusedContext = tester.binding.focusManager.primaryFocus?.context;
       bool isFocusWithinCalendar = focusedContext == calendarWrapperElement;
@@ -1147,8 +1149,9 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
         }
-        final focusedTooltip =
-            tester.binding.focusManager.primaryFocus?.context?.findAncestorWidgetOfExactType<Tooltip>()?.message;
+        final focusedTooltip = tester.binding.focusManager.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<Tooltip>()
+            ?.message;
         expect(focusedTooltip, 'Next month');
 
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -1198,10 +1201,12 @@ void main() {
 
         // Switch to the end picker and manually pick an end date, again via
         // a real tap.
-        final endButton = find.descendant(
-          of: find.byType(DateRangeInput),
-          matching: find.byType(TextButton),
-        ).at(1);
+        final endButton = find
+            .descendant(
+              of: find.byType(DateRangeInput),
+              matching: find.byType(TextButton),
+            )
+            .at(1);
         await tester.tap(endButton);
         await tester.pumpAndSettle();
         await tester.tap(

@@ -62,7 +62,7 @@ class MediaDownloadAccordian extends StatelessWidget {
                     discoveredUpdate(
                       torrentId,
                       download..verifyAt = DateTime.now().toUtc().toIso8601String(),
-                      options: [authn.request(authn.AuthzCache.meta(ctx))],
+                      options: [ctx.authz.meta.request],
                     ).then((_) => completion.complete()).catchError((cause) {
                       completion.completeError(cause);
                     });
@@ -78,7 +78,7 @@ class MediaDownloadAccordian extends StatelessWidget {
                   onConfirm: (ctx) {
                     discoveredReset(
                           torrentId,
-                          options: [authn.request(authn.AuthzCache.meta(ctx))],
+                          options: [ctx.authz.meta.request],
                         )
                         .then((_) {
                           onReset?.call();

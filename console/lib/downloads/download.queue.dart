@@ -56,7 +56,7 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
         .then(
           (_) => widget.apidownloading(
             api.discoveredsearch.request(limit: 128),
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then((v) => v.items)

@@ -34,13 +34,15 @@ void main() {
   // (autofocus target) — restricted to descendants of DateRangeInput so it
   // can't accidentally match an unrelated Focus widget further up the tree
   // (e.g. the app/route's own focus scope).
-  Finder calendarFocusWrapper() => find.ancestor(
-    of: find.byType(CalendarDatePicker),
-    matching: find.descendant(
-      of: find.byType(DateRangeInput),
-      matching: find.byType(Focus),
-    ),
-  ).last;
+  Finder calendarFocusWrapper() => find
+      .ancestor(
+        of: find.byType(CalendarDatePicker),
+        matching: find.descendant(
+          of: find.byType(DateRangeInput),
+          matching: find.byType(Focus),
+        ),
+      )
+      .last;
 
   group('DateRangeInput renders', () {
     testWidgets('shows Timestamp widgets for begin and end', (tester) async {
@@ -416,8 +418,9 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
       }
-      final focusedTooltip =
-          tester.binding.focusManager.primaryFocus?.context?.findAncestorWidgetOfExactType<Tooltip>()?.message;
+      final focusedTooltip = tester.binding.focusManager.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<Tooltip>()
+          ?.message;
       expect(focusedTooltip, 'Next month');
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -452,9 +455,13 @@ void main() {
       final label = tester.binding.focusManager.primaryFocus?.debugLabel ?? '';
       expect(label, startsWith('Day'));
 
-      final beginBefore = tester.widget<typography.Timestamp>(find.byWidgetPredicate(
-        (w) => w is typography.Timestamp && w.timestamp == begin,
-      )).timestamp;
+      final beginBefore = tester
+          .widget<typography.Timestamp>(
+            find.byWidgetPredicate(
+              (w) => w is typography.Timestamp && w.timestamp == begin,
+            ),
+          )
+          .timestamp;
 
       // The day grid focuses the already-selected day (begin) by default, so
       // move focus to an adjacent day first — otherwise Enter would just

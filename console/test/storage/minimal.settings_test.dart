@@ -12,8 +12,7 @@ import 'package:retrovibed/quotas.dart' as quotas;
 Future<quotas.QuotaFindResponse> _mockArchiveQuota(
   String sku, {
   List<httpx.Option> options = const [],
-}) async =>
-    quotas.QuotaFindResponse(quota: quotas.Quota(consumed: fixnum.Int64(0)));
+}) async => quotas.QuotaFindResponse(quota: quotas.Quota(consumed: fixnum.Int64(0)));
 
 void main() {
   group('MinimalSettings', () {

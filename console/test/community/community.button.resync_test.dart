@@ -13,7 +13,10 @@ void main() {
   group('ResyncButton', () {
     testWidgets('renders refresh icon', (tester) async {
       await tester.pumpApp(
-        ResyncButton(community: _community, apiresync: (id, {options = const [], req}) async => throw UnimplementedError()),
+        ResyncButton(
+          community: _community,
+          apiresync: (id, {options = const [], req}) async => throw UnimplementedError(),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -91,7 +94,8 @@ void main() {
           body: ResyncButton(
             community: _community,
             onResynced: (_) => onResyncedCalled = true,
-            apiresync: (id, {options = const [], req}) => Future<PublishedContentSearchResponse>.error(Exception('boom')),
+            apiresync: (id, {options = const [], req}) =>
+                Future<PublishedContentSearchResponse>.error(Exception('boom')),
           ),
         ),
       );

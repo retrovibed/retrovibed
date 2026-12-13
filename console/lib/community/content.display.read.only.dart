@@ -76,14 +76,14 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
     () => widget.apipublished(
       widget.community.id,
       req: req,
-      options: [authn.request(authn.AuthzCache.meta(context))],
+      options: [context.authz.meta.request],
     ),
   );
 
   Future<void> _resync() => _load(
     () => widget.apiresync(
       widget.community.id,
-      options: [authn.request(authn.AuthzCache.meta(context))],
+      options: [context.authz.meta.request],
     ),
   );
 

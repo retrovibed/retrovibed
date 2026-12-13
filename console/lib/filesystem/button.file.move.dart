@@ -35,7 +35,7 @@ class ButtonFileMove extends StatelessWidget {
       help: ds.Hint(const Text("move to another folder")),
       onPressed: () {
         // captured while the caller's context is still valid; the picker outlives it.
-        final options = [authn.request(authn.AuthzCache.meta(context))];
+        final options = [context.authz.meta.request];
         return ds.modals
             .asyncfn<media.Media?>(
               context,

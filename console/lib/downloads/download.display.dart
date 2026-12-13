@@ -40,7 +40,7 @@ class DownloadDisplay extends StatefulWidget {
           // the display renders disabled.
           future: get(
             id,
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ).then((v) => v.download).catchError((_) => api.Download(), test: httpx.ErrorsTest.err404),
           builder: (BuildContext ctx, AsyncSnapshot<api.Download> snapshot) {
             return ds.Loading(

@@ -58,7 +58,7 @@ class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    final options = [authn.request(authn.AuthzCache.meta(context))];
+    final options = [context.authz.meta.request];
 
     return widget
         .locate(
@@ -85,7 +85,7 @@ class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
   }
 
   Future<bool> _checkLocated() {
-    final options = [authn.request(authn.AuthzCache.meta(context))];
+    final options = [context.authz.meta.request];
 
     return widget
         .lookup(_locateId, options: options)

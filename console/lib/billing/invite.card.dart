@@ -30,7 +30,7 @@ class InviteCard extends StatelessWidget {
             icon: Icon(Icons.person_add),
             tooltip: 'Copy Invite Link',
             onPressed: () {
-              return authn.DeeppoolAuthzCache.attributionToken(context).then((token) {
+              return authn.AttributionCache.token(context).then((token) {
                 return Clipboard.setData(ClipboardData(text: 'https://invite.retrovibe.space/?a=$token'));
               });
             },

@@ -19,8 +19,8 @@ class Settings extends StatelessWidget {
       children: [
         ds.Heading(Text("discovery")),
         LocateSettings.future(
-          api.configuration.get(options: [authn.request(authn.AuthzCache.meta(context))]),
-          onChange: (v) => api.configuration.create(v, options: [authn.request(authn.AuthzCache.meta(context))]),
+          api.configuration.get(options: [context.authz.meta.request]),
+          onChange: (v) => api.configuration.create(v, options: [context.authz.meta.request]),
         ),
         ds.Heading(Text("video")),
         VideoSettings(),

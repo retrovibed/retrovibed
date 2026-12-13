@@ -61,7 +61,7 @@ class _AutoImportItemState extends State<AutoImportItem> with ds.LoadingState {
           () => widget.update(
             widget.current.id,
             api.AutoimportDirectoryUpdateRequest(directory: _edited),
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then((resp) => widget.onChange(resp.directory))
@@ -75,7 +75,7 @@ class _AutoImportItemState extends State<AutoImportItem> with ds.LoadingState {
   Future<void> remove() {
     // the confirmation is mounted by the modal root, above the local daemon's authorization
     // cache, so the credentials are resolved from this item's context.
-    final authz = authn.request(authn.AuthzCache.meta(context));
+    final authz = context.authz.meta.request;
     return ds.modals
         .asyncfn(
           context,

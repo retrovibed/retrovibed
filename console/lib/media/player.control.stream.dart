@@ -31,13 +31,15 @@ class _StreamUrlPrompt extends StatelessWidget {
 }
 
 Future<void> playStream(BuildContext context) {
-  return ds.modals.asyncfn<String?>(context, (completion) {
-    return _StreamUrlPrompt(onSubmitted: completion.complete);
-  }).then((url) {
-    final trimmed = url?.trim() ?? "";
-    if (trimmed.isEmpty) return Future.value();
-    return internal.Playlist.file(context, trimmed);
-  });
+  return ds.modals
+      .asyncfn<String?>(context, (completion) {
+        return _StreamUrlPrompt(onSubmitted: completion.complete);
+      })
+      .then((url) {
+        final trimmed = url?.trim() ?? "";
+        if (trimmed.isEmpty) return Future.value();
+        return internal.Playlist.file(context, trimmed);
+      });
 }
 
 class PlayerControlStream extends StatelessWidget {

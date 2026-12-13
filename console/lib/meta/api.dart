@@ -178,10 +178,9 @@ abstract class daemons {
   // check if a daemon is connectable, without touching any server-side
   // state. safe to call on a daemon that hasn't been created yet (no id).
   static Future<Daemon> connectable(Daemon v) {
-    return healthz(host: v.hostname)
-        .then((_) => authz.current(host: v.hostname))
-        .then((_) => v)
-        .timeout(const Duration(seconds: 5));
+    return healthz(
+      host: v.hostname,
+    ).then((_) => authz.current(host: v.hostname)).then((_) => v).timeout(const Duration(seconds: 5));
   }
 
   static Future<DaemonDisableResponse> delete(String id) async {
@@ -347,6 +346,12 @@ abstract class profiles {
 }
 
 abstract class authz {
+  // Placeholder token used while the real /meta/authz/ fetch is still in
+  // flight. Defaults local_only to true so anything reading the token before
+  // the real one lands fails safe (assumes guest, makes no remote calls)
+  // instead of fails open. frozen because it is shared.
+  static final Token pending = Token(localOnly: true)..freeze();
+
   static Future<AuthzResponse> current({String? host}) {
     final hostport = host ?? httpx.host();
     final c = HttpClient();

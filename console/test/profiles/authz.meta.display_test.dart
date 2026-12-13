@@ -104,15 +104,14 @@ void main() {
       testWidgets('displays initial permission values correctly', (
         WidgetTester tester,
       ) async {
-        final token =
-            meta.Token()
-              ..usermanagement = true
-              ..remoteControl = false
-              ..libraryRead = true
-              ..libraryModify = false
-              ..communityModify = true
-              ..billingRead = false
-              ..billingModify = false;
+        final token = meta.Token()
+          ..usermanagement = true
+          ..remoteControl = false
+          ..libraryRead = true
+          ..libraryModify = false
+          ..communityModify = true
+          ..billingRead = false
+          ..billingModify = false;
 
         await tester.pumpApp(profiles.AuthzMetaDisplay(token));
         await tester.pumpAndSettle();
@@ -147,15 +146,14 @@ void main() {
       testWidgets('handles all permissions disabled', (
         WidgetTester tester,
       ) async {
-        final token =
-            meta.Token()
-              ..usermanagement = false
-              ..remoteControl = false
-              ..libraryRead = false
-              ..libraryModify = false
-              ..communityModify = false
-              ..billingRead = false
-              ..billingModify = false;
+        final token = meta.Token()
+          ..usermanagement = false
+          ..remoteControl = false
+          ..libraryRead = false
+          ..libraryModify = false
+          ..communityModify = false
+          ..billingRead = false
+          ..billingModify = false;
 
         await tester.pumpApp(profiles.AuthzMetaDisplay(token));
         await tester.pumpAndSettle();
@@ -170,15 +168,14 @@ void main() {
       testWidgets('handles all permissions enabled', (
         WidgetTester tester,
       ) async {
-        final token =
-            meta.Token()
-              ..usermanagement = true
-              ..remoteControl = true
-              ..libraryRead = true
-              ..libraryModify = true
-              ..communityModify = true
-              ..billingRead = true
-              ..billingModify = true;
+        final token = meta.Token()
+          ..usermanagement = true
+          ..remoteControl = true
+          ..libraryRead = true
+          ..libraryModify = true
+          ..communityModify = true
+          ..billingRead = true
+          ..billingModify = true;
 
         await tester.pumpApp(profiles.AuthzMetaDisplay(token));
         await tester.pumpAndSettle();

@@ -27,7 +27,8 @@ api.TorrentInfoResponse _torrent() => api.TorrentInfoResponse(
 
 api.TorrentInfoResponse _torrentLongFields() => api.TorrentInfoResponse(
   meta: api.TorrentMeta(
-    comment: 'An Extremely Long Comment That Could Potentially Overflow The Torrent Display Widget And Cause Layout Issues',
+    comment:
+        'An Extremely Long Comment That Could Potentially Overflow The Torrent Display Widget And Cause Layout Issues',
     encoding: 'UTF-8',
     createdBy: 'mktorrent 1.1 with a surprisingly long created-by string for testing overflow behavior',
     creationDate: Int64(1700000000),

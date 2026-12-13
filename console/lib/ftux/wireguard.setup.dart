@@ -26,7 +26,7 @@ class _WireguardSetupState extends State<WireguardSetup> with ds.LoadingState {
 
   // only the first file is uploaded; additional configs can be added under settings.
   Future<Widget?> _upload(ds.FilesEvent v, {StreamSink<httpx.UploadProgress>? progress}) {
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
     final c = v.files.first;
     return wireguard.wireguard
         .uploadable(c.path, c.name, c.mimeType!)
@@ -35,9 +35,9 @@ class _WireguardSetupState extends State<WireguardSetup> with ds.LoadingState {
         .then((_) => widget.onDone())
         .then((_) => ds.NullWidget)
         .catchError((c) {
-      setState(() => cause = ds.Error.unknown(c, onTap: reseterr));
-      return ds.NullWidget;
-    });
+          setState(() => cause = ds.Error.unknown(c, onTap: reseterr));
+          return ds.NullWidget;
+        });
   }
 
   @override

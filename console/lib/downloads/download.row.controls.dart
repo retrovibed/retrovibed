@@ -23,7 +23,7 @@ class _ControlState extends State<DownloadRowControls> {
       api.discovered
           .pause(
             widget.current.media.id,
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           )
           .then((v) {
             widget.onChange?.call(v.download);
@@ -46,7 +46,7 @@ class _ControlState extends State<DownloadRowControls> {
           .tune(
             widget.current.media.id,
             api.DownloadTuneRequest(peers: []),
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           )
           .then((v) {
             setState(() => disabled = false);

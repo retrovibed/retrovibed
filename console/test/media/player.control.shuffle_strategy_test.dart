@@ -30,7 +30,9 @@ void main() {
   });
 
   group('PlayerControlShuffle strategy change', () {
-    testWidgets('restarts the playlist from the request of the current media, not the live search state', (tester) async {
+    testWidgets('restarts the playlist from the request of the current media, not the live search state', (
+      tester,
+    ) async {
       late BuildContext ctx;
       final song = api.Media(id: 'a', description: 'a', mimetype: 'audio/mpeg');
       await tester.pumpApp(

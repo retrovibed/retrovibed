@@ -49,7 +49,7 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
     return widget
         .search(
           api.SocialsSearchRequest()..communities.add(widget.community.id),
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         )
         .then((v) {
           setState(() {
@@ -77,7 +77,7 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
         .enable(
           widget.community.id,
           selected.id,
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         )
         .then((v) {
           setState(() {
@@ -120,7 +120,7 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
         margin: EdgeInsets.only(bottom: defaults.margin.bottom),
         search: (req) => widget.publishers(
           req..excluded.addAll(_attached.map((cp) => cp.publisherId)),
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         ),
         onSelected: _attach,
       ),

@@ -59,19 +59,27 @@ void main() {
       );
 
       expect(
-        Uri.https('example.com', '/c/publishers/', httpx.params({
-          'community': ['a', 'b'],
-        })).query,
+        Uri.https(
+          'example.com',
+          '/c/publishers/',
+          httpx.params({
+            'community': ['a', 'b'],
+          }),
+        ).query,
         equals('community=a&community=b'),
       );
     });
 
     test('empty list carries no value', () {
       expect(
-        Uri.https('example.com', '/c/publishers/', httpx.params({
-          'community': <String>[],
-          'limit': 100,
-        })).query,
+        Uri.https(
+          'example.com',
+          '/c/publishers/',
+          httpx.params({
+            'community': <String>[],
+            'limit': 100,
+          }),
+        ).query,
         equals('limit=100'),
       );
     });

@@ -60,8 +60,7 @@ class _SeedDropdownState extends State<_SeedDropdown> {
       // a nil community means there is no community seed to offer.
       if (!uuidx.isMin(uuidx.fromString(widget.community))) seed.Seed.community(widget.community),
       seed.Seed.unique(uuidx.random()),
-      if (!uuidx.isMinMax(uuidx.fromString(widget.current.id)) && widget.current.id != widget.community)
-        widget.current,
+      if (!uuidx.isMinMax(uuidx.fromString(widget.current.id)) && widget.current.id != widget.community) widget.current,
     ];
   }
 

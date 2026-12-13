@@ -54,7 +54,7 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
       httpx
           .withRetry(
             () => widget.youtubeStatus(
-              options: [authn.request(authn.AuthzCache.meta(context))],
+              options: [context.authz.meta.request],
             ),
           )
           .then((status) {
@@ -86,7 +86,7 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
           () => widget.apicommunitypublish(
             widget.community?.id ?? uuidx.min(),
             _request,
-            options: [authn.request(authn.AuthzCache.meta(context))],
+            options: [context.authz.meta.request],
           ),
         )
         .then((_) => widget.onPublished())
@@ -141,22 +141,20 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
             SizedBox(height: defaults.spacing * 2),
             PublishModeEdit(
               publishMode: _request.publishMode,
-              onChanged:
-                  (mode) => setState(() {
-                    _request.publishMode = mode;
-                  }),
+              onChanged: (mode) => setState(() {
+                _request.publishMode = mode;
+              }),
             ),
             Visibility(
               visible: isVideo,
               child: forms.Checkbox(
                 Text('Cross-post to YouTube'),
                 value: _request.publishedContent.oauthGoogleId.isNotEmpty,
-                onChanged:
-                    _oauthGoogleId.isNotEmpty
-                        ? (v) => setState(() {
-                          _request.publishedContent.oauthGoogleId = (v ?? false) ? _oauthGoogleId : '';
-                        })
-                        : null,
+                onChanged: _oauthGoogleId.isNotEmpty
+                    ? (v) => setState(() {
+                        _request.publishedContent.oauthGoogleId = (v ?? false) ? _oauthGoogleId : '';
+                      })
+                    : null,
                 description: Text('Upload this content to your linked YouTube account'),
               ),
             ),
@@ -164,14 +162,13 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
             Center(
               child: ElevatedButton(
                 onPressed: loading ? null : _publish,
-                child:
-                    loading
-                        ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                        : Text('Publish'),
+                child: loading
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text('Publish'),
               ),
             ),
           ],

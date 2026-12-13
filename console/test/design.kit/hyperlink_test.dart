@@ -5,9 +5,7 @@ import 'package:retrovibed/design.kit/hyperlink.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
-class _FakeUrlLauncher extends Fake
-    with MockPlatformInterfaceMixin
-    implements UrlLauncherPlatform {
+class _FakeUrlLauncher extends Fake with MockPlatformInterfaceMixin implements UrlLauncherPlatform {
   final List<String> launched = [];
 
   @override
@@ -70,8 +68,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('falls back to theme bodyMedium when no custom style provided',
-        (WidgetTester tester) async {
+    testWidgets('falls back to theme bodyMedium when no custom style provided', (WidgetTester tester) async {
       final theme = ThemeData(
         textTheme: TextTheme(
           bodyMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w300),
@@ -179,8 +176,7 @@ void main() {
       expect(exception.toString(), contains('overflowed'));
     });
 
-    testWidgets('long text in constrained Row with Flexible wraps without error',
-        (WidgetTester tester) async {
+    testWidgets('long text in constrained Row with Flexible wraps without error', (WidgetTester tester) async {
       await tester.pumpApp(
         SizedBox(
           width: 200,
@@ -248,8 +244,7 @@ void main() {
   });
 
   group('Hyperlink inline WidgetSpan usage', () {
-    testWidgets('inline renders inside Text.rich in constrained parent',
-        (WidgetTester tester) async {
+    testWidgets('inline renders inside Text.rich in constrained parent', (WidgetTester tester) async {
       await tester.pumpApp(
         SizedBox(
           width: 300,
@@ -273,9 +268,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-        'inline long text in Text.rich in constrained parent is clipped',
-        (WidgetTester tester) async {
+    testWidgets('inline long text in Text.rich in constrained parent is clipped', (WidgetTester tester) async {
       await tester.pumpApp(
         SizedBox(
           width: 50,

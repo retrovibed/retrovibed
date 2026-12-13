@@ -12,10 +12,13 @@ class _Exited implements Exception {
 Future<int> _captureFault(Future<void> Function() fn) async {
   int? code;
   try {
-    await io.IOOverrides.runZoned(fn, exit: (c) {
-      code = c;
-      throw _Exited(c);
-    });
+    await io.IOOverrides.runZoned(
+      fn,
+      exit: (c) {
+        code = c;
+        throw _Exited(c);
+      },
+    );
   } on _Exited {
     // expected — exit was intercepted
   }
@@ -44,7 +47,6 @@ void main() {
   });
 
   group('run — fn uses fault', () {
-
     test('run calls fn and fault(0) exits cleanly', () async {
       expect(
         await _captureFault(() => retro.run(() => retro.fault(0))),

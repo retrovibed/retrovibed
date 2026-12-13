@@ -20,7 +20,7 @@ class ListRow extends StatelessWidget {
         current.id,
         api.environment.get(
           current.id,
-          options: [authn.request(authn.AuthzCache.meta(context))],
+          options: [context.authz.meta.request],
         ),
         onChange: (content) {
           httpx
@@ -28,7 +28,7 @@ class ListRow extends StatelessWidget {
                 () => api.environment.update(
                   current.id,
                   content,
-                  options: [authn.request(authn.AuthzCache.meta(context))],
+                  options: [context.authz.meta.request],
                 ),
               )
               .catchError((cause) {
@@ -47,7 +47,7 @@ class ListRow extends StatelessWidget {
                     .withRetry(
                       () => api.plugins.delete(
                         current.id,
-                        options: [authn.request(authn.AuthzCache.meta(ctx))],
+                        options: [ctx.authz.meta.request],
                       ),
                     )
                     .then((_) {
@@ -75,7 +75,7 @@ class ListRow extends StatelessWidget {
                 () => api.plugins.update(
                   current.id,
                   current.deepCopy()..disabled = !current.disabled,
-                  options: [authn.request(authn.AuthzCache.meta(context))],
+                  options: [context.authz.meta.request],
                 ),
               )
               .then((resp) => onChange(resp.plugin)),

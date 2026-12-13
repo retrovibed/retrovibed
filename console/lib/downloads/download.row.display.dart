@@ -10,7 +10,13 @@ class DownloadRowDisplay extends StatelessWidget {
 
   /// current transfer rate in bytes per second.
   final int rate;
-  const DownloadRowDisplay({super.key, required this.current, this.rate = 0, this.trailing, this.help = ds.HelpScope.None});
+  const DownloadRowDisplay({
+    super.key,
+    required this.current,
+    this.rate = 0,
+    this.trailing,
+    this.help = ds.HelpScope.None,
+  });
 
   @override
   Widget build(BuildContext context) {

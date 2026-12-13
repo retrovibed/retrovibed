@@ -27,12 +27,14 @@ Download _download({
 Future<KnownLookupResponse> _noopKnownGet(String id, {List<httpx.Option> options = const []}) =>
     Future.value(KnownLookupResponse(known: Known()));
 
-Future<KnownCreateResponse> _defaultKnownCreate(KnownCreateRequest req,
-        {List<httpx.Option> options = const []}) =>
-    Future.value(KnownCreateResponse(known: Known(id: _nonNilUuid, description: req.known.description)));
+Future<KnownCreateResponse> _defaultKnownCreate(KnownCreateRequest req, {List<httpx.Option> options = const []}) =>
+    Future.value(
+      KnownCreateResponse(
+        known: Known(id: _nonNilUuid, description: req.known.description),
+      ),
+    );
 
-Future<MetadataSyncResponse> _noopMetadataSync(String id, Media media,
-        {List<httpx.Option> options = const []}) =>
+Future<MetadataSyncResponse> _noopMetadataSync(String id, Media media, {List<httpx.Option> options = const []}) =>
     Future.value(MetadataSyncResponse());
 
 PublishMetadata _build({
@@ -79,7 +81,11 @@ void main() {
           download: _download(knownMediaId: _nonNilUuid),
           knownGet: (id, {options = const []}) {
             knownGetCalled = true;
-            return Future.value(KnownLookupResponse(known: Known(id: id, description: 'Loaded Title')));
+            return Future.value(
+              KnownLookupResponse(
+                known: Known(id: id, description: 'Loaded Title'),
+              ),
+            );
           },
         ),
       );
@@ -89,8 +95,7 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Loaded Title'), findsOneWidget);
     });
 
-    testWidgets('submit with empty title shows error and does not call onConfirm',
-        (tester) async {
+    testWidgets('submit with empty title shows error and does not call onConfirm', (tester) async {
       Known? confirmed;
 
       await tester.pumpApp(_build(onConfirm: (k) => confirmed = k));
@@ -106,8 +111,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('submit without existing metadata: calls knownCreate then metadataSync',
-        (tester) async {
+    testWidgets('submit without existing metadata: calls knownCreate then metadataSync', (tester) async {
       bool knownCreateCalled = false;
       bool metadataSyncCalled = false;
       Known? confirmed;
@@ -118,7 +122,11 @@ void main() {
           onConfirm: (k) => confirmed = k,
           knownCreate: (req, {options = const []}) {
             knownCreateCalled = true;
-            return Future.value(KnownCreateResponse(known: Known(id: _nonNilUuid, description: req.known.description)));
+            return Future.value(
+              KnownCreateResponse(
+                known: Known(id: _nonNilUuid, description: req.known.description),
+              ),
+            );
           },
           metadataSync: (id, media, {options = const []}) {
             metadataSyncCalled = true;
@@ -137,8 +145,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('submit with existing metadata: calls metadataSync only',
-        (tester) async {
+    testWidgets('submit with existing metadata: calls metadataSync only', (tester) async {
       bool knownCreateCalled = false;
       bool metadataSyncCalled = false;
       Known? confirmed;
@@ -147,8 +154,11 @@ void main() {
         _build(
           download: _download(knownMediaId: _nonNilUuid, torrentId: _nonNilUuid),
           onConfirm: (k) => confirmed = k,
-          knownGet: (id, {options = const []}) =>
-              Future.value(KnownLookupResponse(known: Known(id: id, description: 'Existing'))),
+          knownGet: (id, {options = const []}) => Future.value(
+            KnownLookupResponse(
+              known: Known(id: id, description: 'Existing'),
+            ),
+          ),
           knownCreate: (req, {options = const []}) {
             knownCreateCalled = true;
             return Future.value(KnownCreateResponse(known: Known()));
@@ -170,8 +180,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('submit without torrent: calls onConfirm directly, skips metadataSync',
-        (tester) async {
+    testWidgets('submit without torrent: calls onConfirm directly, skips metadataSync', (tester) async {
       bool metadataSyncCalled = false;
       Known? confirmed;
 

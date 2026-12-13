@@ -39,7 +39,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
 
   Future<void> refresh(meta.ProfileSearchRequest req) {
     return widget
-        .search(req, options: [authn.request(authn.AuthzCache.meta(context))])
+        .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;

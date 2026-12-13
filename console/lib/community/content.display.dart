@@ -76,14 +76,14 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
     () => widget.apipublished(
       widget.community.id,
       req: req,
-      options: [authn.request(authn.AuthzCache.meta(context))],
+      options: [context.authz.meta.request],
     ),
   );
 
   Future<void> _resync() => _load(
     () => widget.apiresync(
       widget.community.id,
-      options: [authn.request(authn.AuthzCache.meta(context))],
+      options: [context.authz.meta.request],
     ),
   );
 
@@ -102,7 +102,7 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
           onDelete: owned
               ? (content) => httpx
                     .withRetry(
-                      () => widget.apitombstone(content.id, options: [authn.request(authn.AuthzCache.meta(context))]),
+                      () => widget.apitombstone(content.id, options: [context.authz.meta.request]),
                     )
                     .then((_) {
                       setState(() {

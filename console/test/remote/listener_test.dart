@@ -133,7 +133,7 @@ void main() {
   // token as always-stale, and RemoteControlListener re-echoes a sync every
   // time the token cache notifies of a "refresh" - a fixed past timestamp
   // makes that feedback loop spin forever.
-  Future<meta.AuthzResponse> fixedAuth({String? host}) async {
+  Future<meta.AuthzResponse> fixedAuth(BuildContext context, {String? host}) async {
     return meta.AuthzResponse(
       bearer: "test-bearer",
       token: meta.Token(exp: fixnum.Int64((DateTime.now().millisecondsSinceEpoch ~/ 1000) + 3600)),
@@ -418,7 +418,7 @@ void main() {
       final (fakeSocket, capturedContext) = await mount(tester);
       final before = fakeSocket.sent.length;
 
-      authn.AuthzCache.of(capturedContext).changed.value = authz.Bearer(
+      capturedContext.authz.meta.changed.value = authz.Bearer(
         meta.Token(exp: fixnum.Int64(9876543210)),
         "refreshed-bearer",
       );
@@ -650,7 +650,7 @@ void main() {
     });
 
     // _echoSync reads the queue via an async token-cache lookup
-    // (AuthzCache.meta(context).auto()) whose latency is unbounded - if it
+    // (context.authz.meta.auto) whose latency is unbounded - if it
     // reads queue.queued only once that lookup resolves rather than
     // snapshotting it at the moment _echoSync was triggered, a second
     // dequeue landing while the first echo is still waiting on the token
@@ -669,7 +669,7 @@ void main() {
         // call is treated as stale and re-invokes current()) - every call
         // after it shares the one pending completer below.
         var authResolved = false;
-        Future<meta.AuthzResponse> delayedAuth({String? host}) {
+        Future<meta.AuthzResponse> delayedAuth(BuildContext context, {String? host}) {
           if (!authResolved) {
             authResolved = true;
             return Future.value(

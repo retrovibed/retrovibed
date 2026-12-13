@@ -28,7 +28,7 @@ Future<void> confirmremove(
       ),
       onConfirm: (ctx) => httpx
           .withRetry(
-            () => apiremove(current.id, options: [authn.request(authn.AuthzCache.meta(ctx))]),
+            () => apiremove(current.id, options: [ctx.authz.meta.request]),
           )
           .then((_) => onChange(null)),
     ),
@@ -80,7 +80,7 @@ class FilesystemDetails extends StatelessWidget {
                                 () => media.media.update(
                                   current.id,
                                   current..encryptionSeed = v.id,
-                                  options: [authn.request(authn.AuthzCache.meta(context))],
+                                  options: [context.authz.meta.request],
                                 ),
                               )
                               .then((resp) {

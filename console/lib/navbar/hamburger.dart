@@ -49,60 +49,59 @@ class _HamburgerState extends State<Hamburger> {
       color: Theme.of(context).colorScheme.surface,
       surfaceTintColor: Theme.of(context).colorScheme.surface,
       icon: Icon(Icons.menu),
-      itemBuilder:
-          (context) => [
-            PopupMenuItem(
-              value: "minmax",
-              child: Row(
-                spacing: 8,
-                children: [
-                  Icon(_maximized ? Icons.fullscreen_exit : Icons.fullscreen),
-                  Text(_maximized ? "Minimize" : "Maximize"),
-                ],
-              ),
-              onTap: () => _maximized ? widget.windowManager.unmaximize() : widget.windowManager.maximize(),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: "minmax",
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(_maximized ? Icons.fullscreen_exit : Icons.fullscreen),
+              Text(_maximized ? "Minimize" : "Maximize"),
+            ],
+          ),
+          onTap: () => _maximized ? widget.windowManager.unmaximize() : widget.windowManager.maximize(),
+        ),
+        PopupMenuItem(
+          value: "help",
+          child: Tooltip(
+            message: "shortcut (alt+?)",
+            child: Row(
+              spacing: 8,
+              children: [
+                Icon(Icons.help),
+                Text("help"),
+              ],
             ),
-            PopupMenuItem(
-              value: "help",
-              child: Tooltip(
-                message: "shortcut (alt+?)",
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    Icon(Icons.help),
-                    Text("help"),
-                  ],
-                ),
-              ),
-              onTap: () {
-                ds.HelpScope.of(context)?.toggle();
-              },
-            ),
-            PopupMenuItem(
-              value: "logout",
-              child: Row(
-                spacing: 8,
-                children: [
-                  Icon(Icons.logout),
-                  Text("Logout"),
-                ],
-              ),
-              onTap: () {
-                login.Login.logout(context);
-              },
-            ),
-            PopupMenuItem(
-              value: "exit",
-              child: Row(
-                spacing: 8,
-                children: [
-                  Icon(Icons.close),
-                  Text("Exit"),
-                ],
-              ),
-              onTap: () => widget.windowManager.close(),
-            ),
-          ],
+          ),
+          onTap: () {
+            ds.HelpScope.of(context)?.toggle();
+          },
+        ),
+        PopupMenuItem(
+          value: "logout",
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(Icons.logout),
+              Text("Logout"),
+            ],
+          ),
+          onTap: () {
+            login.Login.logout(context);
+          },
+        ),
+        PopupMenuItem(
+          value: "exit",
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(Icons.close),
+              Text("Exit"),
+            ],
+          ),
+          onTap: () => widget.windowManager.close(),
+        ),
+      ],
     );
   }
 }

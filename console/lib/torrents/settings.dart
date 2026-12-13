@@ -90,12 +90,11 @@ class _EditView extends State<Settings> {
                       magnitude: ds.bytesx.MiB,
                       value: current.download.rate.toInt(),
                       onChange: (v) {
-                        final _update =
-                            current.deepCopy()
-                              ..download = api.Limit(
-                                rate: v.toInt(),
-                                burst: current.download.burst,
-                              );
+                        final _update = current.deepCopy()
+                          ..download = api.Limit(
+                            rate: v.toInt(),
+                            burst: current.download.burst,
+                          );
                         setState(() => current = _update);
                       },
                     ),
@@ -112,12 +111,11 @@ class _EditView extends State<Settings> {
                       value: current.upload.rate.toInt(),
                       magnitude: ds.bytesx.MiB,
                       onChange: (v) {
-                        final _update =
-                            current.deepCopy()
-                              ..upload = api.Limit(
-                                rate: v.toInt(),
-                                burst: current.upload.burst,
-                              );
+                        final _update = current.deepCopy()
+                          ..upload = api.Limit(
+                            rate: v.toInt(),
+                            burst: current.upload.burst,
+                          );
                         setState(() => current = _update);
                       },
                     ),
@@ -141,12 +139,11 @@ class _EditView extends State<Settings> {
                     initialValue: current.peers.min.toString(),
                     keyboardType: TextInputType.number,
                     onChanged: (v) {
-                      final _update =
-                          current.deepCopy()
-                            ..peers = api.Peers(
-                              min: int.tryParse(v) ?? current.peers.min,
-                              max: current.peers.max,
-                            );
+                      final _update = current.deepCopy()
+                        ..peers = api.Peers(
+                          min: int.tryParse(v) ?? current.peers.min,
+                          max: current.peers.max,
+                        );
                       setState(() => current = _update);
                     },
                   ),
@@ -162,12 +159,11 @@ class _EditView extends State<Settings> {
                     keyboardType: TextInputType.number,
                     initialValue: current.peers.max.toString(),
                     onChanged: (v) {
-                      final _update =
-                          current.deepCopy()
-                            ..peers = api.Peers(
-                              min: current.peers.min,
-                              max: int.tryParse(v) ?? current.peers.max,
-                            );
+                      final _update = current.deepCopy()
+                        ..peers = api.Peers(
+                          min: current.peers.min,
+                          max: int.tryParse(v) ?? current.peers.max,
+                        );
                       setState(() => current = _update);
                     },
                   ),
@@ -189,12 +185,11 @@ class _EditView extends State<Settings> {
                     keyboardType: TextInputType.number,
                     initialValue: current.outbound.rate.toString(),
                     onChanged: (v) {
-                      final _update =
-                          current.deepCopy()
-                            ..outbound = api.Limit(
-                              rate: int.tryParse(v) ?? current.outbound.rate,
-                              burst: max(current.outbound.burst, 1),
-                            );
+                      final _update = current.deepCopy()
+                        ..outbound = api.Limit(
+                          rate: int.tryParse(v) ?? current.outbound.rate,
+                          burst: max(current.outbound.burst, 1),
+                        );
                       setState(() => current = _update);
                     },
                   ),
@@ -210,12 +205,11 @@ class _EditView extends State<Settings> {
                     keyboardType: TextInputType.number,
                     initialValue: current.inbound.rate.toString(),
                     onChanged: (v) {
-                      final _update =
-                          current.deepCopy()
-                            ..inbound = api.Limit(
-                              rate: int.tryParse(v) ?? current.inbound.rate,
-                              burst: max(current.inbound.burst, 1),
-                            );
+                      final _update = current.deepCopy()
+                        ..inbound = api.Limit(
+                          rate: int.tryParse(v) ?? current.inbound.rate,
+                          burst: max(current.inbound.burst, 1),
+                        );
                       setState(() => current = _update);
                     },
                   ),

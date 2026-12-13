@@ -38,9 +38,7 @@ class Field extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: cause == Error.zero
-                        ? input
-                        : SizedBox(height: kMinInteractiveDimension, child: cause),
+                    child: cause == Error.zero ? input : SizedBox(height: kMinInteractiveDimension, child: cause),
                   ),
                   ...trailing,
                 ],

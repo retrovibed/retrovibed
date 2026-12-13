@@ -50,15 +50,14 @@ void main() {
         await tester.pumpApp(
           Registered(
             const Text('child content'),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(
-                    billing: api.Billing(
-                      customerId: 'cus_123',
-                      planId: 'price_abc',
-                    ),
-                  ),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(
+                billing: api.Billing(
+                  customerId: 'cus_123',
+                  planId: 'price_abc',
                 ),
+              ),
+            ),
             create: ({options = const []}) => Future.error(Exception('not called')),
           ),
         );
@@ -74,15 +73,14 @@ void main() {
         await tester.pumpApp(
           Registered(
             const Text('child'),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(
-                    billing: api.Billing(
-                      customerId: 'cus_123',
-                      planId: 'price_abc',
-                    ),
-                  ),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(
+                billing: api.Billing(
+                  customerId: 'cus_123',
+                  planId: 'price_abc',
                 ),
+              ),
+            ),
             create: ({options = const []}) => Future.error(Exception('not called')),
           ),
         );
@@ -100,14 +98,13 @@ void main() {
         await tester.pumpApp(
           Registered(
             const Text('child'),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(
-                    billing: api.Billing(customerId: 'cus_123'),
-                    attributionCount: Int64(5),
-                    attributionRate: 10,
-                  ),
-                ),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(
+                billing: api.Billing(customerId: 'cus_123'),
+                attributionCount: Int64(5),
+                attributionRate: 10,
+              ),
+            ),
             create: ({options = const []}) => Future.error(Exception('not called')),
           ),
         );
@@ -127,12 +124,11 @@ void main() {
         await tester.pumpApp(
           Registered(
             const Text('child content'),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(
-                    billing: api.Billing(planId: 'price_abc'),
-                  ),
-                ),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(
+                billing: api.Billing(planId: 'price_abc'),
+              ),
+            ),
             create: ({options = const []}) {
               createCalled = true;
               return Future.value(
@@ -159,19 +155,17 @@ void main() {
         await tester.pumpApp(
           Registered(
             const Text('child'),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(billing: api.Billing()),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(billing: api.Billing()),
+            ),
+            create: ({options = const []}) => Future.value(
+              api.BillingCreateResponse(
+                billing: api.Billing(
+                  customerId: 'cus_new',
+                  planId: 'price_new',
                 ),
-            create:
-                ({options = const []}) => Future.value(
-                  api.BillingCreateResponse(
-                    billing: api.Billing(
-                      customerId: 'cus_new',
-                      planId: 'price_new',
-                    ),
-                  ),
-                ),
+              ),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -219,22 +213,25 @@ void main() {
         await tester.pumpApp(
           Registered(
             const Text('child'),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(
-                    billing: api.Billing(
-                      customerId: 'cus_123',
-                      planId: 'price_old',
-                    ),
-                  ),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(
+                billing: api.Billing(
+                  customerId: 'cus_123',
+                  planId: 'price_old',
                 ),
+              ),
+            ),
             create: ({options = const []}) => Future.error(Exception('not called')),
           ),
         );
         await tester.pumpAndSettle();
 
         final state = tester.state<RegisteredState>(find.byType(Registered));
-        state.replace(api.BillingLookupResponse(billing: api.Billing(customerId: 'cus_123', planId: 'price_new')));
+        state.replace(
+          api.BillingLookupResponse(
+            billing: api.Billing(customerId: 'cus_123', planId: 'price_new'),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(state.current.planId, equals('price_new'));
@@ -245,12 +242,11 @@ void main() {
         await tester.pumpApp(
           Registered(
             const Text('child'),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(
-                    billing: api.Billing(customerId: 'cus_123'),
-                  ),
-                ),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(
+                billing: api.Billing(customerId: 'cus_123'),
+              ),
+            ),
             create: ({options = const []}) => Future.error(Exception('not called')),
           ),
         );
@@ -260,7 +256,11 @@ void main() {
         api.Billing? notified;
         state.refresh.addListener(() => notified = state.refresh.value);
 
-        state.replace(api.BillingLookupResponse(billing: api.Billing(customerId: 'cus_123', planId: 'price_new')));
+        state.replace(
+          api.BillingLookupResponse(
+            billing: api.Billing(customerId: 'cus_123', planId: 'price_new'),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(notified?.planId, equals('price_new'));
@@ -282,12 +282,11 @@ void main() {
                 return const Text('child');
               },
             ),
-            lookup:
-                ({options = const []}) => Future.value(
-                  api.BillingLookupResponse(
-                    billing: api.Billing(customerId: 'cus_123'),
-                  ),
-                ),
+            lookup: ({options = const []}) => Future.value(
+              api.BillingLookupResponse(
+                billing: api.Billing(customerId: 'cus_123'),
+              ),
+            ),
             create: ({options = const []}) => Future.error(Exception('not called')),
           ),
         );

@@ -32,7 +32,7 @@ class Item extends StatelessWidget {
                     .withRetry(
                       () => api.create(
                         api.FeedCreateRequest(feed: u),
-                        options: [authn.request(authn.AuthzCache.meta(context))],
+                        options: [context.authz.meta.request],
                       ),
                     )
                     .then((resp) {

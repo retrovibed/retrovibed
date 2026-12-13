@@ -42,7 +42,7 @@ class _PreviewText extends State<PreviewText> with ds.LoadingState {
             widget.current.id,
             options: [
               httpx.Request.header("Range", "bytes=0-${PreviewText.limit - 1}"),
-              authn.request(authn.AuthzCache.meta(context)),
+              context.authz.meta.request,
             ],
           ),
         )

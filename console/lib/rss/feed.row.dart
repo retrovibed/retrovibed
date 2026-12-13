@@ -50,7 +50,7 @@ class _FeedRowState extends State<FeedRow> with ds.LoadingState {
                   .withRetry(() {
                     return api.refresh(
                       api.FeedCreateRequest(feed: widget.current),
-                      options: [authn.request(authn.AuthzCache.meta(context))],
+                      options: [context.authz.meta.request],
                     );
                   })
                   .then((resp) {
@@ -79,7 +79,7 @@ class _FeedRowState extends State<FeedRow> with ds.LoadingState {
                             .withRetry(
                               () => api.delete(
                                 widget.current.id,
-                                options: [authn.request(authn.AuthzCache.meta(context))],
+                                options: [context.authz.meta.request],
                               ),
                             )
                             .then((resp) => widget.onChange?.call(null))

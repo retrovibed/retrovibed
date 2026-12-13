@@ -42,7 +42,7 @@ class _PublisherDetails extends State<PublisherDetails> with ds.LoadingState {
 
     setState(() => loading = true);
     return api.publishers
-        .update(_pending, options: [authn.request(authn.AuthzCache.meta(context))])
+        .update(_pending, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _pending = v.publisher.deepCopy();

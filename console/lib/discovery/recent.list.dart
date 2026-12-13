@@ -76,7 +76,7 @@ class _RecentListState extends State<RecentList> with ds.LoadingState {
           () => widget.latest(
             lib.recent.request(mimetype: widget.mimetype),
             host: widget.host,
-            options: [widget.authz ?? authn.request(authn.AuthzCache.meta(context))],
+            options: [widget.authz ?? context.authz.meta.request],
           ),
         )
         .then(
@@ -123,7 +123,7 @@ class _RecentListState extends State<RecentList> with ds.LoadingState {
                       .tombstone(
                         item.id,
                         host: widget.host,
-                        options: [widget.authz ?? authn.request(authn.AuthzCache.meta(context))],
+                        options: [widget.authz ?? context.authz.meta.request],
                       )
                       .then((_) => _load(context)),
                 );
@@ -132,7 +132,7 @@ class _RecentListState extends State<RecentList> with ds.LoadingState {
                 lib.known.autodetect(
                   item.media,
                   host: widget.host,
-                  options: [widget.authz ?? authn.request(authn.AuthzCache.meta(context))],
+                  options: [widget.authz ?? context.authz.meta.request],
                 ),
                 onTap: () async => widget.onTap(context, item),
                 trailing: [
@@ -179,7 +179,7 @@ Widget recentListPreviewWrapper(Widget child) {
 
 @Preview(name: 'Recent List', wrapper: recentListPreviewWrapper)
 Widget recentListPreview() {
-  return authn.AuthzCache(
+  return authn.AuthzCache<authn.AuthzMeta>(
     RecentList(mimex.video, latest: recentListPreviewLatest),
     current: authn.AuthzCache.fake,
   );

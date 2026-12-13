@@ -30,10 +30,11 @@ Widget _withLogin(Widget child) {
 Widget _withRegistered(Widget child, {String planId = '', String customerId = ''}) {
   return Registered(
     child,
-    lookup:
-        ({options = const []}) => Future.value(
-          api.BillingLookupResponse(billing: api.Billing(planId: planId, customerId: customerId)),
-        ),
+    lookup: ({options = const []}) => Future.value(
+      api.BillingLookupResponse(
+        billing: api.Billing(planId: planId, customerId: customerId),
+      ),
+    ),
     create: ({options = const []}) => Future.error(Exception('not called')),
   );
 }
@@ -213,13 +214,12 @@ void main() {
         await tester.pumpApp(
           _withLogin(
             Settings(
-              apibillingplans:
-                  ({options = const []}) => Future.value(
-                    _plansResponse([
-                      _plan('plans.free'),
-                      _plan('plans.founder'),
-                    ]),
-                  ),
+              apibillingplans: ({options = const []}) => Future.value(
+                _plansResponse([
+                  _plan('plans.free'),
+                  _plan('plans.founder'),
+                ]),
+              ),
             ),
           ),
         );
@@ -240,14 +240,13 @@ void main() {
         await tester.pumpApp(
           _withLogin(
             Settings(
-              apibillingplans:
-                  ({options = const []}) => Future.value(
-                    _plansResponse([
-                      _plan('plans.free'),
-                      _plan('plans.personal.2025', hidden: true),
-                      _plan('plans.founder'),
-                    ]),
-                  ),
+              apibillingplans: ({options = const []}) => Future.value(
+                _plansResponse([
+                  _plan('plans.free'),
+                  _plan('plans.personal.2025', hidden: true),
+                  _plan('plans.founder'),
+                ]),
+              ),
             ),
           ),
         );
@@ -271,14 +270,13 @@ void main() {
           _withLogin(
             _withRegistered(
               Settings(
-                apibillingplans:
-                    ({options = const []}) => Future.value(
-                      _plansResponse([
-                        _plan('plans.free'),
-                        _plan('plans.personal.2025', hidden: true),
-                        _plan('plans.founder'),
-                      ]),
-                    ),
+                apibillingplans: ({options = const []}) => Future.value(
+                  _plansResponse([
+                    _plan('plans.free'),
+                    _plan('plans.personal.2025', hidden: true),
+                    _plan('plans.founder'),
+                  ]),
+                ),
               ),
               planId: 'plans.personal.2025',
               customerId: 'derpy',

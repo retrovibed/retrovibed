@@ -10,10 +10,17 @@ void main() {
       late BuildContext capturedContext;
       final wm = WindowManagerX.fake(fullscreen: false);
 
-      await tester.pumpApp(Full(Builder(builder: (context) {
-        capturedContext = context;
-        return const SizedBox();
-      }), windowManager: wm));
+      await tester.pumpApp(
+        Full(
+          Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox();
+            },
+          ),
+          windowManager: wm,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(Full.nochrome(capturedContext), isFalse);
@@ -30,10 +37,17 @@ void main() {
       late BuildContext capturedContext;
       final wm = WindowManagerX.fake(fullscreen: true);
 
-      await tester.pumpApp(Full(Builder(builder: (context) {
-        capturedContext = context;
-        return const SizedBox();
-      }), windowManager: wm));
+      await tester.pumpApp(
+        Full(
+          Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox();
+            },
+          ),
+          windowManager: wm,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(Full.nochrome(capturedContext), isTrue);
@@ -51,13 +65,17 @@ void main() {
       final calls = <String>[];
       late BuildContext capturedContext;
 
-      await tester.pumpApp(Full(
-        Builder(builder: (context) {
-          capturedContext = context;
-          return const SizedBox();
-        }),
-        windowManager: WindowManagerX.fake(calls: calls),
-      ));
+      await tester.pumpApp(
+        Full(
+          Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox();
+            },
+          ),
+          windowManager: WindowManagerX.fake(calls: calls),
+        ),
+      );
       await tester.pumpAndSettle();
       calls.clear();
 
@@ -73,13 +91,17 @@ void main() {
       late BuildContext capturedContext;
       final wm = WindowManagerX(setFullScreen: (_) => Future.error('boom'));
 
-      await tester.pumpApp(Full(
-        Builder(builder: (context) {
-          capturedContext = context;
-          return const SizedBox();
-        }),
-        windowManager: wm,
-      ));
+      await tester.pumpApp(
+        Full(
+          Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox();
+            },
+          ),
+          windowManager: wm,
+        ),
+      );
       await tester.pumpAndSettle();
 
       Full.toggle(capturedContext);
@@ -95,13 +117,17 @@ void main() {
     ) async {
       late BuildContext capturedContext;
 
-      await tester.pumpApp(Full(
-        Builder(builder: (context) {
-          capturedContext = context;
-          return const SizedBox();
-        }),
-        windowManager: WindowManagerX.fake(),
-      ));
+      await tester.pumpApp(
+        Full(
+          Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox();
+            },
+          ),
+          windowManager: WindowManagerX.fake(),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(Full.nochrome(capturedContext), isFalse);

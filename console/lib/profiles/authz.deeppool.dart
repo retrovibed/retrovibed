@@ -10,7 +10,7 @@ class AuthzDeeppool extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-    final token = authn.DeeppoolAuthzCache.of(context).meta.current.token;
+    final token = context.authz.cloud.token;
 
     return forms.Container(
       padding: EdgeInsets.symmetric(horizontal: 10),

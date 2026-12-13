@@ -44,20 +44,24 @@ void main() {
 
     group('from', () {
       test('finite range serialises both bounds as ISO 8601', () {
-        final node = field.from((
-          min: DateTime.utc(2025, 1, 1),
-          max: DateTime.utc(2026, 1, 1),
-        )) as lucene.Range;
+        final node =
+            field.from((
+                  min: DateTime.utc(2025, 1, 1),
+                  max: DateTime.utc(2026, 1, 1),
+                ))
+                as lucene.Range;
         expect(node.min, '2025-01-01T00:00:00.000Z');
         expect(node.max, '2026-01-01T00:00:00.000Z');
         expect(node.field, 'date');
       });
 
       test('open-ended range (inf end) serialises max as null', () {
-        final node = field.from((
-          min: DateTime.utc(2025, 1, 1),
-          max: timex.inf,
-        )) as lucene.Range;
+        final node =
+            field.from((
+                  min: DateTime.utc(2025, 1, 1),
+                  max: timex.inf,
+                ))
+                as lucene.Range;
         expect(node.min, '2025-01-01T00:00:00.000Z');
         expect(node.max, isNull);
       });

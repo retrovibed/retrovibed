@@ -26,7 +26,7 @@ class _QRAttributionState extends State<QRAttribution> {
   @override
   void initState() {
     super.initState();
-    authn.DeeppoolAuthzCache.attributionToken(context).then((v) {
+    authn.AttributionCache.token(context).then((v) {
       setState(() => _attribution = v);
     }).ignore();
   }

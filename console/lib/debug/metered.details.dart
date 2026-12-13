@@ -30,7 +30,7 @@ class _MeteredDetailsState extends State<MeteredDetails> with ds.LoadingState {
       cause = ds.Error.zero;
     });
 
-    final auth = [authn.request(authn.AuthzCache.meta(context))];
+    final auth = [context.authz.meta.request];
     httpx
         .withRetry(() => widget.apinetwork(options: auth))
         .then((v) {

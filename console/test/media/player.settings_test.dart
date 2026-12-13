@@ -5,8 +5,7 @@ import 'package:retrovibed/media/player.settings.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 class _FakePlatformPlayer extends PlatformPlayer {
-  _FakePlatformPlayer()
-      : super(configuration: const PlayerConfiguration());
+  _FakePlatformPlayer() : super(configuration: const PlayerConfiguration());
 }
 
 Player _fakePlayer() => Player(platformPlayer: _FakePlatformPlayer());

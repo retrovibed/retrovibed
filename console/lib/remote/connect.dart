@@ -195,7 +195,12 @@ class _State extends State<Connect> with LoadingState {
         return () async {
           await _autoqueue.cancel();
           final anchor = playqueue.PlayQueue()
-            ..current.value = playqueue.PlayableMedia(current, profileId: uuidx.min(), sessionId: uuidx.min(), request: s.next.deepCopy());
+            ..current.value = playqueue.PlayableMedia(
+              current,
+              profileId: uuidx.min(),
+              sessionId: uuidx.min(),
+              request: s.next.deepCopy(),
+            );
           final queue = playqueue.SafeStreamIterator(
             playqueue.range(s.next, anchor, search: _apisearch, random: _apirandom),
           );
@@ -361,7 +366,7 @@ class _State extends State<Connect> with LoadingState {
     setState(() => loading = true);
 
     widget
-        .connect(host: _endpoint.value.hostname, options: [authn.request(authn.AuthedEndpoint.token(context))])
+        .connect(host: _endpoint.value.hostname, options: [authn.AuthedEndpoint.token(context).request])
         .then((socket) {
           final c = Completer();
           setState(() {
@@ -581,7 +586,7 @@ class _State extends State<Connect> with LoadingState {
                 authn.AuthedEndpoint(
                   key: ValueKey((_latest.sync.library.hostname, _latest.sync.token)),
                   initial: meta.Daemon(hostname: _latest.sync.library.hostname),
-                  current: ({String? host}) async => meta.AuthzResponse(
+                  current: (context, {host}) async => meta.AuthzResponse(
                     bearer: _latest.sync.token,
                     token: meta.Token(exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600)),
                   ),
