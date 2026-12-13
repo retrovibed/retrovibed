@@ -30,14 +30,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('renders as PopupMenuButton', (WidgetTester tester) async {
+    testWidgets('renders as MenuAnchor', (WidgetTester tester) async {
       await tester.pumpApp(
         Hamburger(
           windowManager: WindowManagerX.fake(calls: _calls, maximized: _maximized),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+      expect(find.byType(MenuAnchor), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -51,6 +51,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       await openMenu(tester);
+      await tester.tap(find.text('»'));
+      await tester.pumpAndSettle();
 
       expect(find.text('Maximize'), findsOneWidget);
       expect(find.text('Logout'), findsOneWidget);
@@ -66,6 +68,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       await openMenu(tester);
+      await tester.tap(find.text('»'));
+      await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.fullscreen), findsOneWidget);
       expect(find.byIcon(Icons.logout), findsOneWidget);
@@ -138,6 +142,8 @@ void main() {
       await tester.pumpAndSettle();
       _calls.clear();
       await openMenu(tester);
+      await tester.tap(find.text('»'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Exit'));
       await tester.pumpAndSettle();
 

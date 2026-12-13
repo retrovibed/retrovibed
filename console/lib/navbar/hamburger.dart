@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/authn/login.dart' as login;
 import 'package:retrovibed/windowx.dart';
+import 'identity.dart';
 
 class Hamburger extends StatefulWidget {
   final WindowManagerX windowManager;
@@ -12,6 +12,9 @@ class Hamburger extends StatefulWidget {
 }
 
 class _HamburgerState extends State<Hamburger> {
+  // the menu panel shrinks to its widest item, so every row carries this width.
+  static const double _width = 168;
+
   bool _maximized = false;
   late final WindowEventsX _events = WindowEventsX(
     onMaximize: onWindowMaximize,
@@ -43,65 +46,74 @@ class _HamburgerState extends State<Hamburger> {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
-      tooltip: "menu",
-      position: PopupMenuPosition.under,
-      color: Theme.of(context).colorScheme.surface,
-      surfaceTintColor: Theme.of(context).colorScheme.surface,
-      icon: Icon(Icons.menu),
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: "minmax",
-          child: Row(
-            spacing: 8,
-            children: [
-              Icon(_maximized ? Icons.fullscreen_exit : Icons.fullscreen),
-              Text(_maximized ? "Minimize" : "Maximize"),
-            ],
+    final theme = Theme.of(context);
+    final surface = theme.colorScheme.surface;
+
+    return Theme(
+      data: theme.copyWith(
+        menuButtonTheme: MenuButtonThemeData(
+          style: ButtonStyle(
+            // menu item buttons default to the arrow cursor on desktop.
+            mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.click),
+            // the theme's hover, focus and press colors, which the login row resolves as well.
+            overlayColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.pressed)) return theme.splashColor;
+              if (states.contains(WidgetState.hovered)) return theme.hoverColor;
+              if (states.contains(WidgetState.focused)) return theme.focusColor;
+              return null;
+            }),
+            // desktop's compact density would shave the width and height off the minimum.
+            visualDensity: VisualDensity.standard,
+            minimumSize: WidgetStatePropertyAll(Size(_width, kMinInteractiveDimension)),
           ),
-          onTap: () => _maximized ? widget.windowManager.unmaximize() : widget.windowManager.maximize(),
         ),
-        PopupMenuItem(
-          value: "help",
-          child: Tooltip(
-            message: "shortcut (alt+?)",
-            child: Row(
-              spacing: 8,
-              children: [
-                Icon(Icons.help),
-                Text("help"),
-              ],
+      ),
+      child: MenuAnchor(
+        // the toggle is the last thing in the tab bar, so the menu opens below it and is held to the screen's right edge.
+        // in from the edge, so the panel's right border is not cut off by the window.
+        reservedPadding: const EdgeInsets.only(right: 3),
+        style: MenuStyle(
+          alignment: AlignmentDirectional.bottomEnd,
+          // the rows are full width, so the panel has no padding of its own.
+          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+          backgroundColor: WidgetStatePropertyAll(surface),
+          surfaceTintColor: WidgetStatePropertyAll(surface),
+          elevation: WidgetStatePropertyAll(12),
+          shadowColor: WidgetStatePropertyAll(Colors.black),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
           ),
-          onTap: () {
-            ds.HelpScope.of(context)?.toggle();
-          },
         ),
-        PopupMenuItem(
-          value: "logout",
-          child: Row(
-            spacing: 8,
-            children: [
-              Icon(Icons.logout),
-              Text("Logout"),
-            ],
+        menuChildren: [
+          // a hovered item takes focus, and an item losing focus closes the menu's child menus, which is the login entry's.
+          MenuItemButton(
+            requestFocusOnHover: false,
+            leadingIcon: Icon(_maximized ? Icons.fullscreen_exit : Icons.fullscreen),
+            onPressed: () => _maximized ? widget.windowManager.unmaximize() : widget.windowManager.maximize(),
+            child: Text(_maximized ? "Minimize" : "Maximize"),
           ),
-          onTap: () {
-            login.Login.logout(context);
-          },
-        ),
-        PopupMenuItem(
-          value: "exit",
-          child: Row(
-            spacing: 8,
-            children: [
-              Icon(Icons.close),
-              Text("Exit"),
-            ],
+          MenuItemButton(
+            requestFocusOnHover: false,
+            leadingIcon: Icon(Icons.help),
+            onPressed: () => ds.HelpScope.of(context)?.toggle(),
+            child: Tooltip(message: "shortcut (alt+?)", child: Text("help")),
           ),
-          onTap: () => widget.windowManager.close(),
+          SizedBox(
+            width: _width,
+            child: Identity(context, onExit: widget.windowManager.close),
+          ),
+        ],
+        builder: (context, controller, _) => IconButton(
+          tooltip: "menu",
+          // the menu opens at the button's bottom edge, which should be the tab bar's, so the button is as tall as it.
+          style: IconButton.styleFrom(minimumSize: Size.square(kTextTabBarHeight), visualDensity: VisualDensity.standard),
+          icon: Icon(Icons.menu),
+          onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         ),
-      ],
+      ),
     );
   }
 }

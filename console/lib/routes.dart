@@ -60,59 +60,60 @@ class Routes extends StatelessWidget {
                 Expanded(
                   child: tabbar,
                 ),
-                if (defaults.desktop) navbar.Hamburger(),
-                if (defaults.mobile) ds.HelpToggle(),
+                navbar.Hamburger(),
               ],
             ),
           ),
         );
 
-        return Scaffold(
-          appBar: (!compact && !nochrome)
-              ? PreferredSize(
-                  preferredSize: Size.fromHeight(kTextTabBarHeight),
-                  child: tabs,
-                )
-              : null,
-          bottomNavigationBar: (compact && !nochrome) ? tabs : null,
-          body: ds.ErrorBoundary(
-            TabBarView(
-              // disable scrolling so that people dont accidently scroll
-              // through the tabs
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                modals.Node(
-                  media.AutoHelp(
-                    media.Playlist.wrap((ctx, s) {
-                      return downloads.DownloadingScope(
-                        media.VideoScreen(
-                          medialib.Home(
-                            key: ValueKey("library"),
-                            focus: defaults.mobile ? null : s.searchfocus,
-                            controller: s.controller,
-                            highlighted: s.known.id,
-                            search: s.search,
+        return modals.Node(
+          Scaffold(
+            appBar: (!compact && !nochrome)
+                ? PreferredSize(
+                    preferredSize: Size.fromHeight(kTextTabBarHeight),
+                    child: tabs,
+                  )
+                : null,
+            bottomNavigationBar: (compact && !nochrome) ? tabs : null,
+            body: ds.ErrorBoundary(
+              TabBarView(
+                // disable scrolling so that people dont accidently scroll
+                // through the tabs
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  modals.Node(
+                    media.AutoHelp(
+                      media.Playlist.wrap((ctx, s) {
+                        return downloads.DownloadingScope(
+                          media.VideoScreen(
+                            medialib.Home(
+                              key: ValueKey("library"),
+                              focus: defaults.mobile ? null : s.searchfocus,
+                              controller: s.controller,
+                              highlighted: s.known.id,
+                              search: s.search,
+                            ),
+                            s.player,
+                            s.playerfocus,
+                            s.overlay,
                           ),
-                          s.player,
-                          s.playerfocus,
-                          s.overlay,
-                        ),
-                      );
+                        );
+                      }),
+                    ),
+                  ),
+                  modals.Node(
+                    media.Playlist.wrap((ctx, s) {
+                      return remote.AutoConnect(search: s.search, daemonDiscover: daemonDiscover);
                     }),
                   ),
-                ),
-                modals.Node(
-                  media.Playlist.wrap((ctx, s) {
-                    return remote.AutoConnect(search: s.search, daemonDiscover: daemonDiscover);
-                  }),
-                ),
-                modals.Node(community.AutoHelp(community.Management())),
-                modals.Node(
-                  settings.AutoHelp(
-                    settings.Display(daemonSearch: daemonSearch, daemonDiscover: daemonDiscover),
+                  modals.Node(community.AutoHelp(community.Management())),
+                  modals.Node(
+                    settings.AutoHelp(
+                      settings.Display(daemonSearch: daemonSearch, daemonDiscover: daemonDiscover),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
