@@ -1,8 +1,6 @@
-import 'package:retrovibed/authz.dart' as authz;
-import 'package:retrovibed/httpx.dart' as httpx;
-
 export 'authn/authenticated.dart';
 export 'authn/login.dart';
+export 'authn/startup.dart';
 export 'authn/cache.dart';
 export 'authn/authz.context.dart';
 export 'authn/session.context.dart';
@@ -14,11 +12,3 @@ export 'authn/developer.context.dart';
 export 'authn/endpoint.dart';
 export 'authn/authed.endpoint.dart';
 export 'authn/local.only.guard.dart';
-
-Future<String> bearer<T>(authz.Cached<T> c) {
-  return c.auto().then((v) => v.bearer.isNotEmpty ? "bearer ${v.bearer}" : "");
-}
-
-httpx.Option request<T>(authz.Cached<T> c) {
-  return httpx.Request.bearer(() => bearer(c));
-}

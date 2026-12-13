@@ -1,35 +1,107 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show TextInput;
-import 'package:retrovibed/windowx.dart';
+import 'api.dart' as api;
+import 'authz.context.dart';
+import 'session.context.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
+import 'package:retrovibed/meta.dart' as metaapi;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/design.kit/modals.dart' as modals;
 
 class Login extends StatefulWidget {
-  final Widget child;
   final String Function() publicKey;
   final Future<void> Function(String, String) seed;
   final Future<void> Function() authenticated;
   final Future<void> Function() unseed;
   final Future<void> Function() guest;
-  final WindowManagerX windowManager;
 
-  Login(
-    this.child, {
+  /// require the password to be entered twice.
+  final bool confirmation;
+
+  Login({
     super.key,
     this.publicKey = retro.public_key,
     this.seed = retro.seed,
     this.unseed = retro.unseed,
     this.guest = retro.guest,
     this.authenticated = _noop,
-    WindowManagerX? windowManager,
-  }) : windowManager = windowManager ?? windowx;
+    this.confirmation = false,
+  });
 
   static Future<void> _noop() => Future.value();
 
-  static void logout(BuildContext context) {
-    context.findAncestorStateOfType<_LoginState>()?._logout();
+  /// logs out, the device continues as a guest.
+  static Future<void> logout(
+    BuildContext context, {
+    Future<void> Function() unseed = retro.unseed,
+    Future<void> Function() guest = retro.guest,
+    Future<void> Function() daemon = api.startdaemon,
+  }) {
+    return unseed().then((_) => _guest(context.authz.meta, context.session, guest, daemon));
+  }
+
+  /// logs out and asks for a new identity. dismissing the modal without one
+  /// logs the guest back in so the app is never left without credentials.
+  static Future<void> modal(
+    BuildContext context, {
+    Future<void> Function() unseed = retro.unseed,
+    Future<void> Function() guest = retro.guest,
+    Future<void> Function() daemon = api.startdaemon,
+    String Function() publicKey = retro.public_key,
+    bool confirmation = false,
+  }) {
+    final meta = context.authz.meta;
+    final sessions = context.session;
+
+    return unseed()
+        .then(
+          (_) => ds.modals.asyncfn<void>(
+            context,
+            (completion) => Login(
+              guest: guest,
+              publicKey: publicKey,
+              confirmation: confirmation,
+              // switches the app to the new identity, the guard follows the meta token
+              // and a different profile remounts everything below Authenticated.
+              authenticated: () => daemon()
+                  .then((_) => meta.refresh())
+                  .then((_) => meta.token.localOnly ? Future.value(api.sessions.zero()) : _account(sessions))
+                  .then(sessions.replace)
+                  .then((_) => completion.complete()),
+            ),
+          ),
+        )
+        .then((_) {
+          if (publicKey().isNotEmpty) return Future<void>.value();
+          return _guest(meta, sessions, guest, daemon);
+        });
+  }
+
+  static Future<void> _guest(
+    AuthzView<metaapi.Token> meta,
+    SessionView sessions,
+    Future<void> Function() guest,
+    Future<void> Function() daemon,
+  ) {
+    return guest().then((_) => daemon()).then((_) => meta.refresh()).then((_) => sessions.replace(api.sessions.zero()));
+  }
+
+  static Future<api.Session> _account(SessionView sessions) {
+    return sessions.api.login().then<api.Session>((v) {
+      switch (v.profiles.length) {
+        case 0:
+          return sessions.api.signup();
+        case 1:
+          return sessions.api.current(v.profiles.first.token);
+        default:
+          return Future.error(
+            new Exception("multiple profiles not currently supported"),
+          );
+      }
+    });
   }
 
   @override
@@ -38,8 +110,6 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> with ds.LoadingState {
   bool _isObscured = true;
-  bool _register = false;
-  bool _hasKey = false;
   bool _acceptedTos = false;
   String _username = '';
   String _password = '';
@@ -48,11 +118,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
   @override
   void initState() {
     super.initState();
-    _checkKey().then((_) {
-      setState(() {
-        loading = false;
-      });
-    });
+    loading = false;
   }
 
   Future<void> _logout() {
@@ -61,7 +127,6 @@ class _LoginState extends State<Login> with ds.LoadingState {
         .then((_) {
           setState(() {
             loading = false;
-            _hasKey = false;
             _username = '';
             _password = '';
           });
@@ -73,16 +138,15 @@ class _LoginState extends State<Login> with ds.LoadingState {
         });
   }
 
+  // continues once credentials exist, a failure discards them.
   Future<void> _checkKey() {
     if (widget.publicKey().isEmpty) return Future.sync(() {});
-    if (_hasKey) return Future.sync(() {});
 
     return widget
         .authenticated()
         .then((_) {
           setState(() {
             loading = false;
-            _hasKey = widget.publicKey().isNotEmpty;
           });
         })
         .catchError((e) {
@@ -142,7 +206,6 @@ class _LoginState extends State<Login> with ds.LoadingState {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-    if (_hasKey) return widget.child;
     final obscureicon = IconButton(
       icon: Icon(
         _isObscured ? Icons.visibility : Icons.visibility_off,
@@ -179,14 +242,15 @@ class _LoginState extends State<Login> with ds.LoadingState {
                         ),
                         Expanded(
                           child: Text(
-                            'Welcome to Retrovibed',
+                            'Retrovibed',
                             style: Theme.of(context).textTheme.headlineSmall,
                             textAlign: TextAlign.center,
                           ),
                         ),
                         ds.LoadingIconButton.close(
-                          tooltip: "exit application",
-                          onPressed: widget.windowManager.close,
+                          tooltip: "close",
+                          // dismissing completes the modal, which logs the guest back in when there is no identity.
+                          onPressed: () async => modals.of(context)?.push(null),
                         ),
                       ],
                     ),
@@ -220,9 +284,9 @@ class _LoginState extends State<Login> with ds.LoadingState {
                             validator: (v) => (v ?? "").isEmpty ? "password cannot be empty" : null,
                           ),
                           Visibility(
-                            visible: _register,
+                            visible: widget.confirmation,
                             maintainAnimation: true,
-                            maintainSize: true,
+                            maintainSize: false,
                             maintainState: true,
                             child: TextFormField(
                               obscureText: _isObscured,
@@ -232,16 +296,11 @@ class _LoginState extends State<Login> with ds.LoadingState {
                                 suffixIcon: obscureicon,
                               ),
                               onChanged: (v) => setState(() => _confirm = v),
-                              validator: (v) => (v ?? "").isEmpty && v == _password ? "passwords must match" : null,
+                              validator: (v) => v != _password ? "passwords must match" : null,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    forms.Checkbox(
-                      Text('register a new account'),
-                      value: _register,
-                      onChanged: (v) => setState(() => _register = v ?? false),
                     ),
                     forms.Checkbox(
                       Text.rich(
@@ -265,7 +324,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
                           loading ||
                           _username.isEmpty ||
                           _password.isEmpty ||
-                          (_register && (_password != _confirm)) ||
+                          (widget.confirmation && (_password != _confirm)) ||
                           !_acceptedTos,
                     ),
                   ],

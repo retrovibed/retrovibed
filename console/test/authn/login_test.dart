@@ -10,54 +10,17 @@ final _resolutions = Resolutions.variant();
 void main() {
   group('Login', () {
     group('layout', () {
-      testWidgets('renders child when public key exists', (
-        WidgetTester tester,
-      ) async {
-        await tester.pumpApp(
-          authn.Login(
-            const Text('authenticated content'),
-            publicKey: () => 'ssh-ed25519 AAAA...',
-            seed: (_, __) => Future.value(),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('authenticated content'), findsOneWidget);
-        expect(find.byType(TextFormField), findsNothing);
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('shows error and form when authenticated fails', (
-        WidgetTester tester,
-      ) async {
-        await tester.pumpApp(
-          authn.Login(
-            const Text('authenticated content'),
-            publicKey: () => 'ssh-ed25519 AAAA...',
-            seed: (_, __) => Future.value(),
-            authenticated: () => Future.error(Exception('daemon failed')),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('authenticated content'), findsNothing);
-        expect(find.text('an unexpected problem has occurred'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
-
       testWidgets('renders form when public key is empty', (
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => '',
             seed: (_, __) => Future.value(),
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('authenticated content'), findsNothing);
         expect(find.text('email'), findsOneWidget);
         expect(find.text('password'), findsOneWidget);
         expect(find.text('Login'), findsOneWidget);
@@ -70,7 +33,6 @@ void main() {
         await tester.pumpApp(
           Center(
             child: authn.Login(
-              const Text('child'),
               publicKey: () => '',
               seed: (_, __) => Future.value(),
             ),
@@ -91,7 +53,6 @@ void main() {
               maxHeight: 600,
             ),
             child: authn.Login(
-              const Text('child'),
               publicKey: () => '',
               seed: (_, __) => Future.value(),
             ),
@@ -109,7 +70,6 @@ void main() {
           Column(
             children: [
               authn.Login(
-                const Text('child'),
                 publicKey: () => '',
                 seed: (_, __) => Future.value(),
               ),
@@ -129,7 +89,6 @@ void main() {
           physicalSize: entry.value,
           SingleChildScrollView(
             child: authn.Login(
-              const Text('child'),
               publicKey: () => '',
               seed: (_, __) => Future.value(),
             ),
@@ -143,40 +102,30 @@ void main() {
     });
 
     group('registration', () {
-      testWidgets('auto-checks register when no account exists', (
+      testWidgets('shows the confirm field when confirmation is set', (
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (_, __) => Future.value(),
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('register a new account'), findsOneWidget);
-        expect(find.widgetWithText(TextFormField, 'confirm password'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('does not auto-check register when account exists', (
-        WidgetTester tester,
-      ) async {
-        await tester.pumpApp(
-          authn.Login(
-            const Text('child'),
-            publicKey: () => 'ssh-ed25519 AAAA...',
-            seed: (_, __) => Future.value(),
-            authenticated: () => Future.error(Exception('fail')),
-          ),
+        expect(find.text('register a new account'), findsNothing);
+        expect(
+          tester
+              .widget<Visibility>(
+                find.ancestor(
+                  of: find.widgetWithText(TextFormField, 'confirm password'),
+                  matching: find.byType(Visibility),
+                ),
+              )
+              .visible,
+          isTrue,
         );
-        await tester.pumpAndSettle();
-
-        final checkbox = tester.widget<Checkbox>(
-          find.byType(Checkbox).first,
-        );
-        expect(checkbox.value, isFalse);
         expect(tester.takeException(), isNull);
       });
 
@@ -187,25 +136,21 @@ void main() {
 
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (_, __) {
               seedCalled = true;
               return Future.value();
             },
+            confirmation: true,
           ),
         );
-        await tester.pumpAndSettle();
-
-        // register defaults to unchecked; turn it on to require a matching confirm field
-        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
 
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass1');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'pass2');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
@@ -221,12 +166,12 @@ void main() {
 
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (u, p) {
               captured = '$u:$p';
               return Future.error('error');
             },
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
@@ -235,7 +180,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'pass');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
@@ -244,12 +189,11 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('hides confirm field when register unchecked', (
+      testWidgets('hides confirm field when confirmation is not set', (
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (_, __) => Future.value(),
           ),
@@ -271,48 +215,16 @@ void main() {
           isFalse,
         );
 
-        // checking register reveals the confirm field
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pumpAndSettle();
-        expect(find.byType(TextFormField), findsNWidgets(3));
-        expect(
-          tester
-              .widget<Visibility>(
-                find.ancestor(
-                  of: find.widgetWithText(TextFormField, 'confirm password'),
-                  matching: find.byType(Visibility),
-                ),
-              )
-              .visible,
-          isTrue,
-        );
-
-        // unchecking it again hides the confirm field once more
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pumpAndSettle();
-        expect(find.byType(TextFormField), findsNWidgets(3));
-        expect(
-          tester
-              .widget<Visibility>(
-                find.ancestor(
-                  of: find.widgetWithText(TextFormField, 'confirm password'),
-                  matching: find.byType(Visibility),
-                ),
-              )
-              .visible,
-          isFalse,
-        );
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('skips confirm validation when register unchecked', (
+      testWidgets('skips confirm validation when confirmation is not set', (
         WidgetTester tester,
       ) async {
         var seedCalled = false;
 
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (_, __) {
               seedCalled = true;
@@ -325,7 +237,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
@@ -333,97 +245,48 @@ void main() {
         expect(seedCalled, isTrue);
         expect(tester.takeException(), isNull);
       });
-
-      testWidgets(
-        'confirm field keeps its value (and stays validated against it) across register toggling',
-        (
-          WidgetTester tester,
-        ) async {
-          String? captured;
-
-          await tester.pumpApp(
-            authn.Login(
-              const Text('child'),
-              publicKey: () => '',
-              seed: (u, p) {
-                captured = '$u:$p';
-                return Future.value();
-              },
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          // register defaults to unchecked; turn it on to reveal the confirm field
-          await tester.tap(find.byType(Checkbox).first);
-          await tester.pumpAndSettle();
-
-          await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user');
-          await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass1');
-          await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'pass1');
-          await tester.pumpAndSettle();
-
-          // uncheck register: the confirm field is hidden but stays mounted
-          // (Visibility.maintainState is true), so its value isn't lost.
-          await tester.tap(find.byType(Checkbox).first);
-          await tester.pumpAndSettle();
-          expect(find.byType(TextFormField), findsNWidgets(3));
-
-          // recheck register: the confirm field reappears still showing what
-          // was typed, not blank, so what's validated matches what's displayed.
-          await tester.tap(find.byType(Checkbox).first);
-          await tester.pumpAndSettle();
-          expect(find.text('pass1'), findsNWidgets(2));
-
-          await tester.tap(find.byType(Checkbox).at(1));
-          await tester.pumpAndSettle();
-
-          await tester.tap(find.text('Login'));
-          await tester.pumpAndSettle();
-
-          expect(find.text('passwords do not match'), findsNothing);
-          expect(captured, 'user:pass1');
-          expect(tester.takeException(), isNull);
-        },
-      );
     });
 
     group('seed interaction', () {
-      testWidgets('shows child after successful seed', (
+      testWidgets('authenticates after successful seed', (
         WidgetTester tester,
       ) async {
         var seeded = false;
+        var authenticated = false;
 
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => seeded ? 'ssh-ed25519 AAAA...' : '',
             seed: (_, __) {
               seeded = true;
+              return Future.value();
+            },
+            authenticated: () {
+              authenticated = true;
               return Future.value();
             },
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('authenticated content'), findsNothing);
+        expect(authenticated, isFalse);
 
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'email');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'password');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'password');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
 
-        expect(find.text('authenticated content'), findsOneWidget);
+        expect(authenticated, isTrue);
         expect(tester.takeException(), isNull);
       });
 
       testWidgets('shows error on seed failure', (WidgetTester tester) async {
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => '',
             seed: (_, __) => Future.error('failed to generate key'),
           ),
@@ -434,13 +297,12 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'password');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'password');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
 
         expect(find.text('login failed'), findsOneWidget);
-        expect(find.text('authenticated content'), findsNothing);
         expect(tester.takeException(), isNull);
       });
 
@@ -451,7 +313,6 @@ void main() {
 
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (_, __) {
               seedCalled = true;
@@ -475,7 +336,6 @@ void main() {
 
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (_, __) {
               seedCalled = true;
@@ -489,7 +349,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'password');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'password');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
@@ -505,7 +365,6 @@ void main() {
 
         await tester.pumpApp(
           authn.Login(
-            const Text('child'),
             publicKey: () => '',
             seed: (u, p) {
               capturedPassword = '$u:$p';
@@ -519,7 +378,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'password');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'password');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
@@ -532,7 +391,6 @@ void main() {
       ) async {
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => '',
             seed: (_, __) => Future.error('authentication failed'),
           ),
@@ -542,7 +400,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user@example.com');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'secret');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
@@ -562,7 +420,6 @@ void main() {
         var clicked = false;
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => '',
             seed: (_, __) {
               if (clicked) return Future.value();
@@ -577,7 +434,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'password');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'password');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
@@ -596,12 +453,12 @@ void main() {
 
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => seeded ? 'ssh-ed25519 AAAA...' : '',
             seed: (_, __) {
               seeded = true;
               return Future.value();
             },
+            unseed: () => Future.value(),
             authenticated: () => Future.error(Exception('daemon failed')),
           ),
         );
@@ -611,12 +468,11 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'password');
         await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'password');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
 
-        expect(find.text('authenticated content'), findsNothing);
         expect(find.text('an unexpected problem has occurred'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
@@ -629,7 +485,6 @@ void main() {
 
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             // publicKey only becomes non-empty after seed succeeds, so
             // _checkKey() actually reaches the pending authenticated()
             // call below instead of short-circuiting on an empty key.
@@ -649,15 +504,13 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user1');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass1');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
+        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Login'));
         // authenticated() never resolves, so the LoadingButton's spinner
         // animates forever; pumpAndSettle would time out here.
         await tester.pump();
-
-        expect(find.text('authenticated content'), findsNothing);
 
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user2');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass2');
@@ -674,35 +527,38 @@ void main() {
     });
 
     group('guest interaction', () {
-      testWidgets('shows child after successful guest login', (WidgetTester tester) async {
+      testWidgets('authenticates after successful guest login', (WidgetTester tester) async {
         var guestCalled = false;
+        var authenticated = false;
 
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => guestCalled ? 'ssh-ed25519 AAAA...' : '',
             guest: () {
               guestCalled = true;
+              return Future.value();
+            },
+            authenticated: () {
+              authenticated = true;
               return Future.value();
             },
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('authenticated content'), findsNothing);
+        expect(authenticated, isFalse);
 
         await tester.tap(find.byTooltip('continue as guest'));
         await tester.pumpAndSettle();
 
         expect(guestCalled, isTrue);
-        expect(find.text('authenticated content'), findsOneWidget);
+        expect(authenticated, isTrue);
         expect(tester.takeException(), isNull);
       });
 
       testWidgets('shows error on guest login failure', (WidgetTester tester) async {
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => '',
             guest: () => Future.error('guest login failed'),
           ),
@@ -713,19 +569,22 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('guest login failed'), findsOneWidget);
-        expect(find.text('authenticated content'), findsNothing);
         expect(tester.takeException(), isNull);
       });
 
       testWidgets('does not require username, password, or terms acceptance', (WidgetTester tester) async {
         var guestCalled = false;
+        var authenticated = false;
 
         await tester.pumpApp(
           authn.Login(
-            const Text('authenticated content'),
             publicKey: () => guestCalled ? 'ssh-ed25519 AAAA...' : '',
             guest: () {
               guestCalled = true;
+              return Future.value();
+            },
+            authenticated: () {
+              authenticated = true;
               return Future.value();
             },
           ),
@@ -737,88 +596,81 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(guestCalled, isTrue);
-        expect(find.text('authenticated content'), findsOneWidget);
+        expect(authenticated, isTrue);
         expect(tester.takeException(), isNull);
       });
     });
 
     group('logout', () {
-      testWidgets('returns to login screen after logout', (
+      testWidgets('unseeds, continues as a guest, then restarts the daemon', (
         WidgetTester tester,
       ) async {
-        var loggedOut = false;
+        final calls = <String>[];
 
         await tester.pumpApp(
-          authn.Login(
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () {
-                  loggedOut = true;
-                  authn.Login.logout(context);
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => authn.Login.logout(
+                context,
+                unseed: () {
+                  calls.add('unseed');
+                  return Future.value();
                 },
-                child: const Text('do logout'),
+                guest: () {
+                  calls.add('guest');
+                  return Future.value();
+                },
+                daemon: () {
+                  calls.add('daemon');
+                  return Future.value();
+                },
               ),
+              child: const Text('do logout'),
             ),
-            publicKey: () => loggedOut ? '' : 'ssh-ed25519 AAAA...',
-            seed: (_, __) => Future.value(),
           ),
         );
-        await tester.pumpAndSettle();
-
-        expect(find.text('do logout'), findsOneWidget);
-        expect(find.text('email'), findsNothing);
+        await tester.pumpN(5);
 
         await tester.tap(find.text('do logout'));
         await tester.pumpAndSettle();
 
-        expect(find.text('email'), findsOneWidget);
-        expect(find.text('password'), findsOneWidget);
+        expect(calls, equals(['unseed', 'guest', 'daemon']));
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('does not display previous session credentials after logout', (
+      testWidgets('does not create a guest when unseed fails', (
         WidgetTester tester,
       ) async {
-        var loggedOut = false;
-        var seeded = false;
+        final calls = <String>[];
 
         await tester.pumpApp(
-          authn.Login(
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () {
-                  loggedOut = true;
-                  authn.Login.logout(context);
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => authn.Login.logout(
+                context,
+                unseed: () {
+                  calls.add('unseed');
+                  return Future.error('unseed failed');
                 },
-                child: const Text('do logout'),
-              ),
+                guest: () {
+                  calls.add('guest');
+                  return Future.value();
+                },
+                daemon: () {
+                  calls.add('daemon');
+                  return Future.value();
+                },
+              ).catchError((_) {}),
+              child: const Text('do logout'),
             ),
-            publicKey: () => (seeded && !loggedOut) ? 'ssh-ed25519 AAAA...' : '',
-            seed: (_, __) {
-              seeded = true;
-              return Future.value();
-            },
           ),
         );
-        await tester.pumpAndSettle();
-
-        // register defaults to unchecked, so email/password is all that's needed
-        await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user@example.com');
-        await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'secret');
-        await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).at(1));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Login'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('do logout'), findsOneWidget);
+        await tester.pumpN(5);
 
         await tester.tap(find.text('do logout'));
         await tester.pumpAndSettle();
 
-        expect(find.text('email'), findsOneWidget);
-        expect(find.text('user@example.com'), findsNothing);
-        expect(find.text('secret'), findsNothing);
+        expect(calls, equals(['unseed']));
         expect(tester.takeException(), isNull);
       });
     });

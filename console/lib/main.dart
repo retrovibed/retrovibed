@@ -65,11 +65,6 @@ void main(List<String> args) async {
   });
 }
 
-final ds.AsyncVoidCallback _startdaemon = () {
-  retro.daemon();
-  return meta.booting();
-};
-
 class Retrovibed extends StatelessWidget {
   Retrovibed({super.key});
 
@@ -135,8 +130,7 @@ class Retrovibed extends StatelessWidget {
               ds.LoadingGuard(
                 ds.ErrorBoundary(
                   ds.HelpScope(
-                    authn.Login(
-                      authenticated: _startdaemon,
+                    authn.Startup(
                       meta.EndpointAuto(
                         authn.AuthzCache<authn.AuthzMeta>(
                           current: authn.AuthzCache.retrying((context, {host}) => meta.authz.current(host: host)),

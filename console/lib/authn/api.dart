@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/meta/api.dart' as meta;
 import 'package:retrovibed/meta/meta.account.pb.dart';
 import 'package:retrovibed/meta/meta.authn.pb.dart';
 import 'package:retrovibed/retrovibed.dart' as retro;
@@ -13,6 +14,14 @@ export 'package:retrovibed/meta/meta.authn.pb.dart';
 // reports whether this device already has credentials.
 Future<bool> checkkey() {
   return Future.value(retro.public_key().isNotEmpty);
+}
+
+// (re)starts the daemon and waits until it is serving. the daemon reads the credentials
+// when it starts, so it must be started again whenever they change. starting replaces
+// a running daemon.
+Future<void> startdaemon() {
+  retro.daemon();
+  return meta.booting();
 }
 
 Future<Session> current(String token) async {
