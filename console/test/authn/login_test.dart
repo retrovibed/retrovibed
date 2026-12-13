@@ -202,12 +202,12 @@ void main() {
 
         // register defaults to unchecked: the confirm field stays mounted
         // (Visibility.maintainState is true) but isn't visible.
-        expect(find.byType(TextFormField), findsNWidgets(3));
+        expect(find.byType(TextFormField, skipOffstage: false), findsNWidgets(3));
         expect(
           tester
               .widget<Visibility>(
                 find.ancestor(
-                  of: find.widgetWithText(TextFormField, 'confirm password'),
+                  of: find.widgetWithText(TextFormField, 'confirm password', skipOffstage: false),
                   matching: find.byType(Visibility),
                 ),
               )
@@ -265,6 +265,7 @@ void main() {
               authenticated = true;
               return Future.value();
             },
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
@@ -289,6 +290,7 @@ void main() {
           authn.Login(
             publicKey: () => '',
             seed: (_, __) => Future.error('failed to generate key'),
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
@@ -341,6 +343,7 @@ void main() {
               seedCalled = true;
               return Future.error('error');
             },
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
@@ -370,6 +373,7 @@ void main() {
               capturedPassword = '$u:$p';
               return Future.error('error');
             },
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
@@ -426,6 +430,7 @@ void main() {
               clicked = true;
               return Future.error('failed to generate key');
             },
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
@@ -460,6 +465,7 @@ void main() {
             },
             unseed: () => Future.value(),
             authenticated: () => Future.error(Exception('daemon failed')),
+            confirmation: true,
           ),
         );
         await tester.pumpAndSettle();
@@ -601,78 +607,5 @@ void main() {
       });
     });
 
-    group('logout', () {
-      testWidgets('unseeds, continues as a guest, then restarts the daemon', (
-        WidgetTester tester,
-      ) async {
-        final calls = <String>[];
-
-        await tester.pumpApp(
-          Builder(
-            builder: (context) => TextButton(
-              onPressed: () => authn.Login.logout(
-                context,
-                unseed: () {
-                  calls.add('unseed');
-                  return Future.value();
-                },
-                guest: () {
-                  calls.add('guest');
-                  return Future.value();
-                },
-                daemon: () {
-                  calls.add('daemon');
-                  return Future.value();
-                },
-              ),
-              child: const Text('do logout'),
-            ),
-          ),
-        );
-        await tester.pumpN(5);
-
-        await tester.tap(find.text('do logout'));
-        await tester.pumpAndSettle();
-
-        expect(calls, equals(['unseed', 'guest', 'daemon']));
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('does not create a guest when unseed fails', (
-        WidgetTester tester,
-      ) async {
-        final calls = <String>[];
-
-        await tester.pumpApp(
-          Builder(
-            builder: (context) => TextButton(
-              onPressed: () => authn.Login.logout(
-                context,
-                unseed: () {
-                  calls.add('unseed');
-                  return Future.error('unseed failed');
-                },
-                guest: () {
-                  calls.add('guest');
-                  return Future.value();
-                },
-                daemon: () {
-                  calls.add('daemon');
-                  return Future.value();
-                },
-              ).catchError((_) {}),
-              child: const Text('do logout'),
-            ),
-          ),
-        );
-        await tester.pumpN(5);
-
-        await tester.tap(find.text('do logout'));
-        await tester.pumpAndSettle();
-
-        expect(calls, equals(['unseed']));
-        expect(tester.takeException(), isNull);
-      });
-    });
   });
 }

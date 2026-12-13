@@ -33,16 +33,6 @@ class Login extends StatefulWidget {
 
   static Future<void> _noop() => Future.value();
 
-  /// logs out, the device continues as a guest.
-  static Future<void> logout(
-    BuildContext context, {
-    Future<void> Function() unseed = retro.unseed,
-    Future<void> Function() guest = retro.guest,
-    Future<void> Function() daemon = api.startdaemon,
-  }) {
-    return unseed().then((_) => _guest(context.authz.meta, context.session, guest, daemon));
-  }
-
   /// logs out and asks for a new identity. dismissing the modal without one
   /// logs the guest back in so the app is never left without credentials.
   static Future<void> modal(

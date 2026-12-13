@@ -275,5 +275,55 @@ void main() {
       expect(tester.element(find.text('probe')), same(before));
       expect(tester.takeException(), isNull);
     });
+
+    test('logout continues as a guest, refreshes the meta token, then replaces the session', () async {
+      final calls = <String>[];
+
+      final view = authn.SessionView(
+        authn.sessions.zero,
+        () => Future.value(authn.sessions.zero()),
+        (next) => calls.add('replace'),
+        api: authn.SessionAPI(
+          logout: () {
+            calls.add('logout');
+            return Future.value();
+          },
+          child: const SizedBox(),
+        ),
+        meta: () {
+          calls.add('meta');
+          return Future.value();
+        },
+      );
+
+      await view.logout();
+
+      expect(calls, equals(['logout', 'meta', 'replace']));
+    });
+
+    test('logout failure leaves the meta token and the session alone', () async {
+      final calls = <String>[];
+
+      final view = authn.SessionView(
+        authn.sessions.zero,
+        () => Future.value(authn.sessions.zero()),
+        (next) => calls.add('replace'),
+        api: authn.SessionAPI(
+          logout: () {
+            calls.add('logout');
+            return Future.error('unseed failed');
+          },
+          child: const SizedBox(),
+        ),
+        meta: () {
+          calls.add('meta');
+          return Future.value();
+        },
+      );
+
+      await expectLater(view.logout(), throwsA('unseed failed'));
+
+      expect(calls, equals(['logout']));
+    });
   });
 }

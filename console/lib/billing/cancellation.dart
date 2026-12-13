@@ -20,14 +20,14 @@ class CancellationButton extends StatelessWidget {
         apibillingdelete(
           options: [context.authz.cloud.request],
         ).then((_) {
-          authn.Login.logout(context);
+          context.session.logout();
         });
 
     final Future<void> Function() deleteidentity = () =>
         apiidentitydelete(
           options: [context.authz.cloud.request],
         ).then((_) {
-          authn.Login.logout(context);
+          context.session.logout();
         });
 
     return ds.LoadingIconButton.delete(

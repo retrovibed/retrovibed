@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/authn/login.dart' as login;
 import 'package:retrovibed/authn/authz.context.dart';
+import 'package:retrovibed/authn/session.context.dart';
 import 'package:retrovibed/design.kit/buttons.dart';
 import 'package:retrovibed/meta/api.dart';
 
@@ -82,7 +83,7 @@ class Identity extends StatelessWidget {
           onPressed: () {
             // the button is not a menu item, so it does not close the menu itself.
             MenuController.maybeOf(context)?.close();
-            guest ? login.Login.modal(opener) : login.Login.logout(opener);
+            guest ? login.Login.modal(opener) : opener.session.logout();
           },
         ),
         children: [

@@ -5,6 +5,7 @@ import 'api.dart' as authnapi;
 typedef FnSessionCurrent = authnapi.Session Function();
 typedef FnSessionAuto = Future<authnapi.Session> Function();
 typedef FnSessionReplace = void Function(authnapi.Session next);
+typedef FnSessionMetaRefresh = Future<void> Function();
 
 // captures the owner's functions, never a BuildContext, so it can be invoked
 // after the originating widget has gone.
@@ -12,11 +13,15 @@ class SessionView {
   final FnSessionCurrent _current;
   final FnSessionAuto _auto;
   final FnSessionReplace _replace;
+  final FnSessionMetaRefresh _meta;
 
   // the calls that fetch a session.
   final SessionAPI api;
 
-  const SessionView(this._current, this._auto, this._replace, {this.api = SessionAPI.real});
+  const SessionView(this._current, this._auto, this._replace, {this.api = SessionAPI.real, FnSessionMetaRefresh meta = _noop})
+    : _meta = meta;
+
+  static Future<void> _noop() => Future.value();
 
   // what a lookup resolves to when no Authenticated is above it: the zero session.
   static final SessionView zero = SessionView(
@@ -28,6 +33,12 @@ class SessionView {
   // swaps the held session for next, e.g. after the identity changed. everything below the
   // Authenticated is rebuilt, and remounted when the profile differs.
   void replace(authnapi.Session next) => _replace(next);
+
+  // discards the identity and continues as a guest: the meta token is fetched again for the new
+  // identity, then the held session is replaced with the zero one. a failure leaves both as they were.
+  Future<void> logout() {
+    return api.logout().then((_) => _meta()).then((_) => replace(authnapi.sessions.zero()));
+  }
 
   // what is held now. not a dependency, does not refresh.
   authnapi.Session get current => _current();
@@ -59,11 +70,13 @@ class SessionAPI extends InheritedWidget {
   final Future<authnapi.Authed> Function() login;
   final Future<authnapi.Session> Function() signup;
   final Future<authnapi.Session> Function(String token) current;
+  final Future<void> Function() logout;
 
   const SessionAPI({
     this.login = authnapi.ssh,
     this.signup = authnapi.signup,
     this.current = authnapi.current,
+    this.logout = authnapi.logout,
     required super.child,
     super.key,
   });

@@ -91,8 +91,17 @@ class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
+    // resolved here, the view is invoked after the originating widget may be gone.
+    final meta = context.authz.meta;
+
     return SessionData(
-      view: SessionView(() => current, refresh, replace, api: SessionAPI.of(context)),
+      view: SessionView(
+        () => current,
+        refresh,
+        replace,
+        api: SessionAPI.of(context),
+        meta: () => meta.refresh().then((_) {}),
+      ),
       // a different profile is a new subtree: nothing below may hold on to the previous identity.
       child: KeyedSubtree(
         key: ValueKey(current.profile.id),

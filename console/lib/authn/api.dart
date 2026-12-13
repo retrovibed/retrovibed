@@ -24,6 +24,12 @@ Future<void> startdaemon() {
   return meta.booting();
 }
 
+// discards the identity and continues as a guest. the daemon is started again because it reads the
+// credentials when it starts. a failed unseed leaves the identity in place, so no guest is created.
+Future<void> logout() {
+  return retro.unseed().then((_) => retro.guest()).then((_) => startdaemon());
+}
+
 Future<Session> current(String token) async {
   return httpx
       .get(

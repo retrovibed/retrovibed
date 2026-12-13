@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/authn/api.dart' as api;
+import 'package:retrovibed/authn/session.context.dart';
 import 'package:retrovibed/billing/cancellation.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
@@ -13,7 +15,16 @@ Future<void> _noop({List<httpx.Option> options = const []}) => Future.value();
 Future<void> _pending({List<httpx.Option> options = const []}) => Completer<void>().future;
 Future<void> _failing({List<httpx.Option> options = const []}) => Future.error(Exception('api error'));
 
-Widget _wrap(Widget child) => Scaffold(body: modals.Node(child));
+// logging out restarts the daemon and replaces the credentials, which the tests must not reach.
+Widget _wrap(Widget child) => SessionData(
+  view: SessionView(
+    api.sessions.zero,
+    () => Future.value(api.sessions.zero()),
+    (next) {},
+    api: SessionAPI(logout: () => Future.value(), child: const SizedBox()),
+  ),
+  child: Scaffold(body: modals.Node(child)),
+);
 
 // asyncfn keeps the LoadingIconButton in loading state (indefinite CircularProgressIndicator)
 // until the modal is dismissed. Use pump() after tapping the delete icon so the modal
@@ -169,6 +180,37 @@ void main() {
 
           expect(find.text('Yes'), findsNothing);
           expect(find.text('No'), findsNothing);
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('tapping Yes logs out once the identity is deleted', (tester) async {
+          bool loggedout = false;
+          await tester.pumpApp(
+            SessionData(
+              view: SessionView(
+                api.sessions.zero,
+                () => Future.value(api.sessions.zero()),
+                (next) {},
+                api: SessionAPI(
+                  logout: () {
+                    loggedout = true;
+                    return Future.value();
+                  },
+                  child: const SizedBox(),
+                ),
+              ),
+              child: Scaffold(body: modals.Node(CancellationButton())),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byIcon(Icons.delete));
+          await tester.pump();
+
+          await tester.tap(find.text('Yes'));
+          await tester.pumpAndSettle();
+
+          expect(loggedout, isTrue);
           expect(tester.takeException(), isNull);
         });
       });
