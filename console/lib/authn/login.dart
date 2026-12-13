@@ -127,8 +127,6 @@ class _LoginState extends State<Login> with ds.LoadingState {
         .then((_) {
           setState(() {
             loading = false;
-            _username = '';
-            _password = '';
           });
         })
         .catchError((e) {
