@@ -69,9 +69,8 @@ class _HamburgerState extends State<Hamburger> {
         ),
       ),
       child: MenuAnchor(
-        // the toggle is the last thing in the tab bar, so the menu opens below it and is held to the screen's right edge.
-        // in from the edge, so the panel's right border is not cut off by the window.
-        reservedPadding: const EdgeInsets.only(right: 3),
+        // the menu starts at the button's right edge, so it needs its own width to sit inside it, and the extra is the gap from the edge.
+        alignmentOffset: const Offset(-(_width + 2), 0),
         style: MenuStyle(
           alignment: AlignmentDirectional.bottomEnd,
           // the rows are full width, so the panel has no padding of its own.
@@ -109,7 +108,10 @@ class _HamburgerState extends State<Hamburger> {
         builder: (context, controller, _) => IconButton(
           tooltip: "menu",
           // the menu opens at the button's bottom edge, which should be the tab bar's, so the button is as tall as it.
-          style: IconButton.styleFrom(minimumSize: Size.square(kTextTabBarHeight), visualDensity: VisualDensity.standard),
+          style: IconButton.styleFrom(
+            minimumSize: Size.square(kTextTabBarHeight),
+            visualDensity: VisualDensity.standard,
+          ),
           icon: Icon(Icons.menu),
           onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         ),
