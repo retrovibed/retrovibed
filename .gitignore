@@ -16,3 +16,6 @@ dist/*
 .fvm/
 retroapi/searchplugin-noop
 console/coverage/lcov.info
+
+# vendored duckdb static libraries
+vendor/github.com/duckdb/duckdb-go-bindings/lib/**/*.a
