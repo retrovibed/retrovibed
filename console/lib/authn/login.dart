@@ -265,6 +265,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
                         children: [
                           SizedBox.square(dimension: 32),
                           TextFormField(
+                            autofocus: true,
                             initialValue: _username,
                             autofillHints: const [AutofillHints.username, AutofillHints.email],
                             keyboardType: TextInputType.emailAddress,

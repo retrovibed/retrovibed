@@ -114,7 +114,9 @@ class NodeState extends State<Node> {
         builder: (context, constraints) {
           return FocusScope(
             canRequestFocus: true,
-            autofocus: true,
+            // while no modal is showing the scope is invisible but covers the screen, tab would otherwise land on it.
+            skipTraversal: current == zeromodal,
+            autofocus: current != zeromodal,
             node: _selffocus,
             onKeyEvent: (node, event) {
               if (event is KeyDownEvent) {
