@@ -1,84 +1,22 @@
-import 'package:material_ui/material_ui.dart';
-import 'help.dart';
+// ignore_for_file: non_constant_identifier_names
+import 'buttons/accept.dart';
+import 'buttons/copy.dart';
+import 'buttons/help.dart';
+import 'buttons/link.dart';
+import 'buttons/refresh.dart';
+import 'buttons/remove.dart';
+import 'buttons/search.dart';
+import 'buttons/settings.dart';
+import 'buttons/split.dart';
 
 abstract class buttons {
-  static Widget search({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.search_rounded, size: size),
-      ),
-      help,
-    );
-  }
-
-  static Widget refresh({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.refresh, size: size),
-      ),
-      help,
-    );
-  }
-
-  static Widget settings({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.tune, size: size),
-      ),
-      help,
-    );
-  }
-
-  static Widget link({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.link, size: size),
-      ),
-      help,
-    );
-  }
-
-  static Widget remove({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.clear, size: size),
-      ),
-      help,
-    );
-  }
-
-  static Widget accept({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.check, size: size),
-      ),
-      help,
-    );
-  }
-
-  static Widget copy({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.copy, size: size),
-      ),
-      help,
-    );
-  }
-
-  static Widget help({required VoidCallback? onPressed, double? size, Widget help = HelpScope.None}) {
-    return Help(
-      IconButton(
-        onPressed: onPressed,
-        icon: Icon(Icons.help_center_outlined, size: size),
-      ),
-      help,
-    );
-  }
+  static const Search = SearchButton.new;
+  static const Refresh = RefreshButton.new;
+  static const Settings = SettingsButton.new;
+  static const Link = LinkButton.new;
+  static const Remove = RemoveButton.new;
+  static const Accept = AcceptButton.new;
+  static const Copy = CopyButton.new;
+  static const Help = HelpButton.new;
+  static const Split = SplitButton.new;
 }

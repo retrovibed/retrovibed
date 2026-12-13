@@ -17,13 +17,13 @@ class Typography extends StatelessWidget {
   });
 
   static Widget removebtn(BuildContext context, String id, {VoidCallback? onPressed}) {
-    return ds.buttons.remove(
+    return ds.buttons.Remove(
       onPressed: onPressed,
     );
   }
 
   static Widget approvebtn(BuildContext context, String id, {VoidCallback? onPressed}) {
-    return ds.buttons.accept(
+    return ds.buttons.Accept(
       onPressed: onPressed,
     );
   }

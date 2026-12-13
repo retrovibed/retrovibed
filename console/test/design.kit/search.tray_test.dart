@@ -329,7 +329,7 @@ void main() {
           width: 500,
           height: 200,
           child: buildSearchTray(
-            tuning: ds.buttons.settings(onPressed: () {}),
+            tuning: ds.buttons.Settings(onPressed: () {}),
           ),
         ),
       );
@@ -346,7 +346,7 @@ void main() {
       await tester.pumpApp(
         ListView(
           children: [
-            buildSearchTray(tuning: ds.buttons.settings(onPressed: () {})),
+            buildSearchTray(tuning: ds.buttons.Settings(onPressed: () {})),
             Text('Other content'),
           ],
         ),

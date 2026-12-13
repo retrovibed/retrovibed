@@ -65,7 +65,7 @@ class _SearchState extends State<Search> with ds.LoadingState {
               }),
             ],
             controller: widget.controller,
-            tuning: ds.buttons.settings(
+            tuning: ds.buttons.Settings(
               onPressed: () => setState(() {
                 _tuning = _tuning == ds.Empty ? GridSettings() : ds.Empty;
               }),

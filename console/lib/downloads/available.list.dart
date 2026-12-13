@@ -178,7 +178,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                 tooltip: "upload",
                 help: ds.Hint(Text("upload torrent files to download")),
               ),
-              ds.buttons.link(
+              ds.buttons.Link(
                 onPressed: () {
                   ds.modals.push(
                     context,
@@ -201,7 +201,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                 help: ds.Hint(Text("upload magnet urls to download")),
               ),
             ],
-            tuning: ds.buttons.settings(
+            tuning: ds.buttons.Settings(
               onPressed: () => setState(() {
                 _tuning = _tuning == ds.Empty
                     ? GridSettings(

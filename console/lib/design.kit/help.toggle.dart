@@ -7,6 +7,6 @@ class HelpToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return buttons.help(onPressed: () => HelpScope.of(context)?.toggle());
+    return buttons.Help(onPressed: () => HelpScope.of(context)?.toggle());
   }
 }

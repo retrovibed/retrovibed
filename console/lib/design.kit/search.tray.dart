@@ -130,7 +130,7 @@ class _SearchTrayState extends State<SearchTray> {
     );
 
     final searchbutton = Help(
-      buttons.search(
+      buttons.Search(
         onPressed: () => widget.onSubmitted((widget.controller ?? _defaultController).text),
       ),
       Hint(Text("refresh the search results")),

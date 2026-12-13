@@ -112,7 +112,7 @@ class _SeedDropdownState extends State<_SeedDropdown> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      ds.buttons.copy(
+                      ds.buttons.Copy(
                         onPressed: () {
                           services.Clipboard.setData(
                             services.ClipboardData(text: s.id),

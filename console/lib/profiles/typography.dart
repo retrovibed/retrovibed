@@ -29,7 +29,7 @@ class Typography extends StatelessWidget {
     String id, {
     VoidCallback? onPressed,
   }) {
-    return ds.buttons.remove(onPressed: onPressed);
+    return ds.buttons.Remove(onPressed: onPressed);
   }
 
   static Widget fromID(

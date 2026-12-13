@@ -20,7 +20,7 @@ class KnownMediaTypography extends StatelessWidget {
   });
 
   static Widget removebtn(BuildContext context, String id, {VoidCallback? onPressed}) {
-    return ds.buttons.remove(
+    return ds.buttons.Remove(
       onPressed: onPressed,
     );
   }

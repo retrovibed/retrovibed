@@ -78,7 +78,7 @@ class _HelpAutoState extends State<HelpAuto> {
                       children: [
                         widget.title,
                         Spacer(),
-                        buttons.remove(onPressed: _close),
+                        buttons.Remove(onPressed: _close),
                       ],
                     ),
                     const Divider(),

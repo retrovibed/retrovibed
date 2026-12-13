@@ -143,7 +143,7 @@ class _HelpContent extends StatelessWidget {
             children: [
               Text("Help", style: theme.textTheme.titleMedium),
               Spacer(),
-              buttons.remove(onPressed: close),
+              buttons.Remove(onPressed: close),
             ],
           ),
           Divider(),

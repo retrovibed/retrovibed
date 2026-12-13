@@ -33,7 +33,7 @@ class Copyable extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(child: content),
-          ds.buttons.copy(onPressed: onPressed),
+          ds.buttons.Copy(onPressed: onPressed),
         ],
       ),
       help,
