@@ -51,6 +51,27 @@ func TestKnownImportRun(t *testing.T) {
 		require.Equal(t, expected, sqltestx.String(t, db, `SELECT auto_description FROM cache.library_known_media LIMIT 1`))
 	})
 
+	t.Run("inserts records from producers that leave every optional uuid column blank", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+		db := sqltestx.Metadatabase(t)
+
+		// tmdb/tvdb/musicbrainz records only set UID, Md5 and ParentUID - the
+		// NOT NULL UUID columns sync_id and partition arrive as Go's zero-value
+		// "", which previously failed the insert with DuckDB's
+		// "Could not convert string '' to INT128".
+		var known library.Known
+		require.NoError(t, testx.Fake(&known, library.KnownOptionTestDefaults))
+		known.ParentUID = ""
+		known.SyncID = ""
+		known.Partition = ""
+
+		var input bytes.Buffer
+		require.NoError(t, jsonl.NewEncoder(&input).Encode(known))
+		require.NoError(t, knownimport{Workers: 1, Attempts: 1}.run(ctx, db, &input))
+		require.Equal(t, 1, sqltestx.Count(t, db, `SELECT COUNT(*) FROM cache.library_known_media`))
+	})
+
 	t.Run("handles empty input", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()

@@ -114,6 +114,14 @@ func KnownOptionAutoSyncID(t *Known) {
 	t.SyncID = stringsx.First(t.SyncID, uuidx.Nil().String())
 }
 
+// KnownOptionAutoPartition defaults a blank Partition to the nil UUID.
+// partition is a NOT NULL UUID column that only records sourced from the
+// deeppool golden copy carry; every other producer leaves Go's zero-value ""
+// here, which the driver can't convert.
+func KnownOptionAutoPartition(t *Known) {
+	t.Partition = stringsx.First(t.Partition, uuidx.Nil().String())
+}
+
 // KnownCollationSpecialsSeason marks TMDB "Specials" (season_number == 0)
 // in the high 16 bits of Collation, instead of 0, so a specials episode
 // never collides with Collation == 0 (the standalone/overall item marker).
