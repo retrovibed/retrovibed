@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"iter"
 	"log"
 	"math"
 	"strconv"
@@ -80,8 +79,8 @@ func tmdbNotFound(err error) bool {
 	return errors.As(err, &terr) && terr.StatusCode == 34
 }
 
-func (t *tmdbimport) movies(ctx context.Context, c *tmdb.Client) iter.Seq[library.Known] {
-	return func(yield func(library.Known) bool) {
+func (t *tmdbimport) movies(c *tmdb.Client) iterx.Seq[library.Known] {
+	return iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
 		const pagelimit = 500 // tmdb limits the maximum number of pages to 500.
 		cctx, cancel := context.WithCancel(ctx)
 		defer cancel()
@@ -185,7 +184,9 @@ func (t *tmdbimport) movies(ctx context.Context, c *tmdb.Client) iter.Seq[librar
 				stopped = true
 			}
 		}
-	}
+
+		return t.cause
+	})
 }
 
 // sendResult delivers v onto results, or reports false if ctx is done first -
@@ -267,8 +268,8 @@ func (t *tmdbimport) seriesKnown(mr tmdb.TVShowResult) library.Known {
 // concurrently, cross-show and show-to-episode ordering are both no longer
 // guaranteed (only within a single GetTVSeasonDetails response are an
 // episode's siblings emitted in order).
-func (t *tmdbimport) series(ctx context.Context, c *tmdb.Client) iter.Seq[library.Known] {
-	return func(yield func(library.Known) bool) {
+func (t *tmdbimport) series(c *tmdb.Client) iterx.Seq[library.Known] {
+	return iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
 		const pagelimit = 500 // tmdb limits the maximum number of pages to 500.
 		cctx, cancel := context.WithCancel(ctx)
 		defer cancel()
@@ -377,10 +378,10 @@ func (t *tmdbimport) series(ctx context.Context, c *tmdb.Client) iter.Seq[librar
 		go func() {
 			defer func() {
 				// poolSeries is the only pool the dispatch loop below
-				// submits to; Shutdown closes it first, and - because
+				// submits to; Shutdown closes it first, and because
 				// Close drains a pool's own workers to completion before
-				// returning - every job it might still submit downstream
-				// has been submitted by the time poolProcess is closed
+				// returning - every job submitted downstream is in the backlog
+				// by the time poolProcess is closed
 				// next, and the same holds one level further down for
 				// poolEpisodes. So by the time Shutdown returns, nothing
 				// can still be sending to results.
@@ -462,7 +463,9 @@ func (t *tmdbimport) series(ctx context.Context, c *tmdb.Client) iter.Seq[librar
 				stopped = true
 			}
 		}
-	}
+
+		return t.cause
+	})
 }
 
 func (t tmdbimport) Run(kctx *kong.Context, gctx *cmdopts.Global) (err error) {
@@ -475,16 +478,7 @@ func (t tmdbimport) Run(kctx *kong.Context, gctx *cmdopts.Global) (err error) {
 
 	encoder := jsonl.NewEncoder(kctx.Stdout)
 
-	seq := iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
-		for v := range t.records(ctx, c) {
-			if !yield(v) {
-				return nil
-			}
-		}
-
-		return t.cause
-	})
-	seq = iterx.Take(seq, langx.FirstNonZero(t.Limit, math.MaxUint64))
+	seq := t.records(c)
 	for v := range seq.Each(gctx.Context) {
 		if err := encoder.Encode(v); err != nil {
 			return errorsx.Wrap(err, "unable to encode media")
@@ -494,24 +488,30 @@ func (t tmdbimport) Run(kctx *kong.Context, gctx *cmdopts.Global) (err error) {
 	return seq.Err()
 }
 
-// records yields movies followed by series, stopping before series if
-// retrieving movies failed.
-func (t *tmdbimport) records(ctx context.Context, c *tmdb.Client) iter.Seq[library.Known] {
-	return func(yield func(library.Known) bool) {
-		for v := range t.movies(ctx, c) {
+// records yields movies followed by series, each capped at the limit
+// independently, stopping before series if retrieving movies failed.
+func (t *tmdbimport) records(c *tmdb.Client) iterx.Seq[library.Known] {
+	return iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
+		limit := langx.FirstNonZero(t.Limit, math.MaxUint64)
+
+		movies := iterx.Take(t.movies(c), limit)
+		for v := range movies.Each(ctx) {
 			if !yield(v) {
-				return
+				return nil
 			}
 		}
 
-		if t.cause != nil {
-			return
+		if err := movies.Err(); err != nil {
+			return err
 		}
 
-		for v := range t.series(ctx, c) {
+		series := iterx.Take(t.series(c), limit)
+		for v := range series.Each(ctx) {
 			if !yield(v) {
-				return
+				return nil
 			}
 		}
-	}
+
+		return series.Err()
+	})
 }

@@ -38,7 +38,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		day := time.Date(1946, 5, 15, 0, 0, 0, 0, time.UTC)
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1}
 
-		for range tm.series(ctx, newTmdbTestClient(t, srv)) {
+		for range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 			t.Fatal("expected no results for a date with zero matches")
 		}
 
@@ -78,7 +78,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1}
 
 		var titles []string
-		for v := range tm.series(ctx, newTmdbTestClient(t, srv)) {
+		for v := range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 			titles = append(titles, v.Title)
 		}
 
@@ -109,7 +109,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		day := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1}
 
-		for range tm.series(ctx, newTmdbTestClient(t, srv)) {
+		for range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 		}
 
 		require.NoError(t, tm.cause)
@@ -140,7 +140,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		tm := &tmdbimport{Source: "tmdb", URL: "https://image.tmdb.org/t/p/original", StartAt: day, EndAt: day, Attempts: 1}
 
 		var results []library.Known
-		for v := range tm.series(ctx, newTmdbTestClient(t, srv)) {
+		for v := range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 			results = append(results, v)
 		}
 
@@ -184,7 +184,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		// the test feels slow, it's the documented retry behavior, not a hang.
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 0}
 
-		for range tm.series(ctx, newTmdbTestClient(t, srv)) {
+		for range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 			t.Fatal("expected no results once tmdb errors persistently")
 		}
 
@@ -207,7 +207,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1, Concurrency: 8}
 
 		count := 0
-		for range tm.series(ctx, newTmdbTestClient(t, srv)) {
+		for range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 			count++
 			break
 		}
@@ -255,7 +255,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		tm := &tmdbimport{StartAt: start, EndAt: end, Attempts: 1}
 
 		var titles []string
-		for v := range tm.series(ctx, newTmdbTestClient(t, srv)) {
+		for v := range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 			titles = append(titles, v.Title)
 		}
 

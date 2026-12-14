@@ -45,7 +45,7 @@ func TestTmdbImportMovies(t *testing.T) {
 		day := time.Date(1946, 5, 15, 0, 0, 0, 0, time.UTC)
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1}
 
-		for range tm.movies(ctx, newTmdbTestClient(t, srv)) {
+		for range tm.movies(newTmdbTestClient(t, srv)).Each(ctx) {
 			t.Fatal("expected no results for a date with zero matches")
 		}
 
@@ -76,7 +76,7 @@ func TestTmdbImportMovies(t *testing.T) {
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1}
 
 		var titles []string
-		for v := range tm.movies(ctx, newTmdbTestClient(t, srv)) {
+		for v := range tm.movies(newTmdbTestClient(t, srv)).Each(ctx) {
 			titles = append(titles, v.Title)
 		}
 
@@ -109,7 +109,7 @@ func TestTmdbImportMovies(t *testing.T) {
 		tm := &tmdbimport{Source: "tmdb", URL: "https://image.tmdb.org/t/p/original", StartAt: day, EndAt: day, Attempts: 1}
 
 		var results []library.Known
-		for v := range tm.movies(ctx, newTmdbTestClient(t, srv)) {
+		for v := range tm.movies(newTmdbTestClient(t, srv)).Each(ctx) {
 			results = append(results, v)
 		}
 
@@ -148,7 +148,7 @@ func TestTmdbImportMovies(t *testing.T) {
 		day := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 0}
 
-		for range tm.movies(ctx, newTmdbTestClient(t, srv)) {
+		for range tm.movies(newTmdbTestClient(t, srv)).Each(ctx) {
 			t.Fatal("expected no results once tmdb errors persistently")
 		}
 
@@ -185,7 +185,7 @@ func TestTmdbImportMovies(t *testing.T) {
 		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1}
 
 		var titles []string
-		for v := range tm.movies(ctx, newTmdbTestClient(t, srv)) {
+		for v := range tm.movies(newTmdbTestClient(t, srv)).Each(ctx) {
 			titles = append(titles, v.Title)
 		}
 
