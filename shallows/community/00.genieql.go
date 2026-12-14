@@ -30,6 +30,17 @@ func PublishedContentInsertWithDefaults(
 	gql.Into("published_content").Default("id", "created_at", "updated_at", "tombstoned_at", "failed_at").Conflict("ON CONFLICT (community_id, library_id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), known_media_id = EXCLUDED.known_media_id, publish_mode = EXCLUDED.publish_mode, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = DEFAULT, failed_at = DEFAULT, updated_at = DEFAULT")
 }
 
+// PublishedContentSyncWithID stores content using the provided id and updates the existing row
+// when it is already known. deeppool preserves the id the content was published with, so content
+// published from this device is updated in place when it syncs back. the earliest tombstone wins
+// (infinity means live), so a tombstone is never undone by a sync.
+func PublishedContentSyncWithID(
+	gql genieql.Insert,
+	pattern func(ctx context.Context, q sqlx.Queryer, a PublishedContent) NewPublishedContentScannerStaticRow,
+) {
+	gql.Into("published_content").Default("created_at", "updated_at", "tombstoned_at", "failed_at").Conflict("ON CONFLICT (id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), title = EXCLUDED.title, description = EXCLUDED.description, mimetype = EXCLUDED.mimetype, known_media_id = EXCLUDED.known_media_id, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_content.published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = LEAST(published_content.tombstoned_at, EXCLUDED.tombstoned_at), updated_at = DEFAULT")
+}
+
 func PublishedContentFindByID(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer, id string) NewPublishedContentScannerStaticRow,

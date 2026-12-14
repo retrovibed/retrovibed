@@ -162,6 +162,95 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		require.Len(t, stored, 1)
 	})
 
+	t.Run("does not duplicate content already published from this device", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+
+		communityID := uuidx.NewV7().String()
+		magnet := "magnet:?xt=urn:btih:8beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a41&dn=hello.world.txt"
+
+		// published locally, so it carries a real library id which deeppool never returns.
+		local := community.NewPublishedContent(community.PublishedContent{
+			CommunityID:  communityID,
+			LibraryID:    uuidx.NewV7().String(),
+			KnownMediaID: uuidx.Max().String(),
+			MagnetURI:    magnet,
+			Title:        "hello.world.txt",
+		})
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, local).Scan(&local))
+
+		// deeppool preserves the id the content was published with.
+		synced := &PublishedContent{
+			Id:          local.ID,
+			CommunityId: communityID,
+			MagnetUri:   magnet,
+			Title:       "hello.world.txt",
+		}
+		require.NoError(t, SyncPublishedContentItem(ctx, q, synced, false))
+
+		var stored []community.PublishedContent
+		require.NoError(t, sqlx.ScanInto(community.PublishedContentSearch(ctx, q, community.PublishedContentSearchBuilder().Where(community.PublishedContentQueryCommunityID(communityID))), &stored))
+		require.Len(t, stored, 1, "syncing back our own publication must not create a second row")
+		require.Equal(t, local.ID, stored[0].ID)
+	})
+
+	t.Run("does not revive content tombstoned locally", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+
+		communityID := uuidx.NewV7().String()
+		magnet := "magnet:?xt=urn:btih:abeec7b5ea3f0fdbc95d0dd47f3c5bc275da8a43&dn=hello.world.txt"
+
+		local := community.NewPublishedContent(community.PublishedContent{
+			CommunityID:  communityID,
+			LibraryID:    uuidx.NewV7().String(),
+			KnownMediaID: uuidx.Max().String(),
+			MagnetURI:    magnet,
+			Title:        "hello.world.txt",
+		})
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, local).Scan(&local))
+
+		// the delete has not reached deeppool yet, so a sync still lists the content.
+		require.NoError(t, community.PublishedContentTombstone(ctx, q, local.ID).Scan(&local))
+		require.NotEqual(t, timex.Inf(), local.TombstonedAt)
+
+		require.NoError(t, SyncPublishedContentItem(ctx, q, &PublishedContent{
+			Id:          local.ID,
+			CommunityId: communityID,
+			MagnetUri:   magnet,
+			Title:       "hello.world.txt",
+		}, false))
+
+		var stored community.PublishedContent
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, local.ID).Scan(&stored))
+		require.NotEqual(t, timex.Inf(), stored.TombstonedAt, "a sync must not undo a tombstone")
+		require.True(t, local.TombstonedAt.Equal(stored.TombstonedAt), "the earliest tombstone is kept")
+	})
+
+	t.Run("stores the same magnet separately in different communities", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+
+		magnet := "magnet:?xt=urn:btih:9beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a42&dn=hello.world.txt"
+		pc1 := &PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
+		pc2 := &PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
+
+		require.NoError(t, SyncPublishedContentItem(ctx, q, pc1, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, pc2, false))
+
+		for _, cid := range []string{pc1.CommunityId, pc2.CommunityId} {
+			var stored []community.PublishedContent
+			require.NoError(t, sqlx.ScanInto(community.PublishedContentSearch(ctx, q, community.PublishedContentSearchBuilder().Where(community.PublishedContentQueryCommunityID(cid))), &stored))
+			require.Len(t, stored, 1)
+		}
+	})
+
 	t.Run("repairs the mimetype of a row recorded before the mimetype was carried", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()

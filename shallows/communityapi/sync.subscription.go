@@ -66,6 +66,8 @@ func SyncPublishedContentItem(ctx context.Context, q sqlx.Queryer, pc *Published
 		}
 	}
 
+	// deeppool does not track library ids, content published from this device comes back without one.
+	// it does preserve the published content id, so the upsert conflicts on it and updates the local row.
 	dbpc := community.NewPublishedContent(community.PublishedContent{
 		// the md5x uuid is a partial hack due to duckdb not supporting partial indexes.
 		// the likelyhood of a real collision  with an actual bit of library data is miniscule.
@@ -73,7 +75,7 @@ func SyncPublishedContentItem(ctx context.Context, q sqlx.Queryer, pc *Published
 		KnownMediaID: tmeta.KnownMediaID,
 	}, PublishedContentOptionFromProto(pc))
 
-	if err = community.PublishedContentInsertWithDefaults(ctx, q, dbpc).Scan(&dbpc); err != nil {
+	if err = community.PublishedContentSyncWithID(ctx, q, dbpc).Scan(&dbpc); err != nil {
 		return errorsx.Wrap(err, "failed to insert published content")
 	}
 
