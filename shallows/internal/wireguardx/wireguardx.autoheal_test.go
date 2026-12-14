@@ -10,7 +10,7 @@ import (
 // freshState returns an autohealState with lastRecovery backdated so the
 // suppress guard does not interfere with the test scenario.
 func freshState() autohealState {
-	s := newAutohealState(autohealOptions{})
+	s := newAutohealState(autohealoptions{})
 	s.lastRecovery = time.Now().Add(-1 * time.Hour)
 	return s
 }
@@ -37,7 +37,7 @@ func TestNeedsRecovery(t *testing.T) {
 	})
 
 	t.Run("suppressed: handshake older than lastRecovery", func(t *testing.T) {
-		state := newAutohealState(autohealOptions{}) // lastRecovery = time.Now()
+		state := newAutohealState(autohealoptions{}) // lastRecovery = time.Now()
 		curr := Statistics{
 			PeerKey:           "abc",
 			KeepaliveInterval: 25,

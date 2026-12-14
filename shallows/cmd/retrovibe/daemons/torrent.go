@@ -549,6 +549,9 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			wireguardx.WithExpiry(time.Duration(wgcfg.AutohealExpiry)),
 			// the configuration takes precedence, then the environment, then the default of autoheal.
 			wireguardx.WithMax(langx.FirstNonZero(time.Duration(wgcfg.AutohealMax), envx.Duration(0, env.WireguardAutohealMax))),
+			wireguardx.WithHealthcheck(
+				wireguardx.HealthCheckDNS(t._dnscache, "google.com"),
+			),
 		); err != nil {
 			return errorsx.Wrap(err, "unable to setup wireguard tunnel")
 		}

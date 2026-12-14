@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/atomicx"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
@@ -277,21 +278,23 @@ func Diagnostic(w io.Writer, dev *device.Device) error {
 	return nil
 }
 
-type autohealOptions struct {
-	diagnostic io.Writer
-	ondead     func(Statistics)
-	tunnel     *Diagnostics
-	expiry     time.Duration
-	max        time.Duration
+type healthcheck func() (time.Duration, error)
+type autohealoptions struct {
+	diagnostic   io.Writer
+	ondead       func(Statistics)
+	tunnel       *Diagnostics
+	expiry       time.Duration
+	max          time.Duration
+	healthchecks []healthcheck
 }
 
 // Option configures Autoheal behaviour.
-type Option func(*autohealOptions)
+type Option func(*autohealoptions)
 
 // WithDiagnostic prints the device diagnostic to w on each polling interval.
 // By default diagnostics are discarded.
 func WithDiagnostic(w io.Writer) Option {
-	return func(o *autohealOptions) {
+	return func(o *autohealoptions) {
 		o.diagnostic = w
 	}
 }
@@ -299,27 +302,27 @@ func WithDiagnostic(w io.Writer) Option {
 // WithOnDead calls fn with the statistics of the tunnel each time it is declared dead, before it is recovered.
 // use it to record what the process was doing leading up to the drop.
 func WithOnDead(fn func(Statistics)) Option {
-	return func(o *autohealOptions) {
+	return func(o *autohealoptions) {
 		o.ondead = fn
 	}
 }
 
 // WithTunnelDiagnostics counts the traffic crossing the tunnel device with d, see WrapTunnel.
 func WithTunnelDiagnostics(d *Diagnostics) Option {
-	return func(o *autohealOptions) {
+	return func(o *autohealoptions) {
 		o.tunnel = d
 	}
 }
 
 // WrapTunnel applies the options that count the traffic of the tunnel device to d, use the result in place of d.
 func WrapTunnel(d tun.Device, options ...Option) tun.Device {
-	return langx.Clone(autohealOptions{}, options...).tunnel.Wrap(d)
+	return langx.Clone(autohealoptions{}, options...).tunnel.Wrap(d)
 }
 
 // WithExpiry sets how long to wait for a handshake after a start or recovery before declaring the tunnel dead.
 // non-positive values are ignored so a zero configuration keeps the default.
 func WithExpiry(d time.Duration) Option {
-	return func(o *autohealOptions) {
+	return func(o *autohealoptions) {
 		o.expiry = langx.FirstNonZero(max(d, 0), o.expiry)
 	}
 }
@@ -327,8 +330,14 @@ func WithExpiry(d time.Duration) Option {
 // WithMax sets the cap the settle window backs off to between recoveries.
 // non-positive values are ignored so a zero configuration keeps the previous value.
 func WithMax(d time.Duration) Option {
-	return func(o *autohealOptions) {
+	return func(o *autohealoptions) {
 		o.max = langx.FirstNonZero(max(d, 0), o.max)
+	}
+}
+
+func WithHealthcheck(checks ...healthcheck) Option {
+	return func(o *autohealoptions) {
+		o.healthchecks = append(o.healthchecks, checks...)
 	}
 }
 
@@ -353,7 +362,7 @@ func newSettleBackoff(expiry, max time.Duration) backoffx.Strategy {
 	)
 }
 
-func newAutohealState(opts autohealOptions) autohealState {
+func newAutohealState(opts autohealoptions) autohealState {
 	return autohealState{
 		lastRecovery: time.Now(),
 		backoff:      newSettleBackoff(langx.FirstNonZero(opts.expiry, defaultExpiry), langx.FirstNonZero(opts.max, defaultMax)),
@@ -398,8 +407,11 @@ func (a *autohealState) needsRecovery(curr Statistics) bool {
 // the tunnel appears dead. The backoff strategy controls polling frequency;
 // attempt resets to 0 on a healthy check and grows on recovery triggers.
 func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, options ...Option) {
-	opts := langx.Clone(autohealOptions{diagnostic: io.Discard, ondead: func(Statistics) {}}, options...)
+	opts := langx.Clone(autohealoptions{diagnostic: io.Discard, ondead: func(Statistics) {}}, options...)
 	state := newAutohealState(opts)
+	failed := atomicx.Int64(0)
+	go healthchecks(ctx, failed, opts.healthchecks...)
+
 	for {
 		select {
 		case <-ctx.Done():
