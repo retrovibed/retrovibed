@@ -86,6 +86,8 @@ func DiscoverFromRSSFeedsOnce(
 	pub *asyncx.Wakeup,
 	trackers ...string,
 ) (err error) {
+	log.Println("rss feed discovery initiated")
+	defer log.Println("rss feed discovery completed")
 	const defaultttl = 1440 // 1 day in minutes
 	queryfeeds := func(ctx context.Context, done context.CancelCauseFunc) iter.Seq[tracking.RSS] {
 		return func(yield func(tracking.RSS) bool) {
