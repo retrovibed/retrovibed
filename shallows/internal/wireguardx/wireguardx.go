@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/atomicx"
@@ -235,7 +236,7 @@ func Snapshot(dev *device.Device) (Statistics, error) {
 }
 
 // Diagnostic prints the current device state to w.
-func Diagnostic(w io.Writer, dev *device.Device) error {
+func Diagnostic(w io.Writer, dev *device.Device, healthchecks *atomic.Int64) error {
 	s, err := Snapshot(dev)
 	if err != nil {
 		return err
@@ -247,13 +248,12 @@ func Diagnostic(w io.Writer, dev *device.Device) error {
 		return nil
 	}
 
-	errorsx.Zero(fmt.Fprintf(w, "Peer Node:  %s\n", s.PeerKey))
-	if s.Endpoint != "" {
-		errorsx.Zero(fmt.Fprintf(w, "Endpoint:   %s\n", s.Endpoint))
-	}
-	errorsx.Zero(fmt.Fprintf(w, "Keepalive:  %ds\n", s.KeepaliveInterval))
-	errorsx.Zero(fmt.Fprintf(w, "Data Sent:  %d bytes\n", s.TXBytes))
-	errorsx.Zero(fmt.Fprintf(w, "Data Recv:  %d bytes\n", s.RXBytes))
+	errorsx.Zero(fmt.Fprintf(w, "Peer      : '%s'\n", s.PeerKey))
+	errorsx.Zero(fmt.Fprintf(w, "Endpoint  : '%s'\n", s.Endpoint))
+	errorsx.Zero(fmt.Fprintf(w, "Keepalive : %ds\n", s.KeepaliveInterval))
+	errorsx.Zero(fmt.Fprintf(w, "Data Sent : %d bytes\n", s.TXBytes))
+	errorsx.Zero(fmt.Fprintf(w, "Data Recv : %d bytes\n", s.RXBytes))
+	errorsx.Zero(fmt.Fprintf(w, "Failing   : %d bytes\n", healthchecks.Load()))
 
 	if s.LastHandshakeSec == 0 {
 		errorsx.Zero(fmt.Fprintln(w, "Handshake:  NEVER COMPLETED (Tunnel initializing or completely blocked)"))
@@ -426,8 +426,7 @@ func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, opti
 			continue
 		}
 
-		errorsx.Log(Diagnostic(opts.diagnostic, dev))
-		log.Println("wireguard healthcheck failures", failed.Load())
+		errorsx.Log(Diagnostic(opts.diagnostic, dev, failed))
 
 		switch {
 		case state.needsRecovery(curr):
