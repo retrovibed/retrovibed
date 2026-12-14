@@ -253,7 +253,7 @@ func Diagnostic(w io.Writer, dev *device.Device, healthchecks *atomic.Uint64) er
 	errorsx.Zero(fmt.Fprintf(w, "Keepalive : %ds\n", s.KeepaliveInterval))
 	errorsx.Zero(fmt.Fprintf(w, "Data Sent : %d bytes\n", s.TXBytes))
 	errorsx.Zero(fmt.Fprintf(w, "Data Recv : %d bytes\n", s.RXBytes))
-	errorsx.Zero(fmt.Fprintf(w, "Failing   : %d bytes\n", healthchecks.Load()))
+	errorsx.Zero(fmt.Fprintf(w, "Failing   : %d checks\n", healthchecks.Load()))
 
 	if s.LastHandshakeSec == 0 {
 		errorsx.Zero(fmt.Fprintln(w, "Handshake:  NEVER COMPLETED (Tunnel initializing or completely blocked)"))
