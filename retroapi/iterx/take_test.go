@@ -52,3 +52,18 @@ func TestTakeSurfacesInnerError(t *testing.T) {
 
 	require.ErrorIs(t, seq.Err(), cause)
 }
+
+func TestTakeReturnsNilWhenLimitIsHit(t *testing.T) {
+	// the inner sequence reports an error, as a producer does when it is torn
+	// down early, but the limit was reached before it was exhausted so that
+	// error is teardown noise and must not surface.
+	seq := iterx.Take[int](fakeSeq{values: []int{1, 2, 3, 4, 5}, err: context.Canceled}, 3)
+
+	var got []int
+	for v := range seq.Each(context.Background()) {
+		got = append(got, v)
+	}
+
+	require.Equal(t, []int{1, 2, 3}, got)
+	require.NoError(t, seq.Err())
+}

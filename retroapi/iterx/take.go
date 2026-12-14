@@ -15,6 +15,7 @@ func Take[T any](s Seq[T], n uint64) Seq[T] {
 type takeSeq[T any] struct {
 	inner Seq[T]
 	n     uint64
+	err   error
 }
 
 func (t *takeSeq[T]) Each(ctx context.Context) iter.Seq[T] {
@@ -30,9 +31,11 @@ func (t *takeSeq[T]) Each(ctx context.Context) iter.Seq[T] {
 
 			i++
 		}
+
+		t.err = t.inner.Err()
 	}
 }
 
 func (t *takeSeq[T]) Err() error {
-	return t.inner.Err()
+	return t.err
 }
