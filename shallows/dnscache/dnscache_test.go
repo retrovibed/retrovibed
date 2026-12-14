@@ -38,7 +38,7 @@ func (s *stubDialer) DialContext(_ context.Context, _, address string) (net.Conn
 func TestCache(t *testing.T) {
 	t.Run("cache miss calls through to resolver", func(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
-		c := New(r)
+		c := New(AdaptedResolver(time.Minute, r))
 
 		addrs, err := c.LookupHost(t.Context(), "example.com")
 		require.NoError(t, err)
@@ -48,7 +48,7 @@ func TestCache(t *testing.T) {
 
 	t.Run("cache hit does not call resolver again", func(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
-		c := New(r)
+		c := New(AdaptedResolver(time.Minute, r))
 
 		_, err := c.LookupHost(t.Context(), "example.com")
 		require.NoError(t, err)
@@ -61,7 +61,7 @@ func TestCache(t *testing.T) {
 
 	t.Run("different hosts are cached independently", func(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
-		c := New(r)
+		c := New(AdaptedResolver(time.Minute, r))
 
 		_, err := c.LookupHost(t.Context(), "a.example.com")
 		require.NoError(t, err)
@@ -74,7 +74,7 @@ func TestCache(t *testing.T) {
 
 	t.Run("expired entry calls resolver again", func(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
-		c := New(r, CacheOptionTTL(-time.Second))
+		c := New(AdaptedResolver(-time.Second, r))
 
 		_, err := c.LookupHost(t.Context(), "example.com")
 		require.NoError(t, err)
@@ -87,8 +87,7 @@ func TestCache(t *testing.T) {
 
 	t.Run("rate limiter blocks when context is cancelled", func(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
-		c := New(r,
-			CacheOptionTTL(-time.Second),
+		c := New(AdaptedResolver(-time.Second, r),
 			CacheOptionLimiter(rate.NewLimiter(rate.Every(time.Hour), 1)),
 		)
 
@@ -107,7 +106,7 @@ func TestCache(t *testing.T) {
 	t.Run("resolver error is propagated and not cached", func(t *testing.T) {
 		lookupErr := errors.New("dns failure")
 		r := &stubResolver{err: lookupErr}
-		c := New(r)
+		c := New(AdaptedResolver(time.Minute, r))
 
 		_, err := c.LookupHost(t.Context(), "example.com")
 		require.ErrorIs(t, err, lookupErr)
@@ -125,7 +124,7 @@ func TestCache(t *testing.T) {
 func TestProxyPtr(t *testing.T) {
 	t.Run("delegates LookupHost to stored resolver", func(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
-		p := &ProxyPtr{_delegate: New(r)}
+		p := &ProxyPtr{_delegate: New(AdaptedResolver(time.Minute, r))}
 
 		addrs, err := p.LookupHost(t.Context(), "example.com")
 		require.NoError(t, err)
@@ -136,13 +135,13 @@ func TestProxyPtr(t *testing.T) {
 		first := &stubResolver{addrs: []string{"1.1.1.1"}}
 		second := &stubResolver{addrs: []string{"2.2.2.2"}}
 
-		p := &ProxyPtr{_delegate: New(first)}
+		p := &ProxyPtr{_delegate: New(AdaptedResolver(time.Minute, first))}
 
 		addrs, err := p.LookupHost(t.Context(), "example.com")
 		require.NoError(t, err)
 		require.Equal(t, []string{"1.1.1.1"}, addrs)
 
-		p.Store(New(second))
+		p.Store(New(AdaptedResolver(time.Minute, second)))
 
 		addrs, err = p.LookupHost(t.Context(), "example.com")
 		require.NoError(t, err)
@@ -161,7 +160,7 @@ func TestDialer(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
 		d := &stubDialer{}
 
-		dialer := NewDialer(New(r), d)
+		dialer := NewDialer(New(AdaptedResolver(time.Minute, r)), d)
 		_, _ = dialer.DialContext(t.Context(), "tcp", "example.com:8080")
 
 		require.Equal(t, "1.2.3.4:8080", d.dialedAddr)
@@ -172,7 +171,7 @@ func TestDialer(t *testing.T) {
 		r := &stubResolver{err: lookupErr}
 		d := &stubDialer{}
 
-		dialer := NewDialer(New(r), d)
+		dialer := NewDialer(New(AdaptedResolver(time.Minute, r)), d)
 		_, err := dialer.DialContext(t.Context(), "tcp", "example.com:8080")
 
 		require.ErrorIs(t, err, lookupErr)
@@ -184,7 +183,7 @@ func TestDialer(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
 		d := &stubDialer{err: dialErr}
 
-		dialer := NewDialer(New(r), d)
+		dialer := NewDialer(New(AdaptedResolver(time.Minute, r)), d)
 		_, err := dialer.DialContext(t.Context(), "tcp", "example.com:8080")
 
 		require.ErrorIs(t, err, dialErr)
@@ -194,7 +193,7 @@ func TestDialer(t *testing.T) {
 		r := &stubResolver{addrs: []string{"1.2.3.4"}}
 		d := &stubDialer{}
 
-		dialer := NewDialer(New(r), d)
+		dialer := NewDialer(New(AdaptedResolver(time.Minute, r)), d)
 		_, err := dialer.DialContext(t.Context(), "tcp", "not-a-valid-address")
 
 		require.Error(t, err)

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"net/netip"
@@ -63,15 +64,17 @@ func NewDoH(endpoint string, d netx.Dialer, options ...func(*DoH)) DoH {
 	return t
 }
 
-// LookupHost returns the ipv4 and ipv6 addresses of host, hosts that are already addresses are returned as is.
-func (t DoH) LookupHost(ctx context.Context, host string) ([]string, error) {
+// LookupHost returns the ipv4 and ipv6 addresses of host and how long the answer may be cached, the smallest ttl of the records returned.
+// hosts that are already addresses are never going to change, they are returned with the maximum ttl.
+func (t DoH) LookupHost(ctx context.Context, host string) ([]string, time.Duration, error) {
 	if ip, err := netip.ParseAddr(host); err == nil {
-		return []string{ip.String()}, nil
+		return []string{ip.String()}, math.MaxInt64, nil
 	}
 
 	var (
 		kinds    = []dnsmessage.Type{dnsmessage.TypeA, dnsmessage.TypeAAAA}
 		results  = make([][]string, len(kinds))
+		ttls     = make([]time.Duration, len(kinds))
 		failures = make([]error, len(kinds))
 		wg       sync.WaitGroup
 	)
@@ -80,31 +83,38 @@ func (t DoH) LookupHost(ctx context.Context, host string) ([]string, error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			results[i], failures[i] = t.query(ctx, host, kind)
+			results[i], ttls[i], failures[i] = t.query(ctx, host, kind)
 		}()
 	}
 	wg.Wait()
 
-	var addrs []string
-	for _, r := range results {
+	var (
+		addrs []string
+		ttl   time.Duration = math.MaxInt64
+	)
+	for i, r := range results {
+		if len(r) == 0 {
+			continue
+		}
 		addrs = append(addrs, r...)
+		ttl = min(ttl, ttls[i])
 	}
 
 	if len(addrs) > 0 {
-		return addrs, nil
+		return addrs, ttl, nil
 	}
 
 	if err := errors.Join(failures...); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
-	return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
+	return nil, 0, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
 }
 
-func (t DoH) query(ctx context.Context, host string, kind dnsmessage.Type) ([]string, error) {
+func (t DoH) query(ctx context.Context, host string, kind dnsmessage.Type) ([]string, time.Duration, error) {
 	name, err := dnsmessage.NewName(strings.TrimSuffix(host, ".") + ".")
 	if err != nil {
-		return nil, fmt.Errorf("invalid host %q: %w", host, err)
+		return nil, 0, fmt.Errorf("invalid host %q: %w", host, err)
 	}
 
 	// the id is zero as recommended by rfc 8484, http does the matching.
@@ -113,53 +123,61 @@ func (t DoH) query(ctx context.Context, host string, kind dnsmessage.Type) ([]st
 		Questions: []dnsmessage.Question{{Name: name, Type: kind, Class: dnsmessage.ClassINET}},
 	}).Pack()
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.endpoint, bytes.NewReader(encoded))
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	req.Header.Set("Content-Type", dohContentType)
 	req.Header.Set("Accept", dohContentType)
 
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("doh %s: unexpected status %d", t.endpoint, resp.StatusCode)
+		return nil, 0, fmt.Errorf("doh %s: unexpected status %d", t.endpoint, resp.StatusCode)
 	}
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, dohMaxResponse))
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	var m dnsmessage.Message
 	if err = m.Unpack(body); err != nil {
-		return nil, fmt.Errorf("doh %s: invalid response: %w", t.endpoint, err)
+		return nil, 0, fmt.Errorf("doh %s: invalid response: %w", t.endpoint, err)
 	}
 
 	switch m.RCode {
 	case dnsmessage.RCodeSuccess:
 	case dnsmessage.RCodeNameError:
-		return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
+		return nil, 0, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
 	default:
-		return nil, &net.DNSError{Err: m.RCode.String(), Name: host}
+		return nil, 0, &net.DNSError{Err: m.RCode.String(), Name: host}
 	}
 
-	var addrs []string
+	var (
+		addrs []string
+		ttl   time.Duration = math.MaxInt64
+	)
 	for _, answer := range m.Answers {
 		switch b := answer.Body.(type) {
 		case *dnsmessage.AResource:
 			addrs = append(addrs, netip.AddrFrom4(b.A).String())
 		case *dnsmessage.AAAAResource:
 			addrs = append(addrs, netip.AddrFrom16(b.AAAA).String())
+		default:
+			continue
 		}
+
+		// the answer is only good for as long as its shortest lived record.
+		ttl = min(ttl, time.Duration(answer.Header.TTL)*time.Second)
 	}
 
-	return addrs, nil
+	return addrs, ttl, nil
 }

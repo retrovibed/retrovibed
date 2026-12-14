@@ -669,18 +669,6 @@ func FromWgQuickWithUnknownEncoding(s, name string) (*Config, error) {
 	return nil, firstErr
 }
 
-func HostLookupAdapter(wnet *netstack.Net) dnsresolver {
-	return dnsresolver{Net: wnet}
-}
-
-type dnsresolver struct {
-	*netstack.Net
-}
-
-func (t dnsresolver) LookupHost(ctx context.Context, host string) (addrs []string, err error) {
-	return t.LookupContextHost(ctx, host)
-}
-
 // PacketDialerAdapter adapts wnet's UDP listening to the
 // ListenPacket(ctx, network, address string) (net.PacketConn, error) shape
 // (e.g. wnetruntime.PacketDialer).

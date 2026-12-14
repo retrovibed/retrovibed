@@ -14,6 +14,6 @@ func HealthCheckDNS(r resolver, fqdn string) healthcheck {
 	return func() (time.Duration, error) {
 		log.Println("running dns health check", fqdn)
 		_, err := r.LookupHost(context.Background(), fqdn)
-		return 0, err
+		return 5 * time.Minute, err
 	}
 }

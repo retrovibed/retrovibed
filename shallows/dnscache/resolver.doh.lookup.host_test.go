@@ -65,7 +65,7 @@ func TestDoHLookupHost(t *testing.T) {
 		pool := x509.NewCertPool()
 		pool.AddCert(srv.Certificate())
 
-		addrs, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "example.com")
+		addrs, _, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "example.com")
 		require.NoError(t, err)
 		require.ElementsMatch(t, []string{"192.0.2.1", "2001:db8::1"}, addrs)
 		require.Equal(t, http.MethodPost, method.Load())
@@ -85,7 +85,7 @@ func TestDoHLookupHost(t *testing.T) {
 		pool := x509.NewCertPool()
 		pool.AddCert(srv.Certificate())
 
-		addrs, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "203.0.113.7")
+		addrs, _, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "203.0.113.7")
 		require.NoError(t, err)
 		require.Equal(t, []string{"203.0.113.7"}, addrs)
 		require.Zero(t, requests.Load())
@@ -122,7 +122,7 @@ func TestDoHLookupHost(t *testing.T) {
 		pool := x509.NewCertPool()
 		pool.AddCert(srv.Certificate())
 
-		_, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "missing.example.com")
+		_, _, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "missing.example.com")
 
 		var dnserr *net.DNSError
 		require.ErrorAs(t, err, &dnserr)
@@ -138,7 +138,7 @@ func TestDoHLookupHost(t *testing.T) {
 		pool := x509.NewCertPool()
 		pool.AddCert(srv.Certificate())
 
-		addrs, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "example.com")
+		addrs, _, err := NewDoH(srv.URL, &net.Dialer{}, DoHOptionTLS(&tls.Config{RootCAs: pool})).LookupHost(t.Context(), "example.com")
 		require.Error(t, err)
 		require.Empty(t, addrs)
 		require.Contains(t, err.Error(), "503")
@@ -148,7 +148,7 @@ func TestDoHLookupHost(t *testing.T) {
 		// the dialer is the vpn, a lookup must never find another way to the endpoint.
 		d := &stubDialer{err: errors.New("tunnel down")}
 
-		addrs, err := NewDoH("https://192.0.2.53/dns-query", d).LookupHost(t.Context(), "example.com")
+		addrs, _, err := NewDoH("https://192.0.2.53/dns-query", d).LookupHost(t.Context(), "example.com")
 		require.Error(t, err)
 		require.Empty(t, addrs)
 		require.Equal(t, "192.0.2.53:443", d.dialedAddr)

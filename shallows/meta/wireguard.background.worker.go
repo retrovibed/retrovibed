@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"log"
+	"net/netip"
 
 	"github.com/davecgh/go-spew/spew"
 	"github.com/retrovibed/retrovibed/retroapi/atomicx"
@@ -14,6 +15,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/dnscache"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
+	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/internal/wireguardx"
@@ -49,7 +51,12 @@ func connect(ctx context.Context, path string, wg Wireguard, dp dialerproxy, dns
 	dp.Store(wireguardx.DefaultDialer(wgnet, dnsp))
 	dnsp.Store(
 		dnscache.New(
-			wireguardx.HostLookupAdapter(wgnet),
+			// the tunnel's dns servers, queried through the tunnel for the address families the tunnel has.
+			dnscache.NewDNS(
+				wgnet,
+				slicesx.MapTransform(func(a netip.Addr) string { return a.String() }, wcfg.Interface.DNS...),
+				dnscache.DNSOptionInterfaces(wcfg.Interface.Addresses...),
+			),
 			dnscache.CacheOptionRateLimit(wg.RateLimitDNS),
 		),
 	)

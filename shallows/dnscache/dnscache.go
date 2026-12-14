@@ -2,6 +2,7 @@
 package dnscache
 
 import (
+	"container/heap"
 	"context"
 	"net"
 	"sync"
@@ -13,12 +14,19 @@ import (
 	"golang.org/x/time/rate"
 )
 
+// Resolver resolves hosts, the same shape as net.Resolver.LookupHost.
 type Resolver interface {
 	LookupHost(ctx context.Context, host string) (addrs []string, err error)
 }
 
+// Endpoint resolves hosts and reports how long the answer may be cached, the ttl of the dns records.
+// see AdaptedResolver for resolvers that cannot report the ttl.
+type Endpoint interface {
+	LookupHost(ctx context.Context, host string) (addrs []string, ttl time.Duration, err error)
+}
+
 func AutoProxyResolver() *ProxyPtr {
-	return &ProxyPtr{_delegate: New(net.DefaultResolver)}
+	return &ProxyPtr{_delegate: New(System(10 * time.Minute))}
 }
 
 type ProxyPtr struct {
@@ -38,32 +46,29 @@ func (t *ProxyPtr) LookupHost(ctx context.Context, host string) (addrs []string,
 	return t._delegate.LookupHost(ctx, host)
 }
 
+type Cache struct {
+	endpoint Endpoint
+	// max bounds the cache, the records expiring soonest are evicted first.
+	max     int
+	limiter *rate.Limiter
+	lock    sync.RWMutex
+	cache   map[string]record
+	expiry  expiryheap
+}
+
 type record struct {
 	expired   time.Time
 	addresses []string
 }
 
-type Cache struct {
-	Resolver
-	ttl     time.Duration
-	limiter *rate.Limiter
-	lock    sync.RWMutex
-	cache   map[string]record
-}
-
-func New(r Resolver, options ...func(*Cache)) *Cache {
+// New caches the answers of e for the ttl it reports, see AdaptedResolver for resolvers that don't.
+func New(e Endpoint, options ...func(*Cache)) *Cache {
 	return new(langx.Clone(Cache{
-		Resolver: r,
-		ttl:      10 * time.Minute,
+		endpoint: e,
+		max:      256,
 		limiter:  rate.NewLimiter(rate.Inf, 0),
 		cache:    make(map[string]record, 128),
 	}, options...))
-}
-
-func CacheOptionTTL(d time.Duration) func(*Cache) {
-	return func(c *Cache) {
-		c.ttl = d
-	}
 }
 
 func CacheOptionLimiter(l *rate.Limiter) func(*Cache) {
@@ -84,11 +89,11 @@ func CacheOptionRateLimit(n uint32) func(*Cache) {
 	}
 }
 
+// LookupHost returns the addresses of host, answers are cached for the ttl of the endpoint.
 func (t *Cache) LookupHost(ctx context.Context, host string) (addrs []string, err error) {
 	t.lock.RLock()
 	ts := time.Now()
 	cached, ok := t.cache[host]
-	flush := len(t.cache) > 256
 	t.lock.RUnlock()
 
 	if ok && cached.expired.After(ts) {
@@ -107,17 +112,29 @@ func (t *Cache) LookupHost(ctx context.Context, host string) (addrs []string, er
 		return cached.addresses, nil
 	}
 
-	defer debugx.Println("------ cache miss", host, ts, ">", cached.expired, t.limiter.Limit(), ok, flush)
+	defer debugx.Println("------ cache miss", host, ts, ">", ok, t.limiter.Limit())
 
-	ips, err := t.Resolver.LookupHost(ctx, host)
+	ips, ttl, err := t.endpoint.LookupHost(ctx, host)
 	if err != nil {
 		return nil, err
 	}
 
-	if flush {
-		t.cache = make(map[string]record, 128)
+	now := time.Now()
+
+	// drop everything that has expired, the root of the heap is always the soonest.
+	// this includes the previous record of host, we only get here when it was missing or expired.
+	for len(t.expiry) > 0 && !t.expiry[0].expired.After(now) {
+		delete(t.cache, heap.Pop(&t.expiry).(expiry).host)
 	}
-	t.cache[host] = record{expired: time.Now().Add(t.ttl), addresses: ips}
+
+	// still full of live records, make room by evicting the ones closest to expiring.
+	for len(t.expiry) >= t.max {
+		delete(t.cache, heap.Pop(&t.expiry).(expiry).host)
+	}
+
+	expired := now.Add(ttl)
+	t.cache[host] = record{expired: expired, addresses: ips}
+	heap.Push(&t.expiry, expiry{host: host, expired: expired})
 
 	return ips, nil
 }

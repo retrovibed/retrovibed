@@ -593,7 +593,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		}
 
 	} else {
-		t._dnscache.Store(dnscache.New(net.DefaultResolver))
+		t._dnscache.Store(dnscache.New(dnscache.System(10 * time.Minute)))
 
 		log.Println("no wireguard configuration found at", path, wgnet == nil)
 
