@@ -69,4 +69,110 @@ func TestTmdbImportRun(t *testing.T) {
 		require.NotEqual(t, movieUID, episodeUID, "a movie and a tv episode sharing the same tmdb id must not collide")
 		require.NotEqual(t, showUID, episodeUID, "a tv show and a tv episode sharing the same tmdb id must not collide")
 	})
+
+	t.Run("still processes series when the movie count exceeds the limit", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		routes := mux.NewRouter()
+		routes.HandleFunc("/discover/movie", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"page":1,"total_results":3,"total_pages":1,"results":[{"id":1,"title":"Movie One"},{"id":2,"title":"Movie Two"},{"id":3,"title":"Movie Three"}]}`))
+		})
+		routes.HandleFunc("/discover/tv", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"page":1,"total_results":1,"total_pages":1,"results":[{"id":10,"name":"Show One"}]}`))
+		})
+		routes.HandleFunc("/tv/10", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"id":10,"seasons":[{"season_number":1}]}`))
+		})
+		routes.HandleFunc("/tv/10/season/1", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"episodes":[{"id":100,"season_number":1,"episode_number":1,"name":"Pilot"}]}`))
+		})
+		srv := httptest.NewServer(routes)
+		defer srv.Close()
+
+		var buf bytes.Buffer
+		require.NoError(t, cmdtestx.New(t, &cmdmedia.Commands{}).Options(cmdtestx.Standard(t), kong.Writers(&buf, nil), kong.Vars{"vars_cores": strconv.Itoa(runtime.GOMAXPROCS(0)), "vars_media_directory": t.TempDir(), "vars_date_started": time.Now().UTC().Format(time.DateOnly)}).Run("known", "tmdb",
+			"--apikey", "test-key",
+			"--tmdb-endpoint", srv.URL,
+			"--start", "2020-01-01",
+			"--end", "2020-01-01",
+			"--attempts", "1",
+			"--limit", "2"))
+
+		var titles []string
+		for v := range jsonl.Iter[library.Known](jsonl.NewDecoder(&buf)).Each(ctx) {
+			titles = append(titles, v.Title)
+		}
+
+		require.Contains(t, titles, "Show One", "series must still be processed after the movies hit the limit")
+		require.Len(t, titles, 4, "2 movies (capped at the limit) + the show and its episode")
+	})
+
+	t.Run("caps series at the limit independently of movies", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		routes := mux.NewRouter()
+		routes.HandleFunc("/discover/movie", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"page":1,"total_results":1,"total_pages":1,"results":[{"id":1,"title":"Movie One"}]}`))
+		})
+		routes.HandleFunc("/discover/tv", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"page":1,"total_results":3,"total_pages":1,"results":[{"id":10,"name":"Show One"},{"id":11,"name":"Show Two"},{"id":12,"name":"Show Three"}]}`))
+		})
+		routes.HandleFunc("/tv/{id}", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"seasons":[]}`))
+		})
+		srv := httptest.NewServer(routes)
+		defer srv.Close()
+
+		var buf bytes.Buffer
+		require.NoError(t, cmdtestx.New(t, &cmdmedia.Commands{}).Options(cmdtestx.Standard(t), kong.Writers(&buf, nil), kong.Vars{"vars_cores": strconv.Itoa(runtime.GOMAXPROCS(0)), "vars_media_directory": t.TempDir(), "vars_date_started": time.Now().UTC().Format(time.DateOnly)}).Run("known", "tmdb",
+			"--apikey", "test-key",
+			"--tmdb-endpoint", srv.URL,
+			"--start", "2020-01-01",
+			"--end", "2020-01-01",
+			"--attempts", "1",
+			"--limit", "2"))
+
+		var count int
+		for range jsonl.Iter[library.Known](jsonl.NewDecoder(&buf)).Each(ctx) {
+			count++
+		}
+
+		require.Equal(t, 3, count, "1 movie + series capped at the limit of 2")
+	})
+
+	t.Run("a limit of zero emits everything", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		routes := mux.NewRouter()
+		routes.HandleFunc("/discover/movie", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"page":1,"total_results":3,"total_pages":1,"results":[{"id":1,"title":"Movie One"},{"id":2,"title":"Movie Two"},{"id":3,"title":"Movie Three"}]}`))
+		})
+		routes.HandleFunc("/discover/tv", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"page":1,"total_results":3,"total_pages":1,"results":[{"id":10,"name":"Show One"},{"id":11,"name":"Show Two"},{"id":12,"name":"Show Three"}]}`))
+		})
+		routes.HandleFunc("/tv/{id}", func(w http.ResponseWriter, r *http.Request) {
+			_ = errorsx.Zero(fmt.Fprint(w, `{"seasons":[]}`))
+		})
+		srv := httptest.NewServer(routes)
+		defer srv.Close()
+
+		var buf bytes.Buffer
+		require.NoError(t, cmdtestx.New(t, &cmdmedia.Commands{}).Options(cmdtestx.Standard(t), kong.Writers(&buf, nil), kong.Vars{"vars_cores": strconv.Itoa(runtime.GOMAXPROCS(0)), "vars_media_directory": t.TempDir(), "vars_date_started": time.Now().UTC().Format(time.DateOnly)}).Run("known", "tmdb",
+			"--apikey", "test-key",
+			"--tmdb-endpoint", srv.URL,
+			"--start", "2020-01-01",
+			"--end", "2020-01-01",
+			"--attempts", "1",
+			"--limit", "0"))
+
+		var count int
+		for range jsonl.Iter[library.Known](jsonl.NewDecoder(&buf)).Each(ctx) {
+			count++
+		}
+
+		require.Equal(t, 6, count)
+	})
 }
