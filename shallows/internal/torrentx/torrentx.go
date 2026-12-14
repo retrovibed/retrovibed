@@ -16,6 +16,7 @@ import (
 
 	"github.com/RoaringBitmap/roaring/v2"
 	"github.com/james-lawrence/torrent"
+	"github.com/retrovibed/retrovibed/retroapi/atomicx"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
@@ -202,14 +203,22 @@ func WireguardSocket(ctx context.Context, wcfg *wireguardx.Config, options ...wi
 		dev.Close()
 	}()
 
+	wgfailed := atomicx.Uint64(0)
 	go debugx.OnSignal(ctx, func(ctx context.Context) error {
-		return wireguardx.Diagnostic(os.Stderr, dev)
+		return wireguardx.Diagnostic(os.Stderr, dev, wgfailed)
 	}, syscall.SIGUSR1)
 
-	go wireguardx.Autoheal(ctx, dev, backoffx.New(
-		backoffx.Exponential(envx.Duration(30*time.Second, env.WireguardAutohealFrequency)),
-		backoffx.Maximum(envx.Duration(30*time.Minute, env.WireguardAutohealMax)),
-	), wireguardx.WithDiagnostic(os.Stderr), langx.Compose(options...))
+	go wireguardx.Autoheal(
+		ctx,
+		dev,
+		backoffx.New(
+			backoffx.Exponential(envx.Duration(30*time.Second, env.WireguardAutohealFrequency)),
+			backoffx.Maximum(envx.Duration(30*time.Minute, env.WireguardAutohealMax)),
+		),
+		wireguardx.WithDiagnostic(os.Stderr),
+		wireguardx.WithFailures(wgfailed),
+		langx.Compose(options...),
+	)
 
 	for _, ipcset := range wireguardx.FormatIPCSet(wcfg) {
 		if err = dev.IpcSet(ipcset); err != nil {

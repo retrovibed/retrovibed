@@ -286,6 +286,7 @@ type autohealoptions struct {
 	expiry       time.Duration
 	max          time.Duration
 	healthchecks []healthcheck
+	failed       *atomic.Uint64
 }
 
 // Option configures Autoheal behaviour.
@@ -304,6 +305,13 @@ func WithDiagnostic(w io.Writer) Option {
 func WithOnDead(fn func(Statistics)) Option {
 	return func(o *autohealoptions) {
 		o.ondead = fn
+	}
+}
+
+// WithFailures allows overriding failures.
+func WithFailures(w *atomic.Uint64) Option {
+	return func(o *autohealoptions) {
+		o.failed = w
 	}
 }
 
@@ -407,10 +415,10 @@ func (a *autohealState) needsRecovery(curr Statistics) bool {
 // the tunnel appears dead. The backoff strategy controls polling frequency;
 // attempt resets to 0 on a healthy check and grows on recovery triggers.
 func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, options ...Option) {
-	opts := langx.Clone(autohealoptions{diagnostic: io.Discard, ondead: func(Statistics) {}}, options...)
+	opts := langx.Clone(autohealoptions{diagnostic: io.Discard, ondead: func(Statistics) {}, failed: atomicx.Uint64(0)}, options...)
 	state := newAutohealState(opts)
-	failed := atomicx.Uint64(0)
-	go healthchecks(ctx, time.Minute, failed, opts.healthchecks...)
+
+	go healthchecks(ctx, time.Minute, opts.failed, opts.healthchecks...)
 
 	for {
 		select {
@@ -426,7 +434,7 @@ func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, opti
 			continue
 		}
 
-		errorsx.Log(Diagnostic(opts.diagnostic, dev, failed))
+		errorsx.Log(Diagnostic(opts.diagnostic, dev, opts.failed))
 
 		switch {
 		case state.needsRecovery(curr):
