@@ -236,7 +236,7 @@ func Snapshot(dev *device.Device) (Statistics, error) {
 }
 
 // Diagnostic prints the current device state to w.
-func Diagnostic(w io.Writer, dev *device.Device, healthchecks *atomic.Int64) error {
+func Diagnostic(w io.Writer, dev *device.Device, healthchecks *atomic.Uint64) error {
 	s, err := Snapshot(dev)
 	if err != nil {
 		return err
@@ -409,8 +409,8 @@ func (a *autohealState) needsRecovery(curr Statistics) bool {
 func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, options ...Option) {
 	opts := langx.Clone(autohealoptions{diagnostic: io.Discard, ondead: func(Statistics) {}}, options...)
 	state := newAutohealState(opts)
-	failed := atomicx.Int64(0)
-	go healthchecks(ctx, failed, opts.healthchecks...)
+	failed := atomicx.Uint64(0)
+	go healthchecks(ctx, time.Minute, failed, opts.healthchecks...)
 
 	for {
 		select {

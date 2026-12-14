@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/RoaringBitmap/roaring/v2"
 	"github.com/stretchr/testify/require"
 )
 
@@ -34,13 +35,17 @@ func TestHealthcheckSeqReady(t *testing.T) {
 		require.Equal(t, []time.Time{now.Add(-time.Minute), now.Add(-time.Second)}, got)
 	})
 
-	t.Run("entries are pushed back with the updated next", func(t *testing.T) {
+	t.Run("yielded entries are removed until they are completed", func(t *testing.T) {
 		now := time.Now()
-		seq := healthcheckseq{heap: healthcheckheap{{next: now.Add(-time.Second)}}}
+		seq := healthcheckseq{
+			bitmap: roaring.New(),
+			heap:   healthcheckheap{{id: 1, next: now.Add(-time.Second)}},
+		}
 		heap.Init(&seq.heap)
 
 		for e := range seq.ready(now) {
 			e.next = now.Add(time.Minute)
+			require.Equal(t, uint64(0), seq.complete(e, nil))
 		}
 
 		require.Len(t, seq.heap, 1)
@@ -50,7 +55,7 @@ func TestHealthcheckSeqReady(t *testing.T) {
 		}
 	})
 
-	t.Run("breaking early still pushes the entry back", func(t *testing.T) {
+	t.Run("breaking early leaves the remaining entries in the heap", func(t *testing.T) {
 		now := time.Now()
 		seq := healthcheckseq{heap: healthcheckheap{
 			{next: now.Add(-time.Minute)},
@@ -62,6 +67,6 @@ func TestHealthcheckSeqReady(t *testing.T) {
 			break
 		}
 
-		require.Len(t, seq.heap, 2)
+		require.Len(t, seq.heap, 1)
 	})
 }

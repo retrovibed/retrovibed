@@ -11,15 +11,13 @@ import (
 )
 
 func TestHealthchecks(t *testing.T) {
-	t.Skip("pending: healthchecks sleeps 30s before the first check and ignores the delay each check returns")
-
 	t.Run("returns when the context is cancelled and there is nothing to check", func(t *testing.T) {
 		ctx, done := context.WithCancel(t.Context())
-		var v atomic.Int64
+		var v atomic.Uint64
 		finished := make(chan struct{})
 		go func() {
 			defer close(finished)
-			healthchecks(ctx, &v)
+			healthchecks(ctx, 0, &v)
 		}()
 
 		done()
@@ -31,14 +29,14 @@ func TestHealthchecks(t *testing.T) {
 				return false
 			}
 		}, time.Second, time.Millisecond)
-		require.Equal(t, int64(0), v.Load())
+		require.Equal(t, uint64(0), v.Load())
 	})
 
 	t.Run("a failing check is counted", func(t *testing.T) {
 		ctx, done := context.WithCancel(t.Context())
 		defer done()
-		var v atomic.Int64
-		go healthchecks(ctx, &v, func() (time.Duration, error) {
+		var v atomic.Uint64
+		go healthchecks(ctx, 0, &v, func() (time.Duration, error) {
 			return time.Hour, errors.New("unhealthy")
 		})
 
@@ -48,23 +46,24 @@ func TestHealthchecks(t *testing.T) {
 	t.Run("a passing check is not counted", func(t *testing.T) {
 		ctx, done := context.WithCancel(t.Context())
 		defer done()
-		var v atomic.Int64
-		var runs atomic.Int64
-		go healthchecks(ctx, &v, func() (time.Duration, error) {
+		var v atomic.Uint64
+		var runs atomic.Uint64
+		go healthchecks(ctx, 0, &v, func() (time.Duration, error) {
 			runs.Add(1)
 			return time.Hour, nil
 		})
 
 		require.Eventually(t, func() bool { return runs.Load() >= 1 }, time.Second, time.Millisecond)
-		require.Equal(t, int64(0), v.Load())
+		require.Equal(t, uint64(0), v.Load())
 	})
 
 	t.Run("only the failing checks are counted", func(t *testing.T) {
 		ctx, done := context.WithCancel(t.Context())
 		defer done()
-		var v atomic.Int64
+		var v atomic.Uint64
 		go healthchecks(
 			ctx,
+			0,
 			&v,
 			func() (time.Duration, error) { return time.Hour, nil },
 			func() (time.Duration, error) { return time.Hour, errors.New("first") },
@@ -77,9 +76,9 @@ func TestHealthchecks(t *testing.T) {
 	t.Run("a check that recovers is no longer counted", func(t *testing.T) {
 		ctx, done := context.WithCancel(t.Context())
 		defer done()
-		var v atomic.Int64
-		var runs atomic.Int64
-		go healthchecks(ctx, &v, func() (time.Duration, error) {
+		var v atomic.Uint64
+		var runs atomic.Uint64
+		go healthchecks(ctx, 0, &v, func() (time.Duration, error) {
 			if runs.Add(1) == 1 {
 				return time.Millisecond, errors.New("unhealthy")
 			}
@@ -92,15 +91,15 @@ func TestHealthchecks(t *testing.T) {
 	t.Run("a check is not run again before the delay it returned", func(t *testing.T) {
 		ctx, done := context.WithCancel(t.Context())
 		defer done()
-		var v atomic.Int64
-		var runs atomic.Int64
-		go healthchecks(ctx, &v, func() (time.Duration, error) {
+		var v atomic.Uint64
+		var runs atomic.Uint64
+		go healthchecks(ctx, 0, &v, func() (time.Duration, error) {
 			runs.Add(1)
 			return time.Hour, nil
 		})
 
 		require.Eventually(t, func() bool { return runs.Load() >= 1 }, time.Second, time.Millisecond)
 		time.Sleep(100 * time.Millisecond)
-		require.Equal(t, int64(1), runs.Load())
+		require.Equal(t, uint64(1), runs.Load())
 	})
 }

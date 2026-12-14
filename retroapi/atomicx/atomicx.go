@@ -30,6 +30,12 @@ func Int64[T constraints.Integer](n T) (r *atomic.Int64) {
 	return r
 }
 
+func Uint64[T constraints.Integer](n T) (r *atomic.Uint64) {
+	r = &atomic.Uint64{}
+	r.Store(uint64(n))
+	return r
+}
+
 func Bool(n bool) (r *atomic.Bool) {
 	r = &atomic.Bool{}
 	r.Store(n)
