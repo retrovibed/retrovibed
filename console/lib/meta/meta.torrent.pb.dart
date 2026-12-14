@@ -484,6 +484,7 @@ class TorrentDetails extends $pb.GeneratedMessage {
     $core.bool? private,
     $fixnum.Int64? downloaded,
     $fixnum.Int64? uploaded,
+    $core.String? infohash,
   }) {
     final result = TorrentDetails._();
     if (name != null) result.name = name;
@@ -492,6 +493,7 @@ class TorrentDetails extends $pb.GeneratedMessage {
     if (private != null) result.private = private;
     if (downloaded != null) result.downloaded = downloaded;
     if (uploaded != null) result.uploaded = uploaded;
+    if (infohash != null) result.infohash = infohash;
     return result;
   }
 
@@ -519,6 +521,7 @@ class TorrentDetails extends $pb.GeneratedMessage {
     ..a<$fixnum.Int64>(
         6, _omitFieldNames ? '' : 'uploaded', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOS(7, _omitFieldNames ? '' : 'infohash')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -596,6 +599,15 @@ class TorrentDetails extends $pb.GeneratedMessage {
   $core.bool hasUploaded() => $_has(5);
   @$pb.TagNumber(6)
   void clearUploaded() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get infohash => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set infohash($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasInfohash() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearInfohash() => $_clearField(7);
 }
 
 const $core.bool _omitFieldNames =

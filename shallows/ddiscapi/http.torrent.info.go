@@ -122,6 +122,7 @@ func (t *HTTPTorrentInfo) get(w http.ResponseWriter, r *http.Request) {
 			Private:    info.Private != nil && *info.Private,
 			Downloaded: meta.Downloaded,
 			Uploaded:   meta.Uploaded,
+			Infohash:   metainfo.Hash(meta.Infohash).String(),
 		},
 		Files: files,
 	}

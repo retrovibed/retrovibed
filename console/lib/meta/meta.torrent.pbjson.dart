@@ -138,6 +138,7 @@ const TorrentDetails$json = {
     {'1': 'private', '3': 4, '4': 1, '5': 8, '10': 'private'},
     {'1': 'downloaded', '3': 5, '4': 1, '5': 4, '10': 'downloaded'},
     {'1': 'uploaded', '3': 6, '4': 1, '5': 4, '10': 'uploaded'},
+    {'1': 'infohash', '3': 7, '4': 1, '5': 9, '10': 'infohash'},
   ],
 };
 
@@ -146,4 +147,4 @@ final $typed_data.Uint8List torrentDetailsDescriptor = $convert.base64Decode(
     'Cg5Ub3JyZW50RGV0YWlscxISCgRuYW1lGAEgASgJUgRuYW1lEhYKBmxlbmd0aBgCIAEoBFIGbG'
     'VuZ3RoEhYKBnNvdXJjZRgDIAEoCVIGc291cmNlEhgKB3ByaXZhdGUYBCABKAhSB3ByaXZhdGUS'
     'HgoKZG93bmxvYWRlZBgFIAEoBFIKZG93bmxvYWRlZBIaCgh1cGxvYWRlZBgGIAEoBFIIdXBsb2'
-    'FkZWQ=');
+    'FkZWQSGgoIaW5mb2hhc2gYByABKAlSCGluZm9oYXNo');

@@ -70,6 +70,10 @@ class TorrentDisplay extends StatelessWidget {
               label: Text("name"),
               input: Text(details.name, overflow: TextOverflow.ellipsis, maxLines: 1),
             ),
+            forms.Field(
+              label: Text("infohash"),
+              input: SelectableText(details.infohash, maxLines: 1),
+            ),
             forms.Field(label: Text("length"), input: ds.Bytes(details.length)),
             forms.Field(label: Text("downloaded"), input: ds.Bytes(details.downloaded)),
             forms.Field(label: Text("uploaded"), input: ds.Bytes(details.uploaded)),

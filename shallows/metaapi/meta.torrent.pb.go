@@ -361,6 +361,7 @@ type TorrentDetails struct {
 	Private       bool                   `protobuf:"varint,4,opt,name=private,proto3" json:"private,omitempty"`
 	Downloaded    uint64                 `protobuf:"varint,5,opt,name=downloaded,proto3" json:"downloaded,omitempty"`
 	Uploaded      uint64                 `protobuf:"varint,6,opt,name=uploaded,proto3" json:"uploaded,omitempty"`
+	Infohash      string                 `protobuf:"bytes,7,opt,name=infohash,proto3" json:"infohash,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -437,6 +438,13 @@ func (x *TorrentDetails) GetUploaded() uint64 {
 	return 0
 }
 
+func (x *TorrentDetails) GetInfohash() string {
+	if x != nil {
+		return x.Infohash
+	}
+	return ""
+}
+
 var File_meta_meta_torrent_proto protoreflect.FileDescriptor
 
 const file_meta_meta_torrent_proto_rawDesc = "" +
@@ -469,7 +477,7 @@ const file_meta_meta_torrent_proto_rawDesc = "" +
 	"created_by\x12$\n" +
 	"\rcreation_date\x18\x04 \x01(\x04R\rcreation_date\x12%\n" +
 	"\rannounce_list\x18\xe8\a \x03(\tR\rannounce_list\x12\x1b\n" +
-	"\burl_list\x18\xe9\a \x03(\tR\burl_list\"\xaa\x01\n" +
+	"\burl_list\x18\xe9\a \x03(\tR\burl_list\"\xc6\x01\n" +
 	"\x0eTorrentDetails\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06length\x18\x02 \x01(\x04R\x06length\x12\x16\n" +
@@ -478,7 +486,8 @@ const file_meta_meta_torrent_proto_rawDesc = "" +
 	"\n" +
 	"downloaded\x18\x05 \x01(\x04R\n" +
 	"downloaded\x12\x1a\n" +
-	"\buploaded\x18\x06 \x01(\x04R\buploadedb\x06proto3"
+	"\buploaded\x18\x06 \x01(\x04R\buploaded\x12\x1a\n" +
+	"\binfohash\x18\a \x01(\tR\binfohashb\x06proto3"
 
 var (
 	file_meta_meta_torrent_proto_rawDescOnce sync.Once
