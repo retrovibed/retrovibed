@@ -39,7 +39,7 @@ type tmdbimport struct {
 	Source      string    `flag:"" name:"source" help:"short id for the data source" hidden:"true" default:"tmdb"`
 	Attempts    uint      `flag:"" name:"attempts" help:"set maximum number of attempts per request" default:"5"`
 	Concurrency uint16    `flag:"" name:"concurrency" help:"maximum number of shows to fetch episode details for concurrently" default:"8"`
-	Limit       uint64    `flag:"" name:"limit" help:"maximum number of records to emit, 0 for unlimited" default:"131072"`
+	Limit       uint64    `flag:"" name:"limit" help:"maximum number of records to emit, unlimited by default since a limit mid day can cause skipping" default:"0"`
 	Endpoint    string    `flag:"" name:"tmdb-endpoint" help:"override the tmdb api base url" hidden:"true"`
 	cause       error
 }
