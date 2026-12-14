@@ -8,10 +8,10 @@ import (
 	"iter"
 	"log"
 	"math"
-	"os"
 	"strconv"
 	"time"
 
+	"github.com/alecthomas/kong"
 	"github.com/retrovibed/retrovibed/retroapi/asynccompute"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
@@ -41,6 +41,7 @@ type tmdbimport struct {
 	Attempts    uint      `flag:"" name:"attempts" help:"set maximum number of attempts per request" default:"5"`
 	Concurrency uint16    `flag:"" name:"concurrency" help:"maximum number of shows to fetch episode details for concurrently" default:"8"`
 	Limit       uint64    `flag:"" name:"limit" help:"maximum number of records to emit, 0 for unlimited" default:"131072"`
+	Endpoint    string    `flag:"" name:"tmdb-endpoint" help:"override the tmdb api base url" hidden:"true"`
 	cause       error
 }
 
@@ -464,14 +465,15 @@ func (t *tmdbimport) series(ctx context.Context, c *tmdb.Client) iter.Seq[librar
 	}
 }
 
-func (t tmdbimport) Run(gctx *cmdopts.Global) (err error) {
+func (t tmdbimport) Run(kctx *kong.Context, gctx *cmdopts.Global) (err error) {
 	c, err := tmdb.Init(t.APIKey)
 	if err != nil {
 		return errorsx.Wrap(err, "unable to initialize tmdb client")
 	}
 	c.SetClientAutoRetry()
+	c.SetCustomBaseURL(stringsx.First(t.Endpoint, c.GetBaseURL()))
 
-	encoder := jsonl.NewEncoder(os.Stdout)
+	encoder := jsonl.NewEncoder(kctx.Stdout)
 
 	seq := iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
 		for v := range t.records(ctx, c) {

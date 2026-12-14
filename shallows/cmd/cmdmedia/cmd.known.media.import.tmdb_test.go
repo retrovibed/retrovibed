@@ -1,19 +1,22 @@
-package cmdmedia
+package cmdmedia_test
 
 import (
+	"bytes"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"sync/atomic"
+	"runtime"
+	"strconv"
 	"testing"
 	"time"
 
-	tmdb "github.com/cyruzin/golang-tmdb"
+	"github.com/alecthomas/kong"
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
-	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
-	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/cmd/cmdmedia"
+	cmdtestx "github.com/retrovibed/retrovibed/shallows/cmd/cmdtestx/v2"
+	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/stretchr/testify/require"
 )
@@ -43,25 +46,22 @@ func TestTmdbImportRun(t *testing.T) {
 		srv := httptest.NewServer(routes)
 		defer srv.Close()
 
-		day := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
-		tm := &tmdbimport{Source: "tmdb", StartAt: day, EndAt: day, Attempts: 1}
-		client := newTmdbTestClient(t, srv)
+		var buf bytes.Buffer
+		require.NoError(t, cmdtestx.New(t, &cmdmedia.Commands{}).Options(cmdtestx.Standard(t), kong.Writers(&buf, nil), kong.Vars{"vars_cores": strconv.Itoa(runtime.GOMAXPROCS(0)), "vars_media_directory": t.TempDir(), "vars_date_started": time.Now().UTC().Format(time.DateOnly)}).Run("known", "tmdb",
+			"--apikey", "test-key",
+			"--tmdb-endpoint", srv.URL,
+			"--start", "2020-01-01",
+			"--end", "2020-01-01",
+			"--attempts", "1"))
 
-		var movieUID, showUID, episodeUID string
-		for v := range tm.movies(ctx, client) {
-			movieUID = v.UID
+		uids := make(map[string]string, 3)
+		for v := range jsonl.Iter[library.Known](jsonl.NewDecoder(&buf)).Each(ctx) {
+			// episodes carry their show's title, the episode name is the subtitle.
+			uids[v.Title+"|"+v.Subtitle] = v.UID
 		}
-		require.NoError(t, tm.cause)
+
+		movieUID, showUID, episodeUID := uids["Life Is a Long Quiet River|"], uids["Farscape|"], uids["Farscape|Mind the Baby"]
 		require.NotEmpty(t, movieUID)
-
-		for v := range tm.series(ctx, client) {
-			if v.ParentUID == uuidx.Nil().String() {
-				showUID = v.UID
-			} else {
-				episodeUID = v.UID
-			}
-		}
-		require.NoError(t, tm.cause)
 		require.NotEmpty(t, showUID)
 		require.NotEmpty(t, episodeUID)
 
