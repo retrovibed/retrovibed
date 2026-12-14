@@ -39,7 +39,9 @@ type cmdDownload struct {
 	TorrentPublicTrackersURI []string `flag:"" name:"torrent-public-trackers-uri" help:"urls returning one tracker per line, added to public (non-private) torrents" env:"${env_torrent_public_trackers_uri}"`
 }
 
-func (t cmdDownload) Run(gctx *cmdopts.Global) error {
+func (t cmdDownload) Run(gctx *cmdopts.Global, gdx *cmdopts.GDX) error {
+	defer gdx.Serve(gctx.Context)()
+
 	var (
 		tnetwork     torrent.Gateway
 		digest                                  = md5.New()
