@@ -73,7 +73,6 @@ func (t *HTTP) Bind(r *mux.Router) {
 	r.StrictSlash(false)
 
 	r.Path("/").Methods(http.MethodGet).Handler(alice.New(
-		httpx.RouteInvoked,
 		httpx.ContextBufferPool512(),
 		httpx.ParseForm,
 		httpauth.AuthenticateWithToken(t.jwtsecret),
@@ -87,7 +86,6 @@ func (t *HTTP) Bind(r *mux.Router) {
 	).ThenFunc(t.subscribe))
 
 	r.Path("/{id}/resync").Methods(http.MethodPost).Handler(alice.New(
-		httpx.RouteInvoked,
 		httpx.ContextBufferPool512(),
 		httpauth.AuthenticateWithToken(t.jwtsecret),
 		httpx.Timeout10s(),
