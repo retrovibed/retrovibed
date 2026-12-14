@@ -427,6 +427,7 @@ func Autoheal(ctx context.Context, dev *device.Device, b backoffx.Strategy, opti
 		}
 
 		errorsx.Log(Diagnostic(opts.diagnostic, dev))
+		log.Println("wireguard healthcheck failures", failed.Load())
 
 		switch {
 		case state.needsRecovery(curr):

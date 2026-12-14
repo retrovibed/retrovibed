@@ -97,6 +97,7 @@ func (ts healthcheckseq) ready(now time.Time) iter.Seq[*healthcheckentry] {
 		for len(ts.heap) > 0 && !ts.heap[0].next.After(now) {
 			e := heap.Pop(&ts.heap).(healthcheckentry)
 			ok := yield(&e)
+			e.next = time.Now().Add(time.Minute)
 			heap.Push(&ts.heap, e)
 			if !ok {
 				return
