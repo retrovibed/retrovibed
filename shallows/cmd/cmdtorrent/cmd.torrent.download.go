@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/md5"
 	"log"
+	"net/http"
 	"net/url"
 	"os"
 	"syscall"
@@ -14,12 +15,14 @@ import (
 	"github.com/james-lawrence/torrent/dht"
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/james-lawrence/torrent/storage"
+	"github.com/retrovibed/retrovibed/retroapi/asynccompute"
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	retronetx "github.com/retrovibed/retrovibed/retroapi/netx"
 	"github.com/retrovibed/retrovibed/retroapi/ratex"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/ddisc/ddisctorrent"
+	"github.com/retrovibed/retrovibed/shallows/internal/cachex"
 	"github.com/retrovibed/retrovibed/shallows/internal/dhtx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
@@ -32,6 +35,8 @@ type cmdDownload struct {
 	Magnet    url.URL   `arg:"" name:"magnet" help:"magnet uri to download (e.g. magnet:?xt=urn:btih:...)" required:"true"`
 	Peers     []url.URL `flag:"" name:"peer" help:"peer uri to connect to (e.g. p0000000000000000000000000000000000000000://[::1]:3196) — may be repeated"`
 	Bootstrap bool      `flag:"" name:"bootstrap" help:"bootstrap the DHT using well-known trackers (default: true; use --no-bootstrap to skip)" negatable:"" default:"true"`
+
+	TorrentPublicTrackersURI []string `flag:"" name:"torrent-public-trackers-uri" help:"urls returning one tracker per line, added to public (non-private) torrents" env:"${env_torrent_public_trackers_uri}"`
 }
 
 func (t cmdDownload) Run(gctx *cmdopts.Global) error {
@@ -64,6 +69,19 @@ func (t cmdDownload) Run(gctx *cmdopts.Global) error {
 	if err != nil {
 		return errorsx.Wrap(err, "unable to parse magnet uri")
 	}
+
+	// the pool loads asynchronously, shutdown waits for it so the trackers are available before the torrent starts.
+	var trackers cachex.Ptr[[]string]
+	tpool := torrentx.TrackersURI(t.TorrentPublicTrackersURI...)
+	if err := tpool.Run(gctx.Context, torrentx.TrackerRequest{Client: http.DefaultClient, Cached: &trackers}); err != nil {
+		return errorsx.Wrap(err, "unable to load public trackers")
+	}
+
+	if err := asynccompute.Shutdown(gctx.Context, tpool); err != nil {
+		return errorsx.Wrap(err, "unable to load public trackers")
+	}
+
+	md = md.Merge(torrent.OptionPublicTrackers(false, trackers.Load()...))
 
 	peers := torrent.NewPeersFromURI(t.Peers...)
 
