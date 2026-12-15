@@ -39,7 +39,8 @@ class Icon extends StatelessWidget {
               children: [
                 SizedBox.expand(
                   child: CircularProgressIndicator(
-                    strokeWidth: 2.0,
+                    backgroundColor: Colors.amber,
+                    color: Colors.blue,
                     // indeterminate until the sizes are known.
                     value: percentage,
                   ),

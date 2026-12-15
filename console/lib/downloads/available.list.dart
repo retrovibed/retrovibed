@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/downloads.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/mimex.dart' as mimex;
@@ -67,6 +68,11 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
         });
   }
 
+  void _syncupdate() {
+    final downloading = context.downloading.current;
+    ds.fnOnChange(_res.items, downloading.value, (d) => d.media.id == downloading.value.media.id);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -84,11 +90,14 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
         );
       });
     });
+
+    context.downloading.current.addListener(_syncupdate);
     ds.postframe(() => refresh(_res.next));
   }
 
   @override
   void dispose() {
+    context.downloading.current.removeListener(_syncupdate);
     subscription?.cancel();
     super.dispose();
   }
