@@ -14,25 +14,10 @@ import 'package:retrovibed/meta/api.deeppool.dart' as deeppool;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/deeplink.dart';
-import 'package:retrovibed/design.kit/theme.defaults.dart' as theming;
 import 'package:retrovibed/ftux.dart' as ftux;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/themed.dart';
-
-TextScaler autoscaling(BuildContext context) {
-  // final width = MediaQuery.of(context).size.width;
-  // print("autoscaling width ${width} - ${MediaQuery.of(context).size.height}");
-  // if (width > 1920) {
-  //   return TextScaler.linear(
-  //     2.0,
-  //   ).clamp(minScaleFactor: 0.8, maxScaleFactor: 4.0);
-  // } else {
-  //   return TextScaler.linear(1.0);
-  // }
-
-  return TextScaler.linear(1.0);
-}
 
 void main(List<String> args) async {
   // --smoke: initialize exactly as a normal launch would (proving things like
@@ -71,19 +56,7 @@ class Retrovibed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaults = theming.Defaults.defaults;
     return Themed(
-      builder: (context, child) {
-        final isCompact =
-            MediaQuery.of(context).size.width < theming.Defaults.defaults.compact || theming.Defaults.defaults.mobile;
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: autoscaling(context)),
-          child: Theme(
-            data: Theme.of(context).copyWith(extensions: [defaults.copyWith(isCompact: isCompact)]),
-            child: ds.MaterialLegacy(child ?? ds.Empty),
-          ),
-        );
-      },
       ds.Full(
         ds.LoadingGuard(
           ds.ErrorBoundary(
