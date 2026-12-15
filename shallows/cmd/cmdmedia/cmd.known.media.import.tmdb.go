@@ -495,23 +495,15 @@ func (t *tmdbimport) records(c *tmdb.Client) iterx.Seq[library.Known] {
 		limit := langx.FirstNonZero(t.Limit, math.MaxUint64)
 
 		movies := iterx.Take(t.movies(c), limit)
-		for v := range movies.Each(ctx) {
-			if !yield(v) {
-				return nil
-			}
-		}
-
-		if err := movies.Err(); err != nil {
-			return err
-		}
-
 		series := iterx.Take(t.series(c), limit)
-		for v := range series.Each(ctx) {
+		seq := iterx.Random(movies, series)
+
+		for v := range seq.Each(ctx) {
 			if !yield(v) {
 				return nil
 			}
 		}
 
-		return series.Err()
+		return seq.Err()
 	})
 }
