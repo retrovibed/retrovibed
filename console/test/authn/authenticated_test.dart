@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/authn/authenticated.dart';
 import 'package:retrovibed/authn/api.dart' as api;
-import 'package:retrovibed/authn/session.context.dart';
+import 'package:retrovibed/authn/api.scope.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';

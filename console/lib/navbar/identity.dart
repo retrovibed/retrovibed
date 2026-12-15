@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/authn/login.dart' as login;
 import 'package:retrovibed/authn/authz.context.dart';
-import 'package:retrovibed/authn/session.context.dart';
+import 'package:retrovibed/authn/api.scope.dart';
 import 'package:retrovibed/design.kit/buttons.dart';
 import 'package:retrovibed/meta/api.dart';
 

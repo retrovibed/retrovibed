@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show TextInput;
 import 'api.dart' as api;
 import 'authz.context.dart';
-import 'session.context.dart';
+import 'api.scope.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/meta.dart' as metaapi;

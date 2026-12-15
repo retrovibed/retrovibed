@@ -9,6 +9,7 @@ import 'queryer.filter.dart';
 import 'queryer.mode.dart';
 
 class Queryer extends StatefulWidget {
+  static const EdgeInsets kPadding = const EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2);
   static const Widget zerobox = SizedBox();
   static const defaultdecoration = InputDecoration(
     hintText: 'Search… (@ for filters)',
@@ -24,6 +25,8 @@ class Queryer extends StatefulWidget {
   final InputDecoration decoration;
   final bool autofocus;
   final bool disabled;
+  final EdgeInsets margin;
+  final EdgeInsets padding;
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final List<Widget> leading;
@@ -35,6 +38,8 @@ class Queryer extends StatefulWidget {
     this.fields, {
     super.key,
     this.decoration = defaultdecoration,
+    this.margin = const EdgeInsets.only(bottom: ds.Defaults.kMarginDouble),
+    this.padding = Queryer.kPadding,
     this.autofocus = false,
     this.disabled = false,
     this.controller,
@@ -49,7 +54,6 @@ class Queryer extends StatefulWidget {
 }
 
 class _QueryerState extends State<Queryer> {
-  static const EdgeInsets kPadding = const EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2);
   late TextEditingController _ctrl;
   final GlobalKey<SuggestionListState> _suggestionKey = GlobalKey();
   ParserResult _mode = ParserResult.close;
@@ -301,9 +305,10 @@ class _QueryerState extends State<Queryer> {
         policy: OrderedTraversalPolicy(),
         child: FocusTraversalOrder(
           order: const NumericFocusOrder(0),
-          child: Padding(
-            padding: kPadding,
-            child: Column(
+          child: ds.Container(
+            padding: widget.padding,
+            margin: widget.margin,
+            Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

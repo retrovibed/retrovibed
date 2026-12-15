@@ -3,7 +3,7 @@ import 'package:retrovibed/meta.dart' as _meta;
 import 'package:retrovibed/authz.dart' as authz;
 import 'api.dart' show sessions;
 import 'authz.context.dart';
-import 'session.context.dart';
+import 'api.scope.dart';
 
 // Decides whether guarded should even be mounted: a local_only
 // (guest) identity should never make the deeppool calls that

@@ -10,13 +10,9 @@ class Recent extends StatefulWidget {
   const Recent(
     this.mimetype, {
     super.key,
-    this.latest = lib.recent.latest,
-    this.tombstone = lib.recent.delete,
   });
 
   final String mimetype;
-  final lib.FnRecent latest;
-  final lib.FnRecentTombstone tombstone;
 
   @override
   State<Recent> createState() => _RecentState();
@@ -43,7 +39,7 @@ class _RecentState extends State<Recent> with ds.LoadingState {
     setState(() => loading = true);
     return httpx
         .withRetry(
-          () => widget.latest(
+          () => context.library.recent.latest(
             lib.recent.request(mimetype: widget.mimetype),
             options: [context.authz.meta.request],
           ),
@@ -86,7 +82,9 @@ class _RecentState extends State<Recent> with ds.LoadingState {
       items: _result.items.map((item) {
         final deletion = () {
           return httpx.withRetry(
-            () => widget.tombstone(item.id, options: [context.authz.meta.request]).then((_) => _load(context)),
+            () => context.library.recent
+                .tombstone(item.id, options: [context.authz.meta.request])
+                .then((_) => _load(context)),
           );
         };
         return lib.KnownMediaCard.future(

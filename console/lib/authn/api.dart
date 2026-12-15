@@ -6,7 +6,7 @@ import 'package:retrovibed/meta/meta.account.pb.dart';
 import 'package:retrovibed/meta/meta.authn.pb.dart';
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/uuidx.dart' as uuidx;
-import 'session.context.dart';
+import 'api.scope.dart';
 
 export 'package:retrovibed/meta/meta.account.pb.dart';
 export 'package:retrovibed/meta/meta.authn.pb.dart';

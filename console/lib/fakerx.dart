@@ -1,9 +1,11 @@
 import 'package:faker/faker.dart';
 import 'package:fixnum/fixnum.dart' as big;
 import 'package:retrovibed/uuidx.dart' as uuidx;
+import 'package:retrovibed/mimex.dart' as mimex;
 
 class UUID {
   Int(int v) => uuidx.withSuffix(v);
+  random() => uuidx.random();
 }
 
 class BigInt {
@@ -16,7 +18,16 @@ class BigInt {
   }
 }
 
+class Mimex {
+  random() => faker.randomGenerator.element([
+    ...mimex.videos,
+    ...mimex.audios,
+    ...mimex.images,
+  ]);
+}
+
 extension FakerExtras on Faker {
   BigInt get int64 => BigInt();
   UUID get uuid => UUID();
+  Mimex get mimex => Mimex();
 }

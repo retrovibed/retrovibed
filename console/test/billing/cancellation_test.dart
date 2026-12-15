@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/authn/api.dart' as api;
-import 'package:retrovibed/authn/session.context.dart';
+import 'package:retrovibed/authn/api.scope.dart';
 import 'package:retrovibed/billing/cancellation.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;

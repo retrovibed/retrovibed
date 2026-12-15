@@ -47,7 +47,7 @@ void main(List<String> args) async {
       );
     };
 
-    runApp(meta.UploadScope(Retrovibed()));
+    runApp(Retrovibed());
   });
 }
 
