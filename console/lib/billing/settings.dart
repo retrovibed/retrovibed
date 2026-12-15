@@ -10,15 +10,15 @@ import './registered.dart';
 
 class Settings extends StatefulWidget {
   final Alignment alignment;
-  final EdgeInsets? margin;
-  final EdgeInsets? padding;
+  final EdgeInsets margin;
+  final EdgeInsets padding;
   final Future<api.BillingPlansResponse> Function({List<httpx.Option> options}) apibillingplans;
 
   Settings({
     super.key,
     this.alignment = Alignment.topLeft,
-    this.margin,
-    this.padding,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
     this.apibillingplans = api.plans,
   });
 

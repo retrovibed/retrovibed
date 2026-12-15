@@ -9,13 +9,13 @@ class DaemonEdit extends StatelessWidget {
   final api.Daemon current;
   final forms.FnOnChange<api.Daemon> onChange;
   final Widget deletable;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
   const DaemonEdit({
     super.key,
     required this.current,
     this.onChange = forms.FnOnChangeNoop,
     this.deletable = ds.Empty,
-    this.padding,
+    this.padding = EdgeInsets.zero,
   });
 
   @override

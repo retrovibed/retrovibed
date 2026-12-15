@@ -10,8 +10,8 @@ class SocialUpdate extends StatefulWidget {
   final CommunityPublisher compub;
   final Future<CommunityPublisherUpdateResponse> Function(CommunityPublisher) update;
   final void Function(CommunityPublisher) onUpdate;
-  final EdgeInsets? padding;
-  final EdgeInsets? margin;
+  final EdgeInsets padding;
+  final EdgeInsets margin;
   final BoxDecoration? decoration;
   final BoxConstraints? constraints;
   final Alignment? alignment;
@@ -24,8 +24,8 @@ class SocialUpdate extends StatefulWidget {
     required this.compub,
     required this.update,
     required this.onUpdate,
-    this.padding,
-    this.margin,
+    this.padding = ds.Defaults.kPadding,
+    this.margin = EdgeInsets.zero,
     this.decoration,
     this.constraints,
     this.alignment,
@@ -86,17 +86,15 @@ class _SocialUpdateState extends State<SocialUpdate> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    final defaults = ds.Defaults.of(context);
-
     return ds.Container(
-      padding: widget.padding ?? defaults.padding,
+      padding: widget.padding,
       margin: widget.margin,
       decoration: widget.decoration ?? const BoxDecoration(),
       constraints: widget.constraints,
       alignment: widget.alignment,
       clipBehavior: widget.clipBehavior,
       Column(
-        spacing: defaults.spacing,
+        spacing: ds.Defaults.kSpacing,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

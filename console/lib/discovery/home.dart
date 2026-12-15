@@ -9,8 +9,8 @@ class Home extends StatelessWidget {
   const Home(
     this.mimetype, {
     super.key,
-    this.padding,
-    this.margin,
+    this.padding = EdgeInsets.zero,
+    this.margin = EdgeInsets.zero,
     this.decoration,
     this.constraints,
     this.alignment,
@@ -18,8 +18,8 @@ class Home extends StatelessWidget {
   });
 
   final String mimetype;
-  final EdgeInsets? padding;
-  final EdgeInsets? margin;
+  final EdgeInsets padding;
+  final EdgeInsets margin;
   final BoxDecoration? decoration;
   final BoxConstraints? constraints;
   final Alignment? alignment;
