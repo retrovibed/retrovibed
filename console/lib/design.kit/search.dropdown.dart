@@ -15,8 +15,9 @@ class SearchDropdown extends StatefulWidget {
   final Future<Widget> Function(String query, Function() onClick) onSearch;
   final InputDecoration decoration;
   final TextAlign textAlign;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
   final EdgeInsets margin;
+  final Color? color;
   final List<Widget> leading;
   final List<Widget> trailing;
   final TextEditingController? controller;
@@ -32,10 +33,11 @@ class SearchDropdown extends StatefulWidget {
     required this.onSearch,
     this.decoration = SearchDropdown.defaultDecoration,
     this.textAlign = TextAlign.left,
-    this.padding,
+    this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,
     this.leading = const [],
     this.trailing = const [],
+    this.color,
     this.controller,
     this.help = HelpScope.None,
     this.refresh,
@@ -46,7 +48,7 @@ class SearchDropdown extends StatefulWidget {
     Key? key,
     required Future<Widget> Function(String query, Function() onClick) onSearch,
     TextAlign textAlign = TextAlign.left,
-    EdgeInsets? padding,
+    EdgeInsets padding = EdgeInsets.zero,
     EdgeInsets margin = EdgeInsets.zero,
     List<Widget> leading = const [],
     List<Widget> trailing = const [],
@@ -54,6 +56,7 @@ class SearchDropdown extends StatefulWidget {
     InputDecoration? decoration,
     Widget help = HelpScope.None,
     Listenable? refresh,
+    Color? color,
   }) {
     return SearchDropdown(
       key: key,
@@ -67,6 +70,7 @@ class SearchDropdown extends StatefulWidget {
       trailing: trailing,
       help: help,
       refresh: refresh,
+      color: color,
     );
   }
 
@@ -149,7 +153,6 @@ class _SearchDropdownState extends State<SearchDropdown> with LoadingState {
       child: Focus(
         focusNode: _focus,
         child: Container(
-          padding: widget.padding ?? defaults.padding,
           margin: widget.margin,
           child: Column(
             verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
@@ -157,12 +160,8 @@ class _SearchDropdownState extends State<SearchDropdown> with LoadingState {
             children: [
               Help(
                 c.Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: defaults.spacing,
-                    vertical: defaults.spacing,
-                  ),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerLow,
+                    color: widget.color ?? theme.colorScheme.surface,
                     border: defaults.border,
                     borderRadius: defaults.borderRadius,
                   ),

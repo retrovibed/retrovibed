@@ -25,7 +25,6 @@ class Queryer extends StatefulWidget {
   final InputDecoration decoration;
   final bool autofocus;
   final bool disabled;
-  final EdgeInsets margin;
   final EdgeInsets padding;
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -38,7 +37,6 @@ class Queryer extends StatefulWidget {
     this.fields, {
     super.key,
     this.decoration = defaultdecoration,
-    this.margin = const EdgeInsets.only(bottom: ds.Defaults.kMarginDouble),
     this.padding = Queryer.kPadding,
     this.autofocus = false,
     this.disabled = false,
@@ -307,7 +305,6 @@ class _QueryerState extends State<Queryer> {
           order: const NumericFocusOrder(0),
           child: ds.Container(
             padding: widget.padding,
-            margin: widget.margin,
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -9,13 +9,16 @@ import 'device.manual.dart';
 import 'device.typography.dart';
 
 class DaemonDropdown extends StatefulWidget {
+  static const EdgeInsets kPadding = EdgeInsets.symmetric(vertical: ds.Defaults.kPaddingDouble / 4);
   final ValueNotifier<api.Daemon> library;
   final List<Widget> trailing;
   final List<Widget> leading;
   final Widget help;
   final bool readonly;
   final bool remoteonly;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
+  final BoxDecoration decoration;
+  final Color? color;
   final Future<api.DaemonSearchResponse> Function(api.DaemonSearchRequest) search;
   final Future<Stream<api.Daemon>> Function({List<httpx.Option> options}) discover;
   final DaemonOnSelect onSelect;
@@ -27,10 +30,12 @@ class DaemonDropdown extends StatefulWidget {
     this.help = const ds.Hint(const Text("select which daemon instance to configure from the dropdown")),
     this.remoteonly = false,
     this.readonly = false,
-    this.padding,
+    this.padding = DaemonDropdown.kPadding,
     this.search = api.daemons.search,
     this.discover = api.daemons.discover,
     this.onSelect = global,
+    this.decoration = const BoxDecoration(),
+    this.color,
   });
 
   // validates via EndpointAuto and mutates the app-wide active host (httpx.set + EndpointAuto.changed).
@@ -95,19 +100,14 @@ class _DaemonDropdownState extends State<DaemonDropdown> with ds.LoadingState<Da
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       spacing: defaults.spacing / 2,
       children: [
         ds.SearchDropdown.text(
           DaemonTypography.description(widget.library.value, isLocalDevice: context.ffiretro.isLocalDevice),
-          padding:
-              widget.padding ??
-              defaults.padding.copyWith(
-                top: defaults.padding.left / 4,
-                bottom: defaults.padding.right / 4,
-              ),
+          color: widget.color,
+          padding: widget.padding,
           key: ValueKey(widget.library.value.id),
           controller: _search,
           textAlign: TextAlign.center,

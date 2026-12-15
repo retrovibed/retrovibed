@@ -161,37 +161,51 @@ class _DisplayState extends State<Display> {
         ),
       },
       ds.build((context) {
+        final theme = Theme.of(context);
         final defaults = ds.Defaults.of(context);
         final compact = defaults.isCompact;
         final _billing = billing.Registered.of(context);
         final _displaybilling = (_billing.current.subscriptionId.isNotEmpty && context.developer.subscription);
-        final padding = defaults.padding / 2;
+        final margin = defaults.margin / 2;
 
         return SelectionArea(
-          child: Column(
-            verticalDirection: compact ? VerticalDirection.up : VerticalDirection.down,
-            children: [
-              meta.DaemonDropdown(
-                library: _library,
-                search: widget.daemonSearch,
-                discover: widget.daemonDiscover,
-                padding: padding,
-                trailing: [
-                  _overlay == ds.Empty
-                      ? ds.Empty
-                      : ds.LoadingIconButton.close(
+          child: ds.Container(
+            margin: margin,
+            Column(
+              verticalDirection: compact ? VerticalDirection.up : VerticalDirection.down,
+              spacing: defaults.spacing / 2,
+              children: [
+                ds.Debug.transparent(
+                  meta.DaemonDropdown(
+                    library: _library,
+                    search: widget.daemonSearch,
+                    discover: widget.daemonDiscover,
+                    padding: margin,
+                    color: theme.colorScheme.surfaceContainerLow,
+                    trailing: [
+                      Visibility.maintain(
+                        visible: _overlay != ds.Empty,
+                        child: ds.LoadingIconButton.close(
                           onPressed: () {
                             overlay(ds.Empty);
                             return Future.value(null);
                           },
                         ),
-                ],
-              ),
-              Expanded(
-                child: ds.Constrained(
-                  Padding(
-                    padding: padding.copyWith(top: 0),
-                    child: ds.Overlay(
+                      ),
+                      // _overlay == ds.Empty
+                      //     ? ds.Empty
+                      //     : ds.LoadingIconButton.close(
+                      //         onPressed: () {
+                      //           overlay(ds.Empty);
+                      //           return Future.value(null);
+                      //         },
+                      //       ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ds.Constrained(
+                    ds.Overlay(
                       ds.layout((context, constraints) {
                         const mainAxisExtent = 192.0;
                         const crossAxisExtent = 192.0;
@@ -265,8 +279,7 @@ class _DisplayState extends State<Display> {
                               onPressed: full,
                               margin: EdgeInsets.zero,
                             ),
-                            if (context.developer.debug)
-                              debug.MeteredCard(onPressed: full, margin: EdgeInsets.zero),
+                            if (context.developer.debug) debug.MeteredCard(onPressed: full, margin: EdgeInsets.zero),
                             if (context.developer.debug)
                               debug.DiagnosticsCard(onPressed: full, margin: EdgeInsets.zero),
                           ],
@@ -276,8 +289,8 @@ class _DisplayState extends State<Display> {
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       }),
