@@ -6,6 +6,7 @@ import (
 
 	"eg/compute/console"
 	"eg/compute/maintainer"
+	"eg/compute/neurals"
 
 	"github.com/egdaemon/eg/runtime/wasi/eg"
 	"github.com/egdaemon/eg/runtime/wasi/egenv"
@@ -25,6 +26,11 @@ func main() {
 		eg.Module(
 			ctx,
 			deb,
+			neurals.MaybeBuild(
+				egenv.DirectoryCache("dev.native.libs/libpredicttext.so"),
+				neurals.Compile,
+				neurals.Clone,
+			),
 			console.GenerateFlutter,
 			console.GenerateDevBinding(
 				shell.Runtime(),
