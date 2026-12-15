@@ -144,7 +144,7 @@ class _DaemonDropdownState extends State<DaemonDropdown> with ds.LoadingState<Da
           trailing: [
             if (loading)
               Padding(
-                padding: const EdgeInsets.all(4),
+                padding: defaults.padding / 4,
                 child: SizedBox(
                   width: 16,
                   height: 16,

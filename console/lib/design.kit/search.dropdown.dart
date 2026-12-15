@@ -160,6 +160,7 @@ class _SearchDropdownState extends State<SearchDropdown> with LoadingState {
             children: [
               Help(
                 c.Container(
+                  padding: widget.padding,
                   decoration: BoxDecoration(
                     color: widget.color ?? theme.colorScheme.surface,
                     border: defaults.border,

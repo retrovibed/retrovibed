@@ -548,7 +548,7 @@ class _State extends State<Connect> with LoadingState {
             verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
             children: [
               meta.DaemonDropdown(
-                // color: Colors.transparent,
+                padding: EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2),
                 library: _endpoint,
                 discover: widget.daemonDiscover,
                 onSelect: meta.DaemonDropdown.local,
