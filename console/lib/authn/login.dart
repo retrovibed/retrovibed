@@ -291,20 +291,26 @@ class _LoginState extends State<Login> with ds.LoadingState {
                         ],
                       ),
                     ),
-                    forms.Checkbox(
-                      Text.rich(
-                        TextSpan(
-                          text: 'By continuing you accept the ',
-                          children: [
-                            ds.Hyperlink.inline(
-                              'terms of service',
-                              url: 'https://retrovibe.space/terms',
-                            ),
-                          ],
+                    Visibility(
+                      visible: widget.confirmation,
+                      maintainAnimation: true,
+                      maintainSize: false,
+                      maintainState: true,
+                      child: forms.Checkbox(
+                        Text.rich(
+                          TextSpan(
+                            text: 'By continuing you accept the ',
+                            children: [
+                              ds.Hyperlink.inline(
+                                'terms of service',
+                                url: 'https://retrovibe.space/terms',
+                              ),
+                            ],
+                          ),
                         ),
+                        value: _acceptedTos,
+                        onChanged: (v) => setState(() => _acceptedTos = v ?? false),
                       ),
-                      value: _acceptedTos,
-                      onChanged: (v) => setState(() => _acceptedTos = v ?? false),
                     ),
                     ds.LoadingButton(
                       const Text('Login'),
