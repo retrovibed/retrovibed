@@ -14,25 +14,10 @@ import 'package:retrovibed/meta/api.deeppool.dart' as deeppool;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/deeplink.dart';
-import 'package:retrovibed/design.kit/theme.defaults.dart' as theming;
 import 'package:retrovibed/ftux.dart' as ftux;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/themed.dart';
-
-TextScaler autoscaling(BuildContext context) {
-  // final width = MediaQuery.of(context).size.width;
-  // print("autoscaling width ${width} - ${MediaQuery.of(context).size.height}");
-  // if (width > 1920) {
-  //   return TextScaler.linear(
-  //     2.0,
-  //   ).clamp(minScaleFactor: 0.8, maxScaleFactor: 4.0);
-  // } else {
-  //   return TextScaler.linear(1.0);
-  // }
-
-  return TextScaler.linear(1.0);
-}
 
 void main(List<String> args) async {
   // --smoke: initialize exactly as a normal launch would (proving things like
@@ -71,89 +56,71 @@ class Retrovibed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaults = theming.Defaults.defaults;
     return Themed(
-      builder: (context, child) {
-        final isCompact =
-            MediaQuery.of(context).size.width < theming.Defaults.defaults.compact || theming.Defaults.defaults.mobile;
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: autoscaling(context)),
-          child: Theme(
-            data: Theme.of(context).copyWith(extensions: [defaults.copyWith(isCompact: isCompact)]),
-            child: ds.MaterialLegacy(child ?? ds.Empty),
-          ),
-        );
-      },
       ds.Full(
-        ds.LoadingGuard(
-          ds.ErrorBoundary(
-            ds.HelpScope(
-              authn.Startup(
-                meta.EndpointAuto(
-                  authn.AuthzCache<authn.AuthzMeta>(
-                    current: authn.AuthzCache.retrying((context, {host}) => meta.authz.current(host: host)),
-                    authn.Authenticated(
-                      authn.AuthzCache<authn.AuthzCloud>.lazy(
-                        current: (context, {host}) => httpx.withRetry(
-                          () => deeppool.authz(options: [context.session.request]),
-                          checks: const [...httpx.RetryChecks.auto, httpx.RetryChecks.unauthorized],
-                        ),
-                        authn.LocalOnlyGuard(
-                          DeepLink(
-                            media.Playlist(
-                              tracing: (ctx, q, hid, m, watched, pos, dur) {
-                                if (m.traced) return; // dont double count traced media.
-                                medialib.recent
-                                    .record(
-                                      medialib.RecentRecordRequest(
-                                        media: medialib.Media(id: m.current.id),
-                                        position: ds.Int64(pos.inMilliseconds),
-                                        duration: ds.Int64(dur.inMilliseconds),
-                                        query: q,
-                                        mimetype: mimex.category([m.current.mimetype]),
-                                      ),
-                                      options: [ctx.authz.meta.request],
-                                    )
-                                    .then((v) {})
-                                    .catchError((cause) {
-                                      print(
-                                        "failed to record watch event ${pos}/${dur} - ${q} - ${cause}",
-                                      );
-                                    })
-                                    .ignore();
+        authn.Startup(
+          meta.EndpointAuto(
+            authn.AuthzCache<authn.AuthzMeta>(
+              current: authn.AuthzCache.retrying((context, {host}) => meta.authz.current(host: host)),
+              authn.Authenticated(
+                authn.AuthzCache<authn.AuthzCloud>.lazy(
+                  current: (context, {host}) => httpx.withRetry(
+                    () => deeppool.authz(options: [context.session.request]),
+                    checks: const [...httpx.RetryChecks.auto, httpx.RetryChecks.unauthorized],
+                  ),
+                  authn.LocalOnlyGuard(
+                    DeepLink(
+                      media.Playlist(
+                        tracing: (ctx, q, hid, m, watched, pos, dur) {
+                          if (m.traced) return; // dont double count traced media.
+                          medialib.recent
+                              .record(
+                                medialib.RecentRecordRequest(
+                                  media: medialib.Media(id: m.current.id),
+                                  position: ds.Int64(pos.inMilliseconds),
+                                  duration: ds.Int64(dur.inMilliseconds),
+                                  query: q,
+                                  mimetype: mimex.category([m.current.mimetype]),
+                                ),
+                                options: [ctx.authz.meta.request],
+                              )
+                              .then((v) {})
+                              .catchError((cause) {
+                                print(
+                                  "failed to record watch event ${pos}/${dur} - ${q} - ${cause}",
+                                );
+                              })
+                              .ignore();
 
-                                medialib.recent
-                                    .history(
-                                      medialib.WatchHistoryRecordRequest(
-                                        record: medialib.WatchHistoryRecord(
-                                          id: hid,
-                                          mediaId: m.current.id,
-                                          duration: ds.Int64(watched.inMilliseconds),
-                                        ),
-                                      ),
-                                      options: [ctx.authz.meta.request],
-                                    )
-                                    .then((v) {
-                                      print(
-                                        "recorded watch history ${hid}/${m.current.id}/${watched}",
-                                      );
-                                    })
-                                    .catchError((cause) {
-                                      print(
-                                        "failed to record watch history ${hid}/${m}/${watched} - ${cause}",
-                                      );
-                                    })
-                                    .ignore();
-                              },
-                              remote.RemoteControlListener(
-                                ftux.AutoHelp(const routes.Routes()),
-                              ),
-                            ),
-                          ),
-                          (child) => authn.AttributionCache(billing.Registered(child)),
+                          medialib.recent
+                              .history(
+                                medialib.WatchHistoryRecordRequest(
+                                  record: medialib.WatchHistoryRecord(
+                                    id: hid,
+                                    mediaId: m.current.id,
+                                    duration: ds.Int64(watched.inMilliseconds),
+                                  ),
+                                ),
+                                options: [ctx.authz.meta.request],
+                              )
+                              .then((v) {
+                                print(
+                                  "recorded watch history ${hid}/${m.current.id}/${watched}",
+                                );
+                              })
+                              .catchError((cause) {
+                                print(
+                                  "failed to record watch history ${hid}/${m}/${watched} - ${cause}",
+                                );
+                              })
+                              .ignore();
+                        },
+                        remote.RemoteControlListener(
+                          ftux.AutoHelp(const routes.Routes()),
                         ),
                       ),
                     ),
+                    (child) => authn.AttributionCache(billing.Registered(child)),
                   ),
                 ),
               ),

@@ -43,6 +43,7 @@ export 'design.kit/shake.dart';
 export 'design.kit/shortcuts.dart';
 export 'design.kit/search.dropdown.dart';
 export 'design.kit/compacting.menu.dart';
+export 'design.kit/reserved.dart';
 export 'design.kit/search.tray.dart';
 export 'design.kit/tables.dart';
 export 'design.kit/theme.defaults.dart';

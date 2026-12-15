@@ -3,57 +3,65 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 
 class Themed extends StatelessWidget {
+  static TextScaler autoscaling(BuildContext context) {
+    return const TextScaler.linear(1.0);
+  }
+
   final Widget child;
-  final Widget Function(BuildContext context, Widget? child)? builder;
-  const Themed(this.child, {super.key, this.builder});
+
+  const Themed(this.child, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    final btnstyle = ButtonStyle(
-      mouseCursor: WidgetStateProperty.all(SystemMouseCursors.click),
+    const stylebuttons = ButtonStyle(
+      mouseCursor: WidgetStatePropertyAll<MouseCursor>(
+        WidgetStateMouseCursor.clickable,
+      ),
     );
+    const clickCursor = WidgetStatePropertyAll<MouseCursor>(
+      SystemMouseCursors.click,
+    );
+
+    final query = MediaQuery.of(context);
+    final defaults = ds.Defaults.defaults;
+
     return authn.DevelopmentScope(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        darkTheme: ThemeData(
-          brightness: Brightness.dark,
-          hoverColor: ds.Defaults.defaults.highlight,
-          iconButtonTheme: IconButtonThemeData(
-            style: btnstyle,
+      MediaQuery(
+        data: query.copyWith(textScaler: Themed.autoscaling(context)),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            hoverColor: defaults.highlight,
+            extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
+            iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
+            textButtonTheme: const TextButtonThemeData(style: stylebuttons),
+            outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),
+            elevatedButtonTheme: const ElevatedButtonThemeData(style: stylebuttons),
+            filledButtonTheme: const FilledButtonThemeData(style: stylebuttons),
+            segmentedButtonTheme: const SegmentedButtonThemeData(style: stylebuttons),
+            cardTheme: const CardThemeData(margin: EdgeInsets.all(10.0)),
+            inputDecorationTheme: const InputDecorationTheme(
+              focusColor: Colors.transparent,
+            ),
+            popupMenuTheme: const PopupMenuThemeData(mouseCursor: clickCursor),
+            listTileTheme: const ListTileThemeData(mouseCursor: clickCursor),
+            sliderTheme: SliderThemeData(
+              overlayShape: SliderComponentShape.noOverlay,
+            ),
           ),
-          textButtonTheme: TextButtonThemeData(
-            style: btnstyle,
+          themeMode: ThemeMode.dark,
+          home: Material(
+            child: SafeArea(
+              child: ds.MaterialLegacy(
+                ds.LoadingGuard(
+                  ds.ErrorBoundary(
+                    ds.HelpScope(child),
+                  ),
+                ),
+              ),
+            ),
           ),
-          outlinedButtonTheme: OutlinedButtonThemeData(
-            style: btnstyle,
-          ),
-          elevatedButtonTheme: ElevatedButtonThemeData(
-            style: btnstyle,
-          ),
-          filledButtonTheme: FilledButtonThemeData(
-            style: btnstyle,
-          ),
-          segmentedButtonTheme: SegmentedButtonThemeData(
-            style: btnstyle,
-          ),
-          cardTheme: CardThemeData(margin: EdgeInsets.all(10.0)),
-          inputDecorationTheme: InputDecorationTheme(
-            focusColor: Colors.transparent,
-          ),
-          popupMenuTheme: PopupMenuThemeData(
-            mouseCursor: WidgetStateProperty.all(SystemMouseCursors.click),
-          ),
-          listTileTheme: ListTileThemeData(
-            mouseCursor: WidgetStateProperty.all(SystemMouseCursors.click),
-          ),
-          sliderTheme: SliderThemeData(
-            overlayShape: SliderComponentShape.noOverlay,
-          ),
-        ),
-        themeMode: ThemeMode.dark,
-        builder: builder,
-        home: Material(
-          child: SafeArea(child: child),
         ),
       ),
     );
