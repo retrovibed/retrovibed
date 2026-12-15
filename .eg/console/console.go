@@ -50,7 +50,7 @@ func GenerateBinding(ctx context.Context, _ eg.Op) error {
 	runtime := flutterRuntimev2(shell.Runtime())
 	return shell.Run(
 		ctx,
-		runtime.New("go -C retrovibedbind build -buildmode=c-shared -buildvcs=true --tags duckdb_use_lib -o ${RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY}/libretrovibed.so ./...").
+		runtime.New("go -C retrovibedbind build -buildmode=c-shared -buildvcs=true --tags duckdb_use_lib,localdev,retrovibed,neural, -o ${RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY}/libretrovibed.so ./...").
 			Timeout(egenv.TTL()),
 		runtime.New("dart run ffigen --config ffigen.yaml"),
 	)
@@ -73,7 +73,7 @@ func GenerateDevBinding(runtime shell.Command, outdir string, staticdirs ...stri
 		runtime := flutterRuntimev2(runtime)
 		return shell.Run(
 			ctx,
-			runtime.New("go -C retrovibedbind build -buildmode=c-shared -buildvcs=true --tags duckdb_use_lib,localdev,retrovibed,neural -o ${OUTDIR}/libretrovibed.so ./...").
+			runtime.New("go -C retrovibedbind build -buildmode=c-shared -buildvcs=true --tags duckdb_use_lib,localdev,retrovibed,neural,ffmpeg_disabled -o ${OUTDIR}/libretrovibed.so ./...").
 				Timeout(egenv.TTL()).
 				Environ("OUTDIR", outdir).
 				Environ("CGO_LDFLAGS", strings.TrimSpace(cgoFlags.String())),

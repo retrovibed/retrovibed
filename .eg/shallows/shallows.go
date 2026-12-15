@@ -54,7 +54,7 @@ func shellruntime() shell.Command {
 
 func NeuralsBuild() eg.OpFn {
 	return neurals.MaybeBuild(
-		"neurals/libpredicttext.so",
+		egenv.DirectoryCache("neurals/libpredicttext.so"),
 		neurals.Compile,
 		neurals.Clone,
 	)

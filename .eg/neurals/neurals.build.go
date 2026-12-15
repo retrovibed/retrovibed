@@ -107,9 +107,9 @@ func CompileIOS(dir string) eg.OpFn {
 // MaybeBuild skips compilation if sopath already exists.
 func MaybeBuild(sopath string, compile func(dir string) eg.OpFn, clone func(dir string) eg.OpFn) eg.OpFn {
 	return eg.WhenFn(func(ctx context.Context) bool {
-		return !egfs.FileExists(egenv.DirectoryCache(sopath))
+		return !egfs.FileExists(sopath)
 	}, eg.Sequential(
-		compile(egenv.DirectoryCache(filepath.Dir(sopath))),
-		clone(egenv.DirectoryCache(filepath.Dir(sopath))),
+		compile(filepath.Dir(sopath)),
+		clone(filepath.Dir(sopath)),
 	))
 }
