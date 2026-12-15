@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/billing/api.dart' as billing;
 import 'package:retrovibed/httpx.dart' as httpx;
-import 'session.context.dart';
+import 'api.scope.dart';
 
 typedef FnAttribution = Future<billing.AttributionTokenResponse> Function({List<httpx.Option> options});
 

@@ -18,8 +18,13 @@ class SessionView {
   // the calls that fetch a session.
   final SessionAPI api;
 
-  const SessionView(this._current, this._auto, this._replace, {this.api = SessionAPI.real, FnSessionMetaRefresh meta = _noop})
-    : _meta = meta;
+  const SessionView(
+    this._current,
+    this._auto,
+    this._replace, {
+    this.api = SessionAPI.real,
+    FnSessionMetaRefresh meta = _noop,
+  }) : _meta = meta;
 
   static Future<void> _noop() => Future.value();
 

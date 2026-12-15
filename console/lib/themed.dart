@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/meta.dart' as meta;
 
 class Themed extends StatelessWidget {
   static TextScaler autoscaling(BuildContext context) {
@@ -26,37 +27,39 @@ class Themed extends StatelessWidget {
     final defaults = ds.Defaults.defaults;
 
     return authn.DevelopmentScope(
-      MediaQuery(
-        data: query.copyWith(textScaler: Themed.autoscaling(context)),
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          darkTheme: ThemeData(
-            brightness: Brightness.dark,
-            hoverColor: defaults.highlight,
-            extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
-            iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
-            textButtonTheme: const TextButtonThemeData(style: stylebuttons),
-            outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),
-            elevatedButtonTheme: const ElevatedButtonThemeData(style: stylebuttons),
-            filledButtonTheme: const FilledButtonThemeData(style: stylebuttons),
-            segmentedButtonTheme: const SegmentedButtonThemeData(style: stylebuttons),
-            cardTheme: const CardThemeData(margin: EdgeInsets.all(10.0)),
-            inputDecorationTheme: const InputDecorationTheme(
-              focusColor: Colors.transparent,
+      meta.UploadScope(
+        MediaQuery(
+          data: query.copyWith(textScaler: Themed.autoscaling(context)),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            darkTheme: ThemeData(
+              brightness: Brightness.dark,
+              hoverColor: defaults.highlight,
+              extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
+              iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
+              textButtonTheme: const TextButtonThemeData(style: stylebuttons),
+              outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),
+              elevatedButtonTheme: const ElevatedButtonThemeData(style: stylebuttons),
+              filledButtonTheme: const FilledButtonThemeData(style: stylebuttons),
+              segmentedButtonTheme: const SegmentedButtonThemeData(style: stylebuttons),
+              cardTheme: const CardThemeData(margin: EdgeInsets.all(10.0)),
+              inputDecorationTheme: const InputDecorationTheme(
+                focusColor: Colors.transparent,
+              ),
+              popupMenuTheme: const PopupMenuThemeData(mouseCursor: clickCursor),
+              listTileTheme: const ListTileThemeData(mouseCursor: clickCursor),
+              sliderTheme: SliderThemeData(
+                overlayShape: SliderComponentShape.noOverlay,
+              ),
             ),
-            popupMenuTheme: const PopupMenuThemeData(mouseCursor: clickCursor),
-            listTileTheme: const ListTileThemeData(mouseCursor: clickCursor),
-            sliderTheme: SliderThemeData(
-              overlayShape: SliderComponentShape.noOverlay,
-            ),
-          ),
-          themeMode: ThemeMode.dark,
-          home: Material(
-            child: SafeArea(
-              child: ds.MaterialLegacy(
-                ds.LoadingGuard(
-                  ds.ErrorBoundary(
-                    ds.HelpScope(child),
+            themeMode: ThemeMode.dark,
+            home: Material(
+              child: SafeArea(
+                child: ds.MaterialLegacy(
+                  ds.LoadingGuard(
+                    ds.ErrorBoundary(
+                      ds.HelpScope(child),
+                    ),
                   ),
                 ),
               ),

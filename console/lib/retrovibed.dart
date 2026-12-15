@@ -217,7 +217,7 @@ void fault(int errcode) {
   exit(errcode);
 }
 
-Future<void> run(void Function() fn) async {
+Future<void> run(void Function() fn, {void Function() checkpointdb = checkpointdb}) async {
   print("build version ${build_version()}");
   // env.printSystemEnv();
   print("cp 0 ${DateTime.now()}");
@@ -229,11 +229,7 @@ Future<void> run(void Function() fn) async {
   print("cp 3 ${DateTime.now()}");
   caching.setglobal(await caching.DirsWellKnown.xdg(await env.xdg()));
   print("cp 4 ${DateTime.now()}");
-  // checkpointing the database on initialization prevents
-  // a significant number of issues due to hard shutdowns and state corruption
-  // issues.
-  checkpointdb();
-  print("cp 5 ${DateTime.now()}");
+
   if (theming.Defaults.defaults.desktop) {
     // settle force-corrects isFullScreen/isMaximized/isMinimized to a known
     // state before anything else reads them - without this, early reads of
@@ -246,8 +242,13 @@ Future<void> run(void Function() fn) async {
       windowx.maximize(),
     ]);
   }
-  print("cp 6 ${DateTime.now()}");
+  print("cp 5 ${DateTime.now()}");
   MediaKit.ensureInitialized();
+  print("cp 6 ${DateTime.now()}");
+  // checkpointing the database on initialization prevents
+  // a significant number of issues due to hard shutdowns and state corruption
+  // issues.
+  checkpointdb();
   print("cp 7 ${DateTime.now()}");
 
   fn();

@@ -46,7 +46,14 @@ void main() {
   group('Recent', () {
     testWidgets('displays loading state initially', (tester) async {
       final c = Completer<lib.RecentSearchResponse>();
-      await tester.pumpApp(Recent(mimex.video, latest: _loading(c.future)));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recent: lib.Recent(latest: _loading(c.future))),
+          child: Recent(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       c.complete(lib.RecentSearchResponse(items: []));
@@ -55,27 +62,55 @@ void main() {
     });
 
     testWidgets('displays empty state after loading', (tester) async {
-      await tester.pumpApp(Recent(mimex.video, latest: _empty));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recent: lib.Recent(latest: _empty)),
+          child: Recent(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Continue'), findsOneWidget);
     });
 
     testWidgets('silently ignores not implemented response', (tester) async {
-      await tester.pumpApp(Recent(mimex.video, latest: _notimplemented));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recent: lib.Recent(latest: _notimplemented)),
+          child: Recent(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Continue'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('displays error on unauthorized response', (tester) async {
-      await tester.pumpApp(Recent(mimex.video, latest: _unauthorized));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recent: lib.Recent(latest: _unauthorized)),
+          child: Recent(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Continue'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('renders at all resolutions', (tester) async {
-      await tester.pumpApp(Recent(mimex.video, latest: _empty));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recent: lib.Recent(latest: _empty)),
+          child: Recent(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Continue'), findsOneWidget);
     });

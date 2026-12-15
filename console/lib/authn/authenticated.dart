@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'api.dart' as api;
 import 'authz.context.dart';
-import 'session.context.dart';
+import 'api.scope.dart';
 
 class Authenticated extends StatefulWidget {
   final Widget child;

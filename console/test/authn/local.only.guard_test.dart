@@ -6,7 +6,7 @@ import 'package:retrovibed/authn/authenticated.dart';
 import 'package:retrovibed/authn/authz.context.dart';
 import 'package:retrovibed/authn/cache.dart';
 import 'package:retrovibed/authn/local.only.guard.dart';
-import 'package:retrovibed/authn/session.context.dart';
+import 'package:retrovibed/authn/api.scope.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
 
@@ -61,10 +61,19 @@ void main() {
       await inside.authz.meta.refresh();
       await tester.pumpAndSettle();
 
-      expect(find.text('guarded'), findsNothing, reason: 'the guarded widget would call the cloud with an empty session');
+      expect(
+        find.text('guarded'),
+        findsNothing,
+        reason: 'the guarded widget would call the cloud with an empty session',
+      );
       expect(find.text('guest'), findsOneWidget);
 
-      inside.session.replace(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')));
+      inside.session.replace(
+        api.Session(
+          token: 'session-token',
+          profile: meta.Profile(id: 'profile-1'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('guarded'), findsOneWidget);
