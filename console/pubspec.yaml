@@ -76,6 +76,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   ffigen: ^23.0.0
   hooks: ^2.0.2
+  faker: ^2.2.0
 
 flutter_launcher_icons:
   image_path: "icons/application.png"

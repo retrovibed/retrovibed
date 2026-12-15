@@ -36,7 +36,7 @@ class _DisplayState extends State<Display> {
   @override
   Widget build(BuildContext context) {
     return ds.Container(
-      AvailableListDisplay(
+      AvailableList(
         refresh,
         search: widget.apiavailablesearch,
         controller: controller,

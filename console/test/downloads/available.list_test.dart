@@ -79,7 +79,7 @@ void main() {
     testWidgets('renders empty without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -91,7 +91,7 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -103,7 +103,7 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchWithLongNames),
+        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithLongNames),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -114,7 +114,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        AvailableListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        AvailableListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();

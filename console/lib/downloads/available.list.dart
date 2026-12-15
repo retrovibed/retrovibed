@@ -5,25 +5,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/downloads.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/lucene.dart' as lucene;
 import 'package:retrovibed/torrentx/display.dart' as torrentx;
+import 'downloading.scope.dart';
 import 'download.display.dart';
 import 'grid.settings.dart';
 import 'magnet.links.dart';
 
-class AvailableListDisplay extends StatefulWidget {
+class AvailableList extends StatefulWidget {
   final media.FnDownloadSearch search;
   final media.FnUploadRequest upload;
   final TextEditingController? controller;
   final StreamController<media.Download> events;
   final List<Widget> leading;
   final List<Widget> trailing;
-  const AvailableListDisplay(
+  const AvailableList(
     this.events, {
     super.key,
     this.search = media.discovered.available,
@@ -37,7 +37,7 @@ class AvailableListDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _AvailableListDisplay();
 }
 
-class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingState {
+class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
   StreamSubscription<void>? subscription;
   String _focused = '';
   Widget _tuning = ds.Empty;

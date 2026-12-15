@@ -1,12 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/library.dart' as lib;
-import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/media.dart' as media;
-import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:fixnum/fixnum.dart' as fixnum;
 
 typedef FnRecentTap = Future<void> Function(BuildContext context, media.RecentRecordRequest item);
@@ -147,41 +144,4 @@ class _RecentListState extends State<RecentList> with ds.LoadingState {
       ),
     );
   }
-}
-
-Future<media.RecentSearchResponse> recentListPreviewLatest(
-  media.RecentSearchRequest req, {
-  String? host,
-  List<httpx.Option> options = const [],
-}) {
-  return Future.value(
-    media.RecentSearchResponse(
-      items: [
-        media.RecentRecordRequest(
-          id: '1',
-          media: media.Media(description: 'Sample Movie Title'),
-          duration: fixnum.Int64(5400000),
-          position: fixnum.Int64(1800000),
-        ),
-        media.RecentRecordRequest(
-          id: '2',
-          media: media.Media(description: 'Another Show Episode'),
-          duration: fixnum.Int64(2700000),
-          position: fixnum.Int64(900000),
-        ),
-      ],
-    ),
-  );
-}
-
-Widget recentListPreviewWrapper(Widget child) {
-  return MaterialApp(home: Material(child: child));
-}
-
-@Preview(name: 'Recent List', wrapper: recentListPreviewWrapper)
-Widget recentListPreview() {
-  return authn.AuthzCache<authn.AuthzMeta>(
-    RecentList(mimex.video, latest: recentListPreviewLatest),
-    current: (context, {host}) => meta.authz.fake(),
-  );
 }

@@ -20,7 +20,7 @@ extension type const IconNamespace(int _) {
     String tooltip = '',
     double percentage = 0.0,
     Widget help = Empty,
-    IconData icon = Icons.downloading,
+    Icon? icon,
   }) {
     return w1.Icon(
       key: key,
@@ -37,7 +37,7 @@ extension type const IconNamespace(int _) {
     Key? key,
     String tooltip = '',
     Widget help = Empty,
-    IconData icon = Icons.downloading,
+    Icon? icon,
   }) {
     return ValueListenableBuilder<T>(
       valueListenable: listenable,
@@ -62,7 +62,7 @@ extension type const IconNamespace(int _) {
     Key? key,
     String tooltip = '',
     Widget help = Empty,
-    IconData icon = Icons.downloading,
+    Icon? icon,
   }) {
     return w1.Icon(
       percentage: _percentage(received, total),

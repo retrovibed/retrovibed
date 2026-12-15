@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 Future<void> main() async {
   final root = _findProjectRoot(Directory.current.path);
+  final packageName = _readPackageName(root);
   final libDir = Directory(p.join(root, 'lib'));
   final previewDir = Directory(p.join(root, 'preview'));
   final entries = <_PreviewEntry>[];
@@ -20,25 +21,30 @@ Future<void> main() async {
       path: entity.path,
       featureSet: FeatureSet.latestLanguageVersion(),
     );
-    final visitor = _PreviewVisitor(entity.path, libDir.path);
+    final visitor = _PreviewVisitor(entity.path, libDir.path, packageName);
     result.unit.accept(visitor);
     entries.addAll(visitor.entries);
   }
+
+  final imports = entries.map((e) => e.importUri).toSet().toList()..sort();
+  final aliases = <String, String>{
+    for (var i = 0; i < imports.length; i++) imports[i]: 'pre$i',
+  };
 
   final buf = StringBuffer()
     ..writeln("import 'package:flutter/widgets.dart';")
     ..writeln();
 
-  final imports = entries.map((e) => e.importUri).toSet().toList()..sort();
   for (final uri in imports) {
-    buf.writeln("import '$uri';");
+    buf.writeln("import '$uri' as ${aliases[uri]};");
   }
 
   buf
     ..writeln()
     ..writeln('final List<Widget Function()> discovered = [');
   for (final entry in entries) {
-    buf.writeln('  ${entry.invocation},');
+    final prefix = aliases[entry.importUri]!;
+    buf.writeln('  () => $prefix.${entry.target}(),');
   }
   buf.writeln('];');
 
@@ -61,22 +67,35 @@ String _findProjectRoot(String startDir) {
   }
 }
 
+String _readPackageName(String rootPath) {
+  final lines = File(p.join(rootPath, 'pubspec.yaml')).readAsLinesSync();
+  for (final line in lines) {
+    final match = RegExp(r'^name:\s*([a-zA-Z0-9_]+)\s*$').firstMatch(line.trim());
+    if (match != null) {
+      return match.group(1)!;
+    }
+  }
+  throw StateError('Could not find package name in pubspec.yaml');
+}
+
 class _PreviewEntry {
   final String importUri;
-  final String invocation;
-  _PreviewEntry(this.importUri, this.invocation);
+  final String target;
+  _PreviewEntry(this.importUri, this.target);
 }
 
 class _PreviewVisitor extends RecursiveAstVisitor<void> {
   final String filePath;
   final String libPath;
+  final String packageName;
   final List<_PreviewEntry> entries = [];
 
-  _PreviewVisitor(this.filePath, this.libPath);
+  _PreviewVisitor(this.filePath, this.libPath, this.packageName);
 
-  String get _relImport {
-    final rel = p.relative(filePath, from: p.dirname(libPath));
-    return p.posix.joinAll(p.split(rel));
+  String get _packageImport {
+    final rel = p.relative(filePath, from: libPath);
+    final posixRel = p.posix.joinAll(p.split(rel));
+    return 'package:$packageName/$posixRel';
   }
 
   bool _hasPreviewAnnotation(NodeList<Annotation> metadata) {
@@ -89,7 +108,7 @@ class _PreviewVisitor extends RecursiveAstVisitor<void> {
   @override
   void visitFunctionDeclaration(FunctionDeclaration node) {
     if (_hasPreviewAnnotation(node.metadata)) {
-      entries.add(_PreviewEntry(_relImport, '() => ${node.name.lexeme}()'));
+      entries.add(_PreviewEntry(_packageImport, node.name.lexeme));
     }
     super.visitFunctionDeclaration(node);
   }
@@ -100,7 +119,7 @@ class _PreviewVisitor extends RecursiveAstVisitor<void> {
       final parent = node.parent;
       if (parent is ClassDeclaration) {
         final className = parent.namePart.typeName.lexeme;
-        entries.add(_PreviewEntry(_relImport, '() => $className.${node.name.lexeme}()'));
+        entries.add(_PreviewEntry(_packageImport, '$className.${node.name.lexeme}'));
       }
     }
     super.visitMethodDeclaration(node);
@@ -113,7 +132,7 @@ class _PreviewVisitor extends RecursiveAstVisitor<void> {
       for (final member in body.members) {
         if (member is ConstructorDeclaration && _hasPreviewAnnotation(member.metadata)) {
           final ctor = member.name == null ? className : '$className.${member.name!.lexeme}';
-          entries.add(_PreviewEntry(_relImport, '() => $ctor()'));
+          entries.add(_PreviewEntry(_packageImport, ctor));
         }
       }
     }

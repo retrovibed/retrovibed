@@ -273,21 +273,29 @@ abstract class media {
 abstract class download {
   static Download empty() => Download();
   static bool isEmpty(Download d) => d.media.id.isEmpty;
-  static bool paused(Download d) => timex.iso8601(d.pausedAt).isBefore(timex.inf);
+  static bool paused(Download d) => timex.iso8601(d.pausedAt, empty: timex.inf).isBefore(timex.inf);
   static bool downloading(Download d) =>
       timex.iso8601(d.initiatedAt).isBefore(timex.inf) &&
       timex.iso8601(d.completedAt, empty: timex.inf).isAtSameMomentAs(timex.inf);
   static bool completed(Download d) => timex.iso8601(d.completedAt, empty: timex.inf).isBefore(timex.inf);
   static Widget icon(Download d) {
-    if (download.completed(d)) return Icon(Icons.check);
-    if (download.downloading(d))
+    if (download.completed(d))
       return ds.transfers.Icon(
-        icon: Icons.downloading,
-        percentage: ds.transfers.percentage(d.downloaded.toDouble(), d.bytes.toDouble()),
+        icon: Icon(Icons.check),
+        tooltip: "completed download",
+        help: ds.Hint(const Text("completed download")),
+        percentage: 0.0,
       );
     if (download.paused(d))
       return ds.transfers.Icon(
-        icon: Icons.downloading,
+        tooltip: "paused download, click to resume",
+        help: ds.Hint(const Text("paused download, click to resume")),
+        percentage: ds.transfers.percentage(d.downloaded.toDouble(), d.bytes.toDouble()),
+      );
+    if (download.downloading(d))
+      return ds.transfers.Icon(
+        tooltip: "actively downloading",
+        help: ds.Hint(const Text("actively downloading")),
         percentage: ds.transfers.percentage(d.downloaded.toDouble(), d.bytes.toDouble()),
       );
     return Icon(Icons.download);
