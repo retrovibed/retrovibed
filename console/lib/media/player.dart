@@ -5,7 +5,6 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/debug.dart' as debug;
-import 'package:retrovibed/media/player.control.shuffle.dart';
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/env.dart' as env;
 import './playlist.dart' as internal;
@@ -18,6 +17,8 @@ import './player.control.downloading.dart';
 import './player.control.stream.dart';
 import './player.control.fullscreen.dart';
 import './player.control.resume.dart';
+import './player.control.seek.dart';
+import './player.control.shuffle.dart';
 
 class VideoScreen extends StatefulWidget {
   final Widget child;
@@ -102,7 +103,9 @@ class _VideoState extends State<VideoScreen> {
     _controls = [
       PlayerControlShuffle(plist.current),
       PlayerControlPrevious(),
+      PlayerControlSeek.backward(),
       MaterialPlayOrPauseButton(),
+      PlayerControlSeek.forward(),
       PlayerControlNext(),
       MaterialDesktopVolumeButton(),
       SizedBox.square(dimension: defaults.spacing),
