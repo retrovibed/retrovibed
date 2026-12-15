@@ -60,7 +60,6 @@ class _ControlState extends State<DownloadRowControls> {
           });
     };
 
-    final cursor = disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click;
     final isCompleted = api.download.completed(widget.current);
 
     final primaryicon = isCompleted ? Icon(Icons.check, color: defaults.success) : Icon(Icons.pause_circle_outline);
@@ -71,7 +70,7 @@ class _ControlState extends State<DownloadRowControls> {
         ds.Help(
           IconButton(
             icon: primaryicon,
-            mouseCursor: cursor,
+            mouseCursor: disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
             onPressed: disabled ? null : primarytap,
           ),
           ds.Hint(Text(isCompleted ? "mark as processed and remove from active downloads" : "pause the download")),

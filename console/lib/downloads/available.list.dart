@@ -233,7 +233,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                   })
                   .catchError((cause) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text("Failed to reset: ${cause}")),
+                      SnackBar(content: Text("failed to reset: ${cause}")),
                     );
                     return null;
                   });
@@ -263,7 +263,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                   },
                   trailing: [
                     ds.LoadingIconButton(
-                      icon: Icon(media.download.icon(v)),
+                      icon: media.download.icon(v),
                       disabled: media.download.downloading(v) && !media.download.paused(v),
                       help: ds.Hint(
                         Text(

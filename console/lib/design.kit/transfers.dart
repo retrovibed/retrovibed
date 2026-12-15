@@ -5,11 +5,32 @@ import './transfers/icon.dart' as w1;
 
 const transfers = TransfersNamespace(0);
 
+double _percentage(double num, double denom) {
+  return denom == 0 || denom.isNaN || denom.isInfinite ? 0.0 : (num / denom).clamp(0.0, 1.0);
+}
+
 extension type const TransfersNamespace(int _) {
+  double percentage(double num, double denom) => _percentage(num, denom);
   IconNamespace get Icon => const IconNamespace(0);
 }
 
 extension type const IconNamespace(int _) {
+  Widget call({
+    Key? key,
+    String tooltip = '',
+    double percentage = 0.0,
+    Widget help = Empty,
+    IconData icon = Icons.downloading,
+  }) {
+    return w1.Icon(
+      key: key,
+      tooltip: tooltip,
+      percentage: percentage,
+      help: help,
+      icon: icon,
+    );
+  }
+
   Widget watch<T>(
     ValueNotifier<T> listenable,
     double? Function(T) from, {
@@ -44,7 +65,7 @@ extension type const IconNamespace(int _) {
     IconData icon = Icons.downloading,
   }) {
     return w1.Icon(
-      percentage: total == 0 || total.isNaN || total.isInfinite ? 0.0 : (received / total).clamp(0.0, 1.0),
+      percentage: _percentage(received, total),
       key: key,
       tooltip: tooltip,
       help: help,

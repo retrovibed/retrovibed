@@ -9,6 +9,7 @@ import 'package:retrovibed/media/content.addressable.storage.pb.dart' as cas;
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/timex.dart' as timex;
+// import 'package:retrovibed/timex.dart' as ;
 
 export 'package:retrovibed/media/media.pb.dart';
 export 'search.state.dart';
@@ -277,11 +278,19 @@ abstract class download {
       timex.iso8601(d.initiatedAt).isBefore(timex.inf) &&
       timex.iso8601(d.completedAt, empty: timex.inf).isAtSameMomentAs(timex.inf);
   static bool completed(Download d) => timex.iso8601(d.completedAt, empty: timex.inf).isBefore(timex.inf);
-  static IconData icon(Download d) {
-    if (download.completed(d)) return Icons.check;
-    if (download.downloading(d)) return Icons.downloading;
-    if (download.paused(d)) return Icons.pause;
-    return Icons.download;
+  static Widget icon(Download d) {
+    if (download.completed(d)) return Icon(Icons.check);
+    if (download.downloading(d))
+      return ds.transfers.Icon(
+        icon: Icons.downloading,
+        percentage: ds.transfers.percentage(d.downloaded.toDouble(), d.bytes.toDouble()),
+      );
+    if (download.paused(d))
+      return ds.transfers.Icon(
+        icon: Icons.downloading,
+        percentage: ds.transfers.percentage(d.downloaded.toDouble(), d.bytes.toDouble()),
+      );
+    return Icon(Icons.download);
   }
 
   static String typography(Download d) {
