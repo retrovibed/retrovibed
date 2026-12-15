@@ -19,7 +19,8 @@ import 'autoimport.search.dart';
 // browses the library as a tree. this is a sibling of the library view rather than a
 // variation on it: the two share the Media row and nothing else, because the library grid
 // is flat by definition and never shows a directory.
-class FilesystemBrowser extends StatefulWidget {
+class Browser extends StatefulWidget {
+  final EdgeInsets padding;
   final ValueNotifier<media.MediaSearchState> search;
   final api.FnFilesystemSearch apisearch;
   final api.FnFilesystemCreate apicreate;
@@ -30,11 +31,12 @@ class FilesystemBrowser extends StatefulWidget {
   final ValueNotifier<media.SearchMode> mode;
   final void Function(media.SearchMode) onModeChanged;
 
-  const FilesystemBrowser({
+  const Browser({
     super.key,
     required this.search,
     required this.mode,
     required this.onModeChanged,
+    this.padding = EdgeInsets.zero,
     this.apisearch = api.filesystem.search,
     this.apicreate = api.filesystem.create,
     this.apiremove = api.filesystem.delete,
@@ -47,7 +49,7 @@ class FilesystemBrowser extends StatefulWidget {
   State<StatefulWidget> createState() => _FilesystemBrowser();
 }
 
-class _FilesystemBrowser extends State<FilesystemBrowser> with ds.LoadingState {
+class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
   // the entry whose details are open; only the info button sets it.
   String _focused = "";
   // a view covering the browser completely (e.g. monitored directories), the browser stays
@@ -129,6 +131,7 @@ class _FilesystemBrowser extends State<FilesystemBrowser> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
     final upload = (FilesEvent v, {StreamSink<httpx.UploadProgress>? progress}) {
       final tracked = context.uploading.progress;
@@ -156,134 +159,134 @@ class _FilesystemBrowser extends State<FilesystemBrowser> with ds.LoadingState {
       });
     };
 
-    final table = ds.Table(
-      loading: loading,
-      cause: cause,
-      empty: ds.FileDropWell(
-        upload,
-        shape: RoundedRectangleBorder(borderRadius: defaults.borderRadius),
-      ),
-      leading: Column(
-        mainAxisSize: MainAxisSize.min,
-        verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-        children: [
-          ds.SearchTray(
-            autofocus: defaults.desktop,
-            decoration: InputDecoration(hintText: location),
-            controller: widget.controller,
-            focus: widget.focus,
-            onSubmitted: (v) {
-              setState(() {
-                _res.next
-                  ..query = v
-                  ..offset = ds.Int64(0);
-              });
-              return refresh(_res.next);
-            },
-            next: (i) {
-              setState(() {
-                _res.next.offset = i;
-              });
-              refresh(_res.next);
-            },
-            current: _res.next.offset,
-            empty: ds.Int64(_res.items.length) < _res.next.limit,
-            leading: [
-              ds.CompactingMenu.pinned(
-                DropdownNavMenu.options(
-                  icon: Icon(mimex.icofolder),
-                  help: ds.Hint(
-                    const Text(
-                      "filter by mimetype, create a directory, or switch between library, files, discover, and downloads mode",
-                    ),
-                  ),
-                  search: widget.search,
-                  mode: widget.mode,
-                  onModeChanged: widget.onModeChanged,
-                  options: [
-                    PopupMenuItem<String>(
-                      onTap: mkdir,
-                      child: ListTile(leading: Icon(mimex.icofolder), title: const Text("New Folder")),
-                    ),
-                    PopupMenuItem<String>(
-                      onTap: () => overlay(AutoimportSearch(onClose: () => overlay(ds.Empty))),
-                      child: const ListTile(
-                        leading: Icon(Icons.drive_folder_upload_outlined),
-                        title: Text("Automatic Archival"),
+    return ds.Overlay(
+      ds.Table(
+        loading: loading,
+        cause: cause,
+        padding: widget.padding,
+        decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLow),
+        empty: ds.FileDropWell(
+          upload,
+          shape: RoundedRectangleBorder(borderRadius: defaults.borderRadius),
+        ),
+        leading: Column(
+          mainAxisSize: MainAxisSize.min,
+          verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+          children: [
+            ds.SearchTray(
+              autofocus: defaults.desktop,
+              decoration: InputDecoration(hintText: location),
+              controller: widget.controller,
+              focus: widget.focus,
+              onSubmitted: (v) {
+                setState(() {
+                  _res.next
+                    ..query = v
+                    ..offset = ds.Int64(0);
+                });
+                return refresh(_res.next);
+              },
+              next: (i) {
+                setState(() {
+                  _res.next.offset = i;
+                });
+                refresh(_res.next);
+              },
+              current: _res.next.offset,
+              empty: ds.Int64(_res.items.length) < _res.next.limit,
+              leading: [
+                ds.CompactingMenu.pinned(
+                  DropdownNavMenu.options(
+                    icon: Icon(mimex.icofolder),
+                    help: ds.Hint(
+                      const Text(
+                        "filter by mimetype, create a directory, or switch between library, files, discover, and downloads mode",
                       ),
                     ),
-                  ],
+                    search: widget.search,
+                    mode: widget.mode,
+                    onModeChanged: widget.onModeChanged,
+                    options: [
+                      PopupMenuItem<String>(
+                        onTap: mkdir,
+                        child: ListTile(leading: Icon(mimex.icofolder), title: const Text("New Folder")),
+                      ),
+                      PopupMenuItem<String>(
+                        onTap: () => overlay(AutoimportSearch(onClose: () => overlay(ds.Empty))),
+                        child: const ListTile(
+                          leading: Icon(Icons.drive_folder_upload_outlined),
+                          title: Text("Automatic Archival"),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              ds.FileDropWell.icon(
-                upload,
-                help: ds.Hint(const Text("drag and drop files to add them to this directory")),
-              ),
-            ],
-          ),
-          meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
-        ],
+                ds.FileDropWell.icon(
+                  upload,
+                  help: ds.Hint(const Text("drag and drop files to add them to this directory")),
+                ),
+              ],
+            ),
+            meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+          ],
+        ),
+        children: items,
+        ds.Table.expanded<media.Media>(
+          (v) {
+            final onChange = (media.Media? upd) {
+              setState(() {
+                _res = api.FilesystemSearchResponse(
+                  next: _res.next,
+                  breadcrumb: _res.breadcrumb,
+                  items: ds.fnOnChange(_res.items, upd, (o) => o.id == v.id),
+                );
+              });
+            };
+
+            final preview = (BuildContext context, media.Media v) => media.Preview.modal(
+              context,
+              v,
+              trailing: [
+                ds.LoadingIconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => confirmremove(
+                    context,
+                    v,
+                    apiremove: widget.apiremove,
+                    onChange: (upd) {
+                      // close the preview before the row is dropped from the listing.
+                      ds.modals.push(context, null);
+                      onChange(upd);
+                    },
+                  ),
+                ),
+              ],
+            );
+
+            return media.RowDisplay(
+              media: v,
+              highlighted: v.id == _focused,
+              leading: [Icon(mimex.icon(v.mimetype))],
+              onTap: () {
+                if (v.mimetype == mimex.directory) return Future.sync(() => navigate(v.id));
+                final play = media.PlayAction(context, v, media.media.response());
+                // nothing to play or preview: open the details instead.
+                return Future.sync(play ?? preview(context, v) ?? focus(v));
+              },
+              trailing: [
+                ds.Help(
+                  IconButton(
+                    icon: const Icon(Icons.info_outline),
+                    onPressed: focus(v),
+                  ),
+                  ds.Hint(const Text("show or hide details: type, timestamps, and actions like delete")),
+                ),
+              ],
+              expanded: v.id == _focused ? FilesystemDetails(v, onChange: onChange) : ds.Empty,
+            );
+          },
+        ),
       ),
-      children: items,
-      ds.Table.expanded<media.Media>(
-        (v) {
-          final onChange = (media.Media? upd) {
-            setState(() {
-              _res = api.FilesystemSearchResponse(
-                next: _res.next,
-                breadcrumb: _res.breadcrumb,
-                items: ds.fnOnChange(_res.items, upd, (o) => o.id == v.id),
-              );
-            });
-          };
-
-          final preview = (BuildContext context, media.Media v) => media.Preview.modal(
-            context,
-            v,
-            trailing: [
-              ds.LoadingIconButton(
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => confirmremove(
-                  context,
-                  v,
-                  apiremove: widget.apiremove,
-                  onChange: (upd) {
-                    // close the preview before the row is dropped from the listing.
-                    ds.modals.push(context, null);
-                    onChange(upd);
-                  },
-                ),
-              ),
-            ],
-          );
-
-          return media.RowDisplay(
-            media: v,
-            highlighted: v.id == _focused,
-            leading: [Icon(mimex.icon(v.mimetype))],
-            onTap: () {
-              if (v.mimetype == mimex.directory) return Future.sync(() => navigate(v.id));
-              final play = media.PlayAction(context, v, media.media.response());
-              // nothing to play or preview: open the details instead.
-              return Future.sync(play ?? preview(context, v) ?? focus(v));
-            },
-            trailing: [
-              ds.Help(
-                IconButton(
-                  icon: const Icon(Icons.info_outline),
-                  onPressed: focus(v),
-                ),
-                ds.Hint(const Text("show or hide details: type, timestamps, and actions like delete")),
-              ),
-            ],
-            expanded: v.id == _focused ? FilesystemDetails(v, onChange: onChange) : ds.Empty,
-          );
-        },
-      ),
-    );
-
-    return ds.Overlay(
-      table,
       overlay: ds.Empty.maybe(
         _overlay,
         // an alignment expands the container to cover the browser completely.

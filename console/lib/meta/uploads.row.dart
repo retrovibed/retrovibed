@@ -7,9 +7,9 @@ import 'uploads.scope.dart';
 // an inline strip of the uploads currently in flight, meant to sit alongside
 // things like FileDropWell in a toolbar/leading area rather than as its own screen.
 class UploadsRow extends StatelessWidget {
-  final EdgeInsets? margin;
-  final EdgeInsets? padding;
-  const UploadsRow({super.key, this.margin, this.padding});
+  final EdgeInsets margin;
+  final EdgeInsets padding;
+  const UploadsRow({super.key, this.margin = EdgeInsets.zero, this.padding = EdgeInsets.zero});
 
   @override
   Widget build(BuildContext context) {

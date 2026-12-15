@@ -4,7 +4,6 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/media.dart' as media;
-import 'package:fixnum/fixnum.dart' as fixnum;
 
 typedef FnRecentTap = Future<void> Function(BuildContext context, media.RecentRecordRequest item);
 
@@ -15,8 +14,8 @@ class RecentList extends StatefulWidget {
     this.latest = lib.recent.latest,
     this.tombstone = lib.recent.delete,
     this.onTap = defaultOnTap,
-    this.padding,
-    this.margin,
+    this.padding = EdgeInsets.zero,
+    this.margin = EdgeInsets.zero,
     this.host,
     this.authz,
     this.empty = const Text('Media you watch will appear here', style: TextStyle(color: Colors.grey)),
@@ -26,8 +25,8 @@ class RecentList extends StatefulWidget {
   final lib.FnRecent latest;
   final lib.FnRecentTombstone tombstone;
   final FnRecentTap onTap;
-  final EdgeInsets? padding;
-  final EdgeInsets? margin;
+  final EdgeInsets padding;
+  final EdgeInsets margin;
   final String? host;
   final httpx.Option? authz;
   final Widget empty;

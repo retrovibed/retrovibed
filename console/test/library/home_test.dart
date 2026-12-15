@@ -141,13 +141,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(ElevatedButton, 'discover'), findsOneWidget);
-      expect(find.byType(disc.DiscoveryGrid), findsNothing);
+      expect(find.byType(disc.Grid), findsNothing);
 
       await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'discover'));
       await tester.tap(find.widgetWithText(ElevatedButton, 'discover'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(disc.DiscoveryGrid), findsOneWidget);
+      expect(find.byType(disc.Grid), findsOneWidget);
 
       await tester.tap(find.byType(DropdownNavMenu));
       await tester.pumpAndSettle();

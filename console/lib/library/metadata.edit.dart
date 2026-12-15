@@ -12,14 +12,14 @@ class MediaEdit extends StatelessWidget {
   final Function(Future<media.Media>) onChange;
   final Widget closable;
   final Widget deletable;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
   MediaEdit({
     super.key,
     required this.current,
     required this.onChange,
     this.closable = ds.Empty,
     this.deletable = ds.Empty,
-    this.padding,
+    this.padding = EdgeInsets.zero,
   });
 
   Widget archive(BuildContext context, String uid) {

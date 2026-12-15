@@ -6,8 +6,8 @@ import 'package:retrovibed/designkit.dart' as ds;
 
 class PlayerSettings extends StatefulWidget {
   final Player current;
-  final EdgeInsets? padding;
-  final EdgeInsets? margin;
+  final EdgeInsets padding;
+  final EdgeInsets margin;
   final BoxDecoration? decoration;
   final BoxConstraints? constraints;
   final Alignment? alignment;
@@ -15,8 +15,8 @@ class PlayerSettings extends StatefulWidget {
   const PlayerSettings({
     super.key,
     required this.current,
-    this.padding,
-    this.margin,
+    this.padding = EdgeInsets.zero,
+    this.margin = EdgeInsets.zero,
     this.decoration,
     this.constraints,
     this.alignment,

@@ -6,12 +6,14 @@ import 'downloading.list.dart';
 import 'available.list.dart';
 
 class Display extends StatefulWidget {
+  final EdgeInsets padding;
   final media.FnDownloadSearch downloadingSearch;
   final media.FnDownloadSearch apiavailablesearch;
   final media.FnDownloadWatch downloadWatch;
   final List<Widget> leading;
   const Display({
     super.key,
+    this.padding = EdgeInsets.zero,
     this.downloadingSearch = media.discovered.downloading,
     this.apiavailablesearch = media.discovered.available,
     this.downloadWatch = media.discovered.watch,
@@ -36,6 +38,7 @@ class _DisplayState extends State<Display> {
   @override
   Widget build(BuildContext context) {
     return ds.Container(
+      padding: widget.padding,
       AvailableList(
         refresh,
         search: widget.apiavailablesearch,

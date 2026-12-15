@@ -77,7 +77,6 @@ class _GridState extends State<Grid> with ds.LoadingState {
           ds.postframe(() => refresh());
         }
 
-        final defaults = ds.Defaults.of(context);
         final category = mimex.category(state.next.mimetypes);
 
         return ds.Grid<media.Media>(
@@ -91,14 +90,7 @@ class _GridState extends State<Grid> with ds.LoadingState {
               key: ValueKey('library.query.disc.home'),
               visible: state.next.query.isEmpty,
               replacement: ds.Empty,
-              child: disc.Home(
-                category,
-                key: ValueKey('library.disc.home'),
-                padding: defaults.padding.copyWith(
-                  top: 0.0,
-                  bottom: 0.0,
-                ),
-              ),
+              child: disc.Home(category, key: ValueKey('library.disc.home'), margin: EdgeInsets.all(8.0)),
             ),
           ],
           empty: widget.empty,

@@ -5,8 +5,8 @@ import 'package:retrovibed/media.dart' as media;
 
 class RecentEdit extends StatelessWidget {
   final media.RecentRecordRequest current;
-  final EdgeInsets? padding;
-  final EdgeInsets? margin;
+  final EdgeInsets padding;
+  final EdgeInsets margin;
   final BoxDecoration? decoration;
   final BoxConstraints? constraints;
   final Alignment? alignment;
@@ -15,8 +15,8 @@ class RecentEdit extends StatelessWidget {
   const RecentEdit(
     this.current, {
     super.key,
-    this.padding,
-    this.margin,
+    this.padding = ds.Defaults.kPadding,
+    this.margin = EdgeInsets.zero,
     this.decoration,
     this.constraints,
     this.alignment,
@@ -25,13 +25,12 @@ class RecentEdit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaults = ds.Defaults.of(context);
     final pos = current.position.toInt();
     final dur = current.duration.toInt();
     final progress = dur > 0 ? (pos / dur).clamp(0.0, 1.0) : 0.0;
 
     return ds.Container(
-      padding: padding ?? defaults.padding,
+      padding: padding,
       margin: margin,
       decoration: decoration ?? const BoxDecoration(),
       constraints: constraints,

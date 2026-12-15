@@ -10,8 +10,8 @@ class Confirmation extends StatelessWidget {
   final Widget cancellation;
   final void Function(BuildContext)? onConfirm;
   final void Function(BuildContext)? onCancel;
-  final EdgeInsets? padding;
-  final EdgeInsets? margin;
+  final EdgeInsets padding;
+  final EdgeInsets margin;
   final BoxConstraints? constraints;
 
   const Confirmation({
@@ -21,8 +21,8 @@ class Confirmation extends StatelessWidget {
     required this.cancellation,
     this.onConfirm,
     this.onCancel,
-    this.padding,
-    this.margin,
+    this.padding = Defaults.kPadding,
+    this.margin = EdgeInsets.zero,
     this.constraints,
   });
 
@@ -31,8 +31,8 @@ class Confirmation extends StatelessWidget {
     Key? key,
     required Widget content,
     void Function(BuildContext)? done,
-    EdgeInsets? padding,
-    EdgeInsets? margin,
+    EdgeInsets padding = Defaults.kPadding,
+    EdgeInsets margin = EdgeInsets.zero,
     BoxConstraints? constraints,
   }) {
     return Confirmation(
@@ -53,8 +53,8 @@ class Confirmation extends StatelessWidget {
     required Widget content,
     void Function(BuildContext)? onConfirm,
     void Function(BuildContext)? onCancel,
-    EdgeInsets? padding,
-    EdgeInsets? margin,
+    EdgeInsets padding = Defaults.kPadding,
+    EdgeInsets margin = EdgeInsets.zero,
     BoxConstraints? constraints,
   }) {
     return Confirmation(
@@ -75,8 +75,8 @@ class Confirmation extends StatelessWidget {
     required Widget content,
     void Function(BuildContext)? onConfirm,
     void Function(BuildContext)? onCancel,
-    EdgeInsets? padding,
-    EdgeInsets? margin,
+    EdgeInsets padding = Defaults.kPadding,
+    EdgeInsets margin = EdgeInsets.zero,
     BoxConstraints? constraints,
   }) {
     return Confirmation(
@@ -97,8 +97,8 @@ class Confirmation extends StatelessWidget {
     required Widget content,
     void Function(BuildContext)? onConfirm,
     void Function(BuildContext)? onCancel,
-    EdgeInsets? padding,
-    EdgeInsets? margin,
+    EdgeInsets padding = Defaults.kPadding,
+    EdgeInsets margin = EdgeInsets.zero,
     BoxConstraints? constraints,
   }) {
     return Confirmation(
@@ -117,8 +117,8 @@ class Confirmation extends StatelessWidget {
   static Widget Function(Completer<void>) dangerous({
     required Widget content,
     required Future<void> Function(BuildContext) onConfirm,
-    EdgeInsets? padding,
-    EdgeInsets? margin,
+    EdgeInsets padding = Defaults.kPadding,
+    EdgeInsets margin = EdgeInsets.zero,
     BoxConstraints? constraints,
   }) {
     return (completion) => Confirmation.yesNo(
@@ -139,13 +139,13 @@ class Confirmation extends StatelessWidget {
     final theme = Theme.of(context);
 
     return _container.Container(
-      padding: padding ?? defaults.padding,
+      padding: padding,
       margin: margin,
       constraints: constraints,
       Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: defaults.spacing,
+        spacing: Defaults.kSpacing,
         children: [
           content,
           if (cancellation != Empty || confirmation != Empty)

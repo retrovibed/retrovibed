@@ -63,7 +63,7 @@ class _Searches {
   }
 }
 
-Widget _harness(_Searches searches) => filesystem.FilesystemBrowser(
+Widget _harness(_Searches searches) => filesystem.Browser(
   apisearch: searches.call,
   search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
   mode: ValueNotifier(media.SearchMode.filesystem),

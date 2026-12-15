@@ -9,6 +9,8 @@ import 'package:retrovibed/filesystem.dart' as filesystem;
 import 'search.dart';
 
 class Home extends StatefulWidget {
+  static const EdgeInsets kMargin = const EdgeInsets.all(8.0);
+  final EdgeInsets margin;
   final media.FnMediaSearch apisearch;
   final media.FnUploadRequest apiupload;
   final media.FnDownloadSearch apidownloading;
@@ -22,6 +24,7 @@ class Home extends StatefulWidget {
     this.apisearch = media.media.search,
     this.apiupload = media.media.upload,
     this.apidownloading = media.discovered.downloading,
+    this.margin = kMargin,
     this.controller,
     this.focus,
     required this.highlighted,
@@ -48,59 +51,65 @@ class _HomeState extends State<Home> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<media.SearchMode>(
-      valueListenable: _mode,
-      builder: (context, mode, _) => switch (mode) {
-        media.SearchMode.library => Search(
-          apisearch: widget.apisearch,
-          apiupload: widget.apiupload,
-          apidownloading: widget.apidownloading,
-          controller: widget.controller,
-          focus: widget.focus,
-          highlighted: widget.highlighted,
-          search: widget.search,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-        ),
-        media.SearchMode.discovery => disc.Search(
-          apiupload: widget.apiupload,
-          apidownloading: widget.apidownloading,
-          controller: widget.controller,
-          focus: widget.focus,
-          search: widget.search,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-        ),
-        media.SearchMode.filesystem => filesystem.FilesystemBrowser(
-          search: widget.search,
-          apiupload: widget.apiupload,
-          controller: widget.controller,
-          focus: widget.focus,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-        ),
-        media.SearchMode.downloads => downloads.AutoHelp(
-          downloads.MeteredWarning(
-            downloads.Display(
-              leading: [
-                ds.CompactingMenu.pinned(
-                  DropdownNavMenu.options(
-                    icon: const Icon(Icons.download),
-                    search: widget.search,
-                    mode: _mode,
-                    onModeChanged: _switchToMode,
+    final theme = Theme.of(context);
+    return ds.Container(
+      margin: widget.margin,
+      decoration: BoxDecoration(color: theme.colorScheme.surface),
+      // decoration: BoxDecoration(color: theme.colorScheme.surface),
+      ValueListenableBuilder<media.SearchMode>(
+        valueListenable: _mode,
+        builder: (context, mode, _) => switch (mode) {
+          media.SearchMode.library => Search(
+            apisearch: widget.apisearch,
+            apiupload: widget.apiupload,
+            apidownloading: widget.apidownloading,
+            controller: widget.controller,
+            focus: widget.focus,
+            highlighted: widget.highlighted,
+            search: widget.search,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+          media.SearchMode.discovery => disc.Search(
+            apiupload: widget.apiupload,
+            apidownloading: widget.apidownloading,
+            controller: widget.controller,
+            focus: widget.focus,
+            search: widget.search,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+          media.SearchMode.filesystem => filesystem.Browser(
+            search: widget.search,
+            apiupload: widget.apiupload,
+            controller: widget.controller,
+            focus: widget.focus,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+          media.SearchMode.downloads => downloads.AutoHelp(
+            downloads.MeteredWarning(
+              downloads.Display(
+                leading: [
+                  ds.CompactingMenu.pinned(
+                    DropdownNavMenu.options(
+                      icon: const Icon(Icons.download),
+                      search: widget.search,
+                      mode: _mode,
+                      onModeChanged: _switchToMode,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        media.SearchMode.social => social.SocialHome(
-          search: widget.search,
-          mode: _mode,
-          onModeChanged: _switchToMode,
-        ),
-      },
+          media.SearchMode.social => social.SocialHome(
+            search: widget.search,
+            mode: _mode,
+            onModeChanged: _switchToMode,
+          ),
+        },
+      ),
     );
   }
 }

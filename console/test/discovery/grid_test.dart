@@ -22,17 +22,17 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        disc.DiscoveryGrid(search: _emptyCategorySearch()),
+        disc.Grid(search: _emptyCategorySearch()),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(disc.DiscoveryGrid), findsOneWidget);
+      expect(find.byType(disc.Grid), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('renders leading widgets', (WidgetTester tester) async {
       await tester.pumpApp(
-        disc.DiscoveryGrid(
+        disc.Grid(
           search: _emptyCategorySearch(),
           leading: [Text('leading widget')],
         ),
@@ -47,7 +47,7 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         physicalSize: entry.value,
-        disc.DiscoveryGrid(search: _emptyCategorySearch()),
+        disc.Grid(search: _emptyCategorySearch()),
       );
       await tester.pumpAndSettle();
 

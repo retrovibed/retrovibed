@@ -4,14 +4,14 @@ import './registered.dart';
 
 class ReferralDetail extends StatelessWidget {
   final Alignment alignment;
-  final EdgeInsets? margin;
-  final EdgeInsets? padding;
+  final EdgeInsets margin;
+  final EdgeInsets padding;
 
   const ReferralDetail({
     super.key,
     this.alignment = Alignment.topLeft,
-    this.margin,
-    this.padding,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
   });
 
   @override

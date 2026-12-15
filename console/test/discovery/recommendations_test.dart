@@ -53,7 +53,14 @@ void main() {
   group('Recommendations', () {
     testWidgets('displays loading state initially', (tester) async {
       final c = Completer<lib.RecommendationSearchResponse>();
-      await tester.pumpApp(Recommendations(mimex.video, apilatest: _loading(c.future)));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recommendations: lib.Recommendations(latest: _loading(c.future))),
+          child: Recommendations(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       c.complete(lib.RecommendationSearchResponse(items: []));
@@ -62,34 +69,74 @@ void main() {
     });
 
     testWidgets('displays empty state after loading', (tester) async {
-      await tester.pumpApp(Recommendations(mimex.video, apilatest: _empty));
+      // await tester.pumpApp(Recommendations(mimex.video, apilatest: _empty));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recommendations: lib.Recommendations(latest: _empty)),
+          child: Recommendations(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Recommendations'), findsOneWidget);
     });
 
     testWidgets('renders items returned from the api', (tester) async {
-      await tester.pumpApp(Recommendations(mimex.video, apilatest: _withItems));
+      // await tester.pumpApp(Recommendations(mimex.video, apilatest: _withItems));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recommendations: lib.Recommendations(latest: _withItems)),
+          child: Recommendations(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Recommendations'), findsOneWidget);
       expect(find.byType(lib.KnownMediaLocator), findsWidgets);
     });
 
     testWidgets('silently ignores not implemented response', (tester) async {
-      await tester.pumpApp(Recommendations(mimex.video, apilatest: _notimplemented));
+      // await tester.pumpApp(Recommendations(mimex.video, apilatest: _notimplemented));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recommendations: lib.Recommendations(latest: _notimplemented)),
+          child: Recommendations(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Recommendations'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('displays error on unauthorized response', (tester) async {
-      await tester.pumpApp(Recommendations(mimex.video, apilatest: _unauthorized));
+      // await tester.pumpApp(Recommendations(mimex.video, apilatest: _unauthorized));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recommendations: lib.Recommendations(latest: _unauthorized)),
+          child: Recommendations(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Recommendations'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('renders at all resolutions', (tester) async {
-      await tester.pumpApp(Recommendations(mimex.video, apilatest: _empty));
+      // await tester.pumpApp(Recommendations(mimex.video, apilatest: _empty));
+      await tester.pumpApp(
+        lib.EndpointsScope(
+          api: lib.Endpoints(recommendations: lib.Recommendations(latest: _empty)),
+          child: Recommendations(
+            mimex.video,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Recommendations'), findsOneWidget);
     });

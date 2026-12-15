@@ -8,7 +8,7 @@ class KnownMediaEdit extends StatelessWidget {
   final forms.FnOnChange<api.Known> onChange;
   final Widget closable;
   final Widget deletable;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
 
   const KnownMediaEdit(
     this.current, {
@@ -16,7 +16,7 @@ class KnownMediaEdit extends StatelessWidget {
     this.onChange = forms.FnOnChangeNoop,
     this.closable = ds.Empty,
     this.deletable = ds.Empty,
-    this.padding,
+    this.padding = EdgeInsets.zero,
   });
 
   @override

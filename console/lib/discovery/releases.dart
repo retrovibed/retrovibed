@@ -75,19 +75,14 @@ class _NewReleasesState extends State<NewReleases> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    return ds.CarouselRow(
+    return ds.Carousel(
       title: const Text('New Releases'),
       constraints: BoxConstraints.tightForFinite(height: 256),
       background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: null)),
-      empty: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'media library is initializing...',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
-          ),
-        ],
+      empty: Text(
+        'media library is initializing...',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.grey),
       ),
       items: _result.items
           .map(

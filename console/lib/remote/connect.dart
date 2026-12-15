@@ -539,141 +539,136 @@ class _State extends State<Connect> with LoadingState {
           },
         ),
       },
-      ds.Debug.transparent(
-        ds.Container(
-          padding: defaults.padding / 4,
-          decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLow),
-          Column(
-            spacing: defaults.spacing / 2,
-            verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-            children: [
-              meta.DaemonDropdown(
-                padding: EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2),
-                library: _endpoint,
-                discover: widget.daemonDiscover,
-                onSelect: meta.DaemonDropdown.local,
-                remoteonly: true,
-                readonly: true,
-                leading: [
-                  ds.CompactingMenu.pinned(
-                    ValueListenableBuilder<media.MediaSearchState>(
-                      valueListenable: _search,
-                      builder: (context, state, _) => lib.DropdownNavMenu(
-                        icon: lib.SearchMimetypeDropdown.icon(mimex.checksum(state.next.mimetypes)),
-                        help: ds.HelpScope.None,
-                        items: lib.SearchMimetypeDropdown.menuItems(media.SearchMode.library, _search.value, (upd) {
-                          _search.value = upd;
-                        }),
-                      ),
-                    ),
-                  ),
-                ],
-                trailing: [
-                  _focused == null
-                      ? ds.Empty
-                      : ds.LoadingIconButton.close(
-                          onPressed: () {
-                            setState(() => _focused = null);
-                            return Future.value(null);
-                          },
-                        ),
-                ],
-              ),
-              Expanded(
-                child: ds.Loading(
-                  cause: cause,
-                  loading: _socket == remote.RemoteControlSocket.noop,
-                  authn.AuthedEndpoint(
-                    key: ValueKey((_latest.sync.library.hostname, _latest.sync.token)),
-                    initial: meta.Daemon(hostname: _latest.sync.library.hostname),
-                    current: (context, {host}) async => meta.AuthzResponse(
-                      bearer: _latest.sync.token,
-                      token: meta.Token(exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600)),
-                    ),
-                    ds.Debug.transparent(
-                      _focused ??
-                          Column(
-                            verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-                            spacing: defaults.spacing / 2,
-                            children: [
-                              ds.Container(
-                                constraints: const BoxConstraints(minWidth: double.infinity),
-                                Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: defaults.spacing,
-                                  children: [
-                                    PlayerControlSeek.prev(socket: _socket, sessionId: _sessionID),
-                                    PlayerControlSeek.backward(socket: _socket, sessionId: _sessionID),
-                                    PlayerControlPlayPause(
-                                      socket: _socket,
-                                      sessionId: _sessionID,
-                                      paused: _latest.sync.paused,
-                                    ),
-                                    PlayerControlSeek.forward(socket: _socket, sessionId: _sessionID),
-                                    PlayerControlSeek.next(socket: _socket, sessionId: _sessionID),
-                                  ],
-                                ),
-                              ),
-                              ds.Container(
-                                constraints: const BoxConstraints(minWidth: double.infinity),
-                                Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: defaults.spacing,
-                                  children: [
-                                    ds.LoadingIconButton(
-                                      icon: Icon(Icons.graphic_eq),
-                                      toggled: _autoplay.isCompleted,
-                                      onPressed: ds.LoadingIconButton.convert(() {
-                                        _casautoplay(!_autoplay.isCompleted);
-                                      }),
-                                      tooltip: "enable autoqueue playback",
-                                      help: ds.Hint(
-                                        const Text(
-                                          "when the user has not queued any results, it will automatically queue up random content",
-                                        ),
-                                      ),
-                                    ),
-                                    PlayerControlVolume(
-                                      socket: _socket,
-                                      sessionId: _sessionID,
-                                      current: _latest.sync,
-                                    ),
-                                    PlayerControlFullscreen(
-                                      socket: _socket,
-                                      sessionId: _sessionID,
-                                      current: _latest.sync.fullscreen,
-                                    ),
-                                    ds.LoadingIconButton.search(
-                                      toggled: _focused?.key == search.key,
-                                      onPressed: ds.LoadingIconButton.convert(() {
-                                        setState(() => _focused = _focused?.key == search.key ? ds.Empty : search);
-                                      }),
-                                      tooltip: "search the remote device's library",
-                                      help: ds.Hint(
-                                        const Text("search the remote device's library to queue media on it"),
-                                      ),
-                                    ),
-                                    if (context.developer.debug)
-                                      PlayerControlSync(socket: _socket, sessionId: _sessionID),
-                                  ],
-                                ),
-                              ),
-                              if (_latest.sync.current.asMedia.hasId())
-                                PlaylistCurrent(
-                                  _latest.sync.current,
-                                  socket: _socket,
-                                  playback: _playback,
-                                  sessionId: _sessionID,
-                                ),
-                              Expanded(child: queue),
-                            ],
-                          ),
+      ds.Container(
+        padding: defaults.padding / 4,
+        decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLow),
+        Column(
+          spacing: defaults.spacing / 2,
+          verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+          children: [
+            meta.DaemonDropdown(
+              padding: EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2),
+              library: _endpoint,
+              discover: widget.daemonDiscover,
+              onSelect: meta.DaemonDropdown.local,
+              remoteonly: true,
+              readonly: true,
+              leading: [
+                ds.CompactingMenu.pinned(
+                  ValueListenableBuilder<media.MediaSearchState>(
+                    valueListenable: _search,
+                    builder: (context, state, _) => lib.DropdownNavMenu(
+                      icon: lib.SearchMimetypeDropdown.icon(mimex.checksum(state.next.mimetypes)),
+                      help: ds.HelpScope.None,
+                      items: lib.SearchMimetypeDropdown.menuItems(media.SearchMode.library, _search.value, (upd) {
+                        _search.value = upd;
+                      }),
                     ),
                   ),
                 ),
+              ],
+              trailing: [
+                _focused == null
+                    ? ds.Empty
+                    : ds.LoadingIconButton.close(
+                        onPressed: () {
+                          setState(() => _focused = null);
+                          return Future.value(null);
+                        },
+                      ),
+              ],
+            ),
+            Expanded(
+              child: ds.Loading(
+                cause: cause,
+                loading: _socket == remote.RemoteControlSocket.noop,
+                authn.AuthedEndpoint(
+                  key: ValueKey((_latest.sync.library.hostname, _latest.sync.token)),
+                  initial: meta.Daemon(hostname: _latest.sync.library.hostname),
+                  current: (context, {host}) async => meta.AuthzResponse(
+                    bearer: _latest.sync.token,
+                    token: meta.Token(exp: fixnum.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600)),
+                  ),
+                  _focused ??
+                      Column(
+                        verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+                        spacing: defaults.spacing / 2,
+                        children: [
+                          ds.Container(
+                            constraints: const BoxConstraints(minWidth: double.infinity),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: defaults.spacing,
+                              children: [
+                                PlayerControlSeek.prev(socket: _socket, sessionId: _sessionID),
+                                PlayerControlSeek.backward(socket: _socket, sessionId: _sessionID),
+                                PlayerControlPlayPause(
+                                  socket: _socket,
+                                  sessionId: _sessionID,
+                                  paused: _latest.sync.paused,
+                                ),
+                                PlayerControlSeek.forward(socket: _socket, sessionId: _sessionID),
+                                PlayerControlSeek.next(socket: _socket, sessionId: _sessionID),
+                              ],
+                            ),
+                          ),
+                          ds.Container(
+                            constraints: const BoxConstraints(minWidth: double.infinity),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: defaults.spacing,
+                              children: [
+                                ds.LoadingIconButton(
+                                  icon: Icon(Icons.graphic_eq),
+                                  toggled: _autoplay.isCompleted,
+                                  onPressed: ds.LoadingIconButton.convert(() {
+                                    _casautoplay(!_autoplay.isCompleted);
+                                  }),
+                                  tooltip: "enable autoqueue playback",
+                                  help: ds.Hint(
+                                    const Text(
+                                      "when the user has not queued any results, it will automatically queue up random content",
+                                    ),
+                                  ),
+                                ),
+                                PlayerControlVolume(
+                                  socket: _socket,
+                                  sessionId: _sessionID,
+                                  current: _latest.sync,
+                                ),
+                                PlayerControlFullscreen(
+                                  socket: _socket,
+                                  sessionId: _sessionID,
+                                  current: _latest.sync.fullscreen,
+                                ),
+                                ds.LoadingIconButton.search(
+                                  toggled: _focused?.key == search.key,
+                                  onPressed: ds.LoadingIconButton.convert(() {
+                                    setState(() => _focused = _focused?.key == search.key ? ds.Empty : search);
+                                  }),
+                                  tooltip: "search the remote device's library",
+                                  help: ds.Hint(
+                                    const Text("search the remote device's library to queue media on it"),
+                                  ),
+                                ),
+                                if (context.developer.debug) PlayerControlSync(socket: _socket, sessionId: _sessionID),
+                              ],
+                            ),
+                          ),
+                          if (_latest.sync.current.asMedia.hasId())
+                            PlaylistCurrent(
+                              _latest.sync.current,
+                              socket: _socket,
+                              playback: _playback,
+                              sessionId: _sessionID,
+                            ),
+                          Expanded(child: queue),
+                        ],
+                      ),
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

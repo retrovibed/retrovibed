@@ -175,33 +175,23 @@ class _DisplayState extends State<Display> {
               verticalDirection: compact ? VerticalDirection.up : VerticalDirection.down,
               spacing: defaults.spacing / 2,
               children: [
-                ds.Debug.transparent(
-                  meta.DaemonDropdown(
-                    library: _library,
-                    search: widget.daemonSearch,
-                    discover: widget.daemonDiscover,
-                    padding: margin,
-                    color: theme.colorScheme.surfaceContainerLow,
-                    trailing: [
-                      Visibility.maintain(
-                        visible: _overlay != ds.Empty,
-                        child: ds.LoadingIconButton.close(
-                          onPressed: () {
-                            overlay(ds.Empty);
-                            return Future.value(null);
-                          },
-                        ),
+                meta.DaemonDropdown(
+                  library: _library,
+                  search: widget.daemonSearch,
+                  discover: widget.daemonDiscover,
+                  padding: margin,
+                  color: theme.colorScheme.surfaceContainerLow,
+                  trailing: [
+                    Visibility.maintain(
+                      visible: _overlay != ds.Empty,
+                      child: ds.LoadingIconButton.close(
+                        onPressed: () {
+                          overlay(ds.Empty);
+                          return Future.value(null);
+                        },
                       ),
-                      // _overlay == ds.Empty
-                      //     ? ds.Empty
-                      //     : ds.LoadingIconButton.close(
-                      //         onPressed: () {
-                      //           overlay(ds.Empty);
-                      //           return Future.value(null);
-                      //         },
-                      //       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
                 Expanded(
                   child: ds.Constrained(

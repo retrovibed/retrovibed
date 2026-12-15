@@ -12,17 +12,17 @@ import 'discovery.card.dart';
 import 'empty.results.dart';
 import 'search.button.dart';
 
-class DiscoveryGrid extends StatefulWidget {
+class Grid extends StatefulWidget {
   final ValueNotifier<media.MediaSearchState> search;
   final List<Widget> leading;
 
-  const DiscoveryGrid({super.key, required this.search, this.leading = const []});
+  const Grid({super.key, required this.search, this.leading = const []});
 
   @override
-  State<DiscoveryGrid> createState() => _DiscoveryGridState();
+  State<Grid> createState() => _GridState();
 }
 
-class _DiscoveryGridState extends State<DiscoveryGrid> with ds.LoadingState {
+class _GridState extends State<Grid> with ds.LoadingState {
   List<ddisc.Discovery> _items = [];
   media.MediaSearchRequest? _lastFetchedNext;
   StreamSubscription<ddisc.Discovery>? _subscription;
@@ -107,17 +107,15 @@ class _DiscoveryGridState extends State<DiscoveryGrid> with ds.LoadingState {
           ds.postframe(() => refresh());
         }
 
-        return ds.ErrorScreen(
+        return ds.Grid<ddisc.Discovery>(
           cause: cause,
-          ds.Grid<ddisc.Discovery>(
-            key: ValueKey('discovery.grid'),
-            (context, v) => DiscoveredCard(v, key: ValueKey(v.id)),
-            children: _items,
-            loading: loading,
-            physics: AlwaysScrollableScrollPhysics(),
-            leading: widget.leading,
-            empty: EmptyResults(SearchButton(search: state)),
-          ),
+          key: ValueKey('discovery.grid'),
+          (context, v) => DiscoveredCard(v, key: ValueKey(v.id)),
+          children: _items,
+          loading: loading,
+          physics: AlwaysScrollableScrollPhysics(),
+          leading: widget.leading,
+          empty: EmptyResults(SearchButton(search: state)),
         );
       },
     );

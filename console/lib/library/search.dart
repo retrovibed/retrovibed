@@ -11,6 +11,7 @@ import 'search.dropdown.dart';
 import 'empty.results.dart';
 
 class Search extends StatefulWidget {
+  final EdgeInsets padding;
   final media.FnMediaSearch apisearch;
   final media.FnUploadRequest apiupload;
   final media.FnDownloadSearch apidownloading;
@@ -23,6 +24,7 @@ class Search extends StatefulWidget {
 
   const Search({
     super.key,
+    this.padding = EdgeInsets.zero,
     this.apisearch = media.media.search,
     this.apiupload = media.media.upload,
     this.apidownloading = media.discovered.downloading,
@@ -45,80 +47,85 @@ class _SearchState extends State<Search> with ds.LoadingState {
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
 
-    return Column(
-      verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-      children: [
-        ValueListenableBuilder<media.MediaSearchState>(
-          valueListenable: widget.search,
-          builder: (context, state, _) => ds.SearchTray(
-            autoscroll: true,
-            focus: widget.focus,
-            autofocus: defaults.desktop,
-            decoration: InputDecoration(hintText: "search library, @... for filters"),
-            filters: [
-              lucene.Boolean.auto('hidden', false, (v) {
-                final freshNext = widget.search.value.next.clone()..hidden = v;
-                widget.search.value = media.MediaSearchState(
-                  next: freshNext,
-                  count: widget.search.value.count,
-                );
-              }),
-            ],
-            controller: widget.controller,
-            tuning: ds.buttons.Settings(
-              onPressed: () => setState(() {
-                _tuning = _tuning == ds.Empty ? GridSettings() : ds.Empty;
-              }),
-              help: ds.Hint(Text("display advance settings")),
-            ),
-            onSubmitted: (v) {
-              final freshNext = widget.search.value.next.clone()
-                ..query = v.trim()
-                ..offset = ds.Grid.int64(0);
-              widget.search.value = media.MediaSearchState(
-                next: freshNext,
-                count: widget.search.value.count,
-              );
-              widget.focus?.requestFocus();
-              ds.textediting.refocus(widget.controller);
-              return Future.value();
-            },
-            next: (i) {
-              final freshNext = widget.search.value.next.clone()..offset = i;
-              widget.search.value = media.MediaSearchState(
-                next: freshNext,
-                count: widget.search.value.count,
-              );
-            },
-            current: state.next.offset,
-            empty: ds.Grid.int64(state.count) < state.next.limit,
-            leading: [
-              ds.CompactingMenu.pinned(
-                SearchUploadDropdown(
-                  search: widget.search,
-                  mode: widget.mode,
-                  onModeChanged: widget.onModeChanged,
-                  apiupload: widget.apiupload,
+    return ds.Debug.transparent(
+      ds.Container(
+        padding: widget.padding,
+        Column(
+          verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+          children: [
+            ValueListenableBuilder<media.MediaSearchState>(
+              valueListenable: widget.search,
+              builder: (context, state, _) => ds.SearchTray(
+                autoscroll: true,
+                focus: widget.focus,
+                autofocus: defaults.desktop,
+                decoration: InputDecoration(hintText: "search library, @... for filters"),
+                filters: [
+                  lucene.Boolean.auto('hidden', false, (v) {
+                    final freshNext = widget.search.value.next.clone()..hidden = v;
+                    widget.search.value = media.MediaSearchState(
+                      next: freshNext,
+                      count: widget.search.value.count,
+                    );
+                  }),
+                ],
+                controller: widget.controller,
+                tuning: ds.buttons.Settings(
+                  onPressed: () => setState(() {
+                    _tuning = _tuning == ds.Empty ? GridSettings() : ds.Empty;
+                  }),
+                  help: ds.Hint(Text("display advance settings")),
                 ),
+                onSubmitted: (v) {
+                  final freshNext = widget.search.value.next.clone()
+                    ..query = v.trim()
+                    ..offset = ds.Grid.int64(0);
+                  widget.search.value = media.MediaSearchState(
+                    next: freshNext,
+                    count: widget.search.value.count,
+                  );
+                  widget.focus?.requestFocus();
+                  ds.textediting.refocus(widget.controller);
+                  return Future.value();
+                },
+                next: (i) {
+                  final freshNext = widget.search.value.next.clone()..offset = i;
+                  widget.search.value = media.MediaSearchState(
+                    next: freshNext,
+                    count: widget.search.value.count,
+                  );
+                },
+                current: state.next.offset,
+                empty: ds.Grid.int64(state.count) < state.next.limit,
+                leading: [
+                  ds.CompactingMenu.pinned(
+                    SearchUploadDropdown(
+                      search: widget.search,
+                      mode: widget.mode,
+                      onModeChanged: widget.onModeChanged,
+                      apiupload: widget.apiupload,
+                    ),
+                  ),
+                ],
+                help: ds.Hint(const Text("search your library, use @ to access advanced filtering")),
               ),
-            ],
-            help: ds.Hint(const Text("search your library, use @ to access advanced filtering")),
-          ),
+            ),
+            meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+            Expanded(
+              child: Grid(
+                apisearch: widget.apisearch,
+                search: widget.search,
+                highlighted: widget.highlighted,
+                empty: EmptyResults(onDiscover: () => widget.onModeChanged(media.SearchMode.discovery)),
+                leading: [
+                  _tuning,
+                  downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
+                ],
+              ),
+            ),
+          ],
         ),
-        meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
-        Expanded(
-          child: Grid(
-            apisearch: widget.apisearch,
-            search: widget.search,
-            highlighted: widget.highlighted,
-            empty: EmptyResults(onDiscover: () => widget.onModeChanged(media.SearchMode.discovery)),
-            leading: [
-              _tuning,
-              downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart' as material show Icon;
 import 'package:retrovibed/design.kit/help.dart';
 import 'package:retrovibed/design.kit/empty.dart';
-import 'package:retrovibed/design.kit/theme.defaults.dart' as theming;
 
 // circular progress displayed around a icon.
 class Icon extends StatelessWidget {

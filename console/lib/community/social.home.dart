@@ -12,6 +12,7 @@ import 'socials.details.dart';
 // buttons; Info expands the set of publish plugins the community publishes
 // through, which is where they are attached and detached.
 class SocialHome extends StatefulWidget {
+  final EdgeInsets padding;
   final ValueNotifier<media.SearchMode> mode;
   final void Function(media.SearchMode) onModeChanged;
   final ValueNotifier<media.MediaSearchState> search;
@@ -25,6 +26,7 @@ class SocialHome extends StatefulWidget {
     required this.mode,
     required this.onModeChanged,
     required this.search,
+    this.padding = EdgeInsets.zero,
     this.apisearch = communities.search,
     this.apidetails = socials.search,
     this.apienable = socials.enable,
@@ -73,73 +75,75 @@ class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
 
-    return Column(
-      verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-      children: [
-        ds.SearchTray(
-          autoscroll: true,
-          autofocus: defaults.desktop,
-          decoration: const InputDecoration(hintText: "search communities"),
-          onSubmitted: (v) {
-            setState(() {
-              _resp.next
-                ..query = v
-                ..offset = ds.Int64(0);
-            });
-            return _refresh();
-          },
-          next: (i) {
-            setState(() {
-              _resp.next.offset = i;
-            });
-            _refresh();
-          },
-          current: _resp.next.offset,
-          empty: ds.Int64(_resp.items.length) < _resp.next.limit,
-          leading: [
-            ds.CompactingMenu.pinned(
-              lib.DropdownNavMenu.options(
-                icon: const Icon(Icons.share),
-                search: widget.search,
-                mode: widget.mode,
-                onModeChanged: widget.onModeChanged,
+    return ds.Container(
+      Column(
+        verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+        children: [
+          ds.SearchTray(
+            autoscroll: true,
+            autofocus: defaults.desktop,
+            decoration: const InputDecoration(hintText: "search communities"),
+            onSubmitted: (v) {
+              setState(() {
+                _resp.next
+                  ..query = v
+                  ..offset = ds.Int64(0);
+              });
+              return _refresh();
+            },
+            next: (i) {
+              setState(() {
+                _resp.next.offset = i;
+              });
+              _refresh();
+            },
+            current: _resp.next.offset,
+            empty: ds.Int64(_resp.items.length) < _resp.next.limit,
+            leading: [
+              ds.CompactingMenu.pinned(
+                lib.DropdownNavMenu.options(
+                  icon: const Icon(Icons.share),
+                  search: widget.search,
+                  mode: widget.mode,
+                  onModeChanged: widget.onModeChanged,
+                ),
               ),
-            ),
-          ],
-          help: ds.Hint(const Text("search for communities to publish to")),
-        ),
-        Expanded(
-          child: ds.Grid<Community>(
-            (context, v) => SocialCard(
-              community: v,
-              focused: ValueKey(v.id) == _focused.key,
-              onInfo: () => setState(() {
-                final key = ValueKey(v.id);
-                _focused = key == _focused.key
-                    ? ds.Empty
-                    : ds.Container(
-                        key: key,
-                        padding: defaults.padding.copyWith(top: 0, bottom: 0),
-                        SocialCommunityDetails(
-                          v,
-                          search: widget.apidetails,
-                          enable: widget.apienable,
-                          disable: widget.apidisable,
-                        ),
-                      );
-              }),
-            ),
-            leading: [_focused],
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: _resp.items,
-            loading: loading,
-            cause: cause,
-            aspectRatio: 3 / 2,
-            maxCrossAxisExtent: 420,
-            empty: ds.Container(const Center(child: Text('No communities found'))),
+            ],
+            help: ds.Hint(const Text("search for communities to publish to")),
           ),
-        ),
-      ],
+          Expanded(
+            child: ds.Grid<Community>(
+              (context, v) => SocialCard(
+                community: v,
+                focused: ValueKey(v.id) == _focused.key,
+                onInfo: () => setState(() {
+                  final key = ValueKey(v.id);
+                  _focused = key == _focused.key
+                      ? ds.Empty
+                      : ds.Container(
+                          key: key,
+                          padding: defaults.padding.copyWith(top: 0, bottom: 0),
+                          SocialCommunityDetails(
+                            v,
+                            search: widget.apidetails,
+                            enable: widget.apienable,
+                            disable: widget.apidisable,
+                          ),
+                        );
+                }),
+              ),
+              leading: [_focused],
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: _resp.items,
+              loading: loading,
+              cause: cause,
+              aspectRatio: 3 / 2,
+              maxCrossAxisExtent: 420,
+              empty: ds.Container(const Center(child: Text('No communities found'))),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
