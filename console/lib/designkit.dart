@@ -48,6 +48,7 @@ export 'design.kit/tables.dart';
 export 'design.kit/theme.defaults.dart';
 export 'design.kit/typography.dart';
 export 'design.kit/stateful.dart';
+export 'design.kit/transfers.dart';
 export 'design.kit/flutterx.dart' show postframe;
 
 abstract class modals {
