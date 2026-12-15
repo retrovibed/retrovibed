@@ -32,7 +32,6 @@ class RowDisplay extends StatelessWidget {
     final defaults = ds.Defaults.of(context);
     return ds.Help(
       ds.TableRow(
-        padding: padding ?? defaults.padding,
         onTap: onTap,
         tint: highlighted ? defaults.highlightTint : [],
         expanded: expanded,

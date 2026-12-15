@@ -11,7 +11,7 @@ class BigInt {
     return big.Int64(v);
   }
 
-  big.Int64 random({int min = 0, int max = 2 ^ 63 - 1}) {
+  big.Int64 random({int min = 0, int max = 4294967296}) {
     return big.Int64(faker.randomGenerator.integer(max, min: min));
   }
 }

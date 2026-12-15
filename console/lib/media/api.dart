@@ -298,7 +298,12 @@ abstract class download {
         help: ds.Hint(const Text("actively downloading")),
         percentage: ds.transfers.percentage(d.downloaded.toDouble(), d.bytes.toDouble()),
       );
-    return Icon(Icons.download);
+    return ds.transfers.Icon(
+      icon: Icon(Icons.download),
+      tooltip: "click to download",
+      help: ds.Hint(const Text("available to download")),
+      percentage: 0.0,
+    );
   }
 
   static String typography(Download d) {
