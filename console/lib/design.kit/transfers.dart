@@ -44,7 +44,7 @@ extension type const IconNamespace(int _) {
     IconData icon = Icons.downloading,
   }) {
     return w1.Icon(
-      percentage: total == 0 ? 0.0 : (received / total).clamp(0.0, 1.0),
+      percentage: total == 0 || total.isNaN || total.isInfinite ? 0.0 : (received / total).clamp(0.0, 1.0),
       key: key,
       tooltip: tooltip,
       help: help,

@@ -24,51 +24,6 @@ class Icon extends StatelessWidget {
     this.padding = const EdgeInsets.all(8.0),
   });
 
-  // factory Icon.calc(
-  //   double received,
-  //   double total, {
-  //   Key? key,
-  //   String tooltip = '',
-  //   Widget help = Empty,
-  //   IconData icon = Icons.downloading,
-  //   Duration ease = const Duration(milliseconds: 150),
-  //   double? size,
-  // }) {
-  //   return Icon(
-  //     percentage: total == 0 ? 0.0 : (received / total).clamp(0.0, 1.0),
-  //     key: key,
-  //     tooltip: tooltip,
-  //     help: help,
-  //     icon: icon,
-  //     size: size,
-  //     ease: ease,
-  //   );
-  // }
-
-  // static Widget watch<T>(
-  //   ValueNotifier<T> listenable,
-  //   double Function(T) calc, {
-  //   Key? key,
-  //   String tooltip = '',
-  //   Widget help = Empty,
-  //   IconData icon = Icons.downloading,
-  //   Duration ease = const Duration(milliseconds: 150),
-  //   double? size,
-  // }) {
-  //   return ValueListenableBuilder<T>(
-  //     valueListenable: listenable,
-  //     builder: (context, current, _) => Icon(
-  //       key: key,
-  //       tooltip: tooltip,
-  //       help: help,
-  //       icon: icon,
-  //       size: size,
-  //       ease: ease,
-  //       percentage: calc(current),
-  //     ),
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
     final _size = size ?? IconTheme.of(context).size ?? 24.0;
