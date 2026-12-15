@@ -14,6 +14,13 @@ class Debug extends StatelessWidget {
     );
   }
 
+  factory Debug.transparent(Widget? child, {Key? key}) {
+    return Debug(
+      child,
+      key: key,
+      border: Border.all(color: Colors.transparent),
+    );
+  }
   factory Debug.green(Widget? child, {Key? key}) =>
       Debug.colored(child, key: key ?? ValueKey("green"), color: Colors.green);
 

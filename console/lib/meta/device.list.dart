@@ -93,7 +93,11 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
       loading: loading,
       cause: cause,
       children: items,
-      empty: const Text("no other devices found"),
+      padding: EdgeInsets.zero,
+      decoration: BoxDecoration(
+        color: Colors.transparent,
+      ),
+      empty: ds.Container(Center(child: const Text("no other devices found"))),
       leading: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

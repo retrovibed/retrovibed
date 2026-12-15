@@ -218,7 +218,7 @@ class Table<T> extends StatelessWidget {
     this.loading = false,
     this.cause = errors.Error.zero,
     this.help = HelpScope.None,
-    this.padding = const EdgeInsets.symmetric(horizontal: Defaults.kPaddingDouble / 2),
+    this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,
     this.mainAxisSize,
     this.collapsable = false,

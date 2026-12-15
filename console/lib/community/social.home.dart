@@ -136,7 +136,7 @@ class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
             cause: cause,
             aspectRatio: 3 / 2,
             maxCrossAxisExtent: 420,
-            empty: const Center(child: Text('No communities found')),
+            empty: ds.Container(const Center(child: Text('No communities found'))),
           ),
         ),
       ],

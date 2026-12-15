@@ -141,17 +141,21 @@ class _SearchTrayState extends State<SearchTray> {
       widget.tuning,
     ];
 
-    return lucene.Queryer(
-      (v) => widget.onSubmitted(v),
-      widget.filters,
-      decoration: decoration,
-      autofocus: widget.autofocus,
-      disabled: widget.disabled,
-      controller: widget.controller ?? _defaultController,
-      focusNode: widget.focus ?? _focusNode,
-      leading: widget.leading,
-      trailing: trailing,
-      help: widget.help,
+    return Container(
+      decoration: BoxDecoration(border: defaults.border, borderRadius: defaults.borderRadius),
+      margin: defaults.margin.copyWith(left: 0, right: 0, top: 0),
+      child: lucene.Queryer(
+        (v) => widget.onSubmitted(v),
+        widget.filters,
+        decoration: decoration,
+        autofocus: widget.autofocus,
+        disabled: widget.disabled,
+        controller: widget.controller ?? _defaultController,
+        focusNode: widget.focus ?? _focusNode,
+        leading: widget.leading,
+        trailing: trailing,
+        help: widget.help,
+      ),
     );
   }
 }
