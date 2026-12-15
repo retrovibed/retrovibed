@@ -3,7 +3,6 @@ package iterx
 import (
 	"context"
 	"iter"
-	"log"
 	"math/rand"
 	"slices"
 	"time"
@@ -45,7 +44,6 @@ func (t *randomseq[T]) Each(ctx context.Context) iter.Seq[T] {
 			t.err = errorsx.Compact(t.err, ctx.Err())
 		}()
 
-		log.Println("DERP DERP 0", len(next))
 		for v, remaining := t.src.Uint64(), len(next); remaining > 0; v = t.src.Uint64() {
 			if ctx.Err() != nil {
 				return
@@ -53,15 +51,12 @@ func (t *randomseq[T]) Each(ctx context.Context) iter.Seq[T] {
 			idx := int(v) % len(next)
 			idx = max(idx, -1*idx)
 
-			log.Println("DERP DERP z", len(next), idx)
 			n := next[idx]
 			v, ok := n()
 			if !ok {
-				lold := len(next)
 				next = slices.Delete(next, idx, idx+1)
 				stop = slices.Delete(stop, idx, idx+1)
 				remaining -= 1
-				log.Println("DERP DERP DONE", lold, remaining)
 				continue
 			}
 
