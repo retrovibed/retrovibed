@@ -49,6 +49,7 @@ class Queryer extends StatefulWidget {
 }
 
 class _QueryerState extends State<Queryer> {
+  static const EdgeInsets kPadding = const EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2);
   late TextEditingController _ctrl;
   final GlobalKey<SuggestionListState> _suggestionKey = GlobalKey();
   ParserResult _mode = ParserResult.close;
@@ -301,11 +302,10 @@ class _QueryerState extends State<Queryer> {
         child: FocusTraversalOrder(
           order: const NumericFocusOrder(0),
           child: Padding(
-            padding: defaults.padding.copyWith(top: 0, bottom: 0) / 2,
+            padding: kPadding,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: defaults.spacing / 2,
               children: [
                 ds.CompactingMenu([
                   if (_mode != ParserResult.close)

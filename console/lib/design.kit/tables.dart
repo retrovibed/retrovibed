@@ -10,9 +10,11 @@ import 'inputs.dart';
 import 'screens.dart' as screens;
 
 class TableRow extends StatefulWidget {
+  static const EdgeInsets kPadding = const EdgeInsets.all(Defaults.kPaddingDouble / 2);
+  static const EdgeInsets kMargin = const EdgeInsets.symmetric(horizontal: Defaults.kMarginDouble);
   final List<Widget> children;
   final void Function()? onTap;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
   final EdgeInsets margin;
   final Widget expanded;
   final bool maintainState;
@@ -25,8 +27,8 @@ class TableRow extends StatefulWidget {
     this.children, {
     super.key,
     this.onTap,
-    this.padding,
-    this.margin = EdgeInsets.zero,
+    this.padding = kPadding,
+    this.margin = kMargin,
     this.expanded = Empty,
     this.maintainState = true,
     this.tint = const [],
@@ -38,8 +40,8 @@ class TableRow extends StatefulWidget {
     Widget child, {
     Key? key,
     void Function()? onTap,
-    EdgeInsets? padding,
-    EdgeInsets margin = EdgeInsets.zero,
+    EdgeInsets padding = kPadding,
+    EdgeInsets margin = kMargin,
     Widget expanded = Empty,
     bool maintainState = true,
     List<BoxShadow> tint = const [],
@@ -93,7 +95,7 @@ class _TableRowState extends State<TableRow> {
           mouseCursor: onTap != null ? SystemMouseCursors.click : null,
           borderRadius: defaults.borderRadius,
           child: Container(
-            padding: widget.padding ?? defaults.padding / 2,
+            padding: widget.padding,
             decoration: BoxDecoration(
               boxShadow: widget.tint,
               border: widget.border ?? defaults.border,
@@ -216,7 +218,7 @@ class Table<T> extends StatelessWidget {
     this.loading = false,
     this.cause = errors.Error.zero,
     this.help = HelpScope.None,
-    this.padding = EdgeInsets.zero,
+    this.padding = const EdgeInsets.symmetric(horizontal: Defaults.kPaddingDouble / 2),
     this.margin = EdgeInsets.zero,
     this.mainAxisSize,
     this.collapsable = false,

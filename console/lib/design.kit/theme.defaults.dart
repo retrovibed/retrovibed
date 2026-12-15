@@ -10,8 +10,10 @@ class Defaults extends ThemeExtension<Defaults> {
   static final kMobile = Platform.isAndroid || Platform.isIOS;
   static final kBorderRadius = BorderRadius.circular(10.0);
   static const kSpacing = 10.0;
-  static const kPadding = EdgeInsets.all(16.0);
-  static const kMargin = EdgeInsets.all(5.0);
+  static const kPaddingDouble = 16.0;
+  static const kPadding = EdgeInsets.all(kPaddingDouble);
+  static const kMarginDouble = 5.0;
+  static const kMargin = EdgeInsets.all(kMarginDouble);
   static const kDanger = Color.fromRGBO(110, 1, 1, 0.75);
   static const kSuccess = Color.fromARGB(255, 0, 255, 17);
   static const kOpaque = Color.fromRGBO(0, 0, 0, 0.80);

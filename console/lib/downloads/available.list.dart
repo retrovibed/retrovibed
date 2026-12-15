@@ -38,6 +38,7 @@ class AvailableList extends StatefulWidget {
 }
 
 class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
+  static const EdgeInsets kPadding = const EdgeInsets.symmetric(vertical: ds.Defaults.kPaddingDouble / 2);
   StreamSubscription<void>? subscription;
   String _focused = '';
   Widget _tuning = ds.Empty;
@@ -146,6 +147,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
       loading: loading,
       cause: cause,
       children: _res.items,
+      padding: kPadding,
       leading: Column(
         verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
         children: [
@@ -247,148 +249,143 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                     return null;
                   });
             },
-            Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                media.RowDisplay(
-                  media: v.media,
-                  leading: [Icon(mimex.icon(v.media.mimetype))],
-                  help: ds.Hint.multiline([
-                    Text("A downloadable media item."),
-                    ds.HelpLabelled(
-                      label: Text("tap"),
-                      description: Text("expand details: file path, size, and distribution status"),
+            media.RowDisplay(
+              media: v.media,
+              leading: [Icon(mimex.icon(v.media.mimetype))],
+              help: ds.Hint.multiline([
+                Text("A downloadable media item."),
+                ds.HelpLabelled(
+                  label: Text("tap"),
+                  description: Text("expand details: file path, size, and distribution status"),
+                ),
+                ds.HelpLabelled(
+                  label: Text("delete"),
+                  description: Text("remove the item"),
+                ),
+              ]),
+              highlighted: _focused == v.media.id,
+              onTap: () async {
+                setState(() {
+                  _focused = _focused == v.media.id ? '' : v.media.id;
+                });
+              },
+              trailing: [
+                ds.LoadingIconButton(
+                  icon: media.download.icon(v),
+                  disabled: media.download.downloading(v) && !media.download.paused(v),
+                  help: ds.Hint(
+                    Text(
+                      media.download.typography(v),
                     ),
-                    ds.HelpLabelled(
-                      label: Text("delete"),
-                      description: Text("remove the item"),
-                    ),
-                  ]),
-                  highlighted: _focused == v.media.id,
-                  onTap: () async {
-                    setState(() {
-                      _focused = _focused == v.media.id ? '' : v.media.id;
-                    });
-                  },
-                  trailing: [
-                    ds.LoadingIconButton(
-                      icon: media.download.icon(v),
-                      disabled: media.download.downloading(v) && !media.download.paused(v),
-                      help: ds.Hint(
-                        Text(
-                          media.download.typography(v),
-                        ),
-                      ),
-                      onPressed: () => media.discovered
-                          .download(
-                            v.media.id,
-                            options: [context.authz.meta.request],
-                          )
-                          .then((d) {
-                            widget.events.add(d.download);
-                          })
-                          .catchError((cause) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Failed to download: $cause"),
-                              ),
-                            );
-                            return null;
-                          }),
-                    ),
-                  ],
-                  expanded: _focused != v.media.id
-                      ? ds.Empty
-                      : Column(
-                          spacing: defaults.spacing / 2,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            DownloadDisplay(
-                              v,
-                              onVerify: (download) => ds.modals.asyncfn(
-                                context,
-                                (completion) => ds.Confirmation.yesNo(
-                                  content: Text(
-                                    "Are you sure you want to verify ${v.media.description}?",
-                                  ),
-                                  onConfirm: (context) {
-                                    media.discovered
-                                        .update(
-                                          v.media.torrentId,
-                                          download..verifyAt = DateTime.now().toUtc().toIso8601String(),
-                                          options: [context.authz.meta.request],
-                                        )
-                                        .then((_) => completion.complete())
-                                        .catchError((cause) {
-                                          completion.completeError(cause);
-                                        });
-                                  },
-                                  onCancel: (_) => completion.complete(),
-                                ),
-                              ),
-                              onReset: () => ds.modals.asyncfn(
-                                context,
-                                (completion) => ds.Confirmation.yesNo(
-                                  content: Text(
-                                    "Are you sure you want to reset ${v.media.description}?",
-                                  ),
-                                  onConfirm: (context) {
-                                    httpx
-                                        .withRetry(
-                                          () => media.discovered.reset(
-                                            v.media.id,
-                                            options: [
-                                              context.authz.meta.request,
-                                            ],
-                                          ),
-                                        )
-                                        .then((__v) {
-                                          setState(() {
-                                            _res = media.DownloadSearchResponse(
-                                              items: ds.fnOnChange(_res.items, null, (d) => d.media.id == v.media.id),
-                                              next: _res.next,
-                                            );
-                                          });
-                                          completion.complete();
-                                        })
-                                        .catchError((cause) {
-                                          completion.completeError(cause);
-                                        });
-                                  },
-                                  onCancel: (_) => completion.complete(),
-                                ),
-                              ),
-                              onDelete: () => ds.modals.asyncfn(
-                                context,
-                                ds.Confirmation.dangerous(
-                                  content: Text(
-                                    "Are you sure you want to permanently delete ${v.media.description}?",
-                                  ),
-                                  onConfirm: (ctx) => httpx
-                                      .withRetry(
-                                        () => media.discovered.delete(
-                                          v.media.id,
-                                          options: [ctx.authz.meta.request],
-                                        ),
-                                      )
-                                      .then((_) {
-                                        setState(() {
-                                          _res = media.DownloadSearchResponse(
-                                            items: ds.fnOnChange(_res.items, null, (d) => d.media.id == v.media.id),
-                                            next: _res.next,
-                                          );
-                                        });
-                                      }),
-                                ),
-                              ),
-                            ),
-                            torrentx.TorrentDisplay.fromID(
-                              v.media.torrentId,
-                            ),
-                          ],
-                        ),
+                  ),
+                  onPressed: () => media.discovered
+                      .download(
+                        v.media.id,
+                        options: [context.authz.meta.request],
+                      )
+                      .then((d) {
+                        widget.events.add(d.download);
+                      })
+                      .catchError((cause) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Failed to download: $cause"),
+                          ),
+                        );
+                        return null;
+                      }),
                 ),
               ],
+              expanded: _focused != v.media.id
+                  ? ds.Empty
+                  : Column(
+                      spacing: defaults.spacing / 2,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DownloadDisplay(
+                          v,
+                          onVerify: (download) => ds.modals.asyncfn(
+                            context,
+                            (completion) => ds.Confirmation.yesNo(
+                              content: Text(
+                                "Are you sure you want to verify ${v.media.description}?",
+                              ),
+                              onConfirm: (context) {
+                                media.discovered
+                                    .update(
+                                      v.media.torrentId,
+                                      download..verifyAt = DateTime.now().toUtc().toIso8601String(),
+                                      options: [context.authz.meta.request],
+                                    )
+                                    .then((_) => completion.complete())
+                                    .catchError((cause) {
+                                      completion.completeError(cause);
+                                    });
+                              },
+                              onCancel: (_) => completion.complete(),
+                            ),
+                          ),
+                          onReset: () => ds.modals.asyncfn(
+                            context,
+                            (completion) => ds.Confirmation.yesNo(
+                              content: Text(
+                                "Are you sure you want to reset ${v.media.description}?",
+                              ),
+                              onConfirm: (context) {
+                                httpx
+                                    .withRetry(
+                                      () => media.discovered.reset(
+                                        v.media.id,
+                                        options: [
+                                          context.authz.meta.request,
+                                        ],
+                                      ),
+                                    )
+                                    .then((__v) {
+                                      setState(() {
+                                        _res = media.DownloadSearchResponse(
+                                          items: ds.fnOnChange(_res.items, null, (d) => d.media.id == v.media.id),
+                                          next: _res.next,
+                                        );
+                                      });
+                                      completion.complete();
+                                    })
+                                    .catchError((cause) {
+                                      completion.completeError(cause);
+                                    });
+                              },
+                              onCancel: (_) => completion.complete(),
+                            ),
+                          ),
+                          onDelete: () => ds.modals.asyncfn(
+                            context,
+                            ds.Confirmation.dangerous(
+                              content: Text(
+                                "Are you sure you want to permanently delete ${v.media.description}?",
+                              ),
+                              onConfirm: (ctx) => httpx
+                                  .withRetry(
+                                    () => media.discovered.delete(
+                                      v.media.id,
+                                      options: [ctx.authz.meta.request],
+                                    ),
+                                  )
+                                  .then((_) {
+                                    setState(() {
+                                      _res = media.DownloadSearchResponse(
+                                        items: ds.fnOnChange(_res.items, null, (d) => d.media.id == v.media.id),
+                                        next: _res.next,
+                                      );
+                                    });
+                                  }),
+                            ),
+                          ),
+                        ),
+                        torrentx.TorrentDisplay.fromID(
+                          v.media.torrentId,
+                        ),
+                      ],
+                    ),
             ),
           );
         },
