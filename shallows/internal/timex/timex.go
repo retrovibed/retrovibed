@@ -290,6 +290,14 @@ type Range struct {
 	End   time.Time
 }
 
+func ParseISO8601(b string) (time.Time, error) {
+	return time.Parse(time.RFC3339Nano, b)
+}
+
+func FormatISO8601(ts time.Time) string {
+	return ts.Format(time.RFC3339Nano)
+}
+
 func UTCEncodeOption[T any](v *T) {
 	_jsonsacodec(reflect.ValueOf(v), func(ts time.Time) time.Time {
 		return ts.In(time.UTC)
@@ -318,7 +326,7 @@ func JSONSafeEncode[T any](v T) T {
 
 func _jsonsacodec(v reflect.Value, m func(time.Time) time.Time) {
 	if v.CanInterface() {
-		if ts, ok := v.Interface().(time.Time); ok {
+		if ts, ok := reflect.TypeAssert[time.Time](v); ok {
 			v.Set(reflect.ValueOf(m(ts)))
 			return
 		}
