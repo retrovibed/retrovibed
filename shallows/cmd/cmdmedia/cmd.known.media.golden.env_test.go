@@ -35,7 +35,7 @@ func TestKnownGoldenEnv(t *testing.T) {
 		cmd := goldenenv{IncludeSource: []string{"tmdb"}, ExcludeSource: []string{"musicbrainz"}}
 		require.NoError(t, cmd.run(ctx, &buf, &http.Client{Transport: httpx.RewriteHostTransport(testx.Must(url.ParseRequestURI(srv.URL))(t), nil)}))
 
-		require.Equal(t, "RETROVIBED_ARCHIVE_START_DATE=2023-03-01\nRETROVIBED_ARCHIVE_LATEST_UID=uid-1\nRETROVIBED_ARCHIVE_SYNC_ID=sync-1\n", buf.String())
+		require.Equal(t, "RETROVIBED_ARCHIVE_START_DATE=2023-03-01\nRETROVIBED_ARCHIVE_END_DATE=2024-02-29\nRETROVIBED_ARCHIVE_LATEST_UID=uid-1\nRETROVIBED_ARCHIVE_SYNC_ID=sync-1\n", buf.String())
 		require.Equal(t, []string{"tmdb"}, include)
 		require.Equal(t, []string{"musicbrainz"}, exclude)
 	})

@@ -60,7 +60,7 @@ func (t goldenenv) run(ctx context.Context, w io.Writer, httpc *http.Client) err
 		resp.Start,
 	).Var(
 		"RETROVIBED_ARCHIVE_END_DATE",
-		timex.FormatISO8601(timex.FirstNonZero(errorsx.ZeroSilent(timex.ParseISO8601(resp.Start)).Add(365*24*time.Hour), time.Now())),
+		timex.FirstNonZero(errorsx.ZeroSilent(time.Parse("2006-01-02", resp.Start)).Add(365*24*time.Hour), time.Now()).Format("2006-01-02"),
 	).Var(
 		"RETROVIBED_ARCHIVE_LATEST_UID",
 		resp.Uid,
