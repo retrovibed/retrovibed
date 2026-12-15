@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/design.kit/theme.defaults.dart' as theming;
 import 'package:retrovibed/authn.dart' as authn;
 
 class Themed extends StatelessWidget {
@@ -24,8 +23,7 @@ class Themed extends StatelessWidget {
     );
 
     final query = MediaQuery.of(context);
-    final defaults = theming.Defaults.defaults;
-    final isCompact = query.size.width < defaults.compact || defaults.mobile;
+    final defaults = ds.Defaults.defaults;
 
     return authn.DevelopmentScope(
       MediaQuery(
@@ -34,8 +32,8 @@ class Themed extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           darkTheme: ThemeData(
             brightness: Brightness.dark,
-            hoverColor: ds.Defaults.defaults.highlight,
-            extensions: [defaults.copyWith(isCompact: isCompact)],
+            hoverColor: defaults.highlight,
+            extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
             iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
             textButtonTheme: const TextButtonThemeData(style: stylebuttons),
             outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),
@@ -55,7 +53,13 @@ class Themed extends StatelessWidget {
           themeMode: ThemeMode.dark,
           home: Material(
             child: SafeArea(
-              child: ds.MaterialLegacy(child),
+              child: ds.MaterialLegacy(
+                ds.LoadingGuard(
+                  ds.ErrorBoundary(
+                    ds.HelpScope(child),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
