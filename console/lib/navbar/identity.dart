@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:retrovibed/authn/login.dart' as login;
 import 'package:retrovibed/authn/authz.context.dart';
-import 'package:retrovibed/authn/api.scope.dart';
-import 'package:retrovibed/design.kit/buttons.dart';
 import 'package:retrovibed/meta/api.dart';
+import 'login.register.dart';
 
 /// the hamburger's login/logout entry. a guest is offered login, an account logout,
 /// each with a menu behind its toggle holding exit, and register for a guest.
@@ -25,8 +23,6 @@ class Identity extends StatelessWidget {
     final token = opener.authz.meta.token;
 
     if (!token.available) return const SizedBox.shrink();
-
-    final guest = token.localOnly;
 
     final theme = Theme.of(context);
     final surface = theme.colorScheme.surface;
@@ -74,30 +70,14 @@ class Identity extends StatelessWidget {
           ),
         ),
       ),
-      child: buttons.Split(
-        spacing: 4,
-        // the same row swaps between login and logout.
-        current: OutlinedButton.icon(
-          icon: Icon(guest ? Icons.login : Icons.logout),
-          label: Text(guest ? "Login" : "Logout"),
-          onPressed: () {
-            // the button is not a menu item, so it does not close the menu itself.
-            MenuController.maybeOf(context)?.close();
-            guest ? login.Login.modal(opener) : opener.session.logout();
-          },
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (guest)
-            MenuItemButton(
-              leadingIcon: Icon(Icons.person_add),
-              // a menu item closes the menu when pressed.
-              onPressed: () => login.Login.modal(opener, confirmation: true),
-              child: Text("Register"),
-            ),
+          LoginRegister(opener),
           MenuItemButton(
             leadingIcon: Icon(Icons.close),
             onPressed: onExit,
-            child: Text("Exit"),
+            child: Text("Quit"),
           ),
         ],
       ),

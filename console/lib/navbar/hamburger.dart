@@ -69,8 +69,6 @@ class _HamburgerState extends State<Hamburger> {
         ),
       ),
       child: MenuAnchor(
-        // the menu starts at the button's right edge, so it needs its own width to sit inside it, and the extra is the gap from the edge.
-        alignmentOffset: const Offset(-(_width + 2), 0),
         style: MenuStyle(
           alignment: AlignmentDirectional.bottomEnd,
           // the rows are full width, so the panel has no padding of its own.
@@ -111,8 +109,10 @@ class _HamburgerState extends State<Hamburger> {
           style: IconButton.styleFrom(
             minimumSize: Size.square(kTextTabBarHeight),
             visualDensity: VisualDensity.standard,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            foregroundColor: Colors.white,
           ),
-          icon: Icon(Icons.menu),
+          icon: const Icon(Icons.menu, size: 24.0),
           onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         ),
       ),
