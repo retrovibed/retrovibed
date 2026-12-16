@@ -131,7 +131,6 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
     final upload = (FilesEvent v, {StreamSink<httpx.UploadProgress>? progress}) {
       final tracked = context.uploading.progress;
@@ -164,7 +163,6 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
         loading: loading,
         cause: cause,
         padding: widget.padding,
-        decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLow),
         empty: ds.FileDropWell(
           upload,
           shape: RoundedRectangleBorder(borderRadius: defaults.borderRadius),
@@ -227,7 +225,7 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
                 ),
               ],
             ),
-            meta.TransfersRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+            meta.TransfersRow(),
           ],
         ),
         children: items,
