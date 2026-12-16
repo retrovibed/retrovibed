@@ -342,10 +342,14 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                                         ],
                                       ),
                                     )
-                                    .then((__v) {
+                                    .then((u) {
                                       setState(() {
                                         _res = media.DownloadSearchResponse(
-                                          items: ds.fnOnChange(_res.items, null, (d) => d.media.id == v.media.id),
+                                          items: ds.fnOnChange(
+                                            _res.items,
+                                            u.download,
+                                            (d) => d.media.id == v.media.id,
+                                          ),
                                           next: _res.next,
                                         );
                                       });

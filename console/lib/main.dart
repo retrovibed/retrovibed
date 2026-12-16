@@ -7,7 +7,6 @@ import 'package:retrovibed/billing.dart' as billing;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/remote.dart' as remote;
-import 'package:retrovibed/library.dart' as medialib;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/meta/api.deeppool.dart' as deeppool;
@@ -15,7 +14,6 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/deeplink.dart';
 import 'package:retrovibed/ftux.dart' as ftux;
-import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/themed.dart';
 
