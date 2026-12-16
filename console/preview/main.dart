@@ -11,7 +11,6 @@ import 'package:retrovibed/meta/api.deeppool.dart' as deeppool;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/deeplink.dart';
 import 'package:retrovibed/ftux.dart' as ftux;
-import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/themed.dart';
