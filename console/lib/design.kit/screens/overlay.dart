@@ -56,7 +56,7 @@ class Overlay extends StatelessWidget {
             borderRadius: borderRadius,
           ),
           onPress: () async {
-            replace(Empty.maybe(current, overlay));
+            replace(Empty.swap(current, overlay));
           },
         );
       },
