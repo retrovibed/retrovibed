@@ -3,8 +3,8 @@ import 'package:faker/faker.dart';
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'api.dart';
 
-extension type const CommunityNamespace(int _) {
-  Community community({String? id}) {
+abstract final class community {
+  static Community zero({String? id}) {
     final ts = faker.date.dateTimeBetween(DateTime(2000, 1, 1), DateTime.now());
     return Community(
       id: id ?? faker.guid.guid(),
@@ -18,8 +18,4 @@ extension type const CommunityNamespace(int _) {
       ]),
     );
   }
-}
-
-abstract final class community {
-  CommunityNamespace get faked => const CommunityNamespace(0);
 }

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import '../empty.dart';
+import '../key.press.aware.dart';
+import '../cached.dart';
 
 class Overlay extends StatelessWidget {
   final Widget child;
@@ -29,6 +32,36 @@ class Overlay extends StatelessWidget {
       alignment: alignment,
       overlay: overlay,
       borderRadius: borderRadius,
+    );
+  }
+
+  static Widget keypress(
+    Widget child,
+    Widget overlay, {
+    Key? key,
+    AlignmentGeometry alignment = Alignment.center,
+    BorderRadius borderRadius = BorderRadius.zero,
+    LogicalKeyboardKey keypress = LogicalKeyboardKey.f5,
+  }) {
+    return Cached<Widget>(
+      initial: Empty,
+      builder: (context, current, replace) {
+        return KeyPressAware(
+          keys: {keypress},
+          Overlay(
+            child,
+            key: key,
+            alignment: alignment,
+            overlay: current,
+            borderRadius: borderRadius,
+          ),
+          onPress: () async {
+            replace(
+              identical(current, Empty) ? overlay : Empty,
+            );
+          },
+        );
+      },
     );
   }
 
