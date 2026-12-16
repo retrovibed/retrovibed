@@ -20,14 +20,14 @@ extension type const IconNamespace(int _) {
     String tooltip = '',
     double percentage = 0.0,
     Widget help = Empty,
-    Icon? icon,
+    Widget? icon,
   }) {
     return w1.Icon(
       key: key,
       tooltip: tooltip,
       percentage: percentage,
       help: help,
-      icon: icon,
+      icon: icon ?? w1.Icon.kDefault,
     );
   }
 
@@ -37,7 +37,7 @@ extension type const IconNamespace(int _) {
     Key? key,
     String tooltip = '',
     Widget help = Empty,
-    Icon? icon,
+    Widget? icon,
   }) {
     return ValueListenableBuilder<T>(
       valueListenable: listenable,
@@ -50,7 +50,7 @@ extension type const IconNamespace(int _) {
           tooltip: tooltip,
           percentage: percentage,
           help: help,
-          icon: icon,
+          icon: icon ?? w1.Icon.kDefault,
         );
       },
     );
@@ -62,14 +62,14 @@ extension type const IconNamespace(int _) {
     Key? key,
     String tooltip = '',
     Widget help = Empty,
-    Icon? icon,
+    Widget? icon,
   }) {
     return w1.Icon(
       percentage: _percentage(received, total),
       key: key,
       tooltip: tooltip,
       help: help,
-      icon: icon,
+      icon: icon ?? w1.Icon.kDefault,
     );
   }
 }

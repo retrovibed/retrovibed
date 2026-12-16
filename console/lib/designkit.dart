@@ -27,6 +27,7 @@ export 'design.kit/heading.dart';
 export 'design.kit/help.dart';
 export 'design.kit/hyperlink.dart';
 export 'design.kit/icon.checkmark.dart';
+export 'design.kit/icon.dart';
 export 'design.kit/image.dart';
 export 'design.kit/key.press.aware.dart';
 export 'design.kit/lazy.visible.dart';

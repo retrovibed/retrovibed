@@ -25,6 +25,7 @@ class Themed extends StatelessWidget {
 
     final query = MediaQuery.of(context);
     final defaults = ds.Defaults.defaults;
+    final defaultIconSize = ds.Icon.autosize(context);
 
     return authn.DevelopmentScope(
       meta.UploadScope(
@@ -36,6 +37,7 @@ class Themed extends StatelessWidget {
               brightness: Brightness.dark,
               hoverColor: defaults.highlight,
               extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
+              iconTheme: IconThemeData(size: defaultIconSize),
               iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
               textButtonTheme: const TextButtonThemeData(style: stylebuttons),
               outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),

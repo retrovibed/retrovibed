@@ -227,7 +227,7 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
                 ),
               ],
             ),
-            meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+            meta.TransfersRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
           ],
         ),
         children: items,

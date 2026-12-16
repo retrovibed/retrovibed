@@ -176,7 +176,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
               ),
             ],
           ),
-          meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+          meta.TransfersRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
           ...widget.leading,
         ],
       ),
