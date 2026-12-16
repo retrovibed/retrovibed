@@ -70,7 +70,7 @@ RUN curl -sSfL https://github.com/AppImage/appimagetool/releases/download/contin
     && chmod +x /usr/local/bin/appimagetool
 
 # Use pipx to install appimage-builder globally (available in /usr/local/bin)
-RUN PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install git+https://github.com/AppImageCrafters/appimage-builder.git@1562b82d0315f1f3178e78de7c253046ffda4651
+RUN PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install git+https://github.com/AppImageCrafters/appimage-builder.git@9e364ae9f9c74627ffc101862484ebe54fb5190b
 
 RUN systemd-tmpfiles --create
 RUN systemd-tmpfiles --clean
