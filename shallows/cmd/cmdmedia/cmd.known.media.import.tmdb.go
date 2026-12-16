@@ -494,9 +494,10 @@ func (t *tmdbimport) records(c *tmdb.Client) iterx.Seq[library.Known] {
 	return iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
 		limit := langx.FirstNonZero(t.Limit, math.MaxUint64)
 
-		movies := iterx.Take(t.movies(c), limit)
-		series := iterx.Take(t.series(c), limit)
-		seq := iterx.Random(movies, series)
+		seq := iterx.Random(
+			iterx.Take(t.movies(c), limit),
+			iterx.Take(t.series(c), limit),
+		)
 
 		for v := range seq.Each(ctx) {
 			if !yield(v) {
