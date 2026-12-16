@@ -71,7 +71,26 @@ RUN npm install -g @anthropic-ai/claude-code
 RUN echo "cache buster 2f6b1c0e-5d3a-4b7e-9a41-8c2d7e0f6a15"
 RUN curl -fsSL -o /tmp/watchexec.deb https://github.com/watchexec/watchexec/releases/download/v2.8.0/watchexec-2.8.0-$(uname -m)-unknown-linux-gnu.deb && apt-get install -y /tmp/watchexec.deb && rm /tmp/watchexec.deb
 
+RUN echo "cache buster 2f6b1c0e-5d3a-4b7e-9a41-8c2d7e0f6a15"
+RUN sh /usr/share/eg/install/google-cloud.sh
+RUN apt-get update && apt-get install -y openjdk-17-jdk curl unzip google-cloud-cli
+
+RUN mkdir -p /opt/android-sdk/cmdline-tools && chown -R egd:egd /opt/android-sdk
+RUN curl -L https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/tools.zip
+RUN sudo -u egd unzip /tmp/tools.zip -d /tmp
+RUN yes | sudo -u egd /tmp/cmdline-tools/bin/sdkmanager --sdk_root=/opt/android-sdk "cmdline-tools;latest"
+RUN yes | sudo -u egd /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk \
+    "ndk;27.0.12077973" \
+    "ndk;28.2.13676358" \
+    "build-tools;35.0.0" \
+    "build-tools;36.0.0" \
+    "platforms;android-34" \
+    "platforms;android-35" \
+    "platforms;android-36" \
+    "cmake;3.22.1" \
+    "platform-tools"
+
 RUN systemd-tmpfiles --create
 RUN systemd-tmpfiles --clean
-RUN rm -rf /tmp/gomod /tmp/gocache
+RUN rm -rf /tmp/gomod /tmp/gocache /tmp/cmdline-tools /tmp/tools.zip
 RUN du -xsh /tmp/*
