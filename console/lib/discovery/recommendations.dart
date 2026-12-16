@@ -7,16 +7,14 @@ import 'package:retrovibed/langcodex.dart' as langcodex;
 import '../media/media.known.pb.dart' as known;
 
 class Recommendations extends StatefulWidget {
+  final EdgeInsets margin;
   const Recommendations(
     this.mimetype, {
     super.key,
-    this.apilatest = lib.recommendations.latest,
-    this.apirefresh = lib.recommendations.refresh,
+    this.margin = EdgeInsets.zero,
   });
 
   final String mimetype;
-  final lib.FnRecommendations apilatest;
-  final lib.FnRecommendationsRequest apirefresh;
 
   @override
   State<Recommendations> createState() => _RecommendationsState();
@@ -44,7 +42,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
     final auth = context.authz.meta.request;
     return httpx
         .withRetry(
-          () => widget.apilatest(
+          () => context.medialib.recommendations.latest(
             lib.recommendations.request(
               mimetype: widget.mimetype,
               language: langcodex.locale().languageCode,
@@ -81,7 +79,8 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
   @override
   Widget build(BuildContext context) {
     return ds.KeyPressAware.refresh(
-      ds.CarouselRow(
+      ds.Carousel(
+        margin: widget.margin,
         title: Row(
           children: [
             const Text('Recommendations'),
@@ -91,7 +90,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
               onPressed: () {
                 return httpx
                     .withRetry(
-                      () => widget.apirefresh(
+                      () => context.medialib.recommendations.refresh(
                         lib.RecommendationRefreshRequest(
                           mimetype: widget.mimetype,
                           language: langcodex.locale().languageCode,

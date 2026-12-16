@@ -23,7 +23,6 @@ class Container extends m.StatelessWidget {
 
   @override
   m.Widget build(m.BuildContext context) {
-    final theme = m.Theme.of(context);
     final defaults = theming.Defaults.of(context);
     return m.Container(
       constraints: constraints,
@@ -32,7 +31,6 @@ class Container extends m.StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: decoration.copyWith(
-        color: decoration.color ?? theme.colorScheme.surface,
         borderRadius: decoration.borderRadius ?? defaults.borderRadius,
       ),
       child: m.SelectionArea(child: child),

@@ -11,11 +11,22 @@ class Recent {
   });
 }
 
+class Recommendations {
+  final apid.FnRecommendationsSearch latest;
+  final apid.FnRecommendationsRequest refresh;
+  const Recommendations({
+    this.latest = apid.recommendations.latest,
+    this.refresh = apid.recommendations.refresh,
+  });
+}
+
 class Endpoints {
   final Recent recent;
+  final Recommendations recommendations;
 
   const Endpoints({
     this.recent = const Recent(),
+    this.recommendations = const Recommendations(),
   });
 }
 
@@ -31,8 +42,12 @@ class EndpointsScope extends InheritedWidget {
       child: child,
       api: Endpoints(
         recent: Recent(
-          latest: apifake.recent.faked.latest,
-          tombstone: apifake.recent.faked.tombstone,
+          latest: apifake.recent.latest,
+          tombstone: apifake.recent.tombstone,
+        ),
+        recommendations: Recommendations(
+          latest: apifake.recommendations.latest,
+          refresh: apifake.recommendations.refresh,
         ),
       ),
     );
@@ -43,5 +58,5 @@ class EndpointsScope extends InheritedWidget {
 }
 
 extension LibraryAPIContext on BuildContext {
-  Endpoints get library => getInheritedWidgetOfExactType<EndpointsScope>()?.api ?? EndpointsScope.real.api;
+  Endpoints get medialib => getInheritedWidgetOfExactType<EndpointsScope>()?.api ?? EndpointsScope.real.api;
 }

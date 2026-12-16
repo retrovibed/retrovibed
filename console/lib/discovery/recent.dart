@@ -7,9 +7,11 @@ import 'package:retrovibed/media.dart' as media;
 import 'recent.edit.dart';
 
 class Recent extends StatefulWidget {
+  final EdgeInsets margin;
   const Recent(
     this.mimetype, {
     super.key,
+    this.margin = EdgeInsets.zero,
   });
 
   final String mimetype;
@@ -39,7 +41,7 @@ class _RecentState extends State<Recent> with ds.LoadingState {
     setState(() => loading = true);
     return httpx
         .withRetry(
-          () => context.library.recent.latest(
+          () => context.medialib.recent.latest(
             lib.recent.request(mimetype: widget.mimetype),
             options: [context.authz.meta.request],
           ),
@@ -71,7 +73,8 @@ class _RecentState extends State<Recent> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    return ds.CarouselRow(
+    return ds.Carousel(
+      margin: widget.margin,
       title: const Text('Continue'),
       constraints: BoxConstraints.tightForFinite(height: 256),
       background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: null)),
@@ -82,7 +85,7 @@ class _RecentState extends State<Recent> with ds.LoadingState {
       items: _result.items.map((item) {
         final deletion = () {
           return httpx.withRetry(
-            () => context.library.recent
+            () => context.medialib.recent
                 .tombstone(item.id, options: [context.authz.meta.request])
                 .then((_) => _load(context)),
           );

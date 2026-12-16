@@ -18,9 +18,10 @@ class Grid<T> extends StatelessWidget {
   final Widget cause;
   final double maxCrossAxisExtent;
   final double aspectRatio;
-  final EdgeInsets? padding;
+  final EdgeInsets padding;
   final ScrollPhysics? physics;
   final Widget help;
+  final bool shrink;
 
   const Grid(
     this.render, {
@@ -29,12 +30,13 @@ class Grid<T> extends StatelessWidget {
     this.trailing = const [],
     this.children = const [],
     this.loading = false,
+    this.shrink = true,
     this.cause = errors.Error.zero,
     this.empty = const SizedBox(),
     this.overlay = const SizedBox(),
     this.maxCrossAxisExtent = 512,
     this.aspectRatio = 2 / 3,
-    this.padding,
+    this.padding = EdgeInsets.zero,
     this.physics,
     this.help = HelpScope.None,
   });
@@ -45,10 +47,10 @@ class Grid<T> extends StatelessWidget {
       builder: (context, constraints) {
         final defaults = Defaults.of(context);
         final grid = GridView.builder(
-          shrinkWrap: true,
+          shrinkWrap: shrink,
           reverse: defaults.isCompact,
           physics: const NeverScrollableScrollPhysics(),
-          padding: padding ?? defaults.padding,
+          padding: padding,
           itemCount: this.children.length,
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: maxCrossAxisExtent,
@@ -66,18 +68,22 @@ class Grid<T> extends StatelessWidget {
             SingleChildScrollView(
               physics: physics ?? NeverScrollableScrollPhysics(),
               reverse: defaults.isCompact,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
-                verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-                children: [
-                  ...leading,
-                  screens.Overlay(
-                    children.length == 0 ? empty : grid,
-                    overlay: overlay,
-                  ),
-                  ...trailing,
-                ],
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+                  children: [
+                    ...leading,
+                    screens.Overlay(
+                      children.length == 0 ? empty : grid,
+                      overlay: overlay,
+                    ),
+                    ...trailing,
+                  ],
+                ),
               ),
             ),
             loading: loading,

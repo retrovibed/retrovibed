@@ -201,7 +201,7 @@ class Error extends StatelessWidget {
     void Function()? onTap,
     Widget? message,
     Color? color,
-    BoxDecoration decoration = ErrorDecorations.error,
+    BoxDecoration decoration = ErrorDecorations.info,
     BorderRadius? borderRadius,
     EdgeInsetsGeometry? padding,
     EdgeInsetsGeometry? margin,

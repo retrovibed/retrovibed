@@ -228,12 +228,6 @@ class Table<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = children.length == 0 ? empty : this.render(children);
-    final wrapped = screens.Loading(
-      screens.Overlay(content, overlay: overlay),
-      loading: loading,
-      cause: cause,
-    );
-
     return Help(
       LayoutBuilder(
         builder: (context, constraints) {
@@ -241,10 +235,18 @@ class Table<T> extends StatelessWidget {
           final defaults = Defaults.of(context);
           final compact = defaults.isCompact;
           final bounded = constraints.hasTightHeight || (!collapsable && constraints.hasBoundedHeight);
+          final _decoration = decoration.copyWith(color: decoration.color ?? theme.colorScheme.surface);
+          final wrapped = c.Container(
+            decoration: _decoration,
+            screens.Loading(
+              screens.Overlay(content, overlay: overlay),
+              loading: loading,
+              cause: cause,
+            ),
+          );
           return c.Container(
             padding: padding,
             margin: margin,
-            decoration: decoration.copyWith(color: decoration.color ?? theme.colorScheme.surfaceContainerLow),
             Column(
               mainAxisSize: mainAxisSize ?? (bounded ? MainAxisSize.max : MainAxisSize.min),
               verticalDirection: compact ? VerticalDirection.up : VerticalDirection.down,

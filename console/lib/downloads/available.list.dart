@@ -17,6 +17,7 @@ import 'grid.settings.dart';
 import 'magnet.links.dart';
 
 class AvailableList extends StatefulWidget {
+  final EdgeInsets padding;
   final media.FnDownloadSearch search;
   final media.FnUploadRequest upload;
   final TextEditingController? controller;
@@ -31,6 +32,7 @@ class AvailableList extends StatefulWidget {
     this.controller,
     this.leading = const [],
     this.trailing = const [],
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -38,7 +40,6 @@ class AvailableList extends StatefulWidget {
 }
 
 class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
-  static const EdgeInsets kPadding = const EdgeInsets.symmetric(vertical: ds.Defaults.kPaddingDouble / 2);
   StreamSubscription<void>? subscription;
   String _focused = '';
   Widget _tuning = ds.Empty;
@@ -147,7 +148,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
       loading: loading,
       cause: cause,
       children: _res.items,
-      padding: kPadding,
+      padding: widget.padding,
       leading: Column(
         verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
         children: [

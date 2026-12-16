@@ -6,8 +6,10 @@ import 'screens/loading.dart';
 import 'container.dart' as _c;
 import 'errors.dart';
 
-class CarouselRow extends StatefulWidget {
-  final BoxConstraints? constraints;
+class Carousel extends StatefulWidget {
+  final EdgeInsets padding;
+  final EdgeInsets margin;
+  final BoxConstraints constraints;
   final Widget title;
   final List<Widget> items;
   final bool loading;
@@ -15,22 +17,24 @@ class CarouselRow extends StatefulWidget {
   final Widget background;
   final Widget empty;
 
-  const CarouselRow({
+  const Carousel({
     super.key,
     required this.title,
     required this.items,
     this.loading = false,
     this.cause = Error.zero,
+    this.padding = EdgeInsets.zero,
+    this.margin = EdgeInsets.zero,
     this.background = const SizedBox(),
     this.empty = const SizedBox(),
-    this.constraints,
+    this.constraints = const BoxConstraints(),
   });
 
   @override
-  State<CarouselRow> createState() => _CarouselRowState();
+  State<Carousel> createState() => _CarouselState();
 }
 
-class _CarouselRowState extends State<CarouselRow> {
+class _CarouselState extends State<Carousel> {
   final _scroll = ScrollController();
   final _focus = FocusNode();
 
@@ -75,7 +79,8 @@ class _CarouselRowState extends State<CarouselRow> {
         onTap: _focus.requestFocus,
         child: _c.Container(
           constraints: widget.constraints,
-          padding: defaults.padding,
+          padding: widget.padding,
+          margin: widget.margin,
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

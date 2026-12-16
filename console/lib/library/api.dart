@@ -27,7 +27,7 @@ typedef FnKnownLatest =
       List<httpx.Option> options,
     });
 
-typedef FnRecommendations =
+typedef FnRecommendationsSearch =
     Future<RecommendationSearchResponse> Function(
       RecommendationSearchRequest req, {
       List<httpx.Option> options,

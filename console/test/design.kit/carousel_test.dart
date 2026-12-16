@@ -10,7 +10,7 @@ void main() {
   group('CarouselRow', () {
     testWidgets('renders title widget', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const Text('Title'),
           items: const [
             SizedBox(width: 100, height: 150, child: Text('a')),
@@ -24,7 +24,7 @@ void main() {
 
     testWidgets('renders horizontal scroll with items', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: [
             SizedBox(width: 100, height: 150, child: Text('1')),
@@ -41,7 +41,7 @@ void main() {
 
     testWidgets('shows loading indicator when loading', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: [const SizedBox()],
           loading: true,
@@ -53,7 +53,7 @@ void main() {
 
     testWidgets('horizontal scroll has correct direction', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: List.generate(10, (i) => Text('Item $i')),
         ),
@@ -67,7 +67,7 @@ void main() {
 
     testWidgets('renders at all resolutions', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const Text('Test'),
           items: [const SizedBox(width: 128, height: 192)],
         ),
@@ -78,7 +78,7 @@ void main() {
 
     testWidgets('horizontal scroll with many items', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const Text('Title'),
           items: List.generate(20, (i) => Text('Item $i')),
         ),
@@ -92,7 +92,7 @@ void main() {
 
     testWidgets('mouse wheel scrolls content horizontally', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: List.generate(
             20,
@@ -115,7 +115,7 @@ void main() {
 
     testWidgets('trackpad horizontal scroll (dx) scrolls content forward', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: List.generate(
             20,
@@ -138,7 +138,7 @@ void main() {
 
     testWidgets('drag scrolls content horizontally', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: List.generate(
             20,
@@ -158,7 +158,7 @@ void main() {
 
     testWidgets('arrow right key scrolls content forward', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: List.generate(
             20,
@@ -170,7 +170,7 @@ void main() {
 
       final initialX = tester.getTopLeft(find.text('Item 0')).dx;
 
-      await tester.tap(find.byType(CarouselRow));
+      await tester.tap(find.byType(Carousel));
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pump();
@@ -180,7 +180,7 @@ void main() {
 
     testWidgets('arrow left key scrolls content backward', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: List.generate(
             20,
@@ -190,7 +190,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(CarouselRow));
+      await tester.tap(find.byType(Carousel));
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pump();
@@ -205,7 +205,7 @@ void main() {
 
     testWidgets('does not overflow when given a fixed-height constraint with tall items', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           constraints: const BoxConstraints.tightFor(height: 256),
           title: const Text('Title'),
           items: [
@@ -222,7 +222,7 @@ void main() {
       // title=SizedBox()=0, spacing=10 → Expanded 768×214
       // Repeat spacing=5: ceil(768/105)=8 × floor(214/105)=2 = 16
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           constraints: const BoxConstraints.tightFor(height: 256),
           title: const SizedBox(),
           background: Repeat(
@@ -240,7 +240,7 @@ void main() {
       // tile — Repeat needs a fixed-size wrapper to measure from.
       // Repeat spacing=5: ceil(768/155)=5 × floor(214/205)=1 = 5
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           constraints: const BoxConstraints.tightFor(height: 256),
           title: const SizedBox(),
           background: Repeat(
@@ -259,7 +259,7 @@ void main() {
 
     testWidgets('empty widget is shown when items list is empty', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           constraints: const BoxConstraints.tightFor(height: 256),
           title: const Text('Recommendations'),
           background: Repeat(
@@ -276,7 +276,7 @@ void main() {
 
     testWidgets('empty widget is hidden while loading', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           constraints: const BoxConstraints.tightFor(height: 256),
           title: const Text('Recommendations'),
           empty: const Text('Content partnerships in progress'),
@@ -290,7 +290,7 @@ void main() {
 
     testWidgets('empty widget is hidden when items are present', (tester) async {
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           constraints: const BoxConstraints.tightFor(height: 256),
           title: const Text('Recommendations'),
           empty: const Text('Content partnerships in progress'),
@@ -307,7 +307,7 @@ void main() {
     testWidgets('buttons inside items are tappable', (tester) async {
       bool tapped = false;
       await tester.pumpApp(
-        CarouselRow(
+        Carousel(
           title: const SizedBox(),
           items: [
             ElevatedButton(

@@ -11,18 +11,18 @@ class Home extends StatelessWidget {
     super.key,
     this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,
-    this.decoration,
+    this.decoration = const BoxDecoration(),
     this.constraints,
-    this.alignment,
+    this.alignment = Alignment.topCenter,
     this.clipBehavior = Clip.none,
   });
 
   final String mimetype;
   final EdgeInsets padding;
   final EdgeInsets margin;
-  final BoxDecoration? decoration;
+  final BoxDecoration decoration;
   final BoxConstraints? constraints;
-  final Alignment? alignment;
+  final Alignment alignment;
   final Clip clipBehavior;
 
   @override
@@ -31,11 +31,11 @@ class Home extends StatelessWidget {
       final defaults = ds.Defaults.of(context);
       final compact = defaults.isCompact;
       return ds.Container(
-        alignment: alignment ?? Alignment.topCenter,
+        alignment: alignment,
         padding: padding,
         margin: margin,
-        decoration: (decoration ?? const BoxDecoration()).copyWith(
-          color: decoration?.color ?? Colors.transparent,
+        decoration: decoration.copyWith(
+          color: decoration.color ?? Colors.transparent,
         ),
         constraints: constraints,
         clipBehavior: clipBehavior,
