@@ -111,8 +111,10 @@ class _HamburgerState extends State<Hamburger> {
           style: IconButton.styleFrom(
             minimumSize: Size.square(kTextTabBarHeight),
             visualDensity: VisualDensity.standard,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            foregroundColor: Colors.white,
           ),
-          icon: Icon(Icons.menu),
+          icon: const Icon(Icons.menu),
           onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         ),
       ),
