@@ -6,9 +6,10 @@ import 'theme.defaults.dart';
 /// A widget that repeats a child widget to fill available space.
 /// Uses a factory builder to generate minimum required instances.
 class Repeat extends StatefulWidget {
+  final double spacing;
   final Widget Function() builder;
 
-  const Repeat(this.builder, {super.key});
+  const Repeat(this.builder, {super.key, this.spacing = Defaults.kSpacing});
 
   @override
   State<Repeat> createState() => _RepeatState();
@@ -21,16 +22,14 @@ class _RepeatState extends State<Repeat> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final defaults = Defaults.of(context);
-        final spacing = defaults.spacing / 2;
         final viewportSize = MediaQuery.sizeOf(context);
         // Resolve the area we need to fill
         final target = constraints.constrain(viewportSize);
 
         int totalNeeded = 0;
         if (!_detected.isEmpty) {
-          final width = (target.width / (_detected.width + spacing)).ceil();
-          final height = (target.height / (_detected.height + spacing)).floor();
+          final width = (target.width / (_detected.width + widget.spacing)).ceil();
+          final height = (target.height / (_detected.height + widget.spacing)).floor();
           totalNeeded = width * height;
         }
 
@@ -42,7 +41,7 @@ class _RepeatState extends State<Repeat> {
               Flow(
                 delegate: _RepeatFlowDelegate(
                   childSize: _detected,
-                  spacing: spacing,
+                  spacing: widget.spacing,
                 ),
                 children: List.generate(totalNeeded, (_) => widget.builder()),
               ),
@@ -55,8 +54,8 @@ class _RepeatState extends State<Repeat> {
                   },
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: target.width - spacing,
-                      maxHeight: target.height - spacing,
+                      maxWidth: target.width - widget.spacing,
+                      maxHeight: target.height - widget.spacing,
                     ),
                     child: widget.builder(),
                   ),

@@ -11,6 +11,7 @@ class Carousel extends StatefulWidget {
   final EdgeInsets margin;
   final BoxConstraints constraints;
   final Widget title;
+  final Clip clip;
   final List<Widget> items;
   final bool loading;
   final Widget cause;
@@ -28,6 +29,7 @@ class Carousel extends StatefulWidget {
     this.background = const SizedBox(),
     this.empty = const SizedBox(),
     this.constraints = const BoxConstraints(),
+    this.clip = Clip.antiAlias,
   });
 
   @override
@@ -89,7 +91,7 @@ class _CarouselState extends State<Carousel> {
               widget.title,
               Expanded(
                 child: _c.Container(
-                  clipBehavior: Clip.antiAlias,
+                  clipBehavior: widget.clip,
                   decoration: BoxDecoration(
                     color: Colors.transparent,
                     borderRadius: defaults.borderRadius,
