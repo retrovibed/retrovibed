@@ -89,7 +89,7 @@ class _SearchState extends State<Search> {
               help: ds.Hint(const Text("discover content over the network, use @ to access advanced filtering")),
             ),
           ),
-          meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+          meta.TransfersRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
           Expanded(
             child: Grid(
               search: widget.search,

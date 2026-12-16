@@ -5,10 +5,11 @@ import 'package:retrovibed/design.kit/empty.dart';
 
 // circular progress displayed around a icon.
 class Icon extends StatelessWidget {
+  static const kDefault = const material.Icon(Icons.downloading);
   final String tooltip;
   final double percentage;
   final Widget help;
-  final material.Icon? icon;
+  final Widget icon;
   final double? size;
   final Duration ease;
   final EdgeInsets padding;
@@ -21,7 +22,7 @@ class Icon extends StatelessWidget {
     this.tooltip = '',
     this.percentage = 0.0,
     this.help = Empty,
-    this.icon,
+    this.icon = kDefault,
     this.size,
     this.ease = const Duration(milliseconds: 150),
     this.padding = const EdgeInsets.all(8.0),
@@ -52,7 +53,7 @@ class Icon extends StatelessWidget {
                     value: percentage,
                   ),
                 ),
-                icon ?? material.Icon(Icons.downloading),
+                icon,
               ],
             ),
           ),

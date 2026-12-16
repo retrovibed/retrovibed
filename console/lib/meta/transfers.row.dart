@@ -4,12 +4,18 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'uploads.scope.dart';
 
-// an inline strip of the uploads currently in flight, meant to sit alongside
+// an inline strip of transfers currently in flight, meant to sit alongside
 // things like FileDropWell in a toolbar/leading area rather than as its own screen.
-class UploadsRow extends StatelessWidget {
+class TransfersRow extends StatelessWidget {
   final EdgeInsets margin;
   final EdgeInsets padding;
-  const UploadsRow({super.key, this.margin = EdgeInsets.zero, this.padding = EdgeInsets.zero});
+  final List<httpx.UploadProgress> static;
+  const TransfersRow({
+    super.key,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
+    this.static = const [],
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,8 +27,9 @@ class UploadsRow extends StatelessWidget {
       margin: margin,
       padding: padding,
       Column(
-        spacing: defaults.spacing,
-        children: uploads.map((u) => Expanded(child: _UploadChip(u))).toList(),
+        mainAxisSize: MainAxisSize.min,
+        spacing: defaults.spacing / 2,
+        children: uploads.map((u) => _UploadChip(u)).toList(),
       ),
     );
   }
@@ -34,12 +41,13 @@ class _UploadChip extends StatelessWidget {
 
   // CircularProgressIndicator throws on NaN/Infinity; treat those as indeterminate.
   static double? _fraction(int uploaded, int total) {
-    if (total <= 0 || total == httpx.unknownFileSize) return null;
+    if (total <= 0 || total == httpx.unknownFileSize) return 0.0;
     return (uploaded / total).clamp(0.0, 1.0);
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
     final (id, name, mimetype, uploaded, total, cancel) = upload;
     final fraction = _fraction(uploaded, total);
@@ -50,23 +58,23 @@ class _UploadChip extends StatelessWidget {
 
     return ds.Container(
       key: ValueKey(id),
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      padding: EdgeInsets.symmetric(horizontal: defaults.spacing, vertical: 4.0),
       decoration: BoxDecoration(
         borderRadius: defaults.borderRadius,
-        border: Border.all(color: Theme.of(context).dividerColor),
+        border: Border.all(color: theme.dividerColor),
       ),
       Row(
         spacing: defaults.spacing,
         mainAxisSize: MainAxisSize.max,
         children: [
-          SizedBox(width: 14.0, height: 14.0, child: CircularProgressIndicator(strokeWidth: 1.0, value: fraction)),
-          Icon(mimex.icon(mimetype), size: 16.0),
-          Expanded(child: Text(name, overflow: TextOverflow.ellipsis, maxLines: 1)),
-          Text(detail, maxLines: 1),
+          ds.Debug.pink(ds.transfers.Icon(icon: ds.Empty, percentage: fraction ?? 0.0)),
+          ds.Debug.green(Icon(mimex.icon(mimetype))),
+          Expanded(child: ds.Debug.blue(Text(name, overflow: TextOverflow.ellipsis, maxLines: 1))),
+          ds.Debug.white(Text(detail, maxLines: 1)),
           if (completed)
             ds.Help(
               IconButton(
-                icon: const Icon(Icons.close, size: 16.0),
+                icon: const Icon(Icons.close),
                 visualDensity: VisualDensity.compact,
                 onPressed: () => context.uploading.remove(id),
               ),
@@ -75,7 +83,7 @@ class _UploadChip extends StatelessWidget {
           else
             ds.Help(
               IconButton(
-                icon: const Icon(Icons.cancel_outlined, size: 16.0),
+                icon: const Icon(Icons.cancel_outlined),
                 visualDensity: VisualDensity.compact,
                 onPressed: () {
                   cancel();

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'theme.defaults.dart';
 
 class Accordion extends StatefulWidget {
+  final EdgeInsets padding;
   final Widget description;
   final Widget content;
   final Widget? disabled;
@@ -11,6 +12,7 @@ class Accordion extends StatefulWidget {
     Key? key,
     required this.description,
     required this.content,
+    this.padding = EdgeInsets.zero,
     this.disabled,
     this.expanded = false,
   }) : super(key: key);
@@ -43,7 +45,7 @@ class _AccordionState extends State<Accordion> {
     final content = hidden
         ? Container()
         : Container(
-            padding: theme.buttonTheme.padding,
+            padding: widget.padding,
             child: widget.content,
           );
 

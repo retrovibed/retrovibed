@@ -38,6 +38,13 @@ class PreviewNativeApp extends StatelessWidget {
         child: medialib.EndpointsScope.faked(
           child: ds.Full(
             ds.Overlay.keypress(
+              ds.build((context) {
+                final theme = Theme.of(context);
+                return ds.Container(
+                  decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLowest),
+                  Column(children: discovered.map((v) => v()).toList()),
+                );
+              }),
               authn.Startup(
                 checkkey: () => Future.value(true),
                 guest: () async {},
@@ -68,7 +75,6 @@ class PreviewNativeApp extends StatelessWidget {
                   ),
                 ),
               ),
-              ds.Container(Column(children: discovered.map((v) => v()).toList())),
             ),
           ),
         ),

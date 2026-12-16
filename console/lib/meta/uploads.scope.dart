@@ -2,14 +2,20 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 
-// used to track ongoing uploads
+// used to track ongoing transfers
 class UploadScope extends StatefulWidget {
   final Widget child;
   final Duration delay;
-  const UploadScope(this.child, {Key? key, this.delay = Durations.extralong4}) : super(key: key);
+  final List<httpx.UploadProgress> initial;
+  const UploadScope(this.child, {super.key, this.delay = Durations.extralong4, this.initial = const []});
 
   @override
-  State<UploadScope> createState() => _UploadState();
+  State<UploadScope> createState() => _UploadState(
+    uploading: initial.fold({}, (Map<String, httpx.UploadProgress> m, httpx.UploadProgress v) {
+      m[v.$1] = v;
+      return m;
+    }),
+  );
 }
 
 // handed out by context.uploading: pass `progress` into httpx.uploadable (or a
@@ -28,9 +34,9 @@ class UploadState {
 class _UploadState extends State<UploadScope> {
   final StreamController<httpx.UploadProgress> _progress = StreamController<httpx.UploadProgress>.broadcast();
   // keyed by id, insertion ordered.
-  final Map<String, httpx.UploadProgress> _uploading = {};
+  final Map<String, httpx.UploadProgress> _uploading;
   httpx.UploadProgress? _current;
-
+  _UploadState({Map<String, httpx.UploadProgress> uploading = const {}}) : this._uploading = uploading;
   @override
   void initState() {
     super.initState();
