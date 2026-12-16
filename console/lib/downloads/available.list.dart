@@ -230,7 +230,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
             ),
             help: ds.Hint(const Text("search discovered content, use @ to access advanced filtering")),
           ),
-          meta.UploadsRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+          meta.UploadsRow(),
           ...widget.trailing,
         ],
       ),
