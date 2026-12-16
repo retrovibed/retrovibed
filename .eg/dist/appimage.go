@@ -27,7 +27,7 @@ func AppImageBuild() eg.OpFn {
 		shell.Newf("tree -L 3 %s", egenv.DirectoryCache()),
 		shell.Newf("rsync -a --mkpath %s/ %s/", egtarball.Path(tarballs.Retrovibed()), appdir),
 		shell.Newf(
-			"appimage-builder --log DEBUG --recipe %s --skip-tests --appdir ${APPDIR}",
+			"appimage-builder --log INFO --recipe %s --skip-tests --appdir ${APPDIR}",
 			egenv.DirectoryWorking(".dist", "AppImageBuilder.yml"),
 		).Directory(egenv.DirectoryWorkload()).
 			Debug().
