@@ -247,7 +247,6 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text("failed to reset: ${cause}")),
                     );
-                    return null;
                   });
             },
             media.RowDisplay(

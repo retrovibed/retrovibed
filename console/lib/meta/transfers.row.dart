@@ -67,10 +67,10 @@ class _UploadChip extends StatelessWidget {
         spacing: defaults.spacing,
         mainAxisSize: MainAxisSize.max,
         children: [
-          ds.Debug.pink(ds.transfers.Icon(icon: ds.Empty, percentage: fraction ?? 0.0)),
-          ds.Debug.green(ds.Icon(Icon(mimex.icon(mimetype)))),
-          Expanded(child: ds.Debug.blue(Text(name, overflow: TextOverflow.ellipsis, maxLines: 1))),
-          ds.Debug.white(Text(detail, maxLines: 1)),
+          ds.transfers.Icon(icon: ds.Empty, percentage: fraction ?? 0.0),
+          ds.Icon(Icon(mimex.icon(mimetype))),
+          Expanded(child: Text(name, overflow: TextOverflow.ellipsis, maxLines: 1)),
+          Text(detail, maxLines: 1),
           if (completed)
             // ds.Help(
             //   IconButton(

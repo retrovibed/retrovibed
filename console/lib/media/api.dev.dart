@@ -49,7 +49,7 @@ extension type const DownloadNamespace(int _) {
           ..completedAt = DateTime.now().toIso8601String(),
         ...List.generate(
           count,
-          (i) => download(id: uuidx.withSuffix(i)),
+          (i) => download(id: uuidx.withSuffix(i + 1)),
         ),
       ],
       next: DownloadSearchRequest(),
