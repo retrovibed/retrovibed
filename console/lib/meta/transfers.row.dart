@@ -68,29 +68,37 @@ class _UploadChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.max,
         children: [
           ds.Debug.pink(ds.transfers.Icon(icon: ds.Empty, percentage: fraction ?? 0.0)),
-          ds.Debug.green(Icon(mimex.icon(mimetype))),
+          ds.Debug.green(ds.Icon(Icon(mimex.icon(mimetype)))),
           Expanded(child: ds.Debug.blue(Text(name, overflow: TextOverflow.ellipsis, maxLines: 1))),
           ds.Debug.white(Text(detail, maxLines: 1)),
           if (completed)
-            ds.Help(
-              IconButton(
-                icon: const Icon(Icons.close),
-                visualDensity: VisualDensity.compact,
-                onPressed: () => context.uploading.remove(id),
+            // ds.Help(
+            //   IconButton(
+            //     icon: const ds.Icon(Icon(Icons.close)),
+            //     visualDensity: VisualDensity.compact,
+            //     onPressed: () => context.uploading.remove(id),
+            //   ),
+            //   ds.Hint(Text("clear the upload from the list")),
+            // )
+            ds.LoadingIconButton(
+              icon: const ds.Icon(
+                Icon(Icons.close),
+                help: ds.Hint(Text("clear the upload from the list")),
               ),
-              ds.Hint(Text("clear the upload from the list")),
+              onPressed: () async {
+                () => context.uploading.remove(id);
+              },
             )
           else
-            ds.Help(
-              IconButton(
-                icon: const Icon(Icons.cancel_outlined),
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  cancel();
-                  context.uploading.remove(id);
-                },
+            ds.LoadingIconButton(
+              icon: const ds.Icon(
+                Icon(Icons.cancel_outlined),
+                help: ds.Hint(Text("cancel the upload")),
               ),
-              ds.Hint(Text("cancel the upload")),
+              onPressed: () async {
+                cancel();
+                context.uploading.remove(id);
+              },
             ),
         ],
       ),
