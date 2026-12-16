@@ -8,6 +8,7 @@ class Card extends material.StatelessWidget {
   final List<material.Widget> trailing;
   final material.Widget help;
 
+  final material.Clip clip;
   final material.Alignment? alignment;
   final material.BoxConstraints? constraints;
   final material.EdgeInsets margin;
@@ -37,6 +38,7 @@ class Card extends material.StatelessWidget {
     this.alignment,
     this.constraints,
     this.help = ds.HelpScope.None,
+    this.clip = material.Clip.antiAlias,
   });
 
   @override
@@ -48,7 +50,7 @@ class Card extends material.StatelessWidget {
       cursor: interactive ? material.SystemMouseCursors.click : material.SystemMouseCursors.basic,
       child: material.Card(
         margin: margin,
-        clipBehavior: material.Clip.antiAlias,
+        clipBehavior: clip,
         child: ds.Help(
           material.InkWell(
             mouseCursor: material.MouseCursor.defer,

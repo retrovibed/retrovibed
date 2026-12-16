@@ -79,6 +79,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
   @override
   Widget build(BuildContext context) {
     return ds.KeyPressAware.refresh(
+      onPress: _load,
       ds.Carousel(
         margin: widget.margin,
         title: Row(
@@ -140,9 +141,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
                           content: LayoutBuilder(
                             builder: (context, constraints) => lib.KnownMediaCard(
                               item,
-                              constraints: BoxConstraints(
-                                maxWidth: constraints.maxWidth < 512 ? constraints.maxWidth * 0.8 : 512,
-                              ),
+                              constraints: const BoxConstraints(maxWidth: 400),
                             ),
                           ),
                           done: completion.complete,
@@ -157,7 +156,6 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
         loading: loading,
         cause: cause,
       ),
-      onPress: _load,
     );
   }
 }

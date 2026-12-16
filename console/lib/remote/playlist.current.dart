@@ -29,7 +29,6 @@ class PlaylistCurrent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           rowdisplay.RowDisplay(
-            padding: defaults.padding / 2,
             media: current.asMedia,
             leading: const [Icon(Icons.play_arrow_rounded)],
             border: const Border(),

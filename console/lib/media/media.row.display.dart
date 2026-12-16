@@ -12,7 +12,7 @@ class RowDisplay extends StatelessWidget {
   final Widget expanded;
   final bool highlighted;
   final Border? border;
-  final EdgeInsets? padding;
+  final EdgeInsets margin;
   const RowDisplay({
     super.key,
     required this.media,
@@ -23,8 +23,8 @@ class RowDisplay extends StatelessWidget {
     this.help = ds.HelpScope.None,
     this.expanded = ds.Empty,
     this.highlighted = false,
+    this.margin = EdgeInsets.zero,
     this.border,
-    this.padding,
   });
 
   @override
@@ -33,6 +33,7 @@ class RowDisplay extends StatelessWidget {
     return ds.Help(
       ds.TableRow(
         onTap: onTap,
+        margin: margin,
         tint: highlighted ? defaults.highlightTint : [],
         expanded: expanded,
         autoexpand: true,
