@@ -36,15 +36,14 @@ func main() {
 	log.SetFlags(log.Flags() | log.Lshortfile)
 	ctx, done := context.WithTimeout(context.Background(), egenv.TTL())
 	defer done()
-	runtime := shell.Env()
+
 	err := eg.Perform(
 		ctx,
 		eggit.AutoClone,
-		shell.Op(
-			runtime.New("env").Lenient(true),
-			runtime.New("gcloud auth application-default print-access-token").Lenient(true),
-			runtime.New("gcloud auth list").Lenient(true),
-		),
+		// shell.Op(
+		// 	runtime.New("gcloud auth application-default print-access-token").Lenient(true),
+		// 	runtime.New("gcloud auth list").Lenient(true),
+		// ),
 		eg.WhenFn(
 			egfs.FileNotExistsFn(egenv.DirectoryCache("android", "keystore")),
 			egsecrets.CopyIntoFileOp(
