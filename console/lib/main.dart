@@ -7,7 +7,6 @@ import 'package:retrovibed/billing.dart' as billing;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/remote.dart' as remote;
-import 'package:retrovibed/library.dart' as medialib;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/meta/api.deeppool.dart' as deeppool;
@@ -15,7 +14,6 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/deeplink.dart';
 import 'package:retrovibed/ftux.dart' as ftux;
-import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/themed.dart';
 
@@ -71,50 +69,7 @@ class Retrovibed extends StatelessWidget {
                   authn.LocalOnlyGuard(
                     DeepLink(
                       media.Playlist(
-                        tracing: (ctx, q, hid, m, watched, pos, dur) {
-                          if (m.traced) return; // dont double count traced media.
-                          medialib.recent
-                              .record(
-                                medialib.RecentRecordRequest(
-                                  media: medialib.Media(id: m.current.id),
-                                  position: ds.Int64(pos.inMilliseconds),
-                                  duration: ds.Int64(dur.inMilliseconds),
-                                  query: q,
-                                  mimetype: mimex.category([m.current.mimetype]),
-                                ),
-                                options: [ctx.authz.meta.request],
-                              )
-                              .then((v) {})
-                              .catchError((cause) {
-                                print(
-                                  "failed to record watch event ${pos}/${dur} - ${q} - ${cause}",
-                                );
-                              })
-                              .ignore();
-
-                          medialib.recent
-                              .history(
-                                medialib.WatchHistoryRecordRequest(
-                                  record: medialib.WatchHistoryRecord(
-                                    id: hid,
-                                    mediaId: m.current.id,
-                                    duration: ds.Int64(watched.inMilliseconds),
-                                  ),
-                                ),
-                                options: [ctx.authz.meta.request],
-                              )
-                              .then((v) {
-                                print(
-                                  "recorded watch history ${hid}/${m.current.id}/${watched}",
-                                );
-                              })
-                              .catchError((cause) {
-                                print(
-                                  "failed to record watch history ${hid}/${m}/${watched} - ${cause}",
-                                );
-                              })
-                              .ignore();
-                        },
+                        tracing: media.Playlist.tracer,
                         remote.RemoteControlListener(
                           ftux.AutoHelp(const routes.Routes()),
                         ),

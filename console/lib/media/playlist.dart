@@ -12,6 +12,7 @@ import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/debug.dart' as debug;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/library.dart' as libmedia;
 import 'api.dart' as api;
 import 'play.queue.dart' as playqueue;
 
@@ -68,6 +69,59 @@ class _ZeroPlaylistControl implements PlaylistControl {
 }
 
 class Playlist extends StatefulWidget {
+  static void tracer(
+    BuildContext ctx,
+    api.MediaSearchRequest q,
+    String hid,
+    playqueue.PlayableMedia m,
+    Duration watched,
+    Duration pos,
+    Duration dur,
+  ) {
+    if (m.traced) return; // dont double count traced media.
+    libmedia.recent
+        .record(
+          libmedia.RecentRecordRequest(
+            media: api.Media(id: m.current.id),
+            position: ds.Int64(pos.inMilliseconds),
+            duration: ds.Int64(dur.inMilliseconds),
+            query: q,
+            mimetype: mimex.category([m.current.mimetype]),
+          ),
+          options: [ctx.authz.meta.request],
+        )
+        .then((v) {})
+        .catchError((cause) {
+          print(
+            "failed to record watch event ${pos}/${dur} - ${q} - ${cause}",
+          );
+        })
+        .ignore();
+
+    libmedia.recent
+        .history(
+          libmedia.WatchHistoryRecordRequest(
+            record: libmedia.WatchHistoryRecord(
+              id: hid,
+              mediaId: m.current.id,
+              duration: ds.Int64(watched.inMilliseconds),
+            ),
+          ),
+          options: [ctx.authz.meta.request],
+        )
+        .then((v) {
+          print(
+            "recorded watch history ${hid}/${m.current.id}/${watched}",
+          );
+        })
+        .catchError((cause) {
+          print(
+            "failed to record watch history ${hid}/${m}/${watched} - ${cause}",
+          );
+        })
+        .ignore();
+  }
+
   static void _noop(
     BuildContext ctx,
     api.MediaSearchRequest q,
