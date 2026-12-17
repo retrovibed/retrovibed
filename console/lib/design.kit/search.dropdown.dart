@@ -192,11 +192,7 @@ class _SearchDropdownState extends State<SearchDropdown> with LoadingState {
               Visibility(
                 visible: open && _results != Empty,
                 child: Container(
-                  margin: EdgeInsets.only(top: defaults.spacing / 2),
-                  decoration: BoxDecoration(
-                    border: defaults.border,
-                    borderRadius: defaults.borderRadius,
-                  ),
+                  margin: EdgeInsets.only(top: defaults.margin.top / 2),
                   child: _results,
                 ),
               ),

@@ -57,7 +57,13 @@ class Themed extends StatelessWidget {
               outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),
               elevatedButtonTheme: const ElevatedButtonThemeData(style: stylebuttons),
               filledButtonTheme: const FilledButtonThemeData(style: stylebuttons),
-              segmentedButtonTheme: const SegmentedButtonThemeData(style: stylebuttons),
+              segmentedButtonTheme: SegmentedButtonThemeData(
+                style: stylebuttons.copyWith(
+                  shape: const WidgetStatePropertyAll(
+                    RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(4))),
+                  ),
+                ),
+              ),
               cardTheme: const CardThemeData(margin: EdgeInsets.all(10.0)),
               inputDecorationTheme: const InputDecorationTheme(
                 focusColor: Colors.transparent,

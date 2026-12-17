@@ -467,7 +467,6 @@ class _State extends State<Connect> with LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
     // searches below here run against the remote library, not the local one.
     // keyed on the scope, _focused compares the key to toggle the search in and out.
@@ -530,7 +529,6 @@ class _State extends State<Connect> with LoadingState {
       },
       ds.Container(
         padding: defaults.padding / 4,
-        decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLow),
         Column(
           spacing: defaults.spacing / 2,
           verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,

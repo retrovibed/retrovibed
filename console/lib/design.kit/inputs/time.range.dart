@@ -48,20 +48,32 @@ class TimeRange extends StatelessWidget {
 
   Widget _buildDropdown(BuildContext context) {
     final value = segments.contains(selected) ? selected : segments.first;
-    return DropdownButton<timex.Range>(
-      value: value,
-      isExpanded: true,
-      onChanged: (value) {
-        if (value != null) onChanged(value);
-      },
-      items: segments
-          .map(
-            (range) => DropdownMenuItem(
-              value: range,
-              child: typography.TimeRange(range),
-            ),
-          )
-          .toList(),
+    const border = OutlineInputBorder(borderSide: BorderSide(color: Colors.amber));
+    return InputDecorator(
+      decoration: const InputDecoration(
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<timex.Range>(
+          value: value,
+          isExpanded: true,
+          onChanged: (value) {
+            if (value != null) onChanged(value);
+          },
+          borderRadius: BorderRadius.circular(1),
+          items: segments
+              .map(
+                (range) => DropdownMenuItem(
+                  value: range,
+                  child: typography.TimeRange(range),
+                ),
+              )
+              .toList(),
+        ),
+      ),
     );
   }
 }
