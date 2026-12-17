@@ -237,12 +237,63 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
 
         expect(seedCalled, isTrue);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('login stays disabled without terms acceptance when confirmation is set', (
+        WidgetTester tester,
+      ) async {
+        var seedCalled = false;
+
+        await tester.pumpApp(
+          authn.Login(
+            publicKey: () => '',
+            seed: (_, __) {
+              seedCalled = true;
+              return Future.value();
+            },
+            confirmation: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user');
+        await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass');
+        await tester.enterText(find.widgetWithText(TextFormField, 'confirm password'), 'pass');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Login'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        expect(seedCalled, isFalse);
+        expect(tester.takeException(), isNull);
+      });
+    });
+
+    group('appearance', () {
+      testWidgets('card has an opaque surface background', (WidgetTester tester) async {
+        await tester.pumpApp(
+          authn.Login(
+            publicKey: () => '',
+            seed: (_, __) => Future.value(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final surface = Theme.of(tester.element(find.text('Retrovibed'))).colorScheme.surfaceContainerLowest;
+        final card = tester.widget<Container>(
+          find.ancestor(
+            of: find.text('setup your device'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Container && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color != null,
+            ),
+          ).first,
+        );
+
+        expect((card.decoration as BoxDecoration).color, surface);
         expect(tester.takeException(), isNull);
       });
     });
@@ -404,8 +455,6 @@ void main() {
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user@example.com');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'secret');
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).first);
-        await tester.pumpAndSettle();
         await tester.tap(find.text('Login'));
         await tester.pumpAndSettle();
 
@@ -509,8 +558,6 @@ void main() {
         // check can't interfere with isolating the in-flight-submission guard.
         await tester.enterText(find.widgetWithText(TextFormField, 'email'), 'user1');
         await tester.enterText(find.widgetWithText(TextFormField, 'password'), 'pass1');
-        await tester.pumpAndSettle();
-        await tester.tap(find.byType(Checkbox).first);
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Login'));

@@ -215,8 +215,12 @@ class _LoginState extends State<Login> with ds.LoadingState {
             origin: '_LoginState',
             ds.Container(
               padding: defaults.padding,
-              margin: defaults.margin,
               constraints: BoxConstraints(maxWidth: 375),
+              decoration: BoxDecoration(
+                border: defaults.border,
+                borderRadius: defaults.borderRadius,
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
+              ),
               SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -319,8 +323,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
                           loading ||
                           _username.isEmpty ||
                           _password.isEmpty ||
-                          (widget.confirmation && (_password != _confirm)) ||
-                          !_acceptedTos,
+                          (widget.confirmation && (_password != _confirm || !_acceptedTos)),
                     ),
                   ],
                 ),
