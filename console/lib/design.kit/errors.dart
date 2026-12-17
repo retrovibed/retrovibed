@@ -130,7 +130,7 @@ class Error extends StatelessWidget {
         return;
       }
 
-      debugPrint(_diagnosticText(cause, trace));
+      debugPrint(diagnosticText(cause, trace));
     };
 
     printerr(this.cause, this.trace);
@@ -507,14 +507,14 @@ class Error extends StatelessWidget {
     };
   }
 
-  String _diagnosticText(Object? cause, StackTrace trace) {
+  static String diagnosticText(Object? cause, [StackTrace? trace]) {
     if (cause is http.Response) {
       final r = cause;
       return [
         'Status: ${r.statusCode}',
         if (r.request?.url != null) 'URL: ${r.request!.url}',
         if (r.body.isNotEmpty) r.body,
-        trace.toString(),
+        if (trace != null) trace.toString(),
       ].join('\n\n');
     }
 
@@ -522,11 +522,11 @@ class Error extends StatelessWidget {
       final r = cause;
       return [
         'Status: ${r.statusCode} ${r.reasonPhrase}',
-        trace.toString(),
+        if (trace != null) trace.toString(),
       ].join('\n\n');
     }
 
-    return [cause.toString(), trace.toString()].join('\n\n');
+    return [cause.toString(), if (trace != null) trace.toString()].join('\n\n');
   }
 
   void _showCauseDialog(BuildContext context) {
@@ -538,7 +538,7 @@ class Error extends StatelessWidget {
         actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
           TextButton(
-            onPressed: () => Copyable.copy(_diagnosticText(cause, trace))()
+            onPressed: () => Copyable.copy(diagnosticText(cause, trace))()
                 .then(
                   (_) => ScaffoldMessenger.of(
                     context,

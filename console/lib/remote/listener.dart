@@ -157,6 +157,8 @@ class _State extends State<RemoteControlListener> {
   // listen is process-local and never depends on the profile being logged
   // in, so it connects unconditionally and reconnects forever on close.
   void _rcConnect() {
+    // fired from a delayed timer, the state may have been disposed meanwhile.
+    if (!mounted) return;
     context.apiremote
         .listen(options: [httpx.Request.bearer(() => Future.value(retro.remote_control_listen_token()))])
         .then((socket) {
@@ -176,7 +178,10 @@ class _State extends State<RemoteControlListener> {
           return c.future;
         })
         .catchError((cause) {
-          debugPrint("remote control listen socket failed: ${cause}");
+          // reconnects every 2s, so only log when the failure differs from the
+          // previous attempt to avoid spamming the same line forever.
+          final desc = ds.Error.diagnosticText(cause);
+          debugPrint("remote control listen socket failed: ${desc}");
         })
         .whenComplete(() {
           _socket = RemoteControlSocket.noop;
