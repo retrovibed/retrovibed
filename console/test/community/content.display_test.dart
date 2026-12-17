@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/community/content.detail.dart';
 import 'package:retrovibed/community/content.display.dart';
@@ -603,6 +606,147 @@ void main() {
         expect(apiresyncCalled, isTrue);
         expect(find.text('Movie One'), findsOneWidget);
         expect(tester.takeException(), isNull);
+      });
+    });
+
+    group('download', () {
+      testWidgets('renders a download button per row', (WidgetTester tester) async {
+        await tester.pumpApp(
+          media.ScopeMedia.fake(
+            DownloadingScope(
+              ScopeCommunity.fake(
+                CommunityContentDisplay(community: _testCommunity()),
+                publishing: APIPublishing.fake(search: _withContent),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.download), findsNWidgets(2));
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('pressing download requests the magnet uri of that row', (WidgetTester tester) async {
+        final requested = <String>[];
+
+        await tester.pumpApp(
+          media.ScopeMedia.fake(
+            discovered: media.APIDiscovered.fake(
+              magnet: (req, {options = const []}) async {
+                requested.add(req.uri);
+                return media.MagnetCreateResponse();
+              },
+            ),
+            DownloadingScope(
+              ScopeCommunity.fake(
+                CommunityContentDisplay(community: _testCommunity()),
+                publishing: APIPublishing.fake(search: _withContent),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.download).last);
+        await tester.pumpAndSettle();
+
+        expect(requested, ['magnet:?xt=urn:btih:def456']);
+        expect(find.textContaining('An error occurred'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      group('failures', () {
+        testWidgets('server error shows the error', (WidgetTester tester) async {
+          final requested = <String>[];
+
+          await tester.pumpApp(
+            media.ScopeMedia.fake(
+              discovered: media.APIDiscovered.fake(
+                magnet: (req, {options = const []}) {
+                  requested.add(req.uri);
+                  return Future.error(http.Response('boom', 500));
+                },
+              ),
+              Scaffold(
+                body: DownloadingScope(
+                  ScopeCommunity.fake(
+                    CommunityContentDisplay(community: _testCommunity()),
+                    publishing: APIPublishing.fake(search: _withContent),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byIcon(Icons.download).first);
+          await tester.pumpAndSettle();
+
+          expect(requested, ['magnet:?xt=urn:btih:abc123']);
+          expect(find.textContaining('An error occurred'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('unauthorized shows the error', (WidgetTester tester) async {
+          await tester.pumpApp(
+            media.ScopeMedia.fake(
+              discovered: media.APIDiscovered.fake(
+                magnet: (req, {options = const []}) => Future.error(http.Response('denied', 401)),
+              ),
+              Scaffold(
+                body: DownloadingScope(
+                  ScopeCommunity.fake(
+                    CommunityContentDisplay(community: _testCommunity()),
+                    publishing: APIPublishing.fake(search: _withContent),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byIcon(Icons.download).first);
+          await tester.pumpAndSettle();
+
+          expect(find.textContaining('An error occurred'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('rate limited shows the error and the button can be retried', (WidgetTester tester) async {
+          var attempts = 0;
+
+          await tester.pumpApp(
+            media.ScopeMedia.fake(
+              discovered: media.APIDiscovered.fake(
+                magnet: (req, {options = const []}) {
+                  attempts++;
+                  if (attempts == 1) return Future.error(http.Response('slow down', 429));
+                  return Future.value(media.MagnetCreateResponse());
+                },
+              ),
+              Scaffold(
+                body: DownloadingScope(
+                  ScopeCommunity.fake(
+                    CommunityContentDisplay(community: _testCommunity()),
+                    publishing: APIPublishing.fake(search: _withContent),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byIcon(Icons.download).first);
+          await tester.pumpAndSettle();
+          expect(find.textContaining('An error occurred'), findsOneWidget);
+
+          await tester.tap(find.byIcon(Icons.download).first);
+          await tester.pumpAndSettle();
+
+          expect(attempts, 2);
+          expect(tester.takeException(), isNull);
+        });
       });
     });
   });

@@ -20,30 +20,26 @@ class SubscriberListDisplayItem extends StatelessWidget {
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
 
-    return ds.TableRow(
-      [
-        Expanded(child: CommunityDetail(community: community)),
-        SubscribeButton(
-          community: community,
-          onChanged: onChanged,
+    return ds.TableRow.single(
+      padding: defaults.padding / 2,
+      ds.CompactingMenu([
+        ds.CompactingMenu.expanded(CommunityDetail(community: community)),
+        ds.CompactingMenu.pinned(
+          SubscribeButton(
+            community: community,
+            onChanged: onChanged,
+          ),
         ),
-      ],
+      ]),
       expanded: Container(
         padding: defaults.padding,
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerHighest.withValues(
             alpha: 0.3,
           ),
-          borderRadius: defaults.isCompact
-              ? BorderRadius.vertical(top: Radius.circular(12))
-              : BorderRadius.vertical(bottom: Radius.circular(12)),
+          borderRadius: defaults.borderRadius,
         ),
-        child: Column(
-          spacing: defaults.spacing,
-          children: [
-            ContentDisplayReadOnly(community: community),
-          ],
-        ),
+        child: ContentDisplayReadOnly(community: community),
       ),
     );
   }

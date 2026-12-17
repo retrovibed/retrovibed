@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
@@ -187,6 +189,21 @@ class _ContentRow extends StatelessWidget {
           ),
         ),
         if (item.archivedId != uuidx.min()) Icon(Icons.archive, color: theme.colorScheme.primary),
+        ds.LoadingIconButton(
+          icon: const Icon(Icons.download),
+          tooltip: 'download content',
+          onPressed: () => context.apimedia.discovered
+              .magnet(
+                media.MagnetCreateRequest(uri: item.magnetUri),
+                options: [context.authz.meta.request],
+              )
+              .then((r) {
+                context.downloading.current.value = r.download;
+              })
+              .catchError((e, s) {
+                throw ds.Errors.httpauto(e, trace: s);
+              }, test: httpx.ErrorsTest.httpauto),
+        ),
         if (onDelete != null)
           ds.LoadingIconButton(
             icon: Icon(Icons.delete, color: defaults.danger),

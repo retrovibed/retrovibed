@@ -101,7 +101,6 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
       loading: loading,
       cause: cause,
       children: _resp.items,
-      padding: EdgeInsets.zero,
       leading: ds.SearchTray(
         input: ds.SearchTray.kInput.copyWith(hintText: "search content"),
         onSubmitted: (q) {
@@ -158,21 +157,8 @@ class _ContentRow extends StatelessWidget {
 
     return ds.TableRow(
       key: ValueKey(item.id),
-      onTap: () {
-        return media.discovered
-            .magnet(
-              media.MagnetCreateRequest(uri: item.magnetUri),
-              options: [context.authz.meta.request],
-            )
-            .then((r) {
-              context.downloading.current.value = r.download;
-            })
-            .catchError((e, s) {
-              throw ds.Errors.httpauto(e, trace: s);
-            }, test: httpx.ErrorsTest.httpauto);
-      },
       [
-        Icon(mimex.icon(item.mimetype)),
+        Icon(mimex.icon(item.mimetype), size: 40, color: theme.colorScheme.primary),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,6 +177,21 @@ class _ContentRow extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        ds.LoadingIconButton(
+          icon: const Icon(Icons.download),
+          tooltip: 'download content',
+          onPressed: () => media.discovered
+              .magnet(
+                media.MagnetCreateRequest(uri: item.magnetUri),
+                options: [context.authz.meta.request],
+              )
+              .then((r) {
+                context.downloading.current.value = r.download;
+              })
+              .catchError((e, s) {
+                throw ds.Errors.httpauto(e, trace: s);
+              }, test: httpx.ErrorsTest.httpauto),
         ),
       ],
       expanded: SizedBox(

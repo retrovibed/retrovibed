@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/authn.dart' as authn;
 import 'api.dart';
 import 'api.scope.dart';
@@ -152,6 +153,7 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
         ],
       ),
       ds.Table.expanded<Community>(
+        leading: [meta.TransfersRow()],
         (v) => ListDisplayItem(
           community: v,
           onChanged: (c) {
