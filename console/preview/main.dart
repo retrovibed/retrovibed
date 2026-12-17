@@ -6,6 +6,7 @@ import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/remote.dart' as remote;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as meta;
+import 'package:retrovibed/community/api.dev.dart' as communityfake;
 import 'package:retrovibed/meta/api.dev.dart' as apifake;
 import 'package:retrovibed/deeplink.dart';
 import 'package:retrovibed/ftux.dart' as ftux;
@@ -34,6 +35,7 @@ class PreviewNativeApp extends StatelessWidget {
         signup: () async => authn.Session(),
         current: (token) async => authn.Session(
           token: 'session-token',
+          account: authn.Account(id: communityfake.data.account),
           profile: meta.Profile(id: 'profile-1'),
           expires: ds.Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600),
         ),
@@ -73,7 +75,9 @@ class PreviewNativeApp extends StatelessWidget {
                   final theme = Theme.of(context);
                   return ds.Container(
                     decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLowest),
-                    Column(children: discovered.map((v) => v()).toList()),
+                    SingleChildScrollView(
+                      child: Column(children: discovered.map((v) => v()).toList()),
+                    ),
                   );
                 }),
               ),

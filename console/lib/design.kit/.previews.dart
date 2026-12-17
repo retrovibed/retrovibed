@@ -5,6 +5,94 @@ import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
 
+Widget _card(int i) {
+  return Container(
+    width: 160,
+    alignment: Alignment.center,
+    color: Colors.primaries[i % Colors.primaries.length].withValues(alpha: 0.4),
+    child: Text('item $i'),
+  );
+}
+
+// scroll with the wheel, drag, or arrow keys once focused.
+@Preview(name: 'Carousel')
+Widget carousel() {
+  return Material(
+    child: ds.Carousel(
+      title: const Text('Continue'),
+      constraints: BoxConstraints.tightForFinite(height: 256),
+      items: List.generate(12, _card),
+    ),
+  );
+}
+
+// tap an item to fail it, tap the error to dismiss.
+@Preview(name: 'Carousel - tap error')
+Widget carouselTapError() {
+  Widget cause = ds.Error.zero;
+
+  return Material(
+    child: StatefulBuilder(
+      builder: (context, setState) {
+        return ds.Carousel(
+          title: const Text('Continue'),
+          constraints: BoxConstraints.tightForFinite(height: 256),
+          cause: cause,
+          items: List.generate(
+            12,
+            (i) => GestureDetector(
+              onTap: () => setState(
+                () => cause = ds.Error.text(
+                  'failed to open item $i',
+                  onTap: () => setState(() => cause = ds.Error.zero),
+                ),
+              ),
+              child: _card(i),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+// the info styled error, shown in place of the items.
+@Preview(name: 'Carousel - permission error')
+Widget carouselPermission() {
+  return Material(
+    child: ds.Carousel(
+      title: const Text('Continue'),
+      constraints: BoxConstraints.tightForFinite(height: 256),
+      cause: ds.Error.unauthorized('forbidden'),
+      items: List.generate(12, _card),
+    ),
+  );
+}
+
+@Preview(name: 'Carousel - empty')
+Widget carouselEmpty() {
+  return Material(
+    child: ds.Carousel(
+      title: const Text('Continue'),
+      constraints: BoxConstraints.tightForFinite(height: 256),
+      empty: Text('Media you watch will appear here', style: TextStyle(color: Colors.grey)),
+      items: const [],
+    ),
+  );
+}
+
+@Preview(name: 'Carousel - loading')
+Widget carouselLoading() {
+  return Material(
+    child: ds.Carousel(
+      title: const Text('Continue'),
+      constraints: BoxConstraints.tightForFinite(height: 256),
+      loading: true,
+      items: const [],
+    ),
+  );
+}
+
 @Preview(name: 'Search Tray')
 Widget searchtrays() {
   return Column(

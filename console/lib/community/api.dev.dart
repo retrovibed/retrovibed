@@ -11,10 +11,15 @@ import 'api.dart';
 // data builders. kept apart from the api fakes below because those share names
 // with the real api (publishing, communities, ...) and would shadow them.
 class data {
-  static Community community({String? id}) {
+  // the account of the faked session, communities built with it are owned by that session.
+  static const String account = '00000000-0000-0000-0000-000000000001';
+
+  static Community community({String? id, String? accountId, bool subscribed = false}) {
     final ts = faker.date.dateTimeBetween(DateTime(2000, 1, 1), DateTime.now());
     return Community(
       id: id ?? faker.guid.guid(),
+      accountId: accountId,
+      subscribedAt: subscribed ? ts.toIso8601String() : null,
       createdAt: ts.toIso8601String(),
       updatedAt: ts.add(Duration(days: faker.randomGenerator.integer(10))).toIso8601String(),
       description: faker.internet.domainName(),
@@ -234,7 +239,14 @@ class communities {
     return Future.syncValue(
       CommunitySearchResponse(
         next: req,
-        items: List.generate(3, (_) => data.community()),
+        // a mix of communities owned by data.account and subscribed to, so both row kinds render.
+        items: [
+          data.community(accountId: data.account),
+          data.community(accountId: faker.guid.guid(), subscribed: true),
+          data.community(accountId: data.account),
+          data.community(accountId: faker.guid.guid(), subscribed: true),
+          data.community(accountId: faker.guid.guid()),
+        ],
       ),
     );
   }

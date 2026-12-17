@@ -11,11 +11,42 @@ import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'content.display.dart';
+import 'list.display.dart';
+import 'api.dart';
 import 'api.dev.dart' as apifake;
 import 'api.scope.dart';
 
 Widget wrapper(Widget child) {
   return MaterialApp(home: Material(child: child));
+}
+
+// the list as it appears to an account that owns some communities (management rows) and
+// is subscribed to others (subscriber rows).
+@Preview(name: 'Community List - owned and subscribed', wrapper: wrapper)
+Widget mixed() {
+  final me = faker.guid.guid();
+  final session = authn.Session(token: 'fake-token', account: authn.Account(id: me));
+  final items = [
+    apifake.data.community(accountId: me),
+    apifake.data.community(accountId: faker.guid.guid(), subscribed: true),
+    apifake.data.community(accountId: me),
+    apifake.data.community(accountId: faker.guid.guid(), subscribed: true),
+    apifake.data.community(accountId: faker.guid.guid()),
+  ];
+
+  return authn.AuthzCache<authn.AuthzMeta>(
+    authn.SessionData(
+      view: authn.SessionView(() => session, () => Future.value(session), (_) {}),
+      child: ScopeCommunity.fake(
+        communities: APICommunities.fake(
+          search: (req, {options = const []}) =>
+              Future.value(CommunitySearchResponse(next: req, items: items)),
+        ),
+        Material(child: SizedBox(height: 600, child: ListDisplay())),
+      ),
+    ),
+    current: (context, {host}) => meta.authz.fake(),
+  );
 }
 
 @Preview(name: 'Community Content Display')
