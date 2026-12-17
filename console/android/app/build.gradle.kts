@@ -7,7 +7,10 @@ plugins {
 
 android {
     namespace = "space.retrovibe.retrovibed"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android requires compileSdk >= 37, flutter defaults to 36.
+    // compileSdk is backward compatible (only targetSdk changes runtime behaviour);
+    // maxOf lets a future flutter default above 37 win.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
