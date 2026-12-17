@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:window_manager/window_manager.dart' show DragToResizeArea;
 import 'package:retrovibed/env.dart' as env;
 import 'package:retrovibed/windowx.dart';
 
@@ -27,9 +28,16 @@ class Full extends StatefulWidget {
 
 class _FullState extends State<Full> {
   bool chromeless = false;
+  bool maximized = false;
   late final WindowEventsX _events = WindowEventsX(
     onEnterFullScreen: onWindowEnterFullScreen,
     onLeaveFullScreen: onWindowLeaveFullScreen,
+    onMaximize: () {
+      if (mounted) setState(() => maximized = true);
+    },
+    onUnmaximize: () {
+      if (mounted) setState(() => maximized = false);
+    },
   );
 
   void toggle() {
@@ -54,6 +62,14 @@ class _FullState extends State<Full> {
   void initState() {
     super.initState();
     widget.windowManager.addListener(_events);
+    widget.windowManager
+        .isMaximized()
+        .then((v) {
+          if (mounted) setState(() => maximized = v);
+        })
+        .catchError((cause) {
+          print("failed to read initial maximized state ${cause}");
+        });
     widget.windowManager
         .isFullScreen()
         .then((kFullscreen) {
@@ -86,12 +102,17 @@ class _FullState extends State<Full> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: media.size.width,
-        minHeight: media.size.height,
+    // the titlebar is hidden, so the native resize borders are gone; provide
+    // invisible resize handles on the edges. Disabled while filling the screen.
+    return DragToResizeArea(
+      enableResizeEdges: chromeless || maximized ? [] : null,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: media.size.width,
+          minHeight: media.size.height,
+        ),
+        child: widget.child,
       ),
-      child: widget.child,
     );
   }
 }
