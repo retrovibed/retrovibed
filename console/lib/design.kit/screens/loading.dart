@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../errors.dart' as errors;
 import '../empty.dart';
-import 'error.dart';
-import 'overlay.dart' as s;
+import 'loading.guard.dart';
 
 class Loading extends StatelessWidget {
   static const Widget Icon = const Center(
@@ -40,21 +39,18 @@ class Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget _overlay = loading ? overlay : Empty;
-
-    return ErrorScreen(
-      cause: cause,
-      s.Overlay(
-        Visibility(
-          visible: !loading,
-          maintainState: maintainState,
-          maintainAnimation: maintainAnimation,
-          maintainSize: maintainSize,
-          child: child ?? Empty,
-        ),
-        overlay: _overlay,
-        borderRadius: borderRadius,
+    return LoadingGuard(
+      LoadingBoundary(
+        child ?? Empty,
+        loading: loading,
+        cause: cause,
+        origin: 'Loading',
       ),
+      overlay: overlay,
+      borderRadius: borderRadius,
+      maintainState: maintainState,
+      maintainAnimation: maintainAnimation,
+      maintainSize: maintainSize,
     );
   }
 }
