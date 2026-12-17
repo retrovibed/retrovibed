@@ -80,7 +80,8 @@ class Themed extends StatelessWidget {
               ),
               menuButtonTheme: MenuButtonThemeData(
                 style: stylebuttons.copyWith(
-                  foregroundColor: WidgetStatePropertyAll(Colors.white),
+                  // the tab bar's unselected icon color.
+                  foregroundColor: WidgetStatePropertyAll(theme.colorScheme.onSurfaceVariant),
                   backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surface),
                   surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
                   shadowColor: WidgetStatePropertyAll(Colors.black),

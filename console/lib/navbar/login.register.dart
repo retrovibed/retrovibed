@@ -11,7 +11,10 @@ class LoginRegister extends StatelessWidget {
   /// the gap between a button's icon and its label, matching the hamburger's menu items (8 on desktop's compact density).
   final double gap;
 
-  const LoginRegister(this.opener, {super.key, this.gap = 8});
+  /// the size of the split, see [ds.buttons.Split].
+  final BoxConstraints? constraints;
+
+  const LoginRegister(this.opener, {super.key, this.constraints, this.gap = 8});
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +68,7 @@ class LoginRegister extends StatelessWidget {
 
     // the split is restyled to read as menu rows, flat and square, with the hamburger menu's outline on its own menu.
     return ds.buttons.Split(
+      constraints: constraints,
       current: guest ? btnlogin : btnlogout,
       children: [
         btnregister,

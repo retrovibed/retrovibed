@@ -75,7 +75,11 @@ class _HamburgerState extends State<Hamburger> {
             onPressed: () => ds.HelpScope.of(context)?.toggle(),
             child: Tooltip(message: "shortcut (alt+?)", child: Text("Help")),
           ),
-          Identity(context, gap: gap),
+          Identity(
+            context,
+            gap: gap,
+            constraints: BoxConstraints.tightFor(width: _width, height: kMinInteractiveDimension),
+          ),
           MenuItemButton(
             requestFocusOnHover: false,
             leadingIcon: Icon(Icons.close),
@@ -91,7 +95,7 @@ class _HamburgerState extends State<Hamburger> {
             visualDensity: VisualDensity.standard,
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           ),
-          icon: const Icon(Icons.menu),
+          icon: const Icon(Icons.menu, size: 24.0),
           onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         ),
       ),

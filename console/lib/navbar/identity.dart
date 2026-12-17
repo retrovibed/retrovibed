@@ -16,7 +16,10 @@ class Identity extends StatelessWidget {
   /// the gap between a button's icon and its label.
   final double gap;
 
-  const Identity(this.opener, {super.key, this.gap = 8});
+  /// the size of the login/logout split.
+  final BoxConstraints? constraints;
+
+  const Identity(this.opener, {super.key, this.constraints, this.gap = 8});
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +28,6 @@ class Identity extends StatelessWidget {
     if (!token.available) return const SizedBox.shrink();
 
     // the split is restyled to read as menu rows, flat and square, with the hamburger menu's outline on its own menu.
-    return LoginRegister(opener, gap: gap);
+    return LoginRegister(opener, constraints: constraints, gap: gap);
   }
 }
