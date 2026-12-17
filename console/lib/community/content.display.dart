@@ -116,7 +116,7 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
       cause: cause,
       children: _resp.items,
       leading: ds.SearchTray(
-        decoration: InputDecoration(hintText: "search content"),
+        input: ds.SearchTray.kInput.copyWith(hintText: "search content"),
         onSubmitted: (q) {
           setState(
             () => _resp.next

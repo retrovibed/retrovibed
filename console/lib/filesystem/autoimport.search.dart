@@ -62,7 +62,7 @@ class _AutoimportSearchState extends State<AutoimportSearch> {
       children: [
         ds.SearchTray(
           autofocus: defaults.desktop,
-          decoration: const InputDecoration(hintText: "search monitored directories"),
+          input: ds.SearchTray.kInput.copyWith(hintText: "search monitored directories"),
           onSubmitted: (v) async {
             search(
               _res.next.deepCopy()

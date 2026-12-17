@@ -107,7 +107,7 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
       padding: defaults.padding / 2,
       leading: ds.SearchTray(
         autoscroll: true,
-        decoration: InputDecoration(hintText: "search communities"),
+        input: ds.SearchTray.kInput.copyWith(hintText: "search communities"),
         autofocus: defaults.desktop,
         onSubmitted: (v) {
           setState(() {

@@ -138,7 +138,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
         children: [
           ds.SearchTray(
             autofocus: defaults.desktop,
-            decoration: InputDecoration(hintText: "search the library"),
+            input: ds.SearchTray.kInput.copyWith(hintText: "search the library"),
             controller: widget.controller,
             focus: widget.focus,
             onSubmitted: (v) {

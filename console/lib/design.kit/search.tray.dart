@@ -31,6 +31,21 @@ class SearchFilters extends StatelessWidget {
 }
 
 class SearchTray extends StatefulWidget {
+  static const kDecoration = const BoxDecoration(border: Defaults.kBorder, borderRadius: Defaults.kBorderRadius);
+  static const kMargin = const EdgeInsets.only(bottom: Defaults.kMarginDouble);
+  static const kInput = InputDecoration(
+    hintText: 'Search… (@ for filters)',
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: 8,
+      vertical: 12,
+    ),
+    border: InputBorder.none,
+    enabledBorder: InputBorder.none,
+    focusedBorder: UnderlineInputBorder(
+      borderSide: BorderSide(color: Defaults.kHighlight),
+    ),
+  );
   static fixnum.Int64 Zero = fixnum.Int64.ZERO;
 
   final List<Widget> leading;
@@ -47,7 +62,9 @@ class SearchTray extends StatefulWidget {
   final bool autoscroll;
   final TextEditingController? controller;
   final FocusNode? focus;
-  final InputDecoration? decoration;
+  final InputDecoration input;
+  final Decoration decoration;
+  final EdgeInsets margin;
   const SearchTray({
     super.key,
     required this.onSubmitted,
@@ -60,10 +77,12 @@ class SearchTray extends StatefulWidget {
     this.disabled = false,
     this.autoscroll = false,
     this.focus,
-    this.decoration,
+    this.input = kInput,
     this.filters = const [],
     this.tuning = Empty,
     this.help = HelpScope.None,
+    this.margin = kMargin,
+    this.decoration = kDecoration,
     this.controller,
   });
 
@@ -96,15 +115,11 @@ class _SearchTrayState extends State<SearchTray> {
   @override
   Widget build(BuildContext context) {
     final defaults = Defaults.of(context);
-    final disabledStyle = IconButton.styleFrom(
-      disabledForegroundColor: Theme.of(context).disabledColor,
-    );
+
     final pagination = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          style: disabledStyle,
-          mouseCursor: widget.current == SearchTray.Zero ? SystemMouseCursors.basic : SystemMouseCursors.click,
           visualDensity: VisualDensity.compact,
           constraints: BoxConstraints(),
           padding: EdgeInsets.zero,
@@ -112,8 +127,6 @@ class _SearchTrayState extends State<SearchTray> {
           icon: const Icon(Icons.arrow_left, size: 20),
         ),
         IconButton(
-          style: disabledStyle,
-          mouseCursor: widget.empty ? SystemMouseCursors.basic : SystemMouseCursors.click,
           visualDensity: VisualDensity.compact,
           constraints: BoxConstraints(),
           padding: EdgeInsets.zero,
@@ -123,10 +136,10 @@ class _SearchTrayState extends State<SearchTray> {
       ],
     );
 
-    final decoration = (widget.decoration ?? lucene.Queryer.defaultdecoration).copyWith(
+    final decoration = widget.input.copyWith(
       suffixIcon: pagination,
-      isDense: lucene.Queryer.defaultdecoration.isDense,
-      contentPadding: lucene.Queryer.defaultdecoration.contentPadding,
+      isDense: lucene.Queryer.kInput.isDense,
+      contentPadding: lucene.Queryer.kInput.contentPadding,
     );
 
     final searchbutton = Help(
@@ -142,12 +155,12 @@ class _SearchTrayState extends State<SearchTray> {
     ];
 
     return Container(
-      decoration: BoxDecoration(border: defaults.border, borderRadius: defaults.borderRadius),
-      margin: defaults.margin.copyWith(left: 0, right: 0, top: 0),
+      decoration: widget.decoration,
+      margin: widget.margin,
       child: lucene.Queryer(
         (v) => widget.onSubmitted(v),
         widget.filters,
-        decoration: decoration,
+        input: decoration,
         autofocus: widget.autofocus,
         disabled: widget.disabled,
         controller: widget.controller ?? _defaultController,

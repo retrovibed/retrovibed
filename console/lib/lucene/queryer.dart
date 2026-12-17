@@ -11,18 +11,23 @@ import 'queryer.mode.dart';
 class Queryer extends StatefulWidget {
   static const EdgeInsets kPadding = const EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2);
   static const Widget zerobox = SizedBox();
-  static const defaultdecoration = InputDecoration(
+  static const kInput = InputDecoration(
     hintText: 'Search… (@ for filters)',
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(
       horizontal: 8,
       vertical: 12,
     ),
+    border: InputBorder.none,
+    enabledBorder: InputBorder.none,
+    focusedBorder: UnderlineInputBorder(
+      borderSide: BorderSide(color: ds.Defaults.kHighlight),
+    ),
   );
 
   final void Function(String) onQuery;
   final List<Field> fields;
-  final InputDecoration decoration;
+  final InputDecoration input;
   final bool autofocus;
   final bool disabled;
   final EdgeInsets padding;
@@ -36,7 +41,7 @@ class Queryer extends StatefulWidget {
     this.onQuery,
     this.fields, {
     super.key,
-    this.decoration = defaultdecoration,
+    this.input = kInput,
     this.padding = Queryer.kPadding,
     this.autofocus = false,
     this.disabled = false,
@@ -329,7 +334,7 @@ class _QueryerState extends State<Queryer> {
                           enabled: !widget.disabled,
                           autofocus: widget.autofocus,
                           focusNode: widget.focusNode,
-                          decoration: widget.decoration,
+                          decoration: widget.input,
                           onSubmitted: (v) {
                             if (_partialParse()) return;
                             widget.onQuery(v);

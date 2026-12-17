@@ -50,7 +50,7 @@ class _SearchState extends State<Search> {
               autoscroll: true,
               focus: widget.focus,
               autofocus: defaults.desktop,
-              decoration: InputDecoration(hintText: "discover content across the network"),
+              input: ds.SearchTray.kInput.copyWith(hintText: "discover content across the network"),
               controller: widget.controller,
               trailing: [
                 SearchButton(search: state, label: ds.Empty),

@@ -58,7 +58,7 @@ class _SearchState extends State<Search> with ds.LoadingState {
               autoscroll: true,
               focus: widget.focus,
               autofocus: defaults.desktop,
-              decoration: InputDecoration(hintText: "search library, @... for filters"),
+              input: ds.SearchTray.kInput.copyWith(hintText: "search library, @... for filters"),
               filters: [
                 lucene.Boolean.auto('hidden', false, (v) {
                   final freshNext = widget.search.value.next.clone()..hidden = v;

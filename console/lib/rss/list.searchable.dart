@@ -108,7 +108,7 @@ class SearchableView extends State<ListSearchable> with ds.LoadingState {
       padding: defaults.padding / 2,
       leading: ds.SearchTray(
         autofocus: defaults.desktop,
-        decoration: InputDecoration(hintText: "search feeds"),
+        input: ds.SearchTray.kInput.copyWith(hintText: "search feeds"),
         onSubmitted: (v) {
           setState(() {
             _res.next.query = v;

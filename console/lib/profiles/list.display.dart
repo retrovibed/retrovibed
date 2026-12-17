@@ -106,7 +106,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
         children: [
           ds.SearchTray(
             autofocus: defaults.desktop,
-            decoration: widget.decoration ?? InputDecoration(hintText: "search users"),
+            input: widget.decoration ?? ds.SearchTray.kInput.copyWith(hintText: "search users"),
             controller: widget.controller,
             onSubmitted: (v) {
               setState(() {

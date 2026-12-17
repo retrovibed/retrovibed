@@ -8,7 +8,7 @@ class Defaults extends ThemeExtension<Defaults> {
 
   static final kDesktop = Platform.isLinux || Platform.isWindows || Platform.isMacOS;
   static final kMobile = Platform.isAndroid || Platform.isIOS;
-  static final kBorderRadius = BorderRadius.circular(10.0);
+  static const kBorderRadius = const BorderRadius.all(Radius.circular(10));
   static const kSpacing = 10.0;
   static const kPaddingDouble = 16.0;
   static const kPadding = EdgeInsets.all(kPaddingDouble);
@@ -18,6 +18,7 @@ class Defaults extends ThemeExtension<Defaults> {
   static const kSuccess = Color.fromARGB(255, 0, 255, 17);
   static const kOpaque = Color.fromRGBO(0, 0, 0, 0.80);
   static const kHighlight = Color.fromRGBO(140, 120, 220, 0.25);
+  static const kDisabled = Colors.white38;
   static const kDangerTint = [
     BoxShadow(
       color: Color.fromRGBO(110, 1, 1, 0.4),
@@ -50,6 +51,7 @@ class Defaults extends ThemeExtension<Defaults> {
   final Color? _success;
   final Color? _opaque;
   final Color? _highlight;
+  final Color? _disabled;
   final List<BoxShadow>? _dangerTint;
   final List<BoxShadow>? _highlightTint;
   final double? _compact;
@@ -68,6 +70,7 @@ class Defaults extends ThemeExtension<Defaults> {
   Color get success => _success ?? kSuccess;
   Color get opaque => _opaque ?? kOpaque;
   Color get highlight => _highlight ?? kHighlight;
+  Color get disabled => _disabled ?? kDisabled;
   List<BoxShadow> get dangerTint => _dangerTint ?? kDangerTint;
   List<BoxShadow> get highlightTint => _highlightTint ?? kHighlightTint;
   double get compact => _compact ?? kCompact;
@@ -100,6 +103,7 @@ class Defaults extends ThemeExtension<Defaults> {
     Color? success,
     Color? opaque,
     Color? highlight,
+    Color? disabled,
     List<BoxShadow>? dangerTint,
     List<BoxShadow>? highlightTint,
     double? compact,
@@ -115,6 +119,7 @@ class Defaults extends ThemeExtension<Defaults> {
        _success = success,
        _opaque = opaque,
        _highlight = highlight,
+       _disabled = disabled,
        _dangerTint = dangerTint,
        _highlightTint = highlightTint,
        _desktop = desktop,
@@ -139,6 +144,7 @@ class Defaults extends ThemeExtension<Defaults> {
     Color? success,
     Color? opaque,
     Color? highlight,
+    Color? disabled,
     List<BoxShadow>? dangerTint,
     List<BoxShadow>? highlightTint,
     bool? desktop,
@@ -158,6 +164,7 @@ class Defaults extends ThemeExtension<Defaults> {
       success: success ?? _success,
       opaque: opaque ?? _opaque,
       highlight: highlight ?? _highlight,
+      disabled: disabled ?? _disabled,
       dangerTint: dangerTint ?? _dangerTint,
       highlightTint: highlightTint ?? _highlightTint,
       desktop: desktop ?? _desktop,

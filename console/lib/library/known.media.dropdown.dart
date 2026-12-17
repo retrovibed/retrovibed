@@ -204,7 +204,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.LoadingState
         ds.Container(
           padding: defaults.padding,
           ds.SearchTray(
-            decoration: InputDecoration(hintText: "search known media"),
+            input: ds.SearchTray.kInput.copyWith(hintText: "search known media"),
             controller: widget.controller,
             focus: widget.focus,
             filters: [

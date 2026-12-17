@@ -82,7 +82,7 @@ class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
           ds.SearchTray(
             autoscroll: true,
             autofocus: defaults.desktop,
-            decoration: const InputDecoration(hintText: "search communities"),
+            input: ds.SearchTray.kInput.copyWith(hintText: "search communities"),
             onSubmitted: (v) {
               setState(() {
                 _resp.next

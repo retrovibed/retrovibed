@@ -103,7 +103,7 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
         children: [
           ds.SearchTray(
             autofocus: defaults.desktop,
-            decoration: widget.decoration,
+            input: widget.decoration,
             onSubmitted: (v) {
               setState(() {
                 _res.next.query = v;

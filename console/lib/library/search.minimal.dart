@@ -81,7 +81,7 @@ class _SearchMinimal extends State<SearchMinimal> with ds.LoadingState {
       loading: loading,
       cause: cause,
       leading: ds.SearchTray(
-        decoration: InputDecoration(hintText: "search ${httpx.host()}'s library"),
+        input: ds.SearchTray.kInput.copyWith(hintText: "search ${httpx.host()}'s library"),
         onSubmitted: (v) {
           final freshNext = widget.search.value.next.clone()
             ..query = v.trim()

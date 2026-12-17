@@ -14,17 +14,22 @@ class Themed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const defaults = ds.Defaults.defaults;
+    const disabledForeground = WidgetStateProperty<Color?>.fromMap(<WidgetStatesConstraint, Color?>{
+      WidgetState.disabled: ds.Defaults.kDisabled,
+    });
+    const cursor = WidgetStateProperty<MouseCursor>.fromMap(<WidgetStatesConstraint, MouseCursor>{
+      WidgetState.disabled: SystemMouseCursors.basic,
+      WidgetState.any: WidgetStateMouseCursor.clickable,
+    });
+
     const stylebuttons = ButtonStyle(
-      mouseCursor: WidgetStatePropertyAll<MouseCursor>(
-        WidgetStateMouseCursor.clickable,
-      ),
-    );
-    const clickCursor = WidgetStatePropertyAll<MouseCursor>(
-      SystemMouseCursors.click,
+      mouseCursor: cursor,
+      foregroundColor: disabledForeground,
+      iconColor: disabledForeground,
     );
 
     final query = MediaQuery.of(context);
-    final defaults = ds.Defaults.defaults;
     final defaultIconSize = ds.Icon.autosize(context);
 
     return authn.DevelopmentScope(
@@ -35,7 +40,8 @@ class Themed extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             darkTheme: ThemeData(
               brightness: Brightness.dark,
-              hoverColor: defaults.highlight,
+              hoverColor: ds.Defaults.kHighlight,
+              disabledColor: ds.Defaults.kDisabled,
               extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
               iconTheme: IconThemeData(size: defaultIconSize),
               iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
@@ -48,8 +54,8 @@ class Themed extends StatelessWidget {
               inputDecorationTheme: const InputDecorationTheme(
                 focusColor: Colors.transparent,
               ),
-              popupMenuTheme: const PopupMenuThemeData(mouseCursor: clickCursor),
-              listTileTheme: const ListTileThemeData(mouseCursor: clickCursor),
+              popupMenuTheme: const PopupMenuThemeData(mouseCursor: cursor),
+              listTileTheme: const ListTileThemeData(mouseCursor: cursor),
               sliderTheme: SliderThemeData(
                 overlayShape: SliderComponentShape.noOverlay,
               ),

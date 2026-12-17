@@ -66,7 +66,7 @@ class _PendingListDisplay extends State<PendingListDisplay> with ds.LoadingState
               children: [
                 ds.SearchTray(
                   autofocus: defaults.desktop,
-                  decoration: InputDecoration(
+                  input: ds.SearchTray.kInput.copyWith(
                     hintText: "search access requests",
                   ),
                   controller: widget.controller,

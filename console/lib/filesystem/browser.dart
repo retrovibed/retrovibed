@@ -173,7 +173,7 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
           children: [
             ds.SearchTray(
               autofocus: defaults.desktop,
-              decoration: InputDecoration(hintText: location),
+              input: ds.SearchTray.kInput.copyWith(hintText: location),
               controller: widget.controller,
               focus: widget.focus,
               onSubmitted: (v) {
