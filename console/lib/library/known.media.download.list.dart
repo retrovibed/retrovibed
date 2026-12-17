@@ -31,7 +31,7 @@ class KnownMediaDownloadList extends StatelessWidget {
       initialData: [],
       future: query(),
       builder: (BuildContext ctx, AsyncSnapshot<List<api.Known>> snapshot) {
-        return ds.Loading(
+        return ds.loading.Guard(
           loading: !(snapshot.hasData || snapshot.hasError),
           cause: ds.Error.maybeErr(snapshot.error),
           KnownMediaDownloadList(

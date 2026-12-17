@@ -101,7 +101,7 @@ class Routes extends StatelessWidget {
                       }),
                     ),
                   ),
-                  ds.LoadingGuard(
+                  ds.loading.Pending(
                     modals.Node(
                       media.Playlist.wrap((ctx, s) {
                         return remote.AutoConnect(search: s.search, daemonDiscover: daemonDiscover);

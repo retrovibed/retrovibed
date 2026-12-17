@@ -112,7 +112,7 @@ class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
       // a different profile is a new subtree: nothing below may hold on to the previous identity.
       child: KeyedSubtree(
         key: ValueKey(current.profile.id),
-        child: ds.LoadingBoundary(
+        child: ds.loading.Boundary(
           widget.child,
           loading: loading,
           cause: cause,

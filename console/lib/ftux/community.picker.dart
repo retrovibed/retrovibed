@@ -60,7 +60,7 @@ class _CommunityPickerState extends State<CommunityPicker> with ds.LoadingState 
       padding: defaults.padding,
       margin: defaults.margin,
       constraints: const BoxConstraints(maxWidth: 512),
-      ds.Loading(
+      ds.loading.Guard(
         cause: cause,
         loading: loading,
         Column(

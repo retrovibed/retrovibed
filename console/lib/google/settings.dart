@@ -60,7 +60,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
     final defaults = ds.Defaults.of(context);
 
     final auth = [context.authz.meta.request];
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: loading,
       cause: cause,
       Padding(

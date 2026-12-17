@@ -159,7 +159,7 @@ class FileDropWell extends StatefulWidget {
       key: key,
       onTap: onTap,
       child: Icon(icon, size: 24.0),
-      loading: ds.Loading.Sized(width: 24.0, height: 24.0),
+      loading: ds.loading.Sized(width: 24.0, height: 24.0),
       mimetypes: mimetypes,
       extensions: extensions,
       help: help,

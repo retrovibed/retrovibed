@@ -107,7 +107,7 @@ class _RecentListState extends State<RecentList> with ds.LoadingState {
     return ds.Container(
       padding: widget.padding,
       margin: widget.margin,
-      ds.Loading(
+      ds.loading.Guard(
         loading: loading,
         cause: cause,
         ds.Overlay(

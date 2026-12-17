@@ -18,7 +18,7 @@ void main() {
         final completer = Completer<api.BillingLookupResponse>();
 
         await tester.pumpApp(
-          ds.LoadingGuard(
+          ds.loading.Pending(
             Registered(
               const Text('child content'),
               lookup: ({options = const []}) => completer.future,

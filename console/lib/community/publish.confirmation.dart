@@ -113,7 +113,7 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
     final defaults = ds.Defaults.of(context);
     final isVideo = mimex.isVideo(widget.download?.media.mimetype ?? '');
 
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: loading,
       cause: cause,
       SingleChildScrollView(

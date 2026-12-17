@@ -52,7 +52,7 @@ void main() {
   testWidgets('no LoadingBoundary descendants never shows the overlay', (
     WidgetTester tester,
   ) async {
-    await tester.pumpApp(ds.LoadingGuard(const Text('hello world')));
+    await tester.pumpApp(ds.loading.Pending(const Text('hello world')));
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
@@ -61,7 +61,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpApp(
-      ds.LoadingGuard(ds.LoadingBoundary(const Text('hello world'))),
+      ds.loading.Pending(ds.loading.Boundary(const Text('hello world'))),
     );
     await tester.pump();
     await tester.pump();
@@ -72,8 +72,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpApp(
-      ds.LoadingGuard(
-        ds.LoadingBoundary(ds.LoadingBoundary(const Text('hello world'))),
+      ds.loading.Pending(
+        ds.loading.Boundary(ds.loading.Boundary(const Text('hello world'))),
       ),
     );
     await tester.pump();
@@ -88,17 +88,17 @@ void main() {
     late VoidCallback toggleInner;
 
     await tester.pumpApp(
-      ds.LoadingGuard(
+      ds.loading.Pending(
         _Toggle(
           builder: (context, toggle, outerVisible) {
             toggleOuter = toggle;
             if (!outerVisible) return const Text('outer done');
-            return ds.LoadingBoundary(
+            return ds.loading.Boundary(
               _Toggle(
                 builder: (context, toggle, innerVisible) {
                   toggleInner = toggle;
                   if (!innerVisible) return const Text('inner done');
-                  return ds.LoadingBoundary(const _TrackedWidget(tag: 'leaf'));
+                  return ds.loading.Boundary(const _TrackedWidget(tag: 'leaf'));
                 },
               ),
             );
@@ -126,8 +126,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpApp(
-      ds.LoadingGuard(
-        ds.LoadingBoundary(const Text('hello world'), loading: false),
+      ds.loading.Pending(
+        ds.loading.Boundary(const Text('hello world'), loading: false),
       ),
     );
     await tester.pump();
@@ -141,11 +141,11 @@ void main() {
     late VoidCallback toggle;
 
     await tester.pumpApp(
-      ds.LoadingGuard(
+      ds.loading.Pending(
         _Toggle(
           builder: (context, t, loading) {
             toggle = t;
-            return ds.LoadingBoundary(
+            return ds.loading.Boundary(
               const _TrackedWidget(tag: 'leaf'),
               loading: loading,
             );
@@ -175,7 +175,7 @@ void main() {
     testWidgets('default cause (Error.zero) never shows an error overlay', (
       WidgetTester tester,
     ) async {
-      await tester.pumpApp(ds.LoadingBoundary(const Text('hello world')));
+      await tester.pumpApp(ds.loading.Boundary(const Text('hello world')));
       await tester.pump();
 
       expect(find.text('hello world'), findsOneWidget);
@@ -186,7 +186,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ds.LoadingBoundary(
+        ds.loading.Boundary(
           const _TrackedWidget(tag: 'leaf'),
           cause: ds.Error.text('boom'),
         ),
@@ -206,7 +206,7 @@ void main() {
         _Toggle(
           builder: (context, t, noError) {
             toggle = t;
-            return ds.LoadingBoundary(
+            return ds.loading.Boundary(
               const _TrackedWidget(tag: 'leaf'),
               cause: noError ? ds.Error.zero : ds.Error.text('boom'),
             );
@@ -234,11 +234,11 @@ void main() {
       late VoidCallback toggle;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           _Toggle(
             builder: (context, t, loading) {
               toggle = t;
-              return ds.LoadingBoundary(
+              return ds.loading.Boundary(
                 const Text('hello world'),
                 loading: loading,
                 cause: ds.Error.text('boom'),
@@ -266,8 +266,8 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ds.LoadingBoundary(
-          ds.LoadingBoundary(
+        ds.loading.Boundary(
+          ds.loading.Boundary(
             const Text('leaf'),
             cause: ds.Error.text('inner boom'),
           ),

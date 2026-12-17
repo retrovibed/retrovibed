@@ -20,7 +20,7 @@ class KnownMediaAccordian extends StatelessWidget {
       future: pending,
       builder: (context, snapshot) {
         final defaults = ds.Defaults.of(context);
-        return ds.Loading(
+        return ds.loading.Guard(
           loading: !(snapshot.hasData || snapshot.hasError),
           ds.Container(
             ds.Accordion(

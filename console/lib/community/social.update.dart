@@ -98,7 +98,7 @@ class _SocialUpdateState extends State<SocialUpdate> with ds.LoadingState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ds.Loading(
+          ds.loading.Guard(
             cause: cause,
             SocialEdit(
               compub: _compub,

@@ -94,7 +94,7 @@ class RegisteredState extends State<Registered> with ds.LoadingState {
   Widget build(BuildContext context) {
     return RegisteredData(
       state: this,
-      child: ds.LoadingBoundary(
+      child: ds.loading.Boundary(
         loading: loading,
         origin: 'RegisteredState',
         ds.ErrorScreen(

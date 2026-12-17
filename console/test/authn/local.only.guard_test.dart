@@ -21,7 +21,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Material(
-            child: ds.LoadingGuard(
+            child: ds.loading.Pending(
               SessionAPI(
                 login: () async => api.Authed(profiles: const []),
                 signup: () async => api.Session(),

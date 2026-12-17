@@ -97,7 +97,7 @@ class _CommunityUpdateState extends State<CommunityUpdate> with ds.LoadingState 
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ds.Loading(
+          ds.loading.Guard(
             cause: cause,
             CommunityEdit(
               community: _community,

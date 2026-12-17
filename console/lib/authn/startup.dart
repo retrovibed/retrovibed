@@ -68,7 +68,7 @@ class _StartupState extends State<Startup> with ds.LoadingState {
   Widget build(BuildContext context) {
     if (_ready) return widget.child;
 
-    return ds.LoadingBoundary(
+    return ds.loading.Boundary(
       loading: loading,
       cause: cause,
       origin: 'Startup',

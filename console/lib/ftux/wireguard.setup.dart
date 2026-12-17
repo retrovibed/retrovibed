@@ -61,7 +61,7 @@ class _WireguardSetupState extends State<WireguardSetup> with ds.LoadingState {
             style: theme.textTheme.bodySmall,
           ),
           const Divider(),
-          ds.Loading(
+          ds.loading.Guard(
             cause: cause,
             loading: loading,
             // fixed height: the drop well needs bounded constraints and the

@@ -14,7 +14,7 @@ FutureBuilder<T> future<T>(
         snapshot.connectionState,
         snapshot.data ?? defaults,
       );
-      return screens.Loading(
+      return screens.loading.Guard(
         loading: snapshot.connectionState != ConnectionState.done,
         render(effective),
       );

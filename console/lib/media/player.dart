@@ -164,7 +164,7 @@ class _VideoState extends State<VideoScreen> {
                     ),
                     child: ValueListenableBuilder<Widget>(
                       valueListenable: errors,
-                      builder: (context, error, child) => ds.Loading(cause: error, child!),
+                      builder: (context, error, child) => ds.loading.Guard(cause: error, child!),
                       child: Video(focusNode: widget.focus, controller: controller),
                     ),
                   ),

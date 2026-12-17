@@ -49,7 +49,7 @@ class Typography extends StatelessWidget {
             ),
           ).then((w) => w.profile),
           builder: (BuildContext ctx, AsyncSnapshot<meta.Profile> snapshot) {
-            return ds.Loading(
+            return ds.loading.Guard(
               loading: !(snapshot.hasData || snapshot.hasError),
               cause: ds.Error.maybeErr(snapshot.error),
               snapshot.data == null

@@ -579,7 +579,7 @@ class _State extends State<Connect> with LoadingState {
               ],
             ),
             Expanded(
-              child: ds.Loading(
+              child: ds.loading.Guard(
                 cause: cause,
                 loading: _socket == remote.RemoteControlSocket.noop,
                 authn.AuthedEndpoint(

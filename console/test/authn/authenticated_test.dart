@@ -21,7 +21,7 @@ void main() {
       final completer = Completer<api.Authed>();
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           SessionAPI(
             login: () => completer.future,
             signup: () async => _session(),
@@ -50,7 +50,7 @@ void main() {
       final completer = Completer<api.Authed>();
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           SessionAPI(
             login: () => completer.future,
             signup: () async => _session(),
@@ -92,7 +92,7 @@ void main() {
         late BuildContext capturedContext;
 
         await tester.pumpApp(
-          ds.LoadingGuard(
+          ds.loading.Pending(
             SessionAPI(
               login: apissh,
               signup: () async => _session(),
@@ -133,7 +133,7 @@ void main() {
       var sshCalls = 0;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           SessionAPI(
             login: () {
               sshCalls++;
@@ -161,7 +161,7 @@ void main() {
       api.Session? resolved;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           SessionAPI(
             login: () {
               sshCalls++;

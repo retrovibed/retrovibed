@@ -151,7 +151,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        ds.LoadingBoundary(
+        ds.loading.Boundary(
           widget.child,
           loading: loading,
           cause: cause,

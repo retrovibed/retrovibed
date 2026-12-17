@@ -209,7 +209,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
       alignment: Alignment.center,
       modals.Node(
         ds.HelpGlobal(
-          ds.LoadingBoundary(
+          ds.loading.Boundary(
             loading: loading,
             cause: cause,
             origin: '_LoginState',

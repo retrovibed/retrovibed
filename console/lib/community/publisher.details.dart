@@ -77,7 +77,7 @@ class _PublisherDetails extends State<PublisherDetails> with ds.LoadingState {
         border: defaults.border,
         borderRadius: defaults.borderRadius,
       ),
-      ds.Loading(
+      ds.loading.Guard(
         loading: loading,
         cause: cause,
         Column(

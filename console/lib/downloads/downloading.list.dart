@@ -86,25 +86,27 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
 
   @override
   Widget build(BuildContext context) {
-    return ds.RefreshBoundary(
-      onReset: () {
-        widget.events.add(media.Download());
-      },
-      ds.Table(
-        loading: loading,
-        cause: cause,
-        children: _res.items,
-        collapsable: true,
-        ds.Table.inline<media.Download>(
-          (v) => ds.ErrorBoundary(
-            key: ValueKey(v.media.id),
-            RefreshingDownload(
-              current: v,
-              watch: widget.watch,
-              updates: widget.events,
-              onCompleted: (d) {
-                refresh();
-              },
+    return ds.loading.Boundary(
+      loading: loading,
+      cause: cause,
+      ds.RefreshBoundary(
+        onReset: () {
+          widget.events.add(media.Download());
+        },
+        ds.Table(
+          children: _res.items,
+          collapsable: true,
+          ds.Table.inline<media.Download>(
+            (v) => ds.ErrorBoundary(
+              key: ValueKey(v.media.id),
+              RefreshingDownload(
+                current: v,
+                watch: widget.watch,
+                updates: widget.events,
+                onCompleted: (d) {
+                  refresh();
+                },
+              ),
             ),
           ),
         ),

@@ -67,7 +67,7 @@ void main() {
       BuildContext? captured;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           authn.SessionAPI(
             login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
             signup: () async => authn.Session(),
@@ -98,7 +98,7 @@ void main() {
       authn.Session? resolved;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           authn.SessionAPI(
             login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
             signup: () async => authn.Session(),
@@ -131,7 +131,7 @@ void main() {
       httpx.Request? request;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           authn.SessionAPI(
             login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
             signup: () async => authn.Session(),
@@ -163,7 +163,7 @@ void main() {
       BuildContext? captured;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           authn.SessionAPI(
             login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
             signup: () async => authn.Session(),
@@ -201,7 +201,7 @@ void main() {
       BuildContext? captured;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           authn.SessionAPI(
             login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
             signup: () async => authn.Session(),
@@ -241,7 +241,7 @@ void main() {
       BuildContext? captured;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           authn.SessionAPI(
             login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
             signup: () async => authn.Session(),

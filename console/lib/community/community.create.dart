@@ -85,7 +85,7 @@ class _CommunityCreateState extends State<CommunityCreate> with ds.LoadingState 
             style: theme.textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),
-          ds.Loading(
+          ds.loading.Guard(
             cause: cause,
             CommunityEdit(
               community: _community,

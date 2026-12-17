@@ -54,7 +54,7 @@ class _LoadingButtonState extends State<LoadingButton> {
     return OutlinedButton(
       onPressed: (_isLoading || widget.disabled) ? null : _handlePress,
       style: widget.style,
-      child: screens.Loading(
+      child: screens.loading.Guard(
         widget.child,
         loading: _isLoading,
         overlay: const SizedBox(
