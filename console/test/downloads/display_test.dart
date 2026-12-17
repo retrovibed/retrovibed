@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/downloads/display.dart';
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/downloads/grid.settings.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -106,10 +107,13 @@ void main() {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        Display(
-          downloadingSearch: _mockSearchWithItems,
-          apiavailablesearch: _mockSearchWithItems,
-          downloadWatch: _mockWatch,
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Display(
+            downloadingSearch: _mockSearchWithItems,
+            apiavailablesearch: _mockSearchWithItems,
+            downloadWatch: _mockWatch,
+          ),
         ),
         physicalSize: entry.value,
         fit: FlexFit.tight,
@@ -123,10 +127,13 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        Display(
-          downloadingSearch: _mockSearchWithLongNames,
-          apiavailablesearch: _mockSearchWithLongNames,
-          downloadWatch: _mockWatch,
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Display(
+            downloadingSearch: _mockSearchWithLongNames,
+            apiavailablesearch: _mockSearchWithLongNames,
+            downloadWatch: _mockWatch,
+          ),
         ),
         physicalSize: entry.value,
         fit: FlexFit.tight,
@@ -140,10 +147,13 @@ void main() {
       (WidgetTester tester) async {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
-          Display(
-            downloadingSearch: _mockSearchHonoringLimit,
-            apiavailablesearch: _mockSearchHonoringLimit,
-            downloadWatch: _mockWatch,
+          DownloadingScope(
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            Display(
+              downloadingSearch: _mockSearchHonoringLimit,
+              apiavailablesearch: _mockSearchHonoringLimit,
+              downloadWatch: _mockWatch,
+            ),
           ),
           physicalSize: entry.value,
           fit: FlexFit.tight,
@@ -158,10 +168,13 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        Display(
-          downloadingSearch: _mockSearchWithItems,
-          apiavailablesearch: _mockSearchWithItems,
-          downloadWatch: _mockWatch,
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Display(
+            downloadingSearch: _mockSearchWithItems,
+            apiavailablesearch: _mockSearchWithItems,
+            downloadWatch: _mockWatch,
+          ),
         ),
         physicalSize: const Size(300, 600),
         fit: FlexFit.tight,
@@ -174,10 +187,13 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        Display(
-          downloadingSearch: _mockSearchWithLongNames,
-          apiavailablesearch: _mockSearchWithLongNames,
-          downloadWatch: _mockWatch,
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          Display(
+            downloadingSearch: _mockSearchWithLongNames,
+            apiavailablesearch: _mockSearchWithLongNames,
+            downloadWatch: _mockWatch,
+          ),
         ),
         physicalSize: const Size(300, 600),
         fit: FlexFit.tight,
@@ -200,10 +216,13 @@ void main() {
       testWidgets('opens', (WidgetTester tester) async {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
-          Display(
-            downloadingSearch: _mockSearchWithItems,
-            apiavailablesearch: _mockSearchWithItems,
-            downloadWatch: _mockWatch,
+          DownloadingScope(
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            Display(
+              downloadingSearch: _mockSearchWithItems,
+              apiavailablesearch: _mockSearchWithItems,
+              downloadWatch: _mockWatch,
+            ),
           ),
           physicalSize: entry.value,
           fit: FlexFit.tight,
@@ -215,10 +234,13 @@ void main() {
 
       testWidgets('opens at narrow 300x600', (WidgetTester tester) async {
         await tester.pumpApp(
-          Display(
-            downloadingSearch: _mockSearchWithItems,
-            apiavailablesearch: _mockSearchWithItems,
-            downloadWatch: _mockWatch,
+          DownloadingScope(
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            Display(
+              downloadingSearch: _mockSearchWithItems,
+              apiavailablesearch: _mockSearchWithItems,
+              downloadWatch: _mockWatch,
+            ),
           ),
           physicalSize: const Size(300, 600),
           fit: FlexFit.tight,
@@ -232,10 +254,13 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
-          Display(
-            downloadingSearch: _mockSearchWithItems,
-            apiavailablesearch: _mockSearchWithItems,
-            downloadWatch: _mockWatch,
+          DownloadingScope(
+            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            Display(
+              downloadingSearch: _mockSearchWithItems,
+              apiavailablesearch: _mockSearchWithItems,
+              downloadWatch: _mockWatch,
+            ),
           ),
           physicalSize: const Size(300, 600),
           fit: FlexFit.tight,

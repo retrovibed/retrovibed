@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/downloads/available.list.dart';
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/uuidx.dart' as uuidx;
@@ -79,7 +80,10 @@ void main() {
     testWidgets('renders empty without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -91,7 +95,10 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -103,7 +110,10 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithLongNames),
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithLongNames),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -114,7 +124,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        ),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();
@@ -125,7 +138,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        DownloadingScope(
+          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        ),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();

@@ -17,7 +17,7 @@ void main() {
         ),
         MenuAnchor(
           menuChildren: [
-            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context, onExit: () {}))),
+            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context))),
           ],
           builder: (context, controller, _) => IconButton(icon: Icon(Icons.menu), onPressed: controller.open),
         ),
@@ -41,7 +41,7 @@ void main() {
         ),
         MenuAnchor(
           menuChildren: [
-            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context, onExit: () {}))),
+            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context))),
           ],
           builder: (context, controller, _) => IconButton(icon: Icon(Icons.menu), onPressed: controller.open),
         ),
@@ -69,7 +69,7 @@ void main() {
         ),
         MenuAnchor(
           menuChildren: [
-            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context, onExit: () {}))),
+            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context))),
           ],
           builder: (context, controller, _) => IconButton(icon: Icon(Icons.menu), onPressed: controller.open),
         ),
@@ -89,7 +89,7 @@ void main() {
         authzCurrent: ({host}) async => meta.AuthzResponse(token: meta.Token(localOnly: false)),
         MenuAnchor(
           menuChildren: [
-            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context, onExit: () {}))),
+            SizedBox(width: 168, child: Builder(builder: (context) => Identity(context))),
           ],
           builder: (context, controller, _) => IconButton(icon: Icon(Icons.menu), onPressed: controller.open),
         ),

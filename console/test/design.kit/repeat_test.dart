@@ -70,7 +70,7 @@ void main() {
       // height: floor(600/55) = 10 clones
       // total: 15 * 10 = 150 clones
       await tester.pumpApp(
-        Repeat(() => const SizedBox(width: 50, height: 50, child: Text('A'))),
+        Repeat(spacing: 5, () => const SizedBox(width: 50, height: 50, child: Text('A'))),
       );
 
       await tester.pumpAndSettle();
@@ -85,6 +85,7 @@ void main() {
       // total: 6 * 3 = 18 clones
       await tester.pumpApp(
         Repeat(
+          spacing: 5,
           () => ConstrainedBox(
             constraints: const BoxConstraints.tightFor(width: 150, height: 150),
             child: const Text('Constrained'),

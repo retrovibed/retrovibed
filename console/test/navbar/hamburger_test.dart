@@ -43,7 +43,7 @@ void main() {
   });
 
   group('Hamburger menu items', () {
-    testWidgets('shows three items when opened', (WidgetTester tester) async {
+    testWidgets('shows the menu items when opened', (WidgetTester tester) async {
       await tester.pumpApp(
         Hamburger(
           windowManager: WindowManagerX.fake(calls: _calls, maximized: _maximized),
@@ -56,7 +56,7 @@ void main() {
 
       expect(find.text('Maximize'), findsOneWidget);
       expect(find.text('Logout'), findsOneWidget);
-      expect(find.text('Exit'), findsOneWidget);
+      expect(find.text('Quit'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -142,9 +142,7 @@ void main() {
       await tester.pumpAndSettle();
       _calls.clear();
       await openMenu(tester);
-      await tester.tap(find.text('»'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Exit'));
+      await tester.tap(find.text('Quit'));
       await tester.pumpAndSettle();
 
       expect(_calls, contains('close'));
