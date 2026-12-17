@@ -11,10 +11,9 @@ class CommunityDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final defaults = ds.Defaults.of(context);
+    final domain = api.communities.domain(community.url);
 
     return Column(
-      spacing: defaults.spacing,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -22,11 +21,16 @@ class CommunityDetail extends StatelessWidget {
           children: [
             Flexible(
               child: Text.rich(
+                textAlign: TextAlign.start,
                 TextSpan(
                   children: [
-                    TextSpan(text: api.communities.domain(community.url), style: theme.textTheme.titleLarge),
+                    TextSpan(text: domain, style: theme.textTheme.titleLarge),
                     if (community.description.isNotEmpty)
-                      TextSpan(text: '  ${community.description}', style: theme.textTheme.bodyMedium),
+                      // only separate from the domain when there is one, otherwise the separator is a leading indent.
+                      TextSpan(
+                        text: '${domain.isEmpty ? '' : '  '}${community.description}',
+                        style: theme.textTheme.bodyMedium,
+                      ),
                   ],
                 ),
                 maxLines: 1,
@@ -40,9 +44,13 @@ class CommunityDetail extends StatelessWidget {
             ),
           ],
         ),
-        ds.Timestamp.iso8601(
-          community.createdAt,
-          leading: Text('Created: ', style: theme.textTheme.bodySmall),
+        // the timestamp text has no style of its own, it takes the ambient one.
+        DefaultTextStyle.merge(
+          style: theme.textTheme.bodySmall,
+          child: ds.Timestamp.iso8601(
+            community.createdAt,
+            leading: Text('Created: ', style: theme.textTheme.bodySmall),
+          ),
         ),
       ],
     );

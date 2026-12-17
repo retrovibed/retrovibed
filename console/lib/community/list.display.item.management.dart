@@ -31,6 +31,7 @@ class ManagementListDisplayItem extends StatelessWidget {
     final defaults = ds.Defaults.of(context);
 
     return ds.TableRow.single(
+      padding: defaults.padding / 2,
       key: ValueKey(community.id),
       ds.CompactingMenu([
         ds.CompactingMenu.expanded(CommunityDetail(community: community)),
@@ -49,7 +50,7 @@ class ManagementListDisplayItem extends StatelessWidget {
         ),
       ]),
       expanded: ds.Container(
-        padding: defaults.padding,
+        padding: defaults.padding / 2,
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerHighest.withValues(
             alpha: 0.3,

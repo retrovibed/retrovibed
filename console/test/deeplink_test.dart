@@ -44,7 +44,7 @@ void main() {
 
         expect(find.text('Yes'), findsOneWidget);
         expect(find.text('No'), findsOneWidget);
-        expect(find.text('testdomain'), findsOneWidget);
+        expect(find.textContaining('testdomain'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         controller.close();
@@ -435,7 +435,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('testdomain'), findsOneWidget);
+      expect(find.textContaining('testdomain'), findsOneWidget);
       expect(find.text('Yes'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

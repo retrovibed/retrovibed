@@ -32,7 +32,7 @@ class SubscriberListDisplayItem extends StatelessWidget {
         ),
       ]),
       expanded: Container(
-        padding: defaults.padding,
+        padding: defaults.padding / 2,
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerHighest.withValues(
             alpha: 0.3,

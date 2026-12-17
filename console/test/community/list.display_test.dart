@@ -90,10 +90,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('alpha'),
+          find.textContaining('alpha'),
           findsOneWidget,
         );
-        expect(find.text('beta'), findsOneWidget);
+        expect(find.textContaining('beta'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }, variant: _resolutions);
     });

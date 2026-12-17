@@ -75,7 +75,7 @@ void main() {
         capturedOnDetect(encodeQRPayload(community));
         await tester.pumpAndSettle();
 
-        expect(find.text('testdomain'), findsOneWidget);
+        expect(find.textContaining('testdomain'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

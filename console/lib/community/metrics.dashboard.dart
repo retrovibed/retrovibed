@@ -135,26 +135,22 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
       ),
     );
 
-    final metricsContent = _metrics.hasSummary()
-        ? Column(
+    final content = _metrics.hasSummary()
+        ? Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _MetricCard(
-                      title: 'Subscribers',
-                      value: _metrics.summary.subscribers.toString(),
-                      icon: Icons.people,
-                    ),
-                  ),
-                  Expanded(
-                    child: _MetricCard(
-                      title: 'Archivers',
-                      value: _metrics.totalArchivers.toString(),
-                      icon: Icons.archive,
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: _MetricCard(
+                  title: 'Subscribers',
+                  value: _metrics.summary.subscribers.toString(),
+                  icon: Icons.people,
+                ),
+              ),
+              Expanded(
+                child: _MetricCard(
+                  title: 'Archivers',
+                  value: _metrics.totalArchivers.toString(),
+                  icon: Icons.archive,
+                ),
               ),
             ],
           )
@@ -163,30 +159,33 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
     return ds.loading.Guard(
       loading: loading,
       cause: cause,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: defaults.spacing,
-            runSpacing: defaults.spacing,
-            children: [
-              Text('Metrics', style: theme.textTheme.titleMedium),
-              ds.LoadingIconButton(
-                icon: Icon(Icons.refresh),
-                onPressed: _syncAndLoad,
-                tooltip: 'Sync metrics',
-              ),
-            ],
-          ),
-          inputs.TimeRange(
-            segments: widget.segments,
-            selected: _selected,
-            onChanged: _changeRange,
-          ),
-          metricsContent,
-        ],
+      ds.Container(
+        padding: defaults.padding,
+        margin: const EdgeInsets.symmetric(vertical: ds.Defaults.kMarginDouble),
+        decoration: BoxDecoration(border: ds.Defaults.kBorder, color: theme.colorScheme.surface),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('Metrics', style: theme.textTheme.titleMedium),
+                ds.LoadingIconButton(
+                  icon: Icon(Icons.refresh),
+                  onPressed: _syncAndLoad,
+                  tooltip: 'Sync metrics',
+                ),
+              ],
+            ),
+            inputs.TimeRange(
+              segments: widget.segments,
+              selected: _selected,
+              onChanged: _changeRange,
+            ),
+            content,
+          ],
+        ),
       ),
     );
   }
@@ -208,30 +207,25 @@ class _MetricCard extends StatelessWidget {
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
 
-    return Card(
-      child: Padding(
-        padding: defaults.padding,
-        child: Column(
-          children: [
-            Icon(icon, color: theme.colorScheme.primary),
-            SizedBox(height: defaults.spacing / 2),
-            Text(
-              value,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              title,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+    return Column(
+      children: [
+        Icon(icon),
+        SizedBox(height: defaults.spacing / 2),
+        Text(
+          value,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+          overflow: TextOverflow.ellipsis,
         ),
-      ),
+        Text(
+          title,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.outline,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 }

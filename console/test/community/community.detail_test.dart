@@ -23,6 +23,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('description has no leading indent when there is no domain', (
+      WidgetTester tester,
+    ) async {
+      final community = Community(
+        url: '',
+        description: 'grant.biz',
+        createdAt: '2024-01-15T14:30:00Z',
+      );
+
+      await tester.pumpApp(CommunityDetail(community: community));
+      await tester.pumpAndSettle();
+
+      final text = tester.widget<Text>(find.textContaining('grant.biz'));
+      expect(text.textSpan!.toPlainText(), 'grant.biz');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('displays description when not empty', (
       WidgetTester tester,
     ) async {

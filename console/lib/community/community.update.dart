@@ -85,10 +85,11 @@ class _CommunityUpdateState extends State<CommunityUpdate> with ds.LoadingState 
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return ds.Container(
       padding: widget.padding,
       margin: widget.margin,
-      decoration: widget.decoration ?? const BoxDecoration(),
+      decoration: widget.decoration ?? BoxDecoration(border: ds.Defaults.kBorder, color: theme.colorScheme.surface),
       constraints: widget.constraints,
       alignment: widget.alignment,
       clipBehavior: widget.clipBehavior,
