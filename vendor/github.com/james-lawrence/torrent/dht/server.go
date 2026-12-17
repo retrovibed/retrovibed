@@ -81,6 +81,7 @@ type Server struct {
 	// After the last send, a query is aborted after this time.
 	queryResendDelay func() time.Duration
 	retryon          func(error) bool // see OptionRetryOn.
+	limiter          types.Limiter    // see OptionTraversalLimiter, nil leaves traversals unpaced.
 	defaultWant      []krpc.Want
 	// How many of the closest nodes to our own id the self walk of each table maintenance pass keeps.
 	selfWalkK int
@@ -777,6 +778,10 @@ func (s *Server) SendMessageToNode(ctx context.Context, m any, node Addr, maximu
 }
 
 func (s *Server) SendToNode(ctx context.Context, b []byte, node Addr, maximum int) (wrote bool, err error) {
+	return s.sendToNode(ctx, b, node, maximum, s.retryon)
+}
+
+func (s *Server) sendToNode(ctx context.Context, b []byte, node Addr, maximum int, retry func(error) bool) (wrote bool, err error) {
 	err = func() error {
 		// This is a pain. It would be better if the blocklist returned an error if it was closed
 		// instead.
@@ -801,7 +806,7 @@ func (s *Server) SendToNode(ctx context.Context, b []byte, node Addr, maximum in
 	if binding == nil {
 		return false, fmt.Errorf("no socket available: %s", node.AddrPort())
 	}
-	n, err := repeatsend(ctx, binding.pc, node.Raw(), b, s.queryResendDelay(), maximum, s.retryon)
+	n, err := repeatsend(ctx, binding.pc, node.Raw(), b, s.queryResendDelay(), maximum, retry)
 	if err != nil {
 		return false, err
 	}
@@ -907,33 +912,15 @@ func (qr QueryResult) ToError() error {
 	return nil
 }
 
-// Converts a Server QueryResult to a traversal2.QueryResult.
-func (me QueryResult) TraversalQueryResult(addr krpc.NodeAddr) (traversal2.QueryResult, error) {
-	r := me.Reply.R
-	if r == nil {
-		if err := me.ToError(); err != nil { // transport error (timeout, send failure).
-			return traversal2.QueryResult{}, err
-		}
-		if me.Reply.E != nil { // the remote answered with a krpc error, return what they sent.
-			return traversal2.QueryResult{}, *me.Reply.E
-		}
-		return traversal2.QueryResult{}, errors.New("reply missing response body") // neither R nor E: malformed.
-	}
-	return traversal2.QueryResult{
-		IP:           me.Reply.IP.AddrPort,
-		ResponseFrom: &krpc.NodeInfo{Addr: addr, ID: r.ID},
-		Nodes:        append(r.Nodes6, r.Nodes...),
-		Peers:        r.Values,
-		Token:        langx.Zero(r.Token),
-	}, nil
-}
-
 // The zero value for QueryInput uses reasonable/traditional defaults on Server methods.
 type QueryInput struct {
 	Method   string
 	Tid      string
 	Encoded  []byte
 	NumTries int
+	// FailFast sends once and returns the error of a failed write, ie. syscall.EAGAIN of a paced socket, instead
+	// of retrying (see OptionRetryOn), so the caller can back off rather than hold the query until its context ends.
+	FailFast bool
 }
 
 // Performs an arbitrary query. `q` is the query value, defined by the DHT BEP. `a` should contain
@@ -975,7 +962,12 @@ func (s *Server) Query(ctx context.Context, addr Addr, input QueryInput) (ret Qu
 
 	go func() {
 		s.debugger().Printf("transmitting initiated %s %s %x %d\n", addr, input.Method, input.Tid, input.NumTries)
-		_, err := s.SendToNode(sctx, input.Encoded, addr, input.NumTries)
+		var err error
+		if input.FailFast {
+			_, err = s.sendToNode(sctx, input.Encoded, addr, 1, nil)
+		} else {
+			_, err = s.SendToNode(sctx, input.Encoded, addr, input.NumTries)
+		}
 		s.debugger().Printf("transmitting completed %s %s %x %d %v\n", addr, input.Method, input.Tid, input.NumTries, err)
 		if err != nil {
 			done(err)
@@ -1216,13 +1208,15 @@ func (s *Server) walkFindNode(ctx context.Context, binding *socketbinding, targe
 	tr := traversal2.New(
 		target,
 		traversal2.QuerierFunc(func(ctx context.Context, addr krpc.NodeAddr, target int160.T, _ bool) (traversal2.QueryResult, error) {
-			res := FindNode(ctx, s, NewAddr(addr.AddrPort), s.ID(addr.AddrPort).AsByteArray(), target, s.defaultWant)
+			res := FindNode(ctx, failfast{s}, NewAddr(addr.AddrPort), s.ID(addr.AddrPort).AsByteArray(), target, s.defaultWant)
 			if err := res.Err; err != nil && !errors.Is(err, ErrTransactionTimeout) {
 				binding.logger().Printf("error doing find node while refreshing bucket: %v\n", err)
 			}
-			return res.TraversalQueryResult(addr)
+			return traversal2.NewQueryResult(addr, res.Reply, res.ToError())
 		}),
 		traversal2.WithK(k),
+		traversal2.WithLimiter(s.limiter),
+		traversal2.WithDebugLogger(s.debugger()),
 		traversal2.WithNodeFilter(s.TraversalNodeFilter),
 		traversal2.WithMaybeIdSeeds(seeds...),
 	)

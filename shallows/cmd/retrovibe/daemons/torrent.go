@@ -485,6 +485,16 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		ratex.Unit(1),
 	)
 	paced := retronetx.NewPaced(limit)
+	// traversals pace their queries with a limiter of their own, the paced socket spends a token on each first contact.
+	traversal := ratex.NewDynamic(
+		rate.NewLimiter(
+			ceiling,
+			int(langx.FirstNonZero(cfg.Outbound.Burst, 16)),
+		),
+		ratex.Initial(1),
+		ratex.Min(rate.Every(time.Minute)),
+		ratex.Unit(1),
+	)
 	// the pacer declines the first packet to a new address with EAGAIN, nothing is wrong with the node so it
 	// does not use up one of the attempts of a send.
 	retrypaced := dht.OptionRetryOn(func(err error) bool { return errors.Is(err, syscall.EAGAIN) })
@@ -576,6 +586,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			dhtdebug,
 			bootstrap,
 			dht.OptionPassive(!wgcfg.Dht || dhtcfg.Passive),
+			dht.OptionTraversalLimiter(traversal),
 			retrypaced,
 		)
 		if err != nil {
@@ -614,6 +625,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			dhtdebug,
 			bootstrap,
 			dht.OptionPassive(dhtcfg.Passive),
+			dht.OptionTraversalLimiter(traversal),
 			retrypaced,
 		)
 		if err != nil {
