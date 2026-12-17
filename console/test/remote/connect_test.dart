@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/downloads.dart' as downloads;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/media.dart' as media;
@@ -113,10 +114,12 @@ Future<(_FakeRemoteControlSocket, List<lib.RecentRecordRequest>, String)> _mount
       lib.ScopeLibrary.fake(
         media.ScopeMedia.fake(
           ScopeRemote.fake(
-            Connect(
-              search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-              autoqueueTarget: 5,
-              recentRecordThrottle: recentRecordThrottle,
+            downloads.DownloadingScope(
+              Connect(
+                search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                autoqueueTarget: 5,
+                recentRecordThrottle: recentRecordThrottle,
+              ),
             ),
             remote: APIRemote.fake(
               connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -255,9 +258,13 @@ void main() {
     await tester.pumpApp(
       authn.Endpoint(
         ScopeRemote.fake(
-          Connect(
-            search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-            autoqueueTarget: 5,
+          downloads.DownloadingScope(
+            downloads.DownloadingScope(
+              Connect(
+                search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                autoqueueTarget: 5,
+              ),
+            ),
           ),
           remote: APIRemote.fake(
             connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -295,9 +302,13 @@ void main() {
     await tester.pumpApp(
       authn.Endpoint(
         ScopeRemote.fake(
-          Connect(
-            search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-            autoqueueTarget: 5,
+          downloads.DownloadingScope(
+            downloads.DownloadingScope(
+              Connect(
+                search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                autoqueueTarget: 5,
+              ),
+            ),
           ),
           remote: APIRemote.fake(
             connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -346,9 +357,11 @@ void main() {
             setLocalState = setState;
             return visible
                 ? ScopeRemote.fake(
-                    Connect(
-                      search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-                      autoqueueTarget: 5,
+                    downloads.DownloadingScope(
+                      Connect(
+                        search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                        autoqueueTarget: 5,
+                      ),
                     ),
                     remote: APIRemote.fake(
                       connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -419,9 +432,11 @@ void main() {
       authn.Endpoint(
         media.ScopeMedia.fake(
           ScopeRemote.fake(
-            Connect(
-              search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-              autoqueueTarget: 5,
+            downloads.DownloadingScope(
+              Connect(
+                search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                autoqueueTarget: 5,
+              ),
             ),
             remote: APIRemote.fake(
               connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -499,9 +514,11 @@ void main() {
       authn.Endpoint(
         media.ScopeMedia.fake(
           ScopeRemote.fake(
-            Connect(
-              search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-              autoqueueTarget: 5,
+            downloads.DownloadingScope(
+              Connect(
+                search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                autoqueueTarget: 5,
+              ),
             ),
             remote: APIRemote.fake(
               connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -586,9 +603,11 @@ void main() {
     await tester.pumpApp(
       authn.Endpoint(
         ScopeRemote.fake(
-          Connect(
-            search: search,
-            autoqueueTarget: 5,
+          downloads.DownloadingScope(
+            Connect(
+              search: search,
+              autoqueueTarget: 5,
+            ),
           ),
           remote: APIRemote.fake(
             connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -648,9 +667,11 @@ void main() {
     await tester.pumpApp(
       authn.Endpoint(
         ScopeRemote.fake(
-          Connect(
-            search: search,
-            autoqueueTarget: 5,
+          downloads.DownloadingScope(
+            Connect(
+              search: search,
+              autoqueueTarget: 5,
+            ),
           ),
           remote: APIRemote.fake(
             connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
@@ -742,9 +763,11 @@ void main() {
             lib.ScopeLibrary.fake(
               media.ScopeMedia.fake(
                 ScopeRemote.fake(
-                  Connect(
-                    search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-                    autoqueueTarget: 5,
+                  downloads.DownloadingScope(
+                    Connect(
+                      search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                      autoqueueTarget: 5,
+                    ),
                   ),
                   remote: APIRemote.fake(
                     connect: ({required String host, List<httpx.Option> options = const []}) async => socket,

@@ -15,6 +15,7 @@ class Icon extends StatelessWidget {
   final Color background;
   final Color foreground;
   final double strokeWidth;
+  final EdgeInsets padding;
 
   const Icon({
     super.key,
@@ -27,6 +28,7 @@ class Icon extends StatelessWidget {
     this.background = Colors.transparent,
     this.foreground = Colors.blue,
     this.strokeWidth = 1.0,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -35,6 +37,7 @@ class Icon extends StatelessWidget {
       ease: ease,
       tooltip: tooltip,
       help: help,
+      padding: padding,
       Stack(
         alignment: Alignment.center,
         children: [

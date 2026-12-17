@@ -8,6 +8,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/remote.dart' as remote;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/downloads.dart' as downloads;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/meta/api.deeppool.dart' as deeppool;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -67,11 +68,13 @@ class Retrovibed extends StatelessWidget {
                     checks: const [...httpx.RetryChecks.auto, httpx.RetryChecks.unauthorized],
                   ),
                   authn.LocalOnlyGuard(
-                    DeepLink(
-                      media.Playlist(
-                        tracing: media.Playlist.tracer,
-                        remote.RemoteControlListener(
-                          ftux.AutoHelp(const routes.Routes()),
+                    downloads.DownloadingScope(
+                      DeepLink(
+                        media.Playlist(
+                          tracing: media.Playlist.tracer,
+                          remote.RemoteControlListener(
+                            ftux.AutoHelp(const routes.Routes()),
+                          ),
                         ),
                       ),
                     ),

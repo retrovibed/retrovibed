@@ -6,11 +6,18 @@ import 'package:retrovibed/media/api.dart' as api;
 // circular icon displayed in the player controls while downloads are active. listens to the
 // current download, the one furthest along: hidden while there is none, shown with live progress while there is.
 class PlayerControlDownloading extends StatelessWidget {
-  const PlayerControlDownloading({Key? key}) : super(key: key);
+  static const String help = "progress of the download furthest along on this device";
+
+  final EdgeInsets padding;
+
+  const PlayerControlDownloading({Key? key, this.padding = EdgeInsets.zero}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return ds.transfers.Icon.watch(
+      padding: padding,
+      tooltip: help,
+      help: ds.Hint(const Text(help)),
       context.downloading.current,
       (current) {
         if (api.download.isEmpty(current)) return null;

@@ -9,6 +9,7 @@ class Icon extends StatelessWidget {
   final Widget child;
   final double? size;
   final Duration ease;
+  final EdgeInsets padding;
 
   static double autosize(BuildContext context) {
     final style = DefaultTextStyle.of(context).style;
@@ -27,6 +28,7 @@ class Icon extends StatelessWidget {
     this.help = Empty,
     this.size,
     this.ease = const Duration(milliseconds: 150),
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -37,11 +39,14 @@ class Icon extends StatelessWidget {
       child: Help(
         Tooltip(
           message: tooltip,
-          child: SizedBox.square(
-            dimension: _size,
-            child: IconTheme.merge(
-              data: IconThemeData(size: _size),
-              child: child,
+          child: Padding(
+            padding: padding,
+            child: SizedBox.square(
+              dimension: _size,
+              child: IconTheme.merge(
+                data: IconThemeData(size: _size),
+                child: child,
+              ),
             ),
           ),
         ),

@@ -120,6 +120,8 @@ class _DownloadingState extends State<DownloadingScope> {
   @override
   void initState() {
     super.initState();
+    // cancel the placeholder the field initializer created, otherwise it is orphaned and left pending.
+    _timer.cancel();
     _timer = Timer.periodic(widget.interval, (_) => _poll());
     ds.postframe(_poll);
   }

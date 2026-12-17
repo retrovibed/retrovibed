@@ -9,7 +9,6 @@ import 'package:retrovibed/library.dart' as medialib;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/modals.dart' as modals;
 import 'package:retrovibed/community.dart' as community;
-import 'package:retrovibed/downloads.dart' as downloads;
 
 /// The app's tab-based navigation: movie/library, remote control, community,
 /// and settings, each behind a [DefaultTabController]-driven [TabBar] and
@@ -75,19 +74,17 @@ class Routes extends StatelessWidget {
                   modals.Node(
                     media.AutoHelp(
                       media.Playlist.wrap((ctx, s) {
-                        return downloads.DownloadingScope(
-                          media.VideoScreen(
-                            medialib.Home(
-                              key: ValueKey("library"),
-                              focus: defaults.mobile ? null : s.searchfocus,
-                              controller: s.controller,
-                              highlighted: s.known.id,
-                              search: s.search,
-                            ),
-                            s.player,
-                            s.playerfocus,
-                            s.overlay,
+                        return media.VideoScreen(
+                          medialib.Home(
+                            key: ValueKey("library"),
+                            focus: defaults.mobile ? null : s.searchfocus,
+                            controller: s.controller,
+                            highlighted: s.known.id,
+                            search: s.search,
                           ),
+                          s.player,
+                          s.playerfocus,
+                          s.overlay,
                         );
                       }),
                     ),

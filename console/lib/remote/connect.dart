@@ -639,7 +639,8 @@ class _State extends State<Connect> with LoadingState {
                                     const Text("search the remote device's library to queue media on it"),
                                   ),
                                 ),
-                                if (context.developer.debug) PlayerControlDownloading(),
+                                // matches the padding ds.LoadingIconButton puts around its icon (iconSize * 0.25 of 24).
+                                PlayerControlDownloading(padding: const EdgeInsets.all(6)),
                                 if (context.developer.debug) PlayerControlSync(socket: _socket, sessionId: _sessionID),
                               ],
                             ),
