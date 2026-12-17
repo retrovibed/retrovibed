@@ -70,9 +70,11 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
         });
   }
 
+  // replaced with the scope's notifier in initState, see dispose for why it is held.
+  ValueNotifier<media.Download> _downloading = ValueNotifier<media.Download>(media.download.empty());
+
   void _syncupdate() {
-    final downloading = context.downloading.current;
-    ds.fnOnChange(_res.items, downloading.value, (d) => d.media.id == downloading.value.media.id);
+    ds.fnOnChange(_res.items, _downloading.value, (d) => d.media.id == _downloading.value.media.id);
   }
 
   @override
@@ -93,13 +95,15 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
       });
     });
 
-    context.downloading.current.addListener(_syncupdate);
+    _downloading = context.downloading.current;
+    _downloading.addListener(_syncupdate);
     ds.postframe(() => refresh(_res.next));
   }
 
   @override
   void dispose() {
-    context.downloading.current.removeListener(_syncupdate);
+    // looking the scope up through the context is unsafe once the element is deactivated.
+    _downloading.removeListener(_syncupdate);
     subscription?.cancel();
     super.dispose();
   }
