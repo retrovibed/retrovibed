@@ -1,4 +1,5 @@
 export 'package:retrovibed/storage/api.dart';
+export 'package:retrovibed/storage/api.scope.dart';
 export 'package:retrovibed/storage/local.storage.dart';
 export 'package:retrovibed/storage/minimal.settings.dart';
 export 'package:retrovibed/storage/seed.dart';

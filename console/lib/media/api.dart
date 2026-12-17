@@ -24,6 +24,7 @@ typedef FnMediaSearch =
 typedef FnMediaFind =
     Future<MediaFindResponse> Function(
       MediaSearchRequest req, {
+      String? host,
       List<httpx.Option> options,
     });
 
@@ -51,6 +52,57 @@ typedef FnUploadRequest =
     Future<MediaUploadResponse> Function(
       http.AbortableMultipartRequest Function(String method, Uri url) mkreq,
     );
+
+typedef FnMediaUpdate =
+    Future<MediaUpdateResponse> Function(
+      String id,
+      Media upd, {
+      List<httpx.Option> options,
+    });
+
+typedef FnMediaDelete =
+    Future<MediaDeleteResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnMagnetCreate =
+    Future<MagnetCreateResponse> Function(
+      MagnetCreateRequest req, {
+      List<httpx.Option> options,
+    });
+
+typedef FnDownloadBegin =
+    Future<DownloadBeginResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnDownloadGet =
+    Future<DownloadMetadataResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnDownloadUpdate =
+    Future<DownloadUpdateResponse> Function(
+      String id,
+      Download upd, {
+      List<httpx.Option> options,
+    });
+
+typedef FnDownloadDelete =
+    Future<DownloadDeleteResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnDownloadMetadataSync =
+    Future<MetadataSyncResponse> Function(
+      String id,
+      Media upd, {
+      List<httpx.Option> options,
+    });
 
 abstract class media {
   static MediaSearchRequest request({
@@ -90,20 +142,6 @@ abstract class media {
             httpx.fromProto3JsonSafe(MediaSearchResponse.create(), jsonDecode(v.body)),
           );
         });
-  }
-
-  static FnMediaSearch searchendpoint(String host, List<httpx.Option> options) {
-    final endpointHost = host;
-    final endpointOptions = options;
-    return (req, {String? host, List<httpx.Option> options = const []}) =>
-        media.search(req, host: endpointHost, options: endpointOptions);
-  }
-
-  static FnMediaFind randomendpoint(String host, List<httpx.Option> options) {
-    final endpointHost = host;
-    final endpointOptions = options;
-    return (req, {List<httpx.Option> options = const []}) =>
-        media.random(req, host: endpointHost, options: endpointOptions);
   }
 
   static Future<MediaUpdateResponse> metadatasync(
@@ -170,12 +208,13 @@ abstract class media {
   // is needed here.
   static Future<MediaFindResponse> acoustic(
     MediaSearchRequest req, {
+    String? host,
     List<httpx.Option> options = const [],
   }) async {
     // if excluded is empty, its a bug.
     return similar(req.excluded.last, req, options: options).catchError((cause) {
       print("acoustic similarity lookup failed, falling back to random: $cause");
-      return random(req, options: options);
+      return random(req, host: host, options: options);
     });
   }
 

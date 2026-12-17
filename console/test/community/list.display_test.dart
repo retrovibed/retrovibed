@@ -5,6 +5,7 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/community/list.display.dart';
 import 'package:retrovibed/community/community.pb.dart';
 import 'package:retrovibed/community/api.dart';
+import 'package:retrovibed/community/api.scope.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _resolutions = Resolutions.variant();
@@ -57,7 +58,7 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          ListDisplay(search: _noop),
+          ScopeCommunity.fake(ListDisplay(), communities: APICommunities.fake(search: _noop)),
         );
         await tester.pump();
 
@@ -70,7 +71,7 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          ListDisplay(search: _empty),
+          ScopeCommunity.fake(ListDisplay(), communities: APICommunities.fake(search: _empty)),
         );
         await tester.pumpAndSettle();
 
@@ -84,7 +85,7 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          ListDisplay(search: _withCommunities),
+          ScopeCommunity.fake(ListDisplay(), communities: APICommunities.fake(search: _withCommunities)),
         );
         await tester.pumpAndSettle();
 
@@ -101,7 +102,7 @@ void main() {
       testWidgets('subscribed community shows check_circle', (tester) async {
         await tester.pumpApp(
           physicalSize: Size(1280, 720),
-          ListDisplay(search: _withSubscription),
+          ScopeCommunity.fake(ListDisplay(), communities: APICommunities.fake(search: _withSubscription)),
         );
         await tester.pumpAndSettle();
 
@@ -134,7 +135,10 @@ void main() {
 
         await tester.pumpApp(
           physicalSize: Size(1280, 720),
-          ListDisplay(search: search, subscribe: subscribe),
+          ScopeCommunity.fake(
+            ListDisplay(),
+            communities: APICommunities.fake(search: search, subscribe: subscribe),
+          ),
         );
         await tester.pumpAndSettle();
 

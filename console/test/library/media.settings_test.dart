@@ -404,29 +404,32 @@ void main() {
         required String? Function(String) onReset,
         void Function(bool forced)? captureOnChange,
       }) {
-        return modals.Node(
-          SizedBox(
-            width: 800,
-            height: 600,
-            child: SingleChildScrollView(
-              child: MediaSettings(
-                current: testMediaWithTorrent,
-                onChange: (pending, {bool forced = false, bool autoclose = false}) {
-                  captureOnChange?.call(forced);
-                },
-                knownSearch: mockKnownSearch,
-
-                discoveredGet: mockDiscoveredGet,
-                discoveredUpdate: (id, download, {options = const []}) async {
-                  onUpdate(id, download);
-                  return media.DownloadUpdateResponse();
-                },
-                discoveredReset: (id, {options = const []}) async {
-                  onReset(id);
-                  return media.DownloadDeleteResponse();
-                },
+        return media.ScopeMedia.fake(
+          modals.Node(
+            SizedBox(
+              width: 800,
+              height: 600,
+              child: SingleChildScrollView(
+                child: MediaSettings(
+                  current: testMediaWithTorrent,
+                  onChange: (pending, {bool forced = false, bool autoclose = false}) {
+                    captureOnChange?.call(forced);
+                  },
+                  knownSearch: mockKnownSearch,
+                ),
               ),
             ),
+          ),
+          discovered: media.APIDiscovered.fake(
+            get: mockDiscoveredGet,
+            update: (id, download, {options = const []}) async {
+              onUpdate(id, download);
+              return media.DownloadUpdateResponse();
+            },
+            reset: (id, {options = const []}) async {
+              onReset(id);
+              return media.DownloadDeleteResponse();
+            },
           ),
         );
       }
@@ -499,20 +502,24 @@ void main() {
         media.Media? capturedMedia;
 
         await tester.pumpApp(
-          SizedBox(
-            width: 800,
-            height: 600,
-            child: SingleChildScrollView(
-              child: MediaSettings(
-                current: testMedia,
-                onChange: (pending, {bool forced = false, bool autoclose = false}) {},
-                knownSearch: mockKnownSearch,
-                mediaUpdate: (id, upd, {options = const []}) async {
-                  capturedId = id;
-                  capturedMedia = media.Media()..mergeFromMessage(upd);
-                  return media.MediaUpdateResponse(media: upd);
-                },
+          media.ScopeMedia.fake(
+            SizedBox(
+              width: 800,
+              height: 600,
+              child: SingleChildScrollView(
+                child: MediaSettings(
+                  current: testMedia,
+                  onChange: (pending, {bool forced = false, bool autoclose = false}) {},
+                  knownSearch: mockKnownSearch,
+                ),
               ),
+            ),
+            media: media.APIMedia.fake(
+              update: (id, upd, {options = const []}) async {
+                capturedId = id;
+                capturedMedia = media.Media()..mergeFromMessage(upd);
+                return media.MediaUpdateResponse(media: upd);
+              },
             ),
           ),
         );
@@ -534,19 +541,23 @@ void main() {
         bool updateCalled = false;
 
         await tester.pumpApp(
-          SizedBox(
-            width: 800,
-            height: 600,
-            child: SingleChildScrollView(
-              child: MediaSettings(
-                current: testMedia,
-                onChange: (pending, {bool forced = false, bool autoclose = false}) {},
-                knownSearch: mockKnownSearch,
-                mediaUpdate: (id, upd, {options = const []}) async {
-                  updateCalled = true;
-                  return media.MediaUpdateResponse(media: upd);
-                },
+          media.ScopeMedia.fake(
+            SizedBox(
+              width: 800,
+              height: 600,
+              child: SingleChildScrollView(
+                child: MediaSettings(
+                  current: testMedia,
+                  onChange: (pending, {bool forced = false, bool autoclose = false}) {},
+                  knownSearch: mockKnownSearch,
+                ),
               ),
+            ),
+            media: media.APIMedia.fake(
+              update: (id, upd, {options = const []}) async {
+                updateCalled = true;
+                return media.MediaUpdateResponse(media: upd);
+              },
             ),
           ),
         );
@@ -565,23 +576,27 @@ void main() {
         required String? Function(String) onDelete,
         void Function(bool forced, bool autoclose)? captureOnChange,
       }) {
-        return modals.Node(
-          SizedBox(
-            width: 800,
-            height: 600,
-            child: SingleChildScrollView(
-              child: MediaSettings(
-                current: testMedia,
-                onChange: (pending, {bool forced = false, bool autoclose = false}) {
-                  captureOnChange?.call(forced, autoclose);
-                },
-                knownSearch: mockKnownSearch,
-                mediaDelete: (id, {options = const []}) async {
-                  onDelete(id);
-                  return media.MediaDeleteResponse();
-                },
+        return media.ScopeMedia.fake(
+          modals.Node(
+            SizedBox(
+              width: 800,
+              height: 600,
+              child: SingleChildScrollView(
+                child: MediaSettings(
+                  current: testMedia,
+                  onChange: (pending, {bool forced = false, bool autoclose = false}) {
+                    captureOnChange?.call(forced, autoclose);
+                  },
+                  knownSearch: mockKnownSearch,
+                ),
               ),
             ),
+          ),
+          media: media.APIMedia.fake(
+            delete: (id, {options = const []}) async {
+              onDelete(id);
+              return media.MediaDeleteResponse();
+            },
           ),
         );
       }
@@ -665,26 +680,29 @@ void main() {
         required String? Function(String) onReset,
         void Function(bool forced)? captureOnChange,
       }) {
-        return modals.Node(
-          SizedBox(
-            width: 800,
-            height: 600,
-            child: SingleChildScrollView(
-              child: MediaSettings(
-                current: testMediaWithTorrent,
-                onChange: (pending, {bool forced = false, bool autoclose = false}) {
-                  captureOnChange?.call(forced);
-                },
-                knownSearch: mockKnownSearch,
-
-                discoveredGet: mockDiscoveredGet,
-                discoveredUpdate: (id, download, {options = const []}) async => media.DownloadUpdateResponse(),
-                discoveredReset: (id, {options = const []}) async {
-                  onReset(id);
-                  return media.DownloadDeleteResponse();
-                },
+        return media.ScopeMedia.fake(
+          modals.Node(
+            SizedBox(
+              width: 800,
+              height: 600,
+              child: SingleChildScrollView(
+                child: MediaSettings(
+                  current: testMediaWithTorrent,
+                  onChange: (pending, {bool forced = false, bool autoclose = false}) {
+                    captureOnChange?.call(forced);
+                  },
+                  knownSearch: mockKnownSearch,
+                ),
               ),
             ),
+          ),
+          discovered: media.APIDiscovered.fake(
+            get: mockDiscoveredGet,
+            update: (id, download, {options = const []}) async => media.DownloadUpdateResponse(),
+            reset: (id, {options = const []}) async {
+              onReset(id);
+              return media.DownloadDeleteResponse();
+            },
           ),
         );
       }

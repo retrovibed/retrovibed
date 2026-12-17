@@ -3,6 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'edit.dart';
 
 class ListRow extends StatelessWidget {
@@ -37,7 +38,7 @@ class ListRow extends StatelessWidget {
         onChange: (o, upd) {
           return httpx
               .withRetry(
-                () => api.wireguard.update(
+                () => context.apiwireguard.update(
                   upd,
                   options: [context.authz.meta.request],
                 ),
@@ -48,7 +49,7 @@ class ListRow extends StatelessWidget {
                 }
 
                 return httpx.withRetry(
-                  () => api.wireguard
+                  () => context.apiwireguard
                       .touch(
                         resp.wireguard.id,
                         resp.wireguard.nettype,

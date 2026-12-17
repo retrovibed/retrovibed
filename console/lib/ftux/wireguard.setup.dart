@@ -30,8 +30,8 @@ class _WireguardSetupState extends State<WireguardSetup> with ds.LoadingState {
     final c = v.files.first;
     return wireguard.wireguard
         .uploadable(c.path, c.name, c.mimeType!)
-        .then((f) => wireguard.wireguard.upload((req) => req..files.add(f)))
-        .then((r) => wireguard.wireguard.touch(r.wireguard.id, r.wireguard.nettype, options: auth))
+        .then((f) => context.apiwireguard.upload((req) => req..files.add(f)))
+        .then((r) => context.apiwireguard.touch(r.wireguard.id, r.wireguard.nettype, options: auth))
         .then((_) => widget.onDone())
         .then((_) => ds.NullWidget)
         .catchError((c) {

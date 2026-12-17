@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/ddisc/plugin/environment.editor.dart';
 import 'api.dart' as api;
+import 'api.scope.dart';
 import './publisher.details.dart';
 
 class PublisherRow extends StatelessWidget {
@@ -43,7 +44,7 @@ class PublisherRow extends StatelessWidget {
                   icon: const Icon(Icons.copy_outlined),
                   tooltip: 'clone this plugin into a second configuration',
                   onPressed: () {
-                    api.publishers
+                    context.apicommunity.publishers
                         .clone(
                           current.id,
                           options: [context.authz.meta.request],
@@ -55,20 +56,20 @@ class PublisherRow extends StatelessWidget {
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () {
                     final modal = ds.modals.of(context);
+                    // the modal sits outside the scope, so resolve the call before opening it.
+                    final delete = context.apicommunity.publishers.delete;
                     modal?.push(
                       ds.Confirmation.yesNo(
                         content: Text('Delete ${p.basename(current.path)}?'),
                         onCancel: (_) => modal.push(null),
                         onConfirm: (_) {
-                          api.publishers
-                              .delete(
-                                current.id,
-                                options: [context.authz.meta.request],
-                              )
-                              .then((_) {
-                                modal.push(null);
-                                onDelete(current);
-                              });
+                          delete(
+                            current.id,
+                            options: [context.authz.meta.request],
+                          ).then((_) {
+                            modal.push(null);
+                            onDelete(current);
+                          });
                         },
                       ),
                     );
@@ -82,14 +83,14 @@ class PublisherRow extends StatelessWidget {
             // still renders a populated form.
             EnvironmentEditor.future(
               current.id,
-              api.publisherenvironment.get(
+              context.apicommunity.environment.get(
                 current.id,
                 options: [context.authz.meta.request],
               ),
               onChange: (content) {
                 httpx
                     .withRetry(
-                      () => api.publisherenvironment.update(
+                      () => context.apicommunity.environment.update(
                         current.id,
                         content,
                         options: [context.authz.meta.request],

@@ -4,18 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/billing/api.dart' as billing;
+import 'package:retrovibed/billing/api.scope.dart';
 import 'package:retrovibed/community/api.dart' as community;
+import 'package:retrovibed/community/api.scope.dart';
 import 'package:retrovibed/community/community.detail.dart';
 import 'package:retrovibed/community/link.content.dart';
 
-typedef SearchCommunity =
-    Future<community.CommunitySearchResponse> Function(
-      community.CommunitySearchRequest req, {
-      List<httpx.Option> options,
-    });
-typedef ConsumeAttribution =
-    Future<billing.AttributionConsumeResponse> Function(String token, {List<httpx.Option> options});
 typedef SubscribeAction =
     Future<void> Function(BuildContext context, community.Community community, String attribution);
 
@@ -24,8 +18,6 @@ Future<Uri?> _defaultInitialUri() => AppLinks().getInitialLink();
 
 class DeepLink extends StatefulWidget {
   final Widget child;
-  final SearchCommunity search;
-  final ConsumeAttribution consumeAttribution;
   final SubscribeAction subscribe;
   final Stream<Uri> Function() uriStream;
   final Future<Uri?> Function() initialUri;
@@ -33,8 +25,6 @@ class DeepLink extends StatefulWidget {
   const DeepLink(
     this.child, {
     super.key,
-    this.search = community.communities.search,
-    this.consumeAttribution = billing.consumeAttribution,
     this.subscribe = handleSubscribeAction,
     this.uriStream = _defaultUriStream,
     this.initialUri = _defaultInitialUri,
@@ -93,7 +83,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
     final attribution = uri.queryParameters['a'] ?? '';
     if (attribution.isEmpty) return Future.sync(() {});
 
-    return widget.consumeAttribution(
+    return context.apibilling.consumeAttribution(
       attribution,
       options: [context.session.request],
     );
@@ -105,7 +95,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
 
     return httpx
         .withRetry(
-          () => widget.search(
+          () => context.apicommunity.communities.search(
             community.CommunitySearchRequest(query: domain),
             options: [context.authz.meta.request],
           ),

@@ -4,6 +4,7 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
 import './api.dart' as api;
+import './api.scope.dart';
 import './plan.summary.dart';
 import './purchase.dart';
 import './registered.dart';
@@ -12,14 +13,12 @@ class Settings extends StatefulWidget {
   final Alignment alignment;
   final EdgeInsets margin;
   final EdgeInsets padding;
-  final Future<api.BillingPlansResponse> Function({List<httpx.Option> options}) apibillingplans;
 
   Settings({
     super.key,
     this.alignment = Alignment.topLeft,
     this.margin = EdgeInsets.zero,
     this.padding = EdgeInsets.zero,
-    this.apibillingplans = api.plans,
   });
 
   @override
@@ -47,7 +46,7 @@ class _Settings extends State<Settings> with ds.LoadingState {
   Future<void> _loadPlans() {
     return httpx
         .withRetry(
-          () => widget.apibillingplans(
+          () => context.apibilling.plans(
             options: [context.session.request],
           ),
         )

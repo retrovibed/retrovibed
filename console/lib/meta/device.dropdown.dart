@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'ffi.retro.api.dart';
-import 'package:retrovibed/httpx.dart' as httpx;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'device.auto.dart';
 import 'device.item.dart';
 import 'device.manual.dart';
@@ -19,8 +19,6 @@ class DaemonDropdown extends StatefulWidget {
   final EdgeInsets padding;
   final BoxDecoration decoration;
   final Color? color;
-  final Future<api.DaemonSearchResponse> Function(api.DaemonSearchRequest) search;
-  final Future<Stream<api.Daemon>> Function({List<httpx.Option> options}) discover;
   final DaemonOnSelect onSelect;
   const DaemonDropdown({
     super.key,
@@ -31,8 +29,6 @@ class DaemonDropdown extends StatefulWidget {
     this.remoteonly = false,
     this.readonly = false,
     this.padding = DaemonDropdown.kPadding,
-    this.search = api.daemons.search,
-    this.discover = api.daemons.discover,
     this.onSelect = global,
     this.decoration = const BoxDecoration(),
     this.color,
@@ -46,7 +42,7 @@ class DaemonDropdown extends StatefulWidget {
   // validates connectability of an already-known daemon and touches its
   // server-side heartbeat; never touches EndpointAuto/httpx globals.
   static Future<api.Daemon> local(BuildContext context, api.Daemon daemon) {
-    return api.daemons.reachable(daemon);
+    return context.apimeta.daemons.reachable(daemon);
   }
 
   @override
@@ -76,7 +72,7 @@ class _DaemonDropdownState extends State<DaemonDropdown> with ds.LoadingState<Da
 
   Future<void> _scanForPeers() async {
     setState(() => loading = true);
-    widget
+    context.apimeta.daemons
         .discover()
         .then((s) {
           return s.forEach((d) {
@@ -154,7 +150,7 @@ class _DaemonDropdownState extends State<DaemonDropdown> with ds.LoadingState<Da
             ...widget.trailing,
           ],
           onSearch: (query, onClick) {
-            return widget.search(api.DaemonSearchRequest()..query = query).then((response) {
+            return context.apimeta.daemons.search(api.DaemonSearchRequest()..query = query).then((response) {
               if (response.items.length <= 1) return ds.Empty;
               return Container(
                 constraints: BoxConstraints(maxHeight: 400),

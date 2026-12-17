@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
+import 'package:retrovibed/community/api.scope.dart';
 import 'package:retrovibed/community/community.button.resync.dart';
 import 'package:retrovibed/community/community.pb.dart';
 import 'package:retrovibed/community/community.publish.pb.dart';
@@ -13,9 +14,9 @@ void main() {
   group('ResyncButton', () {
     testWidgets('renders refresh icon', (tester) async {
       await tester.pumpApp(
-        ResyncButton(
-          community: _community,
-          apiresync: (id, {options = const [], req}) async => throw UnimplementedError(),
+        ScopeCommunity.fake(
+          ResyncButton(community: _community),
+          communities: APICommunities.fake(resync: (id, {options = const [], req}) async => throw UnimplementedError()),
         ),
       );
       await tester.pumpAndSettle();
@@ -24,16 +25,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('tapping calls apiresync with the community id', (tester) async {
+    testWidgets('tapping calls resync with the community id', (tester) async {
       String? calledWith;
 
       await tester.pumpApp(
-        ResyncButton(
-          community: _community,
-          apiresync: (id, {options = const [], req}) async {
-            calledWith = id;
-            return PublishedContentSearchResponse(community: _community);
-          },
+        ScopeCommunity.fake(
+          ResyncButton(community: _community),
+          communities: APICommunities.fake(
+            resync: (id, {options = const [], req}) async {
+              calledWith = id;
+              return PublishedContentSearchResponse(community: _community);
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -49,7 +52,10 @@ void main() {
       final completer = Completer<PublishedContentSearchResponse>();
 
       await tester.pumpApp(
-        ResyncButton(community: _community, apiresync: (id, {options = const [], req}) => completer.future),
+        ScopeCommunity.fake(
+          ResyncButton(community: _community),
+          communities: APICommunities.fake(resync: (id, {options = const [], req}) => completer.future),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -71,10 +77,11 @@ void main() {
       final refreshed = Community(id: 'c1', url: 'https://refreshed-domain.community.retrovibe.space');
 
       await tester.pumpApp(
-        ResyncButton(
-          community: _community,
-          onResynced: (c) => resynced = c,
-          apiresync: (id, {options = const [], req}) async => PublishedContentSearchResponse(community: refreshed),
+        ScopeCommunity.fake(
+          ResyncButton(community: _community, onResynced: (c) => resynced = c),
+          communities: APICommunities.fake(
+            resync: (id, {options = const [], req}) async => PublishedContentSearchResponse(community: refreshed),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -91,11 +98,12 @@ void main() {
 
       await tester.pumpApp(
         Scaffold(
-          body: ResyncButton(
-            community: _community,
-            onResynced: (_) => onResyncedCalled = true,
-            apiresync: (id, {options = const [], req}) =>
-                Future<PublishedContentSearchResponse>.error(Exception('boom')),
+          body: ScopeCommunity.fake(
+            ResyncButton(community: _community, onResynced: (_) => onResyncedCalled = true),
+            communities: APICommunities.fake(
+              resync: (id, {options = const [], req}) =>
+                  Future<PublishedContentSearchResponse>.error(Exception('boom')),
+            ),
           ),
         ),
       );

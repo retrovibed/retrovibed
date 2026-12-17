@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/ddisc/api.dart' as ddisc;
+import 'package:retrovibed/debug/api.scope.dart';
 import 'package:retrovibed/debug/diagnostics.details.dart';
 import 'package:retrovibed/dhtx/api.dart' as dhtx;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -38,10 +39,9 @@ void main() {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        DiagnosticsDetails(
-          apitorrent: _torrentEmpty,
-          apidht: _dhtEmpty,
-          apidiscovery: _discoveryEmpty,
+        ScopeDiagnostics.fake(
+          DiagnosticsDetails(),
+          diagnostics: APIDiagnostics.fake(torrent: _torrentEmpty, dht: _dhtEmpty, discovery: _discoveryEmpty),
         ),
         physicalSize: entry.value,
       );
@@ -52,10 +52,9 @@ void main() {
     testWidgets('shows loading indicator while fetching', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        DiagnosticsDetails(
-          apitorrent: _torrentNoop,
-          apidht: _dhtEmpty,
-          apidiscovery: _discoveryEmpty,
+        ScopeDiagnostics.fake(
+          DiagnosticsDetails(),
+          diagnostics: APIDiagnostics.fake(torrent: _torrentNoop, dht: _dhtEmpty, discovery: _discoveryEmpty),
         ),
       );
       await tester.pump();
@@ -67,10 +66,9 @@ void main() {
     testWidgets('renders diagnostics after loading', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        DiagnosticsDetails(
-          apitorrent: _torrentWithData,
-          apidht: _dhtEmpty,
-          apidiscovery: _discoveryEmpty,
+        ScopeDiagnostics.fake(
+          DiagnosticsDetails(),
+          diagnostics: APIDiagnostics.fake(torrent: _torrentWithData, dht: _dhtEmpty, discovery: _discoveryEmpty),
         ),
       );
       await tester.pumpAndSettle();
@@ -82,10 +80,9 @@ void main() {
     testWidgets('shows not found error on 404', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        DiagnosticsDetails(
-          apitorrent: _torrent404,
-          apidht: _dhtEmpty,
-          apidiscovery: _discoveryEmpty,
+        ScopeDiagnostics.fake(
+          DiagnosticsDetails(),
+          diagnostics: APIDiagnostics.fake(torrent: _torrent404, dht: _dhtEmpty, discovery: _discoveryEmpty),
         ),
       );
       await tester.pumpAndSettle();
@@ -99,10 +96,9 @@ void main() {
     ) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        DiagnosticsDetails(
-          apitorrent: _torrentEmpty,
-          apidht: _dhtEmpty,
-          apidiscovery: _discoveryEmpty,
+        ScopeDiagnostics.fake(
+          DiagnosticsDetails(),
+          diagnostics: APIDiagnostics.fake(torrent: _torrentEmpty, dht: _dhtEmpty, discovery: _discoveryEmpty),
         ),
       );
       await tester.pumpAndSettle();

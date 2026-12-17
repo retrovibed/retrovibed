@@ -13,14 +13,12 @@ class SearchUploadDropdown extends StatelessWidget {
   final ValueNotifier<media.MediaSearchState> search;
   final ValueNotifier<media.SearchMode> mode;
   final void Function(media.SearchMode) onModeChanged;
-  final media.FnUploadRequest apiupload;
 
   const SearchUploadDropdown({
     super.key,
     required this.search,
     required this.mode,
     required this.onModeChanged,
-    required this.apiupload,
   });
 
   @override
@@ -48,7 +46,6 @@ class SearchUploadDropdown extends StatelessWidget {
           media.MenuItemUploadFiles(
             context,
             search,
-            apiupload: apiupload,
           ),
           downloads.MenuItemDownloadTorrent(context, (d) {
             context.downloading.list.value = d;

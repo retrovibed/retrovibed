@@ -32,28 +32,22 @@ Download _audioDownload() => Download(
 
 Community _community() => Community(id: _communityId, url: 'https://test.community');
 
-Future<YouTubeStatus> _noYouTube({List<httpx.Option> options = const []}) => Future.value(YouTubeStatus(id: ''));
-
-Future<PublishContentResponse> _noopPublish(
-  String communityId,
-  PublishContentRequest req, {
-  List<httpx.Option> options = const [],
-}) => Future.value(PublishContentResponse());
-
-PublishConfirmation _build({
+Widget _build({
   Download? download,
   Community? community,
   Known? knownMedia,
   VoidCallback? onPublished,
   Future<YouTubeStatus> Function({List<httpx.Option> options})? youtubeStatus,
   Future<PublishContentResponse> Function(String, PublishContentRequest, {List<httpx.Option> options})? publish,
-}) => PublishConfirmation(
-  download: download ?? _videoDownload(),
-  community: community ?? _community(),
-  knownMedia: knownMedia,
-  onPublished: onPublished ?? () {},
-  youtubeStatus: youtubeStatus ?? _noYouTube,
-  apicommunitypublish: publish ?? _noopPublish,
+}) => ScopeCommunity.fake(
+  PublishConfirmation(
+    download: download ?? _videoDownload(),
+    community: community ?? _community(),
+    knownMedia: knownMedia,
+    onPublished: onPublished ?? () {},
+  ),
+  youtube: youtubeStatus == null ? const APIYouTube.fake() : APIYouTube.fake(status: youtubeStatus),
+  publishing: publish == null ? const APIPublishing.fake() : APIPublishing.fake(publish: publish),
 );
 
 void main() {

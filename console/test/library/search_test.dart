@@ -81,15 +81,18 @@ Widget _buildSearch({
   void Function(media.SearchMode)? onModeChanged,
   String highlighted = '',
 }) {
-  return DownloadingScope(
-    apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-    Search(
-      apisearch: apisearch,
-      highlighted: highlighted,
-      search: search,
-      mode: mode ?? ValueNotifier(media.SearchMode.library),
-      onModeChanged: onModeChanged ?? (_) {},
-      apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
+  return media.ScopeMedia.fake(
+    DownloadingScope(
+      Search(
+        highlighted: highlighted,
+        search: search,
+        mode: mode ?? ValueNotifier(media.SearchMode.library),
+        onModeChanged: onModeChanged ?? (_) {},
+      ),
+    ),
+    media: media.APIMedia.fake(search: apisearch),
+    discovered: media.APIDiscovered.fake(
+      downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
     ),
   );
 }

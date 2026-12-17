@@ -31,13 +31,17 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Grid(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(items: [], next: req);
-          },
-          search: search,
-          empty: const SizedBox.shrink(),
-          highlighted: '',
+        media.ScopeMedia.fake(
+          Grid(
+            search: search,
+            empty: const SizedBox.shrink(),
+            highlighted: '',
+          ),
+          media: media.APIMedia.fake(
+            search: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(items: [], next: req);
+            },
+          ),
         ),
         physicalSize: entry.value,
       );
@@ -54,26 +58,30 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Grid(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(
-              items: [
-                media.Media(
-                  id: uuidx.withSuffix(1),
-                  description: 'Test Media One',
-                  mimetype: 'video/mp4',
-                  createdAt: '2025-01-01T00:00:00Z',
-                  archiveId: uuidx.min(),
-                  torrentId: uuidx.min(),
-                  knownMediaId: uuidx.min(),
-                ),
-              ],
-              next: req,
-            );
-          },
-          search: search,
-          empty: const SizedBox.shrink(),
-          highlighted: '',
+        media.ScopeMedia.fake(
+          Grid(
+            search: search,
+            empty: const SizedBox.shrink(),
+            highlighted: '',
+          ),
+          media: media.APIMedia.fake(
+            search: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(
+                items: [
+                  media.Media(
+                    id: uuidx.withSuffix(1),
+                    description: 'Test Media One',
+                    mimetype: 'video/mp4',
+                    createdAt: '2025-01-01T00:00:00Z',
+                    archiveId: uuidx.min(),
+                    torrentId: uuidx.min(),
+                    knownMediaId: uuidx.min(),
+                  ),
+                ],
+                next: req,
+              );
+            },
+          ),
         ),
         physicalSize: entry.value,
       );
@@ -90,27 +98,31 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Grid(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(
-              items: [
-                media.Media(
-                  id: uuidx.withSuffix(1),
-                  description:
-                      'An Extremely Long Title That Could Potentially Overflow The Display Widget And Cause Layout Issues In The Grid',
-                  mimetype: 'video/mp4',
-                  createdAt: '2025-01-01T00:00:00Z',
-                  archiveId: uuidx.min(),
-                  torrentId: uuidx.min(),
-                  knownMediaId: uuidx.min(),
-                ),
-              ],
-              next: req,
-            );
-          },
-          search: search,
-          empty: const SizedBox.shrink(),
-          highlighted: '',
+        media.ScopeMedia.fake(
+          Grid(
+            search: search,
+            empty: const SizedBox.shrink(),
+            highlighted: '',
+          ),
+          media: media.APIMedia.fake(
+            search: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(
+                items: [
+                  media.Media(
+                    id: uuidx.withSuffix(1),
+                    description:
+                        'An Extremely Long Title That Could Potentially Overflow The Display Widget And Cause Layout Issues In The Grid',
+                    mimetype: 'video/mp4',
+                    createdAt: '2025-01-01T00:00:00Z',
+                    archiveId: uuidx.min(),
+                    torrentId: uuidx.min(),
+                    knownMediaId: uuidx.min(),
+                  ),
+                ],
+                next: req,
+              );
+            },
+          ),
         ),
         physicalSize: entry.value,
       );
@@ -127,26 +139,30 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Grid(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(
-              items: [
-                media.Media(
-                  id: uuidx.withSuffix(1),
-                  description: 'Test Media One',
-                  mimetype: 'video/mp4',
-                  createdAt: '2025-01-01T00:00:00Z',
-                  archiveId: uuidx.min(),
-                  torrentId: uuidx.min(),
-                  knownMediaId: uuidx.min(),
-                ),
-              ],
-              next: req,
-            );
-          },
-          search: search,
-          empty: const SizedBox.shrink(),
-          highlighted: uuidx.withSuffix(1),
+        media.ScopeMedia.fake(
+          Grid(
+            search: search,
+            empty: const SizedBox.shrink(),
+            highlighted: uuidx.withSuffix(1),
+          ),
+          media: media.APIMedia.fake(
+            search: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(
+                items: [
+                  media.Media(
+                    id: uuidx.withSuffix(1),
+                    description: 'Test Media One',
+                    mimetype: 'video/mp4',
+                    createdAt: '2025-01-01T00:00:00Z',
+                    archiveId: uuidx.min(),
+                    torrentId: uuidx.min(),
+                    knownMediaId: uuidx.min(),
+                  ),
+                ],
+                next: req,
+              );
+            },
+          ),
         ),
         physicalSize: entry.value,
       );
@@ -162,19 +178,23 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        Grid(
-          apisearch: (req, {host, options = const []}) async {
-            return media.MediaSearchResponse(
-              items: [
-                _testMedia(id: 'test-id-1', description: 'Media One'),
-                _testMedia(id: 'test-id-2', description: 'Media Two'),
-              ],
-              next: req,
-            );
-          },
-          search: search,
-          empty: const SizedBox.shrink(),
-          highlighted: '',
+        media.ScopeMedia.fake(
+          Grid(
+            search: search,
+            empty: const SizedBox.shrink(),
+            highlighted: '',
+          ),
+          media: media.APIMedia.fake(
+            search: (req, {host, options = const []}) async {
+              return media.MediaSearchResponse(
+                items: [
+                  _testMedia(id: 'test-id-1', description: 'Media One'),
+                  _testMedia(id: 'test-id-2', description: 'Media Two'),
+                ],
+                next: req,
+              );
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/file.drop.well.dart';
 import 'package:retrovibed/filesystem/api.dart' as api;
+import 'package:retrovibed/filesystem/api.scope.dart';
 import 'package:retrovibed/library/dropdown.nav.menu.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/meta.dart' as meta;
@@ -22,10 +23,6 @@ import 'autoimport.search.dart';
 class Browser extends StatefulWidget {
   final EdgeInsets padding;
   final ValueNotifier<media.MediaSearchState> search;
-  final api.FnFilesystemSearch apisearch;
-  final api.FnFilesystemCreate apicreate;
-  final api.FnFilesystemDelete apiremove;
-  final media.FnUploadRequest apiupload;
   final TextEditingController? controller;
   final FocusNode? focus;
   final ValueNotifier<media.SearchMode> mode;
@@ -37,10 +34,6 @@ class Browser extends StatefulWidget {
     required this.mode,
     required this.onModeChanged,
     this.padding = EdgeInsets.zero,
-    this.apisearch = api.filesystem.search,
-    this.apicreate = api.filesystem.create,
-    this.apiremove = api.filesystem.delete,
-    this.apiupload = media.media.upload,
     this.controller,
     this.focus,
   });
@@ -74,8 +67,8 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
   }
 
   Future<void> refresh(api.FilesystemSearchRequest req) {
-    return widget
-        .apisearch(req, options: [context.authz.meta.request])
+    return context.apifilesystem
+        .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;
@@ -132,6 +125,8 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
+    // resolved here, modals below sit outside of any scope above context.
+    final apiremove = context.apifilesystem.delete;
     final upload = (FilesEvent v, {StreamSink<httpx.UploadProgress>? progress}) {
       final tracked = context.uploading.progress;
 
@@ -142,7 +137,7 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
                 return media.media
                     .uploadable(c.path, c.name, c.mimeType!, progress: tracked, abort: abort)
                     .then(
-                      (v) => widget.apiupload(
+                      (v) => context.apimedia.media.upload(
                         (method, url) => http.AbortableMultipartRequest(method, url, abortTrigger: abort.future)
                           // files dropped onto the listing belong to the directory on screen.
                           ..fields["directory_id"] = directory
@@ -250,7 +245,7 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
                   onPressed: () => confirmremove(
                     context,
                     v,
-                    apiremove: widget.apiremove,
+                    apiremove: apiremove,
                     onChange: (upd) {
                       // close the preview before the row is dropped from the listing.
                       ds.modals.push(context, null);
@@ -300,16 +295,20 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
   }
 
   void mkdir() {
+    // the modal sits outside of the scope above context, so it is provided again.
+    final endpoints = context.apifilesystem;
     ds.modals.push(
       context,
-      DirectoryCreate(
-        parent: directory,
-        create: widget.apicreate,
-        onCancel: () => ds.modals.push(context, null),
-        onCreated: (created) {
-          ds.modals.push(context, null);
-          refresh(_res.next);
-        },
+      ScopeFilesystem(
+        api: endpoints,
+        child: DirectoryCreate(
+          parent: directory,
+          onCancel: () => ds.modals.push(context, null),
+          onCreated: (created) {
+            ds.modals.push(context, null);
+            refresh(_res.next);
+          },
+        ),
       ),
     );
   }

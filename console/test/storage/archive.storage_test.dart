@@ -4,6 +4,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/meta/meta.authn.pb.dart' as authn_meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/storage/archive.storage.dart';
+import 'package:retrovibed/storage/api.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/quotas.dart' as quotas;
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +35,10 @@ void main() {
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 384, maxHeight: 384),
-                child: ArchiveStorage(quota: mockQuota),
+                child: ScopeSettings.fake(
+                  ArchiveStorage(),
+                  quotas: APIQuotas.fake(get: mockQuota),
+                ),
               ),
             ),
           ),

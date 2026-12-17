@@ -4,6 +4,10 @@ import 'package:retrovibed/httpx.dart' as httpx;
 
 export 'package:retrovibed/torrents/torrent.pb.dart' show DiscoverySettings;
 
+typedef FnDiscoverySettingsGet = Future<DiscoverySettings> Function({List<httpx.Option> options});
+typedef FnDiscoverySettingsCreate =
+    Future<DiscoverySettings> Function(DiscoverySettings req, {List<httpx.Option> options});
+
 abstract class configuration {
   static Future<DiscoverySettings> get({
     List<httpx.Option> options = const [],

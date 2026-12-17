@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-
 /// renders [ current | toggle ], current is the default action and the toggle opens a menu
 /// containing the children. children should be [MenuItemButton]s so a press closes the menu.
 /// without children only current is rendered.

@@ -5,6 +5,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/rss/list.searchable.dart';
 import 'package:retrovibed/rss/list.dart';
 import 'package:retrovibed/rss/api.dart' as api;
+import 'package:retrovibed/rss/api.scope.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 void main() {
@@ -38,7 +39,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        SingleChildScrollView(child: ListSearchable(search: mockSearch)),
+        SingleChildScrollView(
+          child: ScopeRSS.fake(ListSearchable(), rss: APIRSS.fake(search: mockSearch)),
+        ),
       );
 
       // Wait for initial load
@@ -83,7 +86,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        SingleChildScrollView(child: ListSearchable(search: mockSearch)),
+        SingleChildScrollView(
+          child: ScopeRSS.fake(ListSearchable(), rss: APIRSS.fake(search: mockSearch)),
+        ),
       );
 
       // Wait for initial load
@@ -113,7 +118,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        SingleChildScrollView(child: ListSearchable(search: mockSearch)),
+        SingleChildScrollView(
+          child: ScopeRSS.fake(ListSearchable(), rss: APIRSS.fake(search: mockSearch)),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -140,7 +147,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        SingleChildScrollView(child: ListSearchable(search: mockSearch)),
+        SingleChildScrollView(
+          child: ScopeRSS.fake(ListSearchable(), rss: APIRSS.fake(search: mockSearch)),
+        ),
       );
       await tester.pumpAndSettle();
 

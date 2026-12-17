@@ -7,14 +7,12 @@ import 'known.media.icon.dart';
 
 class SearchMinimal extends StatefulWidget {
   final ValueNotifier<media.MediaSearchState> search;
-  final media.FnMediaSearch apisearch;
   final Widget empty;
   final Widget help;
   final Future<void> Function()? Function(BuildContext, media.Media, media.MediaSearchResponse) onPlay;
 
   const SearchMinimal({
     super.key,
-    this.apisearch = media.media.search,
     this.empty = const Text("no results"),
     this.help = ds.Empty,
     this.onPlay = media.PlayAction,
@@ -39,8 +37,8 @@ class _SearchMinimal extends State<SearchMinimal> with ds.LoadingState {
   }
 
   Future<void> refresh(media.MediaSearchRequest req) {
-    return widget
-        .apisearch(req, options: [context.authz.meta.request])
+    return context.apimedia.media
+        .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
             _res = v;

@@ -3,6 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'ffi.retro.api.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import './api.dart' as api;
+import './api.scope.dart';
 import 'device.edit.dart';
 import 'device.manual.dart';
 import 'device.typography.dart';
@@ -10,10 +11,6 @@ import 'device.typography.dart';
 class DaemonList extends StatefulWidget {
   final Future<api.Daemon> Function(api.Daemon v)? onSelect;
   final void Function(api.Daemon d)? onRemove;
-  final Future<api.DaemonSearchResponse> Function(api.DaemonSearchRequest) search;
-  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) download;
-  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) update;
-  final Future<api.DaemonDisableResponse> Function(String id) delete;
   // excludes daemons that are this device (api.daemons.isLocalDevice) from
   // the rendered rows.
   final bool remoteonly;
@@ -24,10 +21,6 @@ class DaemonList extends StatefulWidget {
 
   const DaemonList({
     super.key,
-    this.search = api.daemons.search,
-    this.download = api.daemons.download,
-    this.update = api.daemons.update,
-    this.delete = api.daemons.delete,
     this.onSelect,
     this.onRemove,
     this.remoteonly = false,
@@ -44,7 +37,7 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
   api.DaemonSearchResponse _res = api.daemons.response();
 
   Future<void> refresh(api.DaemonSearchRequest req) {
-    return widget
+    return context.apimeta.daemons
         .search(req)
         .then((v) {
           setState(() {
@@ -147,9 +140,6 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
         (v) => _RowDisplay(
           key: ValueKey(v.id),
           hostname: current,
-          download: widget.download,
-          update: widget.update,
-          delete: widget.delete,
           current: v,
           readonly: widget.readonly,
           replace: replace,
@@ -180,18 +170,12 @@ class _RowDisplay extends StatefulWidget {
   final bool readonly;
   final Future<api.Daemon> Function()? onSelect;
   final Function(api.Daemon d) replace;
-  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) download;
-  final Future<api.DaemonUpdateResponse> Function(String id, api.Daemon upd) update;
-  final Future<api.DaemonDisableResponse> Function(String id) delete;
   final void Function(api.Daemon? upd) onChange;
   const _RowDisplay({
     super.key,
     required this.current,
     required this.hostname,
     required this.replace,
-    required this.download,
-    required this.update,
-    required this.delete,
     required this.onChange,
     this.readonly = false,
     this.onSelect,
@@ -203,12 +187,14 @@ class _RowDisplay extends StatefulWidget {
 
 class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
   Future<void> remove() {
+    // resolved here, the confirmation modal sits outside of any scope above context.
+    final delete = context.apimeta.daemons.delete;
     return ds.modals.asyncfn(
       context,
       ds.Confirmation.dangerous(
         content: Text("Are you sure you want to remove ${widget.current.description}?"),
         onConfirm: (_) => httpx
-            .withRetry(() => widget.delete(widget.current.id))
+            .withRetry(() => delete(widget.current.id))
             .then((_) => widget.onChange(null))
             .catchError((_) => widget.onChange(null), test: httpx.ErrorsTest.err404)
             .catchError((cause) {
@@ -222,7 +208,7 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
 
   Future<api.Daemon> update(api.Daemon upd) {
     return httpx
-        .withRetry(() => widget.update(upd.id, upd))
+        .withRetry(() => context.apimeta.daemons.update(upd.id, upd))
         .then((resp) {
           widget.onChange(resp.daemon);
           return resp.daemon;
@@ -258,7 +244,7 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
   }
 
   Future<void> download() {
-    return widget
+    return context.apimeta.daemons
         // send a copy so the listed record only changes once the server confirms.
         .download(widget.current.id, widget.current.deepCopy())
         .then((v) => widget.replace(v.daemon))

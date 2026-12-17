@@ -8,13 +8,11 @@ import 'content.display.read.only.dart';
 class SubscriberListDisplayItem extends StatelessWidget {
   final Community community;
   final void Function(Community)? onChanged;
-  final FnSubscribe subscribe;
 
   const SubscriberListDisplayItem({
     super.key,
     required this.community,
     this.onChanged,
-    this.subscribe = communities.subscribe,
   });
 
   @override
@@ -28,7 +26,6 @@ class SubscriberListDisplayItem extends StatelessWidget {
         SubscribeButton(
           community: community,
           onChanged: onChanged,
-          subscribe: subscribe,
         ),
       ],
       expanded: Container(

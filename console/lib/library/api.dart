@@ -27,6 +27,19 @@ typedef FnKnownLatest =
       List<httpx.Option> options,
     });
 
+typedef FnKnownGet =
+    Future<KnownLookupResponse> Function(
+      String id, {
+      String? host,
+      List<httpx.Option> options,
+    });
+
+typedef FnKnownCreate =
+    Future<KnownCreateResponse> Function(
+      KnownCreateRequest req, {
+      List<httpx.Option> options,
+    });
+
 typedef FnRecommendationsSearch =
     Future<RecommendationSearchResponse> Function(
       RecommendationSearchRequest req, {

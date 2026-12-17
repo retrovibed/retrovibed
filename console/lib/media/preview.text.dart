@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
-import './api.dart' as api;
+import './api.scope.dart' as api;
 import './media.pb.dart';
 import './preview.unsupported.dart';
 
@@ -13,12 +13,10 @@ class PreviewText extends StatefulWidget {
   static const int limit = 64 * 1024;
 
   final Media current;
-  final api.FnMediaDownload download;
 
   const PreviewText({
     super.key,
     required this.current,
-    this.download = api.media.download,
   });
 
   @override
@@ -38,7 +36,7 @@ class _PreviewText extends State<PreviewText> with ds.LoadingState {
   Future<void> read() {
     return httpx
         .withRetry(
-          () => widget.download(
+          () => context.apimedia.media.download(
             widget.current.id,
             options: [
               httpx.Request.header("Range", "bytes=0-${PreviewText.limit - 1}"),

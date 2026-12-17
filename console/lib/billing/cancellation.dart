@@ -2,20 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
-import 'package:retrovibed/billing/api.dart' as billingapi;
+import 'package:retrovibed/billing/api.scope.dart';
 
 class CancellationButton extends StatelessWidget {
   static Future<void> noopidentitydelete({List<httpx.Option> options = const []}) => Future.value();
-  final Future<void> Function({List<httpx.Option> options}) apibillingdelete;
   final Future<void> Function({List<httpx.Option> options}) apiidentitydelete;
   const CancellationButton({
     super.key,
-    this.apibillingdelete = billingapi.delete,
     this.apiidentitydelete = noopidentitydelete,
   });
 
   @override
   Widget build(BuildContext context) {
+    // resolved before the confirmation opens, since modals sit outside the scope.
+    final apibillingdelete = context.apibilling.delete;
     final Future<void> Function() deleteaccount = () =>
         apibillingdelete(
           options: [context.authz.cloud.request],

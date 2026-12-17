@@ -12,6 +12,7 @@ import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/media/play.queue.dart' as playqueue;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/remote/api.dart' as remote;
+import 'package:retrovibed/remote/api.scope.dart';
 import 'package:retrovibed/remote/listener.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/uuidx.dart' as uuidx;
@@ -162,27 +163,30 @@ void main() {
     final fakeSocket = _FakeRemoteControlSocket();
     late BuildContext capturedContext;
 
-    Widget child = RemoteControlListener(
-      connect: ({List<httpx.Option> options = const []}) async => fakeSocket,
-      localDevice: () => meta.Daemon(hostname: "localhost:9998"),
-      playlist: fakePlaylist != null
-          ? (context) => fakePlaylist
-          : (context) => media.Playlist.of(context) ?? media.PlaylistControl.zero,
-      Builder(
-        builder: (context) {
-          capturedContext = context;
-          return const SizedBox();
-        },
+    Widget child = ScopeRemote.fake(
+      RemoteControlListener(
+        localDevice: () => meta.Daemon(hostname: "localhost:9998"),
+        playlist: fakePlaylist != null
+            ? (context) => fakePlaylist
+            : (context) => media.Playlist.of(context) ?? media.PlaylistControl.zero,
+        Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox();
+          },
+        ),
       ),
+      remote: APIRemote.fake(listen: ({List<httpx.Option> options = const []}) async => fakeSocket),
     );
 
     if (withPlaylist) child = media.Playlist(child);
 
-    Widget tree = meta.EndpointAuto(
-      latest: mockLatest,
-      connectable: mockConnectable,
-      backoff: httpx.Backoff.constant(Duration.zero),
-      child,
+    Widget tree = meta.ScopeMeta.fake(
+      daemons: meta.APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
+      meta.EndpointAuto(
+        backoff: httpx.Backoff.constant(Duration.zero),
+        child,
+      ),
     );
 
     if (withFull) tree = ds.Full(tree, windowManager: windowManager);
@@ -252,30 +256,33 @@ void main() {
 
       await tester.pumpApp(
         authzCurrent: fixedAuth,
-        meta.EndpointAuto(
-          latest: mockLatest,
-          connectable: mockConnectable,
-          backoff: httpx.Backoff.constant(Duration.zero),
-          media.Playlist(
-            RemoteControlListener(
-              connect: ({List<httpx.Option> options = const []}) async => fakeSocket,
-              localDevice: () => meta.Daemon(hostname: "localhost:9998"),
-              Builder(
-                builder: (context) {
-                  return ElevatedButton(
-                    onPressed: () {
-                      media.Playlist.of(context)!.queue.push(
-                        playqueue.PlayableMedia(
-                          media.Media(id: "m1"),
-                          profileId: uuidx.min(),
-                          sessionId: uuidx.min(),
-                          request: media.media.request(),
-                        ),
+        meta.ScopeMeta.fake(
+          daemons: meta.APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
+          meta.EndpointAuto(
+            backoff: httpx.Backoff.constant(Duration.zero),
+            media.Playlist(
+              ScopeRemote.fake(
+                RemoteControlListener(
+                  localDevice: () => meta.Daemon(hostname: "localhost:9998"),
+                  Builder(
+                    builder: (context) {
+                      return ElevatedButton(
+                        onPressed: () {
+                          media.Playlist.of(context)!.queue.push(
+                            playqueue.PlayableMedia(
+                              media.Media(id: "m1"),
+                              profileId: uuidx.min(),
+                              sessionId: uuidx.min(),
+                              request: media.media.request(),
+                            ),
+                          );
+                        },
+                        child: const SizedBox(),
                       );
                     },
-                    child: const SizedBox(),
-                  );
-                },
+                  ),
+                ),
+                remote: APIRemote.fake(listen: ({List<httpx.Option> options = const []}) async => fakeSocket),
               ),
             ),
           ),
@@ -390,19 +397,22 @@ void main() {
 
       await tester.pumpApp(
         authzCurrent: fixedAuth,
-        meta.EndpointAuto(
-          latest: mockLatest,
-          connectable: mockConnectable,
-          backoff: httpx.Backoff.constant(Duration.zero),
-          media.Playlist(
-            RemoteControlListener(
-              connect: ({List<httpx.Option> options = const []}) async => fakeSocket,
-              localDevice: () => meta.Daemon(hostname: "tv:9998"),
-              Builder(
-                builder: (context) {
-                  capturedContext = context;
-                  return const SizedBox();
-                },
+        meta.ScopeMeta.fake(
+          daemons: meta.APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
+          meta.EndpointAuto(
+            backoff: httpx.Backoff.constant(Duration.zero),
+            media.Playlist(
+              ScopeRemote.fake(
+                RemoteControlListener(
+                  localDevice: () => meta.Daemon(hostname: "tv:9998"),
+                  Builder(
+                    builder: (context) {
+                      capturedContext = context;
+                      return const SizedBox();
+                    },
+                  ),
+                ),
+                remote: APIRemote.fake(listen: ({List<httpx.Option> options = const []}) async => fakeSocket),
               ),
             ),
           ),
@@ -686,19 +696,22 @@ void main() {
 
         await tester.pumpApp(
           authzCurrent: delayedAuth,
-          meta.EndpointAuto(
-            latest: mockLatest,
-            connectable: mockConnectable,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            media.Playlist(
-              RemoteControlListener(
-                connect: ({List<httpx.Option> options = const []}) async => fakeSocket,
-                localDevice: () => meta.Daemon(hostname: "localhost:9998"),
-                Builder(
-                  builder: (context) {
-                    capturedContext = context;
-                    return const SizedBox();
-                  },
+          meta.ScopeMeta.fake(
+            daemons: meta.APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
+            meta.EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              media.Playlist(
+                ScopeRemote.fake(
+                  RemoteControlListener(
+                    localDevice: () => meta.Daemon(hostname: "localhost:9998"),
+                    Builder(
+                      builder: (context) {
+                        capturedContext = context;
+                        return const SizedBox();
+                      },
+                    ),
+                  ),
+                  remote: APIRemote.fake(listen: ({List<httpx.Option> options = const []}) async => fakeSocket),
                 ),
               ),
             ),

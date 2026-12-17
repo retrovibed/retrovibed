@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
-import 'api.dart' as api;
+import 'package:retrovibed/storage/api.scope.dart';
 import 'settings.locate.dart';
 
 // P2PConsentDeclined is the rejection error ensureP2P's Future completes
@@ -25,7 +25,7 @@ Future<void> ensureP2P(
   BuildContext context, {
   List<httpx.Option> options = const [],
 }) {
-  return api.configuration.get(options: options).then((settings) {
+  return context.apisettings.discovery.get(options: options).then((settings) {
     if (settings.locateP2p) return Future<void>.value();
 
     return ds.modals
@@ -37,6 +37,6 @@ Future<void> ensureP2P(
             onCancel: (_) => completion.completeError(const P2PConsentDeclined()),
           ),
         )
-        .then<void>((_) => api.configuration.create(settings..locateP2p = true, options: options));
+        .then<void>((_) => context.apisettings.discovery.create(settings..locateP2p = true, options: options));
   });
 }

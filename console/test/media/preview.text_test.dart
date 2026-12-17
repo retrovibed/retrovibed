@@ -32,9 +32,9 @@ void main() {
   group('PreviewText', () {
     testWidgets('shows loading indicator while fetching', (tester) async {
       await tester.pumpApp(
-        PreviewText(
-          current: media.Media(id: 'm1'),
-          download: _noop,
+        media.ScopeMedia.fake(
+          PreviewText(current: media.Media(id: 'm1')),
+          media: media.APIMedia.fake(download: _noop),
         ),
       );
       await tester.pump();
@@ -45,9 +45,9 @@ void main() {
 
     testWidgets('renders the fetched content once loaded', (tester) async {
       await tester.pumpApp(
-        PreviewText(
-          current: media.Media(id: 'm1'),
-          download: _withContent,
+        media.ScopeMedia.fake(
+          PreviewText(current: media.Media(id: 'm1')),
+          media: media.APIMedia.fake(download: _withContent),
         ),
       );
       await tester.pumpAndSettle();
@@ -62,9 +62,9 @@ void main() {
     ) async {
       await tester.pumpApp(
         SingleChildScrollView(
-          child: PreviewText(
-            current: media.Media(id: 'm1'),
-            download: _truncated,
+          child: media.ScopeMedia.fake(
+            PreviewText(current: media.Media(id: 'm1')),
+            media: media.APIMedia.fake(download: _truncated),
           ),
         ),
       );
@@ -79,9 +79,9 @@ void main() {
 
     testWidgets('shows an error on unauthorized response', (tester) async {
       await tester.pumpApp(
-        PreviewText(
-          current: media.Media(id: 'm1'),
-          download: _unauthorized,
+        media.ScopeMedia.fake(
+          PreviewText(current: media.Media(id: 'm1')),
+          media: media.APIMedia.fake(download: _unauthorized),
         ),
       );
       await tester.pumpAndSettle();

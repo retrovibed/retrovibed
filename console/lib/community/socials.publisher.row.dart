@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/ddisc/plugin/environment.editor.dart';
 import 'api.dart' as api;
+import 'api.scope.dart';
 import './publisher.typography.dart';
 
 // One publisher a community publishes through.
@@ -19,15 +20,11 @@ import './publisher.typography.dart';
 // applies to.
 class SocialsPublisherRow extends StatefulWidget {
   final api.CommunityPublisher current;
-  final api.FnPublishersFind find;
-  final api.FnSocialsDisable disable;
   final void Function(api.CommunityPublisher detached) onDetach;
 
   const SocialsPublisherRow(
     this.current, {
     super.key,
-    this.find = api.publishers.find,
-    this.disable = api.socials.disable,
     this.onDetach = ds.fnNoop,
   });
 
@@ -46,8 +43,8 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
   void _refresh() {
     final authz = [context.authz.meta.request];
     setState(() {
-      _pending = widget.find(widget.current.publisherId, options: authz);
-      _environment = api.publisherenvironment.get(widget.current.publisherId, options: authz);
+      _pending = context.apicommunity.publishers.find(widget.current.publisherId, options: authz);
+      _environment = context.apicommunity.environment.get(widget.current.publisherId, options: authz);
     });
   }
 
@@ -69,7 +66,7 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
           SocialUpdate(
             compub: widget.current,
             update: (v) {
-              return api.socials.update(v.id, v, options: [context.authz.meta.request]);
+              return context.apicommunity.socials.update(v.id, v, options: [context.authz.meta.request]);
             },
             onUpdate: ds.fnNoop,
             actions: [
@@ -77,7 +74,7 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
                 icon: const Icon(Icons.link_off),
                 tooltip: 'stop publishing this community through this plugin',
                 onPressed: () {
-                  return widget
+                  return context.apicommunity.socials
                       .disable(
                         widget.current.communityId,
                         widget.current.publisherId,
@@ -97,7 +94,7 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
             onChange: (content) {
               httpx
                   .withRetry(
-                    () => api.publisherenvironment.update(
+                    () => context.apicommunity.environment.update(
                       widget.current.publisherId,
                       content,
                       options: [context.authz.meta.request],

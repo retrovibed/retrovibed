@@ -6,19 +6,16 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/media.dart' as media;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'content.detail.dart';
 
 class ContentDisplayReadOnly extends StatefulWidget {
   final api.Community community;
-  final api.FnPublishingSearch apipublished;
-  final api.FnPublishingSearch apiresync;
   final Widget help;
 
   const ContentDisplayReadOnly({
     super.key,
     required this.community,
-    this.apipublished = api.communities.published,
-    this.apiresync = api.communities.resync,
     this.help = ds.HelpScope.None,
   });
 
@@ -75,7 +72,7 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
   }
 
   Future<void> _refresh(api.PublishedContentSearchRequest req) => _load(
-    () => widget.apipublished(
+    () => context.apicommunity.communities.published(
       widget.community.id,
       req: req,
       options: [context.authz.meta.request],
@@ -83,7 +80,7 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
   );
 
   Future<void> _resync() => _load(
-    () => widget.apiresync(
+    () => context.apicommunity.communities.resync(
       widget.community.id,
       options: [context.authz.meta.request],
     ),

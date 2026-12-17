@@ -111,12 +111,12 @@ void main() {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Display(
-            downloadingSearch: _mockSearchWithItems,
-            apiavailablesearch: _mockSearchWithItems,
-            downloadWatch: _mockWatch,
+        media.ScopeMedia.fake(
+          DownloadingScope(Display()),
+          discovered: media.APIDiscovered.fake(
+            downloading: _mockSearchWithItems,
+            available: _mockSearchWithItems,
+            watch: _mockWatch,
           ),
         ),
         physicalSize: entry.value,
@@ -131,12 +131,12 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Display(
-            downloadingSearch: _mockSearchWithLongNames,
-            apiavailablesearch: _mockSearchWithLongNames,
-            downloadWatch: _mockWatch,
+        media.ScopeMedia.fake(
+          DownloadingScope(Display()),
+          discovered: media.APIDiscovered.fake(
+            downloading: _mockSearchWithLongNames,
+            available: _mockSearchWithLongNames,
+            watch: _mockWatch,
           ),
         ),
         physicalSize: entry.value,
@@ -151,12 +151,12 @@ void main() {
       (WidgetTester tester) async {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
-          DownloadingScope(
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            Display(
-              downloadingSearch: _mockSearchHonoringLimit,
-              apiavailablesearch: _mockSearchHonoringLimit,
-              downloadWatch: _mockWatch,
+          media.ScopeMedia.fake(
+            DownloadingScope(Display()),
+            discovered: media.APIDiscovered.fake(
+              downloading: _mockSearchHonoringLimit,
+              available: _mockSearchHonoringLimit,
+              watch: _mockWatch,
             ),
           ),
           physicalSize: entry.value,
@@ -172,12 +172,12 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Display(
-            downloadingSearch: _mockSearchWithItems,
-            apiavailablesearch: _mockSearchWithItems,
-            downloadWatch: _mockWatch,
+        media.ScopeMedia.fake(
+          DownloadingScope(Display()),
+          discovered: media.APIDiscovered.fake(
+            downloading: _mockSearchWithItems,
+            available: _mockSearchWithItems,
+            watch: _mockWatch,
           ),
         ),
         physicalSize: const Size(300, 600),
@@ -191,12 +191,12 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Display(
-            downloadingSearch: _mockSearchWithLongNames,
-            apiavailablesearch: _mockSearchWithLongNames,
-            downloadWatch: _mockWatch,
+        media.ScopeMedia.fake(
+          DownloadingScope(Display()),
+          discovered: media.APIDiscovered.fake(
+            downloading: _mockSearchWithLongNames,
+            available: _mockSearchWithLongNames,
+            watch: _mockWatch,
           ),
         ),
         physicalSize: const Size(300, 600),
@@ -220,12 +220,12 @@ void main() {
       testWidgets('opens', (WidgetTester tester) async {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
-          DownloadingScope(
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            Display(
-              downloadingSearch: _mockSearchWithItems,
-              apiavailablesearch: _mockSearchWithItems,
-              downloadWatch: _mockWatch,
+          media.ScopeMedia.fake(
+            DownloadingScope(Display()),
+            discovered: media.APIDiscovered.fake(
+              downloading: _mockSearchWithItems,
+              available: _mockSearchWithItems,
+              watch: _mockWatch,
             ),
           ),
           physicalSize: entry.value,
@@ -238,12 +238,12 @@ void main() {
 
       testWidgets('opens at narrow 300x600', (WidgetTester tester) async {
         await tester.pumpApp(
-          DownloadingScope(
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            Display(
-              downloadingSearch: _mockSearchWithItems,
-              apiavailablesearch: _mockSearchWithItems,
-              downloadWatch: _mockWatch,
+          media.ScopeMedia.fake(
+            DownloadingScope(Display()),
+            discovered: media.APIDiscovered.fake(
+              downloading: _mockSearchWithItems,
+              available: _mockSearchWithItems,
+              watch: _mockWatch,
             ),
           ),
           physicalSize: const Size(300, 600),
@@ -258,12 +258,12 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
-          DownloadingScope(
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            Display(
-              downloadingSearch: _mockSearchWithItems,
-              apiavailablesearch: _mockSearchWithItems,
-              downloadWatch: _mockWatch,
+          media.ScopeMedia.fake(
+            DownloadingScope(Display()),
+            discovered: media.APIDiscovered.fake(
+              downloading: _mockSearchWithItems,
+              available: _mockSearchWithItems,
+              watch: _mockWatch,
             ),
           ),
           physicalSize: const Size(300, 600),

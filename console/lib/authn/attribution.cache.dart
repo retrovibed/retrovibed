@@ -1,20 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:retrovibed/billing/api.dart' as billing;
+import 'package:retrovibed/billing/api.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'api.scope.dart';
-
-typedef FnAttribution = Future<billing.AttributionTokenResponse> Function({List<httpx.Option> options});
 
 // memoizes the attribution token of the signed in identity.
 class AttributionCache extends StatefulWidget {
   final Widget child;
-  final FnAttribution apibillingattribution;
 
-  const AttributionCache(
-    this.child, {
-    Key? key,
-    this.apibillingattribution = billing.attribution,
-  }) : super(key: key);
+  const AttributionCache(this.child, {Key? key}) : super(key: key);
 
   static _AttributionCache of(BuildContext context) {
     return context.findAncestorStateOfType<_AttributionCache>() ?? _AttributionCache();
@@ -34,7 +27,7 @@ class _AttributionCache extends State<AttributionCache> {
   Future<String> _token() {
     return httpx
         .withRetry(
-          () => widget.apibillingattribution(options: [context.session.request]),
+          () => context.apibilling.attribution(options: [context.session.request]),
         )
         .then((v) => _attribution ??= v.token);
   }

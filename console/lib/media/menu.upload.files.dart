@@ -7,14 +7,15 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'api.dart' as api;
+import 'api.scope.dart' as api;
 import 'search.state.dart' show MediaSearchState;
 
 Future<void> uploadfiles(
   BuildContext context,
   ValueNotifier<MediaSearchState> search, {
-  api.FnUploadRequest apiupload = api.media.upload,
   List<String> mimetypes = const [],
 }) {
+  final apiupload = context.apimedia.media.upload;
   final progress = context.uploading.progress;
   return FileDropWell.files(mimetypes: mimetypes).then((evt) {
     return Future.wait(
@@ -38,9 +39,8 @@ Future<void> uploadfiles(
 
 PopupMenuEntry<String> MenuItemUploadFiles(
   BuildContext context,
-  ValueNotifier<MediaSearchState> search, {
-  api.FnUploadRequest apiupload = api.media.upload,
-}) {
+  ValueNotifier<MediaSearchState> search,
+) {
   return PopupMenuItem<String>(
     child: ValueListenableBuilder<MediaSearchState>(
       valueListenable: search,
@@ -50,7 +50,6 @@ PopupMenuEntry<String> MenuItemUploadFiles(
         onPressed: () => uploadfiles(
           context,
           search,
-          apiupload: apiupload,
           mimetypes: state.next.mimetypes,
         ),
       ),

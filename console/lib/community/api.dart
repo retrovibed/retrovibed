@@ -47,6 +47,107 @@ typedef FnPublishingPublish =
       List<httpx.Option> options,
     });
 
+typedef FnCommunitiesCreate =
+    Future<CommunityCreateResponse> Function(
+      CommunityCreateRequest req, {
+      List<httpx.Option> options,
+    });
+
+typedef FnCommunitiesDelete =
+    Future<CommunityDeleteResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnCommunitiesUpdate =
+    Future<CommunityUpdateResponse> Function(
+      String id,
+      CommunityUpdateRequest req, {
+      List<httpx.Option> options,
+    });
+
+typedef FnCommunitiesPublished =
+    Future<PublishedContentSearchResponse> Function(
+      String cid, {
+      List<httpx.Option> options,
+      PublishedContentSearchRequest? req,
+    });
+
+typedef FnCommunitiesSubscribe = FnSubscribe;
+
+typedef FnCommunitiesResync =
+    Future<PublishedContentSearchResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+      PublishedContentSearchRequest? req,
+    });
+
+typedef FnMetricsSearch =
+    Future<CommunityMetricsResponse> Function(
+      String id, {
+      required DateTime startDate,
+      required DateTime endDate,
+      List<httpx.Option> options,
+    });
+
+typedef FnMetricsSync =
+    Future<MetricsSyncProgress> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnSocialsUpdate =
+    Future<CommunityPublisherUpdateResponse> Function(
+      String id,
+      CommunityPublisher compub, {
+      List<httpx.Option> options,
+    });
+
+typedef FnPublishersUpload =
+    Future<PluginPublisherCreateResponse> Function(
+      String description,
+      String mimetype,
+      http.MultipartRequest Function(http.MultipartRequest req) mkreq, {
+      List<httpx.Option> options,
+    });
+
+typedef FnPublishersUpdate =
+    Future<PluginPublisherUpdateResponse> Function(
+      PluginPublisher publisher, {
+      List<httpx.Option> options,
+    });
+
+typedef FnPublishersClone =
+    Future<PluginPublisherCloneResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnPublishersDelete =
+    Future<PluginPublisherDeleteResponse> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnEnvironmentGet =
+    Future<String> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
+typedef FnEnvironmentUpdate =
+    Future<String> Function(
+      String id,
+      String content, {
+      List<httpx.Option> options,
+    });
+
+typedef FnEnvironmentDelete =
+    Future<void> Function(
+      String id, {
+      List<httpx.Option> options,
+    });
+
 class publishing {
   static Future<PublishContentResponse> publish(
     String cid,

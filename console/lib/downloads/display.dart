@@ -7,16 +7,10 @@ import 'available.list.dart';
 
 class Display extends StatefulWidget {
   final EdgeInsets padding;
-  final media.FnDownloadSearch downloadingSearch;
-  final media.FnDownloadSearch apiavailablesearch;
-  final media.FnDownloadWatch downloadWatch;
   final List<Widget> leading;
   const Display({
     super.key,
     this.padding = EdgeInsets.zero,
-    this.downloadingSearch = media.discovered.downloading,
-    this.apiavailablesearch = media.discovered.available,
-    this.downloadWatch = media.discovered.watch,
     this.leading = const [],
   });
 
@@ -42,16 +36,9 @@ class _DisplayState extends State<Display> {
       ds.loading.Guard(
         AvailableList(
           refresh,
-          search: widget.apiavailablesearch,
           controller: controller,
           leading: widget.leading,
-          trailing: [
-            DownloadingListDisplay(
-              refresh,
-              search: widget.downloadingSearch,
-              watch: widget.downloadWatch,
-            ),
-          ],
+          trailing: [DownloadingListDisplay(refresh)],
         ),
       ),
     );

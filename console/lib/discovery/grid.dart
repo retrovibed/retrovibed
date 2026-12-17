@@ -57,7 +57,7 @@ class _GridState extends State<Grid> with ds.LoadingState {
 
     return httpx
         .withRetry(
-          () => ddisc.api.locate(
+          () => context.apiddisc.locate(
             media.Locate(query: req.query, mimetype: category, adult: req.adult),
             options: [context.authz.meta.request],
           ),

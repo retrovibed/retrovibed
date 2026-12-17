@@ -9,7 +9,8 @@ import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'content.display.dart';
-import 'api.dev.dart';
+import 'api.dev.dart' as apifake;
+import 'api.scope.dart';
 
 Widget wrapper(Widget child) {
   return MaterialApp(home: Material(child: child));
@@ -18,7 +19,7 @@ Widget wrapper(Widget child) {
 @Preview(name: 'Community Content Display')
 Widget recent() {
   return authn.AuthzCache<authn.AuthzMeta>(
-    CommunityContentDisplay(community: community.zero()),
+    ScopeCommunity.fake(CommunityContentDisplay(community: apifake.data.community())),
     current: (context, {host}) => meta.authz.fake(),
   );
 }

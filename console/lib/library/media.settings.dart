@@ -15,33 +15,6 @@ class MediaSettings extends StatefulWidget {
   final void Function(Future<media.Media> pending, {bool forced, bool autoclose}) onChange;
   final api.FnKnownSearch knownSearch;
   final EdgeInsets? margin;
-  final Future<media.DownloadUpdateResponse> Function(
-    String id,
-    media.Download download, {
-    List<httpx.Option> options,
-  })
-  discoveredUpdate;
-  final Future<media.DownloadDeleteResponse> Function(
-    String id, {
-    List<httpx.Option> options,
-  })
-  discoveredReset;
-  final Future<media.DownloadMetadataResponse> Function(
-    String id, {
-    List<httpx.Option> options,
-  })
-  discoveredGet;
-  final Future<media.MediaUpdateResponse> Function(
-    String id,
-    media.Media upd, {
-    List<httpx.Option> options,
-  })
-  mediaUpdate;
-  final Future<media.MediaDeleteResponse> Function(
-    String id, {
-    List<httpx.Option> options,
-  })
-  mediaDelete;
 
   const MediaSettings({
     super.key,
@@ -49,11 +22,6 @@ class MediaSettings extends StatefulWidget {
     required this.onChange,
     this.margin,
     this.knownSearch = api.known.search,
-    this.discoveredUpdate = media.discovered.update,
-    this.discoveredReset = media.discovered.reset,
-    this.discoveredGet = media.discovered.get,
-    this.mediaUpdate = media.media.update,
-    this.mediaDelete = media.media.delete,
   });
 
   @override
@@ -69,8 +37,8 @@ class _MediaSettingsState extends State<MediaSettings> {
   @override
   void deactivate() {
     if (_dirty) {
-      widget
-          .mediaUpdate(_modified.id, _modified, options: [context.authz.meta.request])
+      context.apimedia.media
+          .update(_modified.id, _modified, options: [context.authz.meta.request])
           .then((v) => widget.onChange(Future.value(v.media)));
     }
 
@@ -81,6 +49,8 @@ class _MediaSettingsState extends State<MediaSettings> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
+    // resolved here, modals below sit outside of any scope above context.
+    final endpoints = context.apimedia;
     return SelectionArea(
       child: ds.Container(
         padding: defaults.padding,
@@ -104,7 +74,7 @@ class _MediaSettingsState extends State<MediaSettings> {
                     ),
                     onConfirm: (ctx) => httpx
                         .withRetry(
-                          () => widget.mediaDelete(
+                          () => endpoints.media.delete(
                             _modified.id,
                             options: [ctx.authz.meta.request],
                           ),
@@ -134,9 +104,6 @@ class _MediaSettingsState extends State<MediaSettings> {
               MediaDownloadAccordian(
                 torrentId: _modified.torrentId,
                 description: _modified.description,
-                discoveredGet: widget.discoveredGet,
-                discoveredUpdate: widget.discoveredUpdate,
-                discoveredReset: widget.discoveredReset,
                 onReset: () => widget.onChange(Future.value(_modified), forced: true),
               ),
           ],

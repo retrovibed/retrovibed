@@ -4,7 +4,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'settings.video.dart';
 import 'settings.audio.dart';
 import 'settings.locate.dart';
-import 'api.dart' as api;
+import 'package:retrovibed/storage/api.scope.dart';
 import 'package:retrovibed/audio/settings.audio.sink.dart';
 
 class Settings extends StatelessWidget {
@@ -19,8 +19,8 @@ class Settings extends StatelessWidget {
       children: [
         ds.Heading(Text("discovery")),
         LocateSettings.future(
-          api.configuration.get(options: [context.authz.meta.request]),
-          onChange: (v) => api.configuration.create(v, options: [context.authz.meta.request]),
+          context.apisettings.discovery.get(options: [context.authz.meta.request]),
+          onChange: (v) => context.apisettings.discovery.create(v, options: [context.authz.meta.request]),
         ),
         ds.Heading(Text("video")),
         VideoSettings(),

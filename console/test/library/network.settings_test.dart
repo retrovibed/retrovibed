@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/library/network.settings.dart';
-import 'package:retrovibed/torrents.dart' as torrents;
-import 'package:retrovibed/dht.dart' as dht;
+import 'package:retrovibed/storage.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _resolutions = Resolutions.variant();
@@ -14,10 +13,7 @@ void main() {
       await tester.pumpApp(
         physicalSize: entry.value,
         SingleChildScrollView(
-          child: NetworkSettings(
-            torrent: ({options = const []}) => Future.value(torrents.TorrentSettings()),
-            dhts: ({options = const []}) => Future.value(dht.DHTSettings()),
-          ),
+          child: ScopeSettings.fake(NetworkSettings()),
         ),
       );
       await tester.pumpAndSettle();

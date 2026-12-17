@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/media/media.pb.dart';
 import 'package:retrovibed/media/media.known.pb.dart';
-import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/community/community.pb.dart';
 import 'package:retrovibed/community/publish.content.dart';
 import 'package:retrovibed/community/publish.metadata.dart';
@@ -70,16 +69,12 @@ class PublishContainer extends StatefulWidget {
   final VoidCallback onPublished;
   final VoidCallback onCancel;
   final Community? community;
-  final media.FnMediaSearch search;
-  final media.FnUploadRequest upload;
 
   const PublishContainer({
     super.key,
     required this.onPublished,
     required this.onCancel,
     this.community,
-    this.search = media.media.search,
-    this.upload = media.media.upload,
   });
 
   @override
@@ -116,8 +111,6 @@ class _PublishContainerState extends State<PublishContainer> with ds.LoadingStat
       const Text('Select Content'),
       const Text('Library'),
       (s) => PublishContent(
-        search: s.widget.search,
-        upload: s.widget.upload,
         onSelect: (item) => s._mutate((state) {
           state._download = item;
           state._step = 1;

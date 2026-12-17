@@ -13,6 +13,7 @@ import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'api.dart';
+import 'api.scope.dart';
 
 typedef FnCapturePhoto = Future<XFile?> Function();
 typedef FnCameraPermission = Future<bool> Function();
@@ -32,16 +33,12 @@ class SocialActionPhoto extends StatelessWidget {
   static const _tooltip = "Publish a photo";
 
   final Community community;
-  final media.FnUploadRequest apiupload;
-  final FnPublishingPublish apipublish;
   final FnCapturePhoto capture;
   final FnCameraPermission permission;
 
   const SocialActionPhoto(
     this.community, {
     super.key,
-    this.apiupload = media.media.upload,
-    this.apipublish = publishing.publish,
     this.capture = _camera,
     this.permission = _cameraPermission,
   });
@@ -58,6 +55,8 @@ class SocialActionPhoto extends StatelessWidget {
   }
 
   Future<void> _publish(
+    media.FnUploadRequest apiupload,
+    FnPublishingPublish apipublish,
     List<httpx.Option> auth,
     String path,
     String name,
@@ -109,6 +108,8 @@ class SocialActionPhoto extends StatelessWidget {
               if (photo == null) return null;
               return _mimetype(photo).then(
                 (mimetype) => _publish(
+                  context.apimedia.media.upload,
+                  context.apicommunity.publishing.publish,
                   [context.authz.meta.request],
                   photo.path,
                   photo.name,
@@ -127,6 +128,8 @@ class SocialActionPhoto extends StatelessWidget {
         return Future.wait(
           evt.files.map(
             (f) => _publish(
+              context.apimedia.media.upload,
+              context.apicommunity.publishing.publish,
               [context.authz.meta.request],
               f.path,
               f.name,

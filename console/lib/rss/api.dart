@@ -6,6 +6,10 @@ import './rss.pb.dart';
 export './rss.pb.dart';
 
 typedef FnSearch = Future<FeedSearchResponse> Function(FeedSearchRequest req, {List<httpx.Option> options});
+typedef FnRSSSearch = FnSearch;
+typedef FnRSSCreate = Future<FeedCreateResponse> Function(FeedCreateRequest req, {List<httpx.Option> options});
+typedef FnRSSRefresh = Future<FeedCreateResponse> Function(FeedCreateRequest req, {List<httpx.Option> options});
+typedef FnRSSDelete = Future<FeedDeleteResponse> Function(String id, {List<httpx.Option> options});
 
 Future<FeedSearchResponse> search(
   FeedSearchRequest req, {

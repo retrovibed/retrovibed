@@ -18,8 +18,6 @@ import 'magnet.links.dart';
 
 class AvailableList extends StatefulWidget {
   final EdgeInsets padding;
-  final media.FnDownloadSearch search;
-  final media.FnUploadRequest upload;
   final TextEditingController? controller;
   final StreamController<media.Download> events;
   final List<Widget> leading;
@@ -27,8 +25,6 @@ class AvailableList extends StatefulWidget {
   const AvailableList(
     this.events, {
     super.key,
-    this.search = media.discovered.available,
-    this.upload = media.discovered.upload,
     this.controller,
     this.leading = const [],
     this.trailing = const [],
@@ -49,7 +45,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
 
   Future<void> refresh(media.DownloadSearchRequest req) {
     return httpx
-        .withRetry(() => widget.search(req, options: [context.authz.meta.request]))
+        .withRetry(() => context.apimedia.discovered.available(req, options: [context.authz.meta.request]))
         .then((v) {
           setState(() {
             _res = v;
@@ -111,6 +107,8 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
+    // resolved here, modals and async callbacks below may sit outside of the scope.
+    final api = context.apimedia.discovered;
     final upload =
         (
           FilesEvent v, {
@@ -129,13 +127,13 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                     return media.media
                         .uploadable(c.path, c.name, c.mimeType!, progress: tracked, abort: abort)
                         .then((v) {
-                          return widget.upload(
+                          return api.upload(
                             (method, url) =>
                                 http.AbortableMultipartRequest(method, url, abortTrigger: abort.future)..files.add(v),
                           );
                         })
                         .then((uploaded) {
-                          return media.discovered.download(uploaded.media.id);
+                          return api.download(uploaded.media.id);
                         })
                         .catchError((_) => media.DownloadBeginResponse(), test: httpx.ErrorsTest.aborted);
                   }),
@@ -201,7 +199,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                     MagnetDownloads(
                       onSubmitted: (magents) {
                         final pending = magents.map(
-                          (v) => media.discovered.magnet(
+                          (v) => api.magnet(
                             media.MagnetCreateRequest(uri: v),
                             options: [context.authz.meta.request],
                           ),
@@ -338,7 +336,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                               onConfirm: (context) {
                                 httpx
                                     .withRetry(
-                                      () => media.discovered.reset(
+                                      () => api.reset(
                                         v.media.id,
                                         options: [
                                           context.authz.meta.request,
@@ -373,7 +371,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                               ),
                               onConfirm: (ctx) => httpx
                                   .withRetry(
-                                    () => media.discovered.delete(
+                                    () => api.delete(
                                       v.media.id,
                                       options: [ctx.authz.meta.request],
                                     ),

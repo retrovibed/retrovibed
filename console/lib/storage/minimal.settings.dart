@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/quotas.dart' as quotas;
 
 import './api.dart' as api;
@@ -15,19 +14,16 @@ class MinimalSettings extends StatelessWidget {
     api.StorageSettingsResponse,
   )?
   onChange;
-  final httpx.Endpoint<String, quotas.QuotaFindResponse> archiveQuota;
 
   const MinimalSettings(
     this.current, {
     super.key,
     this.onChange,
-    this.archiveQuota = quotas.api.get,
   });
 
   static FutureBuilder<api.StorageSettingsResponse> future(
     Future<api.StorageSettingsResponse> pending, {
     Future<api.StorageSettingsResponse> Function(api.StorageSettingsResponse)? onChange,
-    httpx.Endpoint<String, quotas.QuotaFindResponse> archiveQuota = quotas.api.get,
   }) {
     return ds.future(MinimalSettings.zero, pending, (snapshot) {
       return ds.ErrorScreen(
@@ -35,7 +31,6 @@ class MinimalSettings extends StatelessWidget {
           snapshot.data ?? MinimalSettings.zero,
           key: ValueKey(snapshot.data.hashCode),
           onChange: onChange,
-          archiveQuota: archiveQuota,
         ),
         cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
       );
@@ -73,7 +68,7 @@ class MinimalSettings extends StatelessWidget {
             children: const [Text("archive"), Text("cloud storage")],
           ),
         ),
-        ArchiveStorage(quota: archiveQuota),
+        ArchiveStorage(),
       ],
     );
   }

@@ -82,6 +82,31 @@ Future<Session> register(Identity iden, {String? host}) {
       .then((r) => httpx.fromProto3JsonSafe(Session.create(), jsonDecode(r.body)));
 }
 
+typedef FnDaemonsSearch = Future<DaemonSearchResponse> Function(DaemonSearchRequest req);
+typedef FnDaemonsCreate = Future<DaemonCreateResponse> Function(DaemonCreateRequest req);
+typedef FnDaemonsUpdate = Future<DaemonUpdateResponse> Function(String id, Daemon upd);
+typedef FnDaemonsTouch = Future<DaemonDisableResponse> Function(String id);
+typedef FnDaemonsReachable = Future<Daemon> Function(Daemon v);
+typedef FnDaemonsConnectable = Future<Daemon> Function(Daemon v);
+typedef FnDaemonsDelete = Future<DaemonDisableResponse> Function(String id);
+typedef FnDaemonsDiscover = Future<Stream<Daemon>> Function({List<httpx.Option> options});
+typedef FnDaemonsLatest = Future<DaemonLookupResponse> Function();
+
+typedef FnProfilesSearch =
+    Future<ProfileSearchResponse> Function(ProfileSearchRequest req, {List<httpx.Option> options});
+typedef FnProfilesCreate =
+    Future<ProfileCreateResponse> Function(ProfileCreateRequest req, {List<httpx.Option> options});
+typedef FnProfilesFind = Future<ProfileLookupResponse> Function(String id, {List<httpx.Option> options});
+typedef FnProfilesEnable = Future<ProfileUpdateResponse> Function(Profile current, {List<httpx.Option> options});
+typedef FnProfilesUpdate =
+    Future<ProfileUpdateResponse> Function(ProfileUpdateRequest req, {List<httpx.Option> options});
+typedef FnProfilesDisable = Future<ProfileDisableResponse> Function(String id, {List<httpx.Option> options});
+
+typedef FnAuthzCurrent = Future<AuthzResponse> Function({String? host});
+typedef FnAuthzGet = Future<AuthzProfileResponse> Function(String id, {List<httpx.Option> options});
+typedef FnAuthzGrant = Future<AuthzGrantResponse> Function(String id, Token token, {List<httpx.Option> options});
+typedef FnAuthzRevoke = Future<AuthzRevokeResponse> Function(String id, {List<httpx.Option> options});
+
 abstract class daemons {
   static DaemonSearchRequest request({int limit = 0}) => DaemonSearchRequest(limit: ds.Int64(limit));
   static DaemonSearchResponse response({DaemonSearchRequest? next}) =>

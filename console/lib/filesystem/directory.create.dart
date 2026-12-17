@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/filesystem/api.dart' as api;
+import 'package:retrovibed/filesystem/api.scope.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -11,7 +12,6 @@ import 'package:retrovibed/authn.dart' as authn;
 // other actions that add content, rather than as a permanent row.
 class DirectoryCreate extends StatefulWidget {
   final String parent;
-  final api.FnFilesystemCreate create;
   final void Function(media.Media created) onCreated;
   final VoidCallback onCancel;
 
@@ -20,7 +20,6 @@ class DirectoryCreate extends StatefulWidget {
     required this.parent,
     required this.onCreated,
     required this.onCancel,
-    this.create = api.filesystem.create,
   });
 
   @override
@@ -42,7 +41,7 @@ class _DirectoryCreate extends State<DirectoryCreate> with ds.LoadingState {
 
     return httpx
         .withRetry(
-          () => widget.create(
+          () => context.apifilesystem.create(
             api.FilesystemCreateRequest(name: name, directoryId: widget.parent),
             options: [context.authz.meta.request],
           ),

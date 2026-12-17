@@ -24,7 +24,6 @@ media.PlaylistControl _resolvePlaylist(BuildContext context) =>
 // reaching into Playlist's private state directly.
 class RemoteControlListener extends StatefulWidget {
   final Widget child;
-  final Future<remote.RemoteControlSocket> Function({List<httpx.Option> options}) connect;
   final meta.Daemon Function() localDevice;
   final media.PlaylistControl Function(BuildContext) playlist;
   // test seam: the window a test passes to tester.pump() to deterministically
@@ -34,7 +33,6 @@ class RemoteControlListener extends StatefulWidget {
   const RemoteControlListener(
     this.child, {
     super.key,
-    this.connect = remote.remotecontrol.listen,
     this.localDevice = retro.local_device,
     this.playlist = _resolvePlaylist,
     this.playbackThrottle = const Duration(seconds: 3),
@@ -159,8 +157,8 @@ class _State extends State<RemoteControlListener> {
   // listen is process-local and never depends on the profile being logged
   // in, so it connects unconditionally and reconnects forever on close.
   void _rcConnect() {
-    widget
-        .connect(options: [httpx.Request.bearer(() => Future.value(retro.remote_control_listen_token()))])
+    context.apiremote
+        .listen(options: [httpx.Request.bearer(() => Future.value(retro.remote_control_listen_token()))])
         .then((socket) {
           final c = Completer();
 

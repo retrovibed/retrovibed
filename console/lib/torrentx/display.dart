@@ -2,6 +2,7 @@ import 'package:fixnum/fixnum.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
+import 'package:retrovibed/debug/api.scope.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/torrentx/api.dart' as api;
@@ -16,7 +17,6 @@ class TorrentDisplay extends StatelessWidget {
   static Widget fromID(
     String id, {
     Key? key,
-    api.FnTorrentInfo get = api.info.get,
   }) {
     return Builder(
       key: key,
@@ -26,11 +26,12 @@ class TorrentDisplay extends StatelessWidget {
           // no torrent file has been fetched to local storage yet (e.g. an
           // undownloaded discovered item) - treat that as an empty result,
           // not an error, and let the display render disabled.
-          future:
-              get(
+          future: context.apidiagnostics
+              .torrentinfo(
                 id,
                 options: [context.authz.meta.request],
-              ).catchError((e) {
+              )
+              .catchError((e) {
                 return api.TorrentInfoResponse();
               }, test: httpx.ErrorsTest.err404),
           builder: (BuildContext ctx, AsyncSnapshot<api.TorrentInfoResponse> snapshot) {

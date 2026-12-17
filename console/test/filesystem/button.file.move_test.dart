@@ -42,17 +42,22 @@ void main() {
 
       await tester.pumpApp(
         ds.Node(
-          filesystem.ButtonFileMove(
-            current: _held,
-            onChange: changed.add,
-            apisearch: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
-              searched.add(List.of(req.mimetypes));
-              return media.MediaSearchResponse(next: req, items: [_photos]);
-            },
-            apimove: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
-              moved.add((id, req.directoryId));
-              return filesystem.FilesystemMoveResponse(media: _held.deepCopy()..directoryId = req.directoryId);
-            },
+          media.ScopeMedia.fake(
+            filesystem.ScopeFilesystem.fake(
+              filesystem.ButtonFileMove(current: _held, onChange: changed.add),
+              filesystem: filesystem.APIFilesystem.fake(
+                move: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
+                  moved.add((id, req.directoryId));
+                  return filesystem.FilesystemMoveResponse(media: _held.deepCopy()..directoryId = req.directoryId);
+                },
+              ),
+            ),
+            media: media.APIMedia.fake(
+              search: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
+                searched.add(List.of(req.mimetypes));
+                return media.MediaSearchResponse(next: req, items: [_photos]);
+              },
+            ),
           ),
         ),
       );
@@ -80,15 +85,21 @@ void main() {
 
       await tester.pumpApp(
         ds.Node(
-          filesystem.ButtonFileMove(
-            current: _held,
-            apisearch: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
-              return media.MediaSearchResponse(next: req, items: [_photos]);
-            },
-            apimove: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
-              moved.add(req.directoryId);
-              return filesystem.FilesystemMoveResponse(media: _held);
-            },
+          media.ScopeMedia.fake(
+            filesystem.ScopeFilesystem.fake(
+              filesystem.ButtonFileMove(current: _held),
+              filesystem: filesystem.APIFilesystem.fake(
+                move: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
+                  moved.add(req.directoryId);
+                  return filesystem.FilesystemMoveResponse(media: _held);
+                },
+              ),
+            ),
+            media: media.APIMedia.fake(
+              search: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
+                return media.MediaSearchResponse(next: req, items: [_photos]);
+              },
+            ),
           ),
         ),
       );
@@ -108,14 +119,20 @@ void main() {
     testWidgets('a directory is not offered as its own destination', (WidgetTester tester) async {
       await tester.pumpApp(
         ds.Node(
-          filesystem.ButtonFileMove(
-            current: _photos,
-            apisearch: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
-              return media.MediaSearchResponse(next: req, items: [_photos]);
-            },
-            apimove: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
-              return filesystem.FilesystemMoveResponse(media: _photos);
-            },
+          media.ScopeMedia.fake(
+            filesystem.ScopeFilesystem.fake(
+              filesystem.ButtonFileMove(current: _photos),
+              filesystem: filesystem.APIFilesystem.fake(
+                move: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
+                  return filesystem.FilesystemMoveResponse(media: _photos);
+                },
+              ),
+            ),
+            media: media.APIMedia.fake(
+              search: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
+                return media.MediaSearchResponse(next: req, items: [_photos]);
+              },
+            ),
           ),
         ),
       );
@@ -135,16 +152,21 @@ void main() {
 
       await tester.pumpApp(
         ds.Node(
-          filesystem.ButtonFileMove(
-            current: _held,
-            onChange: changed.add,
-            apisearch: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
-              return media.MediaSearchResponse(next: req, items: [_photos]);
-            },
-            apimove: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
-              moved.add(id);
-              return filesystem.FilesystemMoveResponse(media: _held);
-            },
+          media.ScopeMedia.fake(
+            filesystem.ScopeFilesystem.fake(
+              filesystem.ButtonFileMove(current: _held, onChange: changed.add),
+              filesystem: filesystem.APIFilesystem.fake(
+                move: (String id, filesystem.FilesystemMoveRequest req, {List<httpx.Option> options = const []}) async {
+                  moved.add(id);
+                  return filesystem.FilesystemMoveResponse(media: _held);
+                },
+              ),
+            ),
+            media: media.APIMedia.fake(
+              search: (media.MediaSearchRequest req, {String? host, List<httpx.Option> options = const []}) async {
+                return media.MediaSearchResponse(next: req, items: [_photos]);
+              },
+            ),
           ),
         ),
       );

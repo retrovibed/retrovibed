@@ -10,8 +10,6 @@ import 'search.button.dart';
 
 class Search extends StatefulWidget {
   final EdgeInsets padding;
-  final media.FnUploadRequest apiupload;
-  final media.FnDownloadSearch apidownloading;
   final TextEditingController? controller;
   final FocusNode? focus;
   final ValueNotifier<media.MediaSearchState> search;
@@ -21,8 +19,6 @@ class Search extends StatefulWidget {
   const Search({
     super.key,
     this.padding = EdgeInsets.zero,
-    this.apiupload = media.media.upload,
-    this.apidownloading = media.discovered.downloading,
     this.controller,
     this.focus,
     required this.search,
@@ -82,7 +78,6 @@ class _SearchState extends State<Search> {
                     search: widget.search,
                     mode: widget.mode,
                     onModeChanged: widget.onModeChanged,
-                    apiupload: widget.apiupload,
                   ),
                 ),
               ],
@@ -94,7 +89,7 @@ class _SearchState extends State<Search> {
             child: Grid(
               search: widget.search,
               leading: [
-                downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
+                downloads.DownloadQueue(context.downloading.list),
               ],
             ),
           ),

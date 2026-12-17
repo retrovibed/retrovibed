@@ -4,6 +4,10 @@ import 'package:retrovibed/httpx.dart' as httpx;
 
 export 'package:retrovibed/torrents/torrent.pb.dart';
 
+typedef FnTorrentsGet = Future<TorrentSettings> Function({List<httpx.Option> options});
+typedef FnTorrentsCreate = Future<TorrentSettings> Function(TorrentSettings req, {List<httpx.Option> options});
+typedef FnTorrentsDelete = Future<TorrentSettings> Function({List<httpx.Option> options});
+
 abstract class api {
   static Future<TorrentSettings> get({
     List<httpx.Option> options = const [],

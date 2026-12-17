@@ -29,7 +29,10 @@ void main() {
           data: const MediaQueryData(
             padding: EdgeInsets.only(top: 24, bottom: 34),
           ),
-          child: DownloadingListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+          child: media.ScopeMedia.fake(
+            DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+            discovered: media.APIDiscovered.fake(downloading: _mockSearchEmpty),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -54,13 +57,15 @@ void main() {
       int searches = 0;
 
       await tester.pumpApp(
-        DownloadingListDisplay(
-          StreamController<media.Download>.broadcast(),
-          search: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
-            searches++;
-            return media.discoveredsearch.response(next: req)..items.add(inprogress);
-          },
-          watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async => stream.stream,
+        media.ScopeMedia.fake(
+          DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+          discovered: media.APIDiscovered.fake(
+            downloading: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
+              searches++;
+              return media.discoveredsearch.response(next: req)..items.add(inprogress);
+            },
+            watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async => stream.stream,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -94,19 +99,21 @@ void main() {
       final List<media.Download> items = [mk('a'), mk('b'), mk('c')];
 
       await tester.pumpApp(
-        DownloadingListDisplay(
-          StreamController<media.Download>.broadcast(),
-          search: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
-            return media.discoveredsearch.response(next: req)..items.addAll(items);
-          },
-          watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
-            opened[id] = (opened[id] ?? 0) + 1;
-            final StreamController<media.Download> c = StreamController<media.Download>(
-              onCancel: () => closed[id] = (closed[id] ?? 0) + 1,
-            );
-            sockets[id] = c;
-            return c.stream;
-          },
+        media.ScopeMedia.fake(
+          DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+          discovered: media.APIDiscovered.fake(
+            downloading: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
+              return media.discoveredsearch.response(next: req)..items.addAll(items);
+            },
+            watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
+              opened[id] = (opened[id] ?? 0) + 1;
+              final StreamController<media.Download> c = StreamController<media.Download>(
+                onCancel: () => closed[id] = (closed[id] ?? 0) + 1,
+              );
+              sockets[id] = c;
+              return c.stream;
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -131,7 +138,10 @@ void main() {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        DownloadingListDisplay(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        media.ScopeMedia.fake(
+          DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+          discovered: media.APIDiscovered.fake(downloading: _mockSearchEmpty),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();

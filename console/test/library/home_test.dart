@@ -6,8 +6,8 @@ import 'package:retrovibed/downloads.dart' show DownloadingScope;
 import 'package:retrovibed/library/dropdown.nav.menu.dart';
 import 'package:retrovibed/library/home.dart';
 import 'package:retrovibed/library/known.media.display.dart';
-import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/media.dart' as media;
+import 'package:retrovibed/media/api.dev.dart' as mediafake;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
@@ -30,10 +30,15 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Home(
-            apisearch: (req, {host, options = const []}) async {
+        media.ScopeMedia.fake(
+          DownloadingScope(
+            Home(
+              search: search,
+              highlighted: '',
+            ),
+          ),
+          media: media.APIMedia.fake(
+            search: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(
                 items: [
                   media.Media(
@@ -49,10 +54,8 @@ void main() {
                 next: req,
               );
             },
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            search: search,
-            highlighted: '',
           ),
+          discovered: media.APIDiscovered.fake(downloading: mediafake.discovered.empty),
         ),
         physicalSize: entry.value,
       );
@@ -77,16 +80,10 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Home(
-            apisearch: (req, {host, options = const []}) async {
-              return media.MediaSearchResponse(items: [], next: req);
-            },
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            search: search,
-            highlighted: '',
-          ),
+        media.ScopeMedia.fake(
+          DownloadingScope(Home(search: search, highlighted: '')),
+          media: media.APIMedia.fake(search: mediafake.media.empty),
+          discovered: media.APIDiscovered.fake(downloading: mediafake.discovered.empty),
         ),
         physicalSize: entry.value,
       );
@@ -126,16 +123,10 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Home(
-            apisearch: (req, {host, options = const []}) async {
-              return media.MediaSearchResponse(items: [], next: req);
-            },
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            search: search,
-            highlighted: '',
-          ),
+        media.ScopeMedia.fake(
+          DownloadingScope(Home(search: search, highlighted: '')),
+          media: media.APIMedia.fake(search: mediafake.media.empty),
+          discovered: media.APIDiscovered.fake(downloading: mediafake.discovered.empty),
         ),
         physicalSize: entry.value,
       );
@@ -169,16 +160,10 @@ void main() {
       );
       addTearDown(search.dispose);
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          Home(
-            apisearch: (req, {host, options = const []}) async {
-              return media.MediaSearchResponse(items: [], next: req);
-            },
-            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-            search: search,
-            highlighted: '',
-          ),
+        media.ScopeMedia.fake(
+          DownloadingScope(Home(search: search, highlighted: '')),
+          media: media.APIMedia.fake(search: mediafake.media.empty),
+          discovered: media.APIDiscovered.fake(downloading: mediafake.discovered.empty),
         ),
         physicalSize: entry.value,
       );

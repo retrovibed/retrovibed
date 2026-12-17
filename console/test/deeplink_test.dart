@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/deeplink.dart';
 import 'package:retrovibed/community/api.dart' as community;
+import 'package:retrovibed/community/api.scope.dart';
 import 'package:retrovibed/billing/api.dart' as billing;
+import 'package:retrovibed/billing/api.scope.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _community = community.Community(
@@ -23,13 +25,16 @@ void main() {
         final controller = StreamController<Uri>();
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_searchResponse),
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -50,16 +55,22 @@ void main() {
         bool consumed = false;
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_searchResponse),
-            consumeAttribution: (token, {options = const []}) {
-              consumed = true;
-              return Future.value(billing.AttributionConsumeResponse());
-            },
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+              billing: APIBilling.fake(
+                consumeAttribution: (token, {options = const []}) {
+                  consumed = true;
+                  return Future.value(billing.AttributionConsumeResponse());
+                },
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -78,16 +89,21 @@ void main() {
         String? capturedQuery;
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) {
-              capturedQuery = req.query;
-              return Future.value(_searchResponse);
-            },
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(
+              search: (req, {options = const []}) {
+                capturedQuery = req.query;
+                return Future.value(_searchResponse);
+              },
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -106,16 +122,19 @@ void main() {
         community.Community? subscribed;
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_searchResponse),
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) {
-              subscribed = c;
-              return Future.value();
-            },
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) {
+                  subscribed = c;
+                  return Future.value();
+                },
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -137,13 +156,16 @@ void main() {
         final controller = StreamController<Uri>();
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_searchResponse),
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -166,13 +188,16 @@ void main() {
         final controller = StreamController<Uri>();
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_emptySearch),
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_emptySearch)),
           ),
         );
         await tester.pumpAndSettle();
@@ -190,13 +215,16 @@ void main() {
         final controller = StreamController<Uri>();
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.error(Exception('boom')),
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.error(Exception('boom'))),
           ),
         );
         await tester.pumpAndSettle();
@@ -220,13 +248,16 @@ void main() {
         final controller = StreamController<Uri>();
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_searchResponse),
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) => Future.error(Exception('boom')),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.error(Exception('boom')),
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -250,16 +281,22 @@ void main() {
         String? capturedToken;
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_searchResponse),
-            consumeAttribution: (token, {options = const []}) {
-              capturedToken = token;
-              return Future.value(billing.AttributionConsumeResponse());
-            },
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+              billing: APIBilling.fake(
+                consumeAttribution: (token, {options = const []}) {
+                  capturedToken = token;
+                  return Future.value(billing.AttributionConsumeResponse());
+                },
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -278,16 +315,21 @@ void main() {
         bool searched = false;
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) {
-              searched = true;
-              return Future.value(_searchResponse);
-            },
-            consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(
+              search: (req, {options = const []}) {
+                searched = true;
+                return Future.value(_searchResponse);
+              },
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -306,16 +348,22 @@ void main() {
         bool consumed = false;
 
         await tester.pumpApp(
-          DeepLink(
-            const Text('child'),
-            uriStream: () => controller.stream,
-            initialUri: _noInitial,
-            search: (req, {options = const []}) => Future.value(_searchResponse),
-            consumeAttribution: (token, {options = const []}) {
-              consumed = true;
-              return Future.value(billing.AttributionConsumeResponse());
-            },
-            subscribe: (ctx, c, a) => Future.value(),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+              billing: APIBilling.fake(
+                consumeAttribution: (token, {options = const []}) {
+                  consumed = true;
+                  return Future.value(billing.AttributionConsumeResponse());
+                },
+              ),
+            ),
+            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -336,19 +384,27 @@ void main() {
       bool consumed = false;
 
       await tester.pumpApp(
-        DeepLink(
-          const Text('child'),
-          uriStream: () => controller.stream,
-          initialUri: _noInitial,
-          search: (req, {options = const []}) {
-            searchCalled = true;
-            return Future.value(_searchResponse);
-          },
-          consumeAttribution: (token, {options = const []}) {
-            consumed = true;
-            return Future.value(billing.AttributionConsumeResponse());
-          },
-          subscribe: (ctx, c, a) => Future.value(),
+        ScopeCommunity.fake(
+          ScopeBilling.fake(
+            DeepLink(
+              const Text('child'),
+              uriStream: () => controller.stream,
+              initialUri: _noInitial,
+              subscribe: (ctx, c, a) => Future.value(),
+            ),
+            billing: APIBilling.fake(
+              consumeAttribution: (token, {options = const []}) {
+                consumed = true;
+                return Future.value(billing.AttributionConsumeResponse());
+              },
+            ),
+          ),
+          communities: APICommunities.fake(
+            search: (req, {options = const []}) {
+              searchCalled = true;
+              return Future.value(_searchResponse);
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -365,13 +421,16 @@ void main() {
 
     testWidgets('processes initial URI', (tester) async {
       await tester.pumpApp(
-        DeepLink(
-          const Text('child'),
-          uriStream: () => const Stream.empty(),
-          initialUri: () => Future.value(Uri.parse('https://testdomain.community.retrovibe.space')),
-          search: (req, {options = const []}) => Future.value(_searchResponse),
-          consumeAttribution: (token, {options = const []}) => Future.value(billing.AttributionConsumeResponse()),
-          subscribe: (ctx, c, a) => Future.value(),
+        ScopeCommunity.fake(
+          ScopeBilling.fake(
+            DeepLink(
+              const Text('child'),
+              uriStream: () => const Stream.empty(),
+              initialUri: () => Future.value(Uri.parse('https://testdomain.community.retrovibe.space')),
+              subscribe: (ctx, c, a) => Future.value(),
+            ),
+          ),
+          communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
         ),
       );
       await tester.pumpAndSettle();

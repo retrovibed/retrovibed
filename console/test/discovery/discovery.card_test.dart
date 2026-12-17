@@ -22,15 +22,23 @@ void main() {
       String? downloadedId;
       final current = ddisc.Discovery(id: 'd-1', title: 'Ubuntu', description: 'iso');
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          DiscoveredCard(
-            current,
-            ensureP2P: (context, {options = const []}) async {},
-            download: (id, {discovery, autodownload = false, options = const []}) async {
-              downloadedId = id;
-              return ddisc.DiscoveryDownloadResponse.create();
-            },
+        media.ScopeMedia.fake(
+          DownloadingScope(
+            ddisc.ScopeDDisc.fake(
+              DiscoveredCard(
+                current,
+                ensureP2P: (context, {options = const []}) async {},
+              ),
+              ddisc: ddisc.APIDiscoveryNet.fake(
+                download: (id, {discovery, autodownload = false, options = const []}) async {
+                  downloadedId = id;
+                  return ddisc.DiscoveryDownloadResponse.create();
+                },
+              ),
+            ),
+          ),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           ),
         ),
       );
@@ -46,13 +54,17 @@ void main() {
       bool downloadCalled = false;
       final current = ddisc.Discovery(id: 'd-1', title: 'Ubuntu', description: 'iso');
       await tester.pumpApp(
-        DiscoveredCard(
-          current,
-          ensureP2P: (context, {options = const []}) => Future.error(const p2p.P2PConsentDeclined()),
-          download: (id, {discovery, autodownload = false, options = const []}) async {
-            downloadCalled = true;
-            return ddisc.DiscoveryDownloadResponse.create();
-          },
+        ddisc.ScopeDDisc.fake(
+          DiscoveredCard(
+            current,
+            ensureP2P: (context, {options = const []}) => Future.error(const p2p.P2PConsentDeclined()),
+          ),
+          ddisc: ddisc.APIDiscoveryNet.fake(
+            download: (id, {discovery, autodownload = false, options = const []}) async {
+              downloadCalled = true;
+              return ddisc.DiscoveryDownloadResponse.create();
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();

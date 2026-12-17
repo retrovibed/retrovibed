@@ -3,6 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'publisher.dropdown.dart';
 import 'socials.publisher.row.dart';
 
@@ -13,21 +14,8 @@ import 'socials.publisher.row.dart';
 // catalog minus those, so a plugin never appears in both at once.
 class SocialsPublishers extends StatefulWidget {
   final api.Community community;
-  final api.FnSocialsSearch search;
-  final api.FnPublishersSearch publishers;
-  final api.FnPublishersFind find;
-  final api.FnSocialsEnable enable;
-  final api.FnSocialsDisable disable;
 
-  const SocialsPublishers(
-    this.community, {
-    super.key,
-    this.search = api.socials.search,
-    this.publishers = api.publishers.search,
-    this.find = api.publishers.find,
-    this.enable = api.socials.enable,
-    this.disable = api.socials.disable,
-  });
+  const SocialsPublishers(this.community, {super.key});
 
   @override
   State<StatefulWidget> createState() => _ListDisplay();
@@ -46,7 +34,7 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
 
   Future<void> _refresh() {
     setState(() => loading = true);
-    return widget
+    return context.apicommunity.socials
         .search(
           api.SocialsSearchRequest()..communities.add(widget.community.id),
           options: [context.authz.meta.request],
@@ -73,7 +61,7 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
   // the row is only added once the server has recorded the selection.
   void _attach(api.PluginPublisher selected) {
     setState(() => loading = true);
-    widget
+    context.apicommunity.socials
         .enable(
           widget.community.id,
           selected.id,
@@ -118,18 +106,13 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
         readonly: true,
         help: const ds.Hint(Text("search the plugins this community does not publish through yet")),
         margin: EdgeInsets.only(bottom: defaults.margin.bottom),
-        search: (req) => widget.publishers(
-          req..excluded.addAll(_attached.map((cp) => cp.publisherId)),
-          options: [context.authz.meta.request],
-        ),
+        excluded: () => _attached.map((cp) => cp.publisherId),
         onSelected: _attach,
       ),
       ds.Table.expanded<api.CommunityPublisher>((v) {
         return SocialsPublisherRow(
           v,
           key: ValueKey(v.id),
-          find: widget.find,
-          disable: widget.disable,
           onDetach: (detached) {
             setState(() {
               _attached.removeWhere((cp) => cp.id == detached.id);

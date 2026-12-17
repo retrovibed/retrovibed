@@ -12,13 +12,11 @@ import 'known.media.dropdown.dart';
 class Grid extends StatefulWidget {
   final List<Widget> leading;
   final Widget empty;
-  final media.FnMediaSearch apisearch;
   final ValueNotifier<media.MediaSearchState> search;
   final String highlighted;
 
   const Grid({
     super.key,
-    this.apisearch = media.media.search,
     this.leading = const [],
     required this.empty,
     required this.search,
@@ -44,7 +42,7 @@ class _GridState extends State<Grid> with ds.LoadingState {
     final req = widget.search.value.next;
     return httpx
         .withRetry(
-          () => widget.apisearch(req, options: [context.authz.meta.request]),
+          () => context.apimedia.media.search(req, options: [context.authz.meta.request]),
         )
         .then((v) {
           setState(() {

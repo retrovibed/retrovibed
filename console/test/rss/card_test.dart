@@ -5,6 +5,7 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/rss/list.searchable.dart';
 import 'package:retrovibed/rss/card.dart' as rss;
 import 'package:retrovibed/rss/api.dart' as api;
+import 'package:retrovibed/rss/api.scope.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _resolutions = Resolutions.variant();
@@ -58,7 +59,7 @@ void main() {
             // alignment: Alignment.topCenter,
             // constraints: BoxConstraints(minHeight: 512),
             // margin: EdgeInsets.zero,
-            ListSearchable(search: _mockSearch),
+            ScopeRSS.fake(ListSearchable(), rss: APIRSS.fake(search: _mockSearch)),
           ),
         ),
       );

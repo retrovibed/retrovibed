@@ -79,7 +79,7 @@ class MediaEdit extends StatelessWidget {
                 options: [context.session.request],
               )
               .then(
-                (v) => media.media.update(
+                (v) => context.apimedia.media.update(
                   current.id,
                   current..archiveId = uuidx.min(),
                   options: [context.authz.meta.request],

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/downloads/download.watch.dart';
-import 'package:retrovibed/media/api.dart' as api;
+import 'package:retrovibed/media.dart' as api;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/designkit.dart' as ds;
@@ -57,11 +57,13 @@ void main() {
       }
 
       await tester.pumpApp(
-        RefreshingDownload(
-          current: _download(),
-          interval: _reconnectInterval,
-          watch: mockWatch,
-          updates: StreamController<api.Download>().sink,
+        api.ScopeMedia.fake(
+          RefreshingDownload(
+            current: _download(),
+            interval: _reconnectInterval,
+            updates: StreamController<api.Download>().sink,
+          ),
+          discovered: api.APIDiscovered.fake(watch: mockWatch),
         ),
       );
       await tester.pump(); // let initState future resolve
@@ -89,11 +91,13 @@ void main() {
       }
 
       await tester.pumpApp(
-        RefreshingDownload(
-          current: _download(),
-          interval: _reconnectInterval,
-          watch: mockWatch,
-          updates: StreamController<api.Download>().sink,
+        api.ScopeMedia.fake(
+          RefreshingDownload(
+            current: _download(),
+            interval: _reconnectInterval,
+            updates: StreamController<api.Download>().sink,
+          ),
+          discovered: api.APIDiscovered.fake(watch: mockWatch),
         ),
       );
       await tester.pump();
@@ -121,11 +125,13 @@ void main() {
       }
 
       await tester.pumpApp(
-        RefreshingDownload(
-          current: _download(),
-          interval: _reconnectInterval,
-          watch: mockWatch,
-          updates: StreamController<api.Download>().sink,
+        api.ScopeMedia.fake(
+          RefreshingDownload(
+            current: _download(),
+            interval: _reconnectInterval,
+            updates: StreamController<api.Download>().sink,
+          ),
+          discovered: api.APIDiscovered.fake(watch: mockWatch),
         ),
       );
       await tester.pump();
@@ -154,11 +160,13 @@ void main() {
       }
 
       await tester.pumpApp(
-        RefreshingDownload(
-          current: _download(),
-          interval: _reconnectInterval,
-          watch: mockWatch,
-          updates: StreamController<api.Download>().sink,
+        api.ScopeMedia.fake(
+          RefreshingDownload(
+            current: _download(),
+            interval: _reconnectInterval,
+            updates: StreamController<api.Download>().sink,
+          ),
+          discovered: api.APIDiscovered.fake(watch: mockWatch),
         ),
       );
       await tester.pump(_reconnectInterval * 2);
@@ -186,15 +194,19 @@ void main() {
       final controllers = <StreamController<api.Download>>[];
 
       await tester.pumpApp(
-        RefreshingDownload(
-          current: _download(),
-          interval: _reconnectInterval,
-          updates: StreamController<api.Download>().sink,
-          watch: (id, {options = const [], endpoint = httpx.host}) async {
-            final c = StreamController<api.Download>();
-            controllers.add(c);
-            return c.stream;
-          },
+        api.ScopeMedia.fake(
+          RefreshingDownload(
+            current: _download(),
+            interval: _reconnectInterval,
+            updates: StreamController<api.Download>().sink,
+          ),
+          discovered: api.APIDiscovered.fake(
+            watch: (id, {options = const [], endpoint = httpx.host}) async {
+              final c = StreamController<api.Download>();
+              controllers.add(c);
+              return c.stream;
+            },
+          ),
         ),
       );
       await tester.pump();

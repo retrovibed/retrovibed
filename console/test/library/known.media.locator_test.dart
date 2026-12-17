@@ -86,13 +86,17 @@ void main() {
         source: ddisc.sources.discovered,
       );
       await tester.pumpApp(
-        KnownMediaLocator(
-          item,
-          ensureP2P: (context, {options = const []}) => Future.error(const p2p.P2PConsentDeclined()),
-          download: (id, {options = const []}) async {
-            downloadCalled = true;
-            return ddisc.DiscoveryDownloadResponse.create();
-          },
+        ddisc.ScopeDDisc.fake(
+          KnownMediaLocator(
+            item,
+            ensureP2P: (context, {options = const []}) => Future.error(const p2p.P2PConsentDeclined()),
+          ),
+          ddisc: ddisc.APIDiscoveryNet.fake(
+            download: (id, {discovery, autodownload = true, options = const []}) async {
+              downloadCalled = true;
+              return ddisc.DiscoveryDownloadResponse.create();
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -170,17 +174,21 @@ void main() {
         source: ddisc.sources.discovered,
       );
       await tester.pumpApp(
-        KnownMediaLocator(
-          item,
-          ensureP2P: (context, {options = const []}) async {},
-          download: (id, {options = const []}) async {
-            downloadedId = id;
-            return ddisc.DiscoveryDownloadResponse.create();
-          },
-          locate: (req, {options = const []}) async {
-            locateCalled = true;
-            return api.LocateCreateResponse(locate: req);
-          },
+        ddisc.ScopeDDisc.fake(
+          KnownMediaLocator(
+            item,
+            ensureP2P: (context, {options = const []}) async {},
+            locate: (req, {options = const []}) async {
+              locateCalled = true;
+              return api.LocateCreateResponse(locate: req);
+            },
+          ),
+          ddisc: ddisc.APIDiscoveryNet.fake(
+            download: (id, {discovery, autodownload = true, options = const []}) async {
+              downloadedId = id;
+              return ddisc.DiscoveryDownloadResponse.create();
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -203,17 +211,21 @@ void main() {
         source: ddisc.sources.searchplugin,
       );
       await tester.pumpApp(
-        KnownMediaLocator(
-          item,
-          ensureP2P: (context, {options = const []}) async {},
-          download: (id, {options = const []}) async {
-            downloadedId = id;
-            return ddisc.DiscoveryDownloadResponse.create();
-          },
-          locate: (req, {options = const []}) async {
-            locateCalled = true;
-            return api.LocateCreateResponse(locate: req);
-          },
+        ddisc.ScopeDDisc.fake(
+          KnownMediaLocator(
+            item,
+            ensureP2P: (context, {options = const []}) async {},
+            locate: (req, {options = const []}) async {
+              locateCalled = true;
+              return api.LocateCreateResponse(locate: req);
+            },
+          ),
+          ddisc: ddisc.APIDiscoveryNet.fake(
+            download: (id, {discovery, autodownload = true, options = const []}) async {
+              downloadedId = id;
+              return ddisc.DiscoveryDownloadResponse.create();
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -229,12 +241,13 @@ void main() {
       bool onChangeCalled = false;
       final item = api.Known(id: 'known-1', description: 'Test', summary: 'summary', source: ddisc.sources.discovered);
       await tester.pumpApp(
-        KnownMediaLocator(
-          item,
-          onChange: (v) => onChangeCalled = true,
-          ensureP2P: (context, {options = const []}) async {},
-          download: (id, {options = const []}) async => ddisc.DiscoveryDownloadResponse.create(),
-          delete: (id, {options = const []}) => Future.error(http.Response('', 404)),
+        ddisc.ScopeDDisc.fake(
+          KnownMediaLocator(
+            item,
+            onChange: (v) => onChangeCalled = true,
+            ensureP2P: (context, {options = const []}) async {},
+            delete: (id, {options = const []}) => Future.error(http.Response('', 404)),
+          ),
         ),
       );
       await tester.pumpAndSettle();

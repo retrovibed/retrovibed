@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:retrovibed/debug/api.scope.dart';
 import 'package:retrovibed/debug/metered.card.dart';
 import 'package:retrovibed/debug/metered.details.dart';
 import 'package:retrovibed/debug/metered.toggle.dart';
@@ -90,7 +91,7 @@ void main() {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        MeteredDetails(apinetwork: _empty),
+        ScopeDiagnostics.fake(MeteredDetails(), diagnostics: APIDiagnostics.fake(network: _empty)),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -100,7 +101,7 @@ void main() {
     testWidgets('shows loading indicator while fetching', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        MeteredDetails(apinetwork: _noop),
+        ScopeDiagnostics.fake(MeteredDetails(), diagnostics: APIDiagnostics.fake(network: _noop)),
       );
       await tester.pump();
 
@@ -111,7 +112,7 @@ void main() {
     testWidgets('renders diagnostics after loading', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        MeteredDetails(apinetwork: _withData),
+        ScopeDiagnostics.fake(MeteredDetails(), diagnostics: APIDiagnostics.fake(network: _withData)),
       );
       await tester.pumpAndSettle();
 
@@ -126,7 +127,7 @@ void main() {
     testWidgets('renders placeholders when diagnostics are empty', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        MeteredDetails(apinetwork: _empty),
+        ScopeDiagnostics.fake(MeteredDetails(), diagnostics: APIDiagnostics.fake(network: _empty)),
       );
       await tester.pumpAndSettle();
 
@@ -137,7 +138,7 @@ void main() {
     testWidgets('shows not found error on 404', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        MeteredDetails(apinetwork: _404),
+        ScopeDiagnostics.fake(MeteredDetails(), diagnostics: APIDiagnostics.fake(network: _404)),
       );
       await tester.pumpAndSettle();
 
@@ -148,7 +149,7 @@ void main() {
     testWidgets('shows unauthorized error on 401', (tester) async {
       await tester.pumpApp(
         physicalSize: const Size(1280, 720),
-        MeteredDetails(apinetwork: _unauthorized),
+        ScopeDiagnostics.fake(MeteredDetails(), diagnostics: APIDiagnostics.fake(network: _unauthorized)),
       );
       await tester.pumpAndSettle();
 

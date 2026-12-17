@@ -140,9 +140,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _noop,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _noop),
           ),
         );
         await tester.pump();
@@ -156,9 +156,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _empty,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _empty),
           ),
         );
         await tester.pumpAndSettle();
@@ -173,9 +173,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -189,9 +189,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _withLongContent,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _withLongContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -207,9 +207,9 @@ void main() {
           SizedBox(
             width: 320,
             height: 480,
-            child: CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
+            child: ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent),
             ),
           ),
         );
@@ -224,9 +224,9 @@ void main() {
           SizedBox(
             width: 320,
             height: 480,
-            child: CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _empty,
+            child: ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _empty),
             ),
           ),
         );
@@ -242,9 +242,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           SingleChildScrollView(
-            child: CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
+            child: ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent),
             ),
           ),
         );
@@ -257,9 +257,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           SingleChildScrollView(
-            child: CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _empty,
+            child: ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _empty),
             ),
           ),
         );
@@ -274,9 +274,9 @@ void main() {
       testWidgets('shows content rows after loading', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -289,9 +289,9 @@ void main() {
       testWidgets('detail is not built before tap', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -306,9 +306,9 @@ void main() {
       testWidgets('tapping row title makes detail visible', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -325,9 +325,9 @@ void main() {
       testWidgets('tapping row twice collapses detail', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -345,9 +345,9 @@ void main() {
       testWidgets('archived content shows archive icon', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(),
-            apipublished: _withArchivedContent,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity()),
+            publishing: APIPublishing.fake(search: _withArchivedContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -370,10 +370,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           modals.Node(
-            CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
-              apitombstone: tombstone,
+            ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent, tombstone: tombstone),
             ),
           ),
         );
@@ -387,10 +386,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           modals.Node(
-            CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
-              apitombstone: tombstone,
+            ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent, tombstone: tombstone),
             ),
           ),
         );
@@ -409,10 +407,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           modals.Node(
-            CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
-              apitombstone: tombstone,
+            ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent, tombstone: tombstone),
             ),
           ),
         );
@@ -436,10 +433,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           modals.Node(
-            CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
-              apitombstone: tombstone,
+            ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent, tombstone: tombstone),
             ),
           ),
         );
@@ -470,10 +466,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           modals.Node(
-            CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
-              apitombstone: captureTombstone,
+            ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent, tombstone: captureTombstone),
             ),
           ),
         );
@@ -503,10 +498,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           modals.Node(
-            CommunityContentDisplay(
-              community: _testCommunity(),
-              apipublished: _withContent,
-              apitombstone: captureTombstone,
+            ScopeCommunity.fake(
+              CommunityContentDisplay(community: _testCommunity()),
+              publishing: APIPublishing.fake(search: _withContent, tombstone: captureTombstone),
             ),
           ),
         );
@@ -538,12 +532,14 @@ void main() {
 
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(
-              nextSyncAt: DateTime.now().toUtc().subtract(const Duration(hours: 1)).toIso8601String(),
+          ScopeCommunity.fake(
+            CommunityContentDisplay(
+              community: _testCommunity(
+                nextSyncAt: DateTime.now().toUtc().subtract(const Duration(hours: 1)).toIso8601String(),
+              ),
             ),
-            apipublished: failPublished,
-            apiresync: _withContent,
+            publishing: APIPublishing.fake(search: failPublished),
+            communities: APICommunities.fake(resync: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -566,12 +562,14 @@ void main() {
 
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(
-              nextSyncAt: DateTime.now().toUtc().add(const Duration(minutes: 50)).toIso8601String(),
+          ScopeCommunity.fake(
+            CommunityContentDisplay(
+              community: _testCommunity(
+                nextSyncAt: DateTime.now().toUtc().add(const Duration(minutes: 50)).toIso8601String(),
+              ),
             ),
-            apipublished: _withContent,
-            apiresync: failResync,
+            publishing: APIPublishing.fake(search: _withContent),
+            communities: APICommunities.fake(resync: failResync),
           ),
         );
         await tester.pumpAndSettle();
@@ -594,10 +592,10 @@ void main() {
 
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          CommunityContentDisplay(
-            community: _testCommunity(nextSyncAt: ''),
-            apipublished: _noop,
-            apiresync: captureResync,
+          ScopeCommunity.fake(
+            CommunityContentDisplay(community: _testCommunity(nextSyncAt: '')),
+            publishing: APIPublishing.fake(search: _noop),
+            communities: APICommunities.fake(resync: captureResync),
           ),
         );
         await tester.pumpAndSettle();

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta/api.dart' as api;
+import 'package:retrovibed/meta/api.scope.dart';
 import 'package:retrovibed/meta/device.manual.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
@@ -17,7 +18,10 @@ void main() {
         await tester.pumpApp(
           physicalSize: entry.value,
           fit: FlexFit.loose,
-          ManualConfiguration((_) {}, apiconnect: (_) => Future.value(api.Daemon())),
+          ScopeMeta.fake(
+            ManualConfiguration((_) {}),
+            daemons: APIDaemons.fake(connectable: (_) => Future.value(api.Daemon())),
+          ),
         );
 
         await tester.pumpAndSettle();
@@ -37,7 +41,10 @@ void main() {
         await tester.pumpApp(
           physicalSize: entry.value,
           fit: FlexFit.tight,
-          ManualConfiguration((_) {}, apiconnect: (_) => Future.value(api.Daemon())),
+          ScopeMeta.fake(
+            ManualConfiguration((_) {}),
+            daemons: APIDaemons.fake(connectable: (_) => Future.value(api.Daemon())),
+          ),
         );
 
         await tester.pumpAndSettle();
@@ -57,15 +64,17 @@ void main() {
 
       await tester.pumpApp(
         ds.Node(
-          ManualConfiguration(
-            (_) {},
-            apiconnect: (_) async {
-              throw SocketException('', osError: OSError('', 111));
-            },
-            apicreate: (req) async {
-              created = true;
-              return api.DaemonCreateResponse(daemon: daemon);
-            },
+          ScopeMeta.fake(
+            ManualConfiguration((_) {}),
+            daemons: APIDaemons.fake(
+              connectable: (_) async {
+                throw SocketException('', osError: OSError('', 111));
+              },
+              create: (req) async {
+                created = true;
+                return api.DaemonCreateResponse(daemon: daemon);
+              },
+            ),
           ),
         ),
       );
@@ -92,15 +101,17 @@ void main() {
 
       await tester.pumpApp(
         ds.Node(
-          ManualConfiguration(
-            (_) {},
-            apiconnect: (_) async {
-              throw SocketException('', osError: OSError('', 111));
-            },
-            apicreate: (req) async {
-              created = true;
-              return api.DaemonCreateResponse(daemon: req.daemon);
-            },
+          ScopeMeta.fake(
+            ManualConfiguration((_) {}),
+            daemons: APIDaemons.fake(
+              connectable: (_) async {
+                throw SocketException('', osError: OSError('', 111));
+              },
+              create: (req) async {
+                created = true;
+                return api.DaemonCreateResponse(daemon: req.daemon);
+              },
+            ),
           ),
         ),
       );
@@ -123,15 +134,17 @@ void main() {
 
       await tester.pumpApp(
         ds.Node(
-          ManualConfiguration(
-            (_) {},
-            apiconnect: (_) async {
-              throw SocketException('lookup failed', osError: OSError('', -2));
-            },
-            apicreate: (req) async {
-              created = true;
-              return api.DaemonCreateResponse(daemon: daemon);
-            },
+          ScopeMeta.fake(
+            ManualConfiguration((_) {}),
+            daemons: APIDaemons.fake(
+              connectable: (_) async {
+                throw SocketException('lookup failed', osError: OSError('', -2));
+              },
+              create: (req) async {
+                created = true;
+                return api.DaemonCreateResponse(daemon: daemon);
+              },
+            ),
           ),
         ),
       );
@@ -156,11 +169,13 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ManualConfiguration(
-          (_) {},
-          apiconnect: (_) async {
-            throw http.Response('', 404);
-          },
+        ScopeMeta.fake(
+          ManualConfiguration((_) {}),
+          daemons: APIDaemons.fake(
+            connectable: (_) async {
+              throw http.Response('', 404);
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -175,11 +190,13 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ManualConfiguration(
-          (_) {},
-          apiconnect: (_) async {
-            throw http.Response('', 409);
-          },
+        ScopeMeta.fake(
+          ManualConfiguration((_) {}),
+          daemons: APIDaemons.fake(
+            connectable: (_) async {
+              throw http.Response('', 409);
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -197,11 +214,13 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ManualConfiguration(
-          (_) {},
-          apiconnect: (_) async {
-            throw Exception('boom');
-          },
+        ScopeMeta.fake(
+          ManualConfiguration((_) {}),
+          daemons: APIDaemons.fake(
+            connectable: (_) async {
+              throw Exception('boom');
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -222,13 +241,15 @@ void main() {
       api.Daemon? connected;
 
       await tester.pumpApp(
-        ManualConfiguration(
-          (d) => connected = d,
-          apiconnect: (d) async => d,
-          apicreate: (req) async {
-            createCalled = true;
-            return api.DaemonCreateResponse(daemon: req.daemon);
-          },
+        ScopeMeta.fake(
+          ManualConfiguration((d) => connected = d),
+          daemons: APIDaemons.fake(
+            connectable: (d) async => d,
+            create: (req) async {
+              createCalled = true;
+              return api.DaemonCreateResponse(daemon: req.daemon);
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();

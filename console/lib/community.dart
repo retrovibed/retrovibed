@@ -3,6 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/community/list.display.dart';
 
 export 'package:retrovibed/community/api.dart';
+export 'package:retrovibed/community/api.scope.dart';
 
 class AutoHelp extends StatelessWidget {
   final Widget child;

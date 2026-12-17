@@ -12,8 +12,6 @@ import 'package:retrovibed/authn.dart' as authn;
 import './search.mimetype.dropdown.dart';
 
 class AvailableListDisplay extends StatefulWidget {
-  final media.FnMediaSearch search;
-  final media.FnUploadRequest upload;
   final TextEditingController? controller;
   final FocusNode? focus;
   final Widget Function(media.Media)? row;
@@ -24,8 +22,6 @@ class AvailableListDisplay extends StatefulWidget {
   final List<Widget> trailing;
   const AvailableListDisplay({
     super.key,
-    this.search = media.media.search,
-    this.upload = media.media.upload,
     this.controller,
     this.focus,
     this.row,
@@ -44,7 +40,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
   );
 
   Future<void> refresh(media.MediaSearchRequest req) {
-    return widget
+    return context.apimedia.media
         .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
@@ -99,7 +95,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                     return media.media
                         .uploadable(c.path, c.name, c.mimeType!, progress: tracked, abort: abort)
                         .then((v) {
-                          return widget.upload(
+                          return context.apimedia.media.upload(
                             (method, url) =>
                                 http.AbortableMultipartRequest(method, url, abortTrigger: abort.future)..files.add(v),
                           );

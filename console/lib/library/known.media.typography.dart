@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import './api.dart' as api;
+import './api.scope.dart';
 
 class KnownMediaTypography extends StatelessWidget {
   final api.Known current;
@@ -38,7 +39,7 @@ class KnownMediaTypography extends StatelessWidget {
           future: api.known
               .cached(
                 id,
-                () => api.known.get(
+                () => context.apilibrary.known.get(
                   id,
                   options: [context.authz.meta.request],
                 ),

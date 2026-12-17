@@ -5,6 +5,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import './api.dart' as api;
+import './api.scope.dart';
 import './publisher.list.row.dart';
 
 // The installed publish plugins. Unlike the search plugin list there is no
@@ -22,7 +23,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
 
   Future<void> refresh() {
     setState(() => loading = true);
-    return api.publishers
+    return context.apicommunity.publishers
         .search(_res.next, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
@@ -71,7 +72,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                   uploads.map((fv) {
                     return fv.then((v) {
                       final (file, mimetype) = v;
-                      return api.publishers
+                      return context.apicommunity.publishers
                           .upload(
                             file.filename!.replaceAll(RegExp(r'\.wasm$'), ''),
                             mimetype,

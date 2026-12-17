@@ -10,22 +10,13 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/modals.dart' as modals;
 import 'package:retrovibed/community.dart' as community;
 import 'package:retrovibed/downloads.dart' as downloads;
-import 'package:retrovibed/httpx.dart' as httpx;
-import 'package:retrovibed/meta.dart' as meta;
 
 /// The app's tab-based navigation: movie/library, remote control, community,
 /// and settings, each behind a [DefaultTabController]-driven [TabBar] and
 /// [TabBarView]. Self-contained so it can be tested without the auth/media
 /// playback/network gates that wrap it in main.dart.
 class Routes extends StatelessWidget {
-  final Future<meta.DaemonSearchResponse> Function(meta.DaemonSearchRequest) daemonSearch;
-  final Future<Stream<meta.Daemon>> Function({List<httpx.Option> options}) daemonDiscover;
-
-  const Routes({
-    super.key,
-    this.daemonSearch = meta.daemons.search,
-    this.daemonDiscover = meta.daemons.discover,
-  });
+  const Routes({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -104,14 +95,14 @@ class Routes extends StatelessWidget {
                   ds.loading.Pending(
                     modals.Node(
                       media.Playlist.wrap((ctx, s) {
-                        return remote.AutoConnect(search: s.search, daemonDiscover: daemonDiscover);
+                        return remote.AutoConnect(search: s.search);
                       }),
                     ),
                   ),
                   modals.Node(community.AutoHelp(community.Management())),
                   modals.Node(
                     settings.AutoHelp(
-                      settings.Display(daemonSearch: daemonSearch, daemonDiscover: daemonDiscover),
+                      settings.Display(),
                     ),
                   ),
                 ],

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/billing/api.dart' as api;
+import 'package:retrovibed/billing/api.scope.dart';
 import 'package:retrovibed/billing/registered.dart';
 import 'package:retrovibed/billing/settings.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
@@ -23,26 +24,15 @@ Widget _withLogin(Widget child) {
   return authn.DevelopmentScope(child);
 }
 
-Widget _withRegistered(Widget child, {String planId = '', String customerId = ''}) {
-  return Registered(
-    child,
-    lookup: ({options = const []}) => Future.value(
-      api.BillingLookupResponse(
-        billing: api.Billing(planId: planId, customerId: customerId),
-      ),
-    ),
-    create: ({options = const []}) => Future.error(Exception('not called')),
-  );
-}
-
 void main() {
   group('billing.Settings', () {
     group('layout', () {
       testWidgets('renders plan label', (WidgetTester tester) async {
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+            ScopeBilling.fake(
+              Settings(),
+              billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
             ),
           ),
         );
@@ -59,8 +49,9 @@ void main() {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400, maxHeight: 600),
             child: _withLogin(
-              Settings(
-                apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+              ScopeBilling.fake(
+                Settings(),
+                billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
               ),
             ),
           ),
@@ -79,8 +70,9 @@ void main() {
               Expanded(
                 child: SingleChildScrollView(
                   child: _withLogin(
-                    Settings(
-                      apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+                    ScopeBilling.fake(
+                      Settings(),
+                      billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
                     ),
                   ),
                 ),
@@ -101,8 +93,9 @@ void main() {
             children: [
               Expanded(
                 child: _withLogin(
-                  Settings(
-                    apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+                  ScopeBilling.fake(
+                    Settings(),
+                    billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
                   ),
                 ),
               ),
@@ -123,8 +116,9 @@ void main() {
             height: 600,
             child: SingleChildScrollView(
               child: _withLogin(
-                Settings(
-                  apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+                ScopeBilling.fake(
+                  Settings(),
+                  billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
                 ),
               ),
             ),
@@ -140,10 +134,12 @@ void main() {
       ) async {
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              margin: const EdgeInsets.all(8),
-              padding: const EdgeInsets.all(8),
-              apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+            ScopeBilling.fake(
+              Settings(
+                margin: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(8),
+              ),
+              billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
             ),
           ),
         );
@@ -157,9 +153,9 @@ void main() {
       ) async {
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              alignment: Alignment.topLeft,
-              apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+            ScopeBilling.fake(
+              Settings(alignment: Alignment.topLeft),
+              billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
             ),
           ),
         );
@@ -173,9 +169,9 @@ void main() {
       ) async {
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              alignment: Alignment.center,
-              apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+            ScopeBilling.fake(
+              Settings(alignment: Alignment.center),
+              billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
             ),
           ),
         );
@@ -191,8 +187,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: entry.value,
           _withLogin(
-            Settings(
-              apibillingplans: ({options = const []}) => Future.value(_plansResponse([])),
+            ScopeBilling.fake(
+              Settings(),
+              billing: APIBilling.fake(plans: ({options = const []}) => Future.value(_plansResponse([]))),
             ),
           ),
         );
@@ -209,12 +206,15 @@ void main() {
       ) async {
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              apibillingplans: ({options = const []}) => Future.value(
-                _plansResponse([
-                  _plan('plans.free'),
-                  _plan('plans.founder'),
-                ]),
+            ScopeBilling.fake(
+              Settings(),
+              billing: APIBilling.fake(
+                plans: ({options = const []}) => Future.value(
+                  _plansResponse([
+                    _plan('plans.free'),
+                    _plan('plans.founder'),
+                  ]),
+                ),
               ),
             ),
           ),
@@ -235,13 +235,16 @@ void main() {
       ) async {
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              apibillingplans: ({options = const []}) => Future.value(
-                _plansResponse([
-                  _plan('plans.free'),
-                  _plan('plans.personal.2025', hidden: true),
-                  _plan('plans.founder'),
-                ]),
+            ScopeBilling.fake(
+              Settings(),
+              billing: APIBilling.fake(
+                plans: ({options = const []}) => Future.value(
+                  _plansResponse([
+                    _plan('plans.free'),
+                    _plan('plans.personal.2025', hidden: true),
+                    _plan('plans.founder'),
+                  ]),
+                ),
               ),
             ),
           ),
@@ -264,18 +267,23 @@ void main() {
       ) async {
         await tester.pumpApp(
           _withLogin(
-            _withRegistered(
-              Settings(
-                apibillingplans: ({options = const []}) => Future.value(
+            ScopeBilling.fake(
+              Registered(Settings()),
+              billing: APIBilling.fake(
+                plans: ({options = const []}) => Future.value(
                   _plansResponse([
                     _plan('plans.free'),
                     _plan('plans.personal.2025', hidden: true),
                     _plan('plans.founder'),
                   ]),
                 ),
+                lookup: ({options = const []}) => Future.value(
+                  api.BillingLookupResponse(
+                    billing: api.Billing(planId: 'plans.personal.2025', customerId: 'derpy'),
+                  ),
+                ),
+                create: ({options = const []}) => Future.error(Exception('not called')),
               ),
-              planId: 'plans.personal.2025',
-              customerId: 'derpy',
             ),
           ),
         );
@@ -291,8 +299,11 @@ void main() {
       ) async {
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              apibillingplans: ({options = const []}) => Future.error(Exception('plans unavailable')),
+            ScopeBilling.fake(
+              Settings(),
+              billing: APIBilling.fake(
+                plans: ({options = const []}) => Future.error(Exception('plans unavailable')),
+              ),
             ),
           ),
         );
@@ -306,12 +317,15 @@ void main() {
         var callCount = 0;
         await tester.pumpApp(
           _withLogin(
-            Settings(
-              apibillingplans: ({options = const []}) {
-                callCount++;
-                if (callCount == 1) return Future.error(Exception('fail'));
-                return Future.value(_plansResponse([_plan('plans.free')]));
-              },
+            ScopeBilling.fake(
+              Settings(),
+              billing: APIBilling.fake(
+                plans: ({options = const []}) {
+                  callCount++;
+                  if (callCount == 1) return Future.error(Exception('fail'));
+                  return Future.value(_plansResponse([_plan('plans.free')]));
+                },
+              ),
             ),
           ),
         );

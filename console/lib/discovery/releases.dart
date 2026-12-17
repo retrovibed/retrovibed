@@ -6,10 +6,9 @@ import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/langcodex.dart' as langcodex;
 
 class NewReleases extends StatefulWidget {
-  const NewReleases(String this.mimetype, {super.key, this.latest = lib.known.latest});
+  const NewReleases(String this.mimetype, {super.key});
 
   final String mimetype;
-  final lib.FnKnownLatest latest;
 
   @override
   State<NewReleases> createState() => _NewReleasesState();
@@ -38,7 +37,7 @@ class _NewReleasesState extends State<NewReleases> with ds.LoadingState {
 
     return httpx
         .withRetry(
-          () => widget.latest(
+          () => context.apilibrary.known.latest(
             lib.known.latestRequest(
               language: langcodex.locale().languageCode,
               adult: false,

@@ -8,6 +8,12 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
+Future<media.DownloadSearchResponse> _mockDownloadingNone(
+  media.DownloadSearchRequest req, {
+  List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
+}) async => media.DownloadSearchResponse();
+
 Future<media.DownloadSearchResponse> _mockSearchEmpty(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
@@ -83,9 +89,9 @@ void main() {
     testWidgets('renders empty without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        media.ScopeMedia.fake(
+          DownloadingScope(AvailableList(StreamController<media.Download>.broadcast())),
+          discovered: media.APIDiscovered.fake(available: _mockSearchEmpty, downloading: _mockDownloadingNone),
         ),
         physicalSize: entry.value,
       );
@@ -98,9 +104,9 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        media.ScopeMedia.fake(
+          DownloadingScope(AvailableList(StreamController<media.Download>.broadcast())),
+          discovered: media.APIDiscovered.fake(available: _mockSearchWithItems, downloading: _mockDownloadingNone),
         ),
         physicalSize: entry.value,
       );
@@ -113,9 +119,9 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithLongNames),
+        media.ScopeMedia.fake(
+          DownloadingScope(AvailableList(StreamController<media.Download>.broadcast())),
+          discovered: media.APIDiscovered.fake(available: _mockSearchWithLongNames, downloading: _mockDownloadingNone),
         ),
         physicalSize: entry.value,
       );
@@ -127,9 +133,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
+        media.ScopeMedia.fake(
+          DownloadingScope(AvailableList(StreamController<media.Download>.broadcast())),
+          discovered: media.APIDiscovered.fake(available: _mockSearchEmpty, downloading: _mockDownloadingNone),
         ),
         physicalSize: const Size(300, 600),
       );
@@ -141,9 +147,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        DownloadingScope(
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
-          AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
+        media.ScopeMedia.fake(
+          DownloadingScope(AvailableList(StreamController<media.Download>.broadcast())),
+          discovered: media.APIDiscovered.fake(available: _mockSearchWithItems, downloading: _mockDownloadingNone),
         ),
         physicalSize: const Size(300, 600),
       );

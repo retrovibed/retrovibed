@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/community/publish.container.dart';
 import 'package:retrovibed/media/media.pb.dart';
+import 'package:retrovibed/media.dart' as apimedia;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _resolutions = Resolutions.variant();
@@ -52,16 +53,19 @@ void main() {
 
     testWidgets('selecting content advances to step 1', (tester) async {
       await tester.pumpApp(
-        PublishContainer(
-          onPublished: () {},
-          onCancel: () {},
-          search: (req, {host, options = const []}) => Future.value(
-            MediaSearchResponse(
-              next: MediaSearchRequest(),
-              items: [Media(description: 'Test Video', mimetype: 'video/mp4')],
+        apimedia.ScopeMedia.fake(
+          PublishContainer(
+            onPublished: () {},
+            onCancel: () {},
+          ),
+          media: apimedia.APIMedia.fake(
+            search: (req, {host, options = const []}) => Future.value(
+              MediaSearchResponse(
+                next: MediaSearchRequest(),
+                items: [Media(description: 'Test Video', mimetype: 'video/mp4')],
+              ),
             ),
           ),
-          upload: (_) => Future.value(MediaUploadResponse()),
         ),
       );
       await tester.pumpAndSettle();

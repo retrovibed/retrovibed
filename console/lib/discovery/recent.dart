@@ -41,7 +41,7 @@ class _RecentState extends State<Recent> with ds.LoadingState {
     setState(() => loading = true);
     return httpx
         .withRetry(
-          () => context.medialib.recent.latest(
+          () => context.apilibrary.recent.latest(
             lib.recent.request(mimetype: widget.mimetype),
             options: [context.authz.meta.request],
           ),
@@ -85,8 +85,8 @@ class _RecentState extends State<Recent> with ds.LoadingState {
       items: _result.items.map((item) {
         final deletion = () {
           return httpx.withRetry(
-            () => context.medialib.recent
-                .tombstone(item.id, options: [context.authz.meta.request])
+            () => context.apilibrary.recent
+                .delete(item.id, options: [context.authz.meta.request])
                 .then((_) => _load(context)),
           );
         };

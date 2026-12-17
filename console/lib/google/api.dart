@@ -5,6 +5,10 @@ import 'package:retrovibed/community/community.pb.dart';
 
 export 'package:retrovibed/community/community.pb.dart' show YouTubeStatus;
 
+typedef FnYouTubeStatus = Future<YouTubeStatus> Function({List<httpx.Option> options});
+
+typedef FnYouTubeUnlink = Future<void> Function({List<httpx.Option> options});
+
 class YouTube {
   static Future<YouTubeStatus> status({
     List<httpx.Option> options = const [],

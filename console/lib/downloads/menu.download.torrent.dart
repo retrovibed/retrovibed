@@ -10,9 +10,9 @@ import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/mimex.dart' as mimex;
 
 Future<List<media.Download>> uploadTorrent(
-  BuildContext context, {
-  media.FnUploadRequest upload = media.discovered.upload,
-}) {
+  BuildContext context,
+) {
+  final api = context.apimedia.discovered;
   final tracked = context.uploading.progress;
   final work = FileDropWell.files(mimetypes: [mimex.bittorrent]).then((evt) {
     return Future.wait(
@@ -21,12 +21,12 @@ Future<List<media.Download>> uploadTorrent(
         return media.media
             .uploadable(c.path, c.name, c.mimeType!, progress: tracked, abort: abort)
             .then((v) {
-              return upload(
+              return api.upload(
                 (method, url) => http.AbortableMultipartRequest(method, url, abortTrigger: abort.future)..files.add(v),
               );
             })
             .then<media.DownloadBeginResponse?>((uploaded) {
-              return media.discovered.download(
+              return api.download(
                 uploaded.media.id,
                 options: [context.authz.meta.request],
               );

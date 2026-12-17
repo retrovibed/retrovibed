@@ -2,23 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
 import './pending.typography.dart' as local;
 
-typedef FnPendingSearch =
-    Future<meta.ProfileSearchResponse> Function(
-      meta.ProfileSearchRequest req, {
-      List<httpx.Option> options,
-    });
-
 class PendingListDisplay extends StatefulWidget {
-  final FnPendingSearch search;
   final TextEditingController? controller;
   final InputDecoration? decoration;
   const PendingListDisplay({
     super.key,
-    this.search = meta.profiles.search,
     this.controller,
     this.decoration,
   });
@@ -31,7 +22,7 @@ class _PendingListDisplay extends State<PendingListDisplay> with ds.LoadingState
   meta.ProfileSearchResponse _res = meta.profiles.pending();
 
   Future<void> refresh(meta.ProfileSearchRequest req) {
-    return widget
+    return context.apimeta.profiles
         .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {

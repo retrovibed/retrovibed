@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media/api.dart' as api;
+import 'package:retrovibed/media/api.scope.dart' as api;
 import 'download.row.controls.dart';
 import 'download.row.display.dart';
 
 class RefreshingDownload extends StatefulWidget {
   final api.Download current;
   final Duration interval;
-  final api.FnDownloadWatch watch;
   final Function(api.Download) onCompleted;
 
   /// receives the download each time it changes.
@@ -22,7 +22,6 @@ class RefreshingDownload extends StatefulWidget {
     super.key,
     required this.current,
     this.interval = const Duration(milliseconds: 5000),
-    this.watch = api.discovered.watch,
     this.onCompleted = ds.fnNoop,
     required this.updates,
     this.debounce = const Duration(milliseconds: 250),
@@ -76,7 +75,7 @@ class _DownloadingState extends State<RefreshingDownload> with ds.LoadingState {
 
   void _connect() {
     _subscription.cancel();
-    widget
+    context.apimedia.discovered
         .watch(
           current.media.id,
           options: [context.authz.meta.request],

@@ -96,9 +96,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _noop,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _noop),
           ),
         );
         await tester.pump();
@@ -112,9 +112,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _empty,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _empty),
           ),
         );
         await tester.pumpAndSettle();
@@ -129,9 +129,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -145,9 +145,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _withLongContent,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _withLongContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -163,9 +163,9 @@ void main() {
           SizedBox(
             width: 320,
             height: 480,
-            child: ContentDisplayReadOnly(
-              community: _testCommunity(),
-              apipublished: _withContent,
+            child: ScopeCommunity.fake(
+              ContentDisplayReadOnly(community: _testCommunity()),
+              communities: APICommunities.fake(published: _withContent),
             ),
           ),
         );
@@ -180,9 +180,9 @@ void main() {
           SizedBox(
             width: 320,
             height: 480,
-            child: ContentDisplayReadOnly(
-              community: _testCommunity(),
-              apipublished: _empty,
+            child: ScopeCommunity.fake(
+              ContentDisplayReadOnly(community: _testCommunity()),
+              communities: APICommunities.fake(published: _empty),
             ),
           ),
         );
@@ -198,9 +198,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           SingleChildScrollView(
-            child: ContentDisplayReadOnly(
-              community: _testCommunity(),
-              apipublished: _withContent,
+            child: ScopeCommunity.fake(
+              ContentDisplayReadOnly(community: _testCommunity()),
+              communities: APICommunities.fake(published: _withContent),
             ),
           ),
         );
@@ -213,9 +213,9 @@ void main() {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
           SingleChildScrollView(
-            child: ContentDisplayReadOnly(
-              community: _testCommunity(),
-              apipublished: _empty,
+            child: ScopeCommunity.fake(
+              ContentDisplayReadOnly(community: _testCommunity()),
+              communities: APICommunities.fake(published: _empty),
             ),
           ),
         );
@@ -230,9 +230,9 @@ void main() {
       testWidgets('shows content rows after loading', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -245,9 +245,9 @@ void main() {
       testWidgets('no delete buttons shown', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -259,9 +259,9 @@ void main() {
       testWidgets('detail is not built before tap', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -273,9 +273,9 @@ void main() {
       testWidgets('tapping row makes detail visible', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -290,9 +290,9 @@ void main() {
       testWidgets('tapping row twice collapses detail', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _withContent,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -312,9 +312,9 @@ void main() {
       testWidgets('shows empty state without error', (tester) async {
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(),
-            apipublished: _404,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity()),
+            communities: APICommunities.fake(published: _404),
           ),
         );
         await tester.pumpAndSettle();
@@ -338,12 +338,13 @@ void main() {
 
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(
-              nextSyncAt: DateTime.now().toUtc().subtract(const Duration(hours: 1)).toIso8601String(),
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(
+              community: _testCommunity(
+                nextSyncAt: DateTime.now().toUtc().subtract(const Duration(hours: 1)).toIso8601String(),
+              ),
             ),
-            apipublished: failPublished,
-            apiresync: _withContent,
+            communities: APICommunities.fake(published: failPublished, resync: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -366,12 +367,13 @@ void main() {
 
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(
-              nextSyncAt: DateTime.now().toUtc().add(const Duration(minutes: 50)).toIso8601String(),
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(
+              community: _testCommunity(
+                nextSyncAt: DateTime.now().toUtc().add(const Duration(minutes: 50)).toIso8601String(),
+              ),
             ),
-            apipublished: _withContent,
-            apiresync: failResync,
+            communities: APICommunities.fake(published: _withContent, resync: failResync),
           ),
         );
         await tester.pumpAndSettle();
@@ -394,10 +396,9 @@ void main() {
 
         await tester.pumpApp(
           physicalSize: const Size(1280, 720),
-          ContentDisplayReadOnly(
-            community: _testCommunity(nextSyncAt: ''),
-            apipublished: _noop,
-            apiresync: captureResync,
+          ScopeCommunity.fake(
+            ContentDisplayReadOnly(community: _testCommunity(nextSyncAt: '')),
+            communities: APICommunities.fake(published: _noop, resync: captureResync),
           ),
         );
         await tester.pumpAndSettle();

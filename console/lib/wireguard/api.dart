@@ -14,6 +14,16 @@ typedef FnUploadRequest =
       http.MultipartRequest Function(http.MultipartRequest req) mkreq,
     );
 
+typedef FnWireguardGet = FnWireguardSearch;
+typedef FnWireguardUpload = FnUploadRequest;
+typedef FnWireguardDelete = Future<WireguardDeleteResponse> Function(String id);
+typedef FnWireguardTouch =
+    Future<WireguardTouchResponse> Function(
+      String id,
+      int nettype, {
+      List<httpx.Option> options,
+    });
+
 typedef FnWireguardCurrent = Future<WireguardCurrentResponse> Function(WireguardNettype nettype);
 typedef FnWireguardUpdate = Future<WireguardUpdateResponse> Function(Wireguard wg, {List<httpx.Option> options});
 

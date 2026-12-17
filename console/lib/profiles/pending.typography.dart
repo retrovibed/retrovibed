@@ -39,7 +39,7 @@ class Typography extends StatelessWidget {
           initialData: meta.Profile.create(),
           future: cached(
             id,
-            () => meta.profiles.find(
+            () => context.apimeta.profiles.find(
               id,
               options: [context.session.request],
             ),

@@ -12,9 +12,6 @@ import 'empty.results.dart';
 
 class Search extends StatefulWidget {
   final EdgeInsets padding;
-  final media.FnMediaSearch apisearch;
-  final media.FnUploadRequest apiupload;
-  final media.FnDownloadSearch apidownloading;
   final TextEditingController? controller;
   final FocusNode? focus;
   final String highlighted;
@@ -25,9 +22,6 @@ class Search extends StatefulWidget {
   const Search({
     super.key,
     this.padding = EdgeInsets.zero,
-    this.apisearch = media.media.search,
-    this.apiupload = media.media.upload,
-    this.apidownloading = media.discovered.downloading,
     this.controller,
     this.focus,
     required this.highlighted,
@@ -102,7 +96,6 @@ class _SearchState extends State<Search> with ds.LoadingState {
                     search: widget.search,
                     mode: widget.mode,
                     onModeChanged: widget.onModeChanged,
-                    apiupload: widget.apiupload,
                   ),
                 ),
               ],
@@ -110,10 +103,9 @@ class _SearchState extends State<Search> with ds.LoadingState {
             ),
           ),
           meta.TransfersRow(),
-          downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
+          downloads.DownloadQueue(context.downloading.list),
           Expanded(
             child: Grid(
-              apisearch: widget.apisearch,
               search: widget.search,
               highlighted: widget.highlighted,
               empty: EmptyResults(onDiscover: () => widget.onModeChanged(media.SearchMode.discovery)),

@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 
 import 'package:retrovibed/media/api.dart' as api;
+import 'package:retrovibed/media/api.scope.dart' as api;
 
 class DownloadDisplay extends StatefulWidget {
   final api.Download current;
@@ -28,7 +29,6 @@ class DownloadDisplay extends StatefulWidget {
     Future<void> Function()? onReset,
     Future<void> Function()? onDelete,
     Future<void> Function(api.Download)? onVerify,
-    Future<api.DownloadMetadataResponse> Function(String id, {List<httpx.Option> options}) get = api.discovered.get,
   }) {
     return Builder(
       key: key,
@@ -38,10 +38,13 @@ class DownloadDisplay extends StatefulWidget {
           // an id with no backing record (e.g. deleted between load and
           // fetch) resolves to an empty Download rather than an error, and
           // the display renders disabled.
-          future: get(
-            id,
-            options: [context.authz.meta.request],
-          ).then((v) => v.download).catchError((_) => api.Download(), test: httpx.ErrorsTest.err404),
+          future: context.apimedia.discovered
+              .get(
+                id,
+                options: [context.authz.meta.request],
+              )
+              .then((v) => v.download)
+              .catchError((_) => api.Download(), test: httpx.ErrorsTest.err404),
           builder: (BuildContext ctx, AsyncSnapshot<api.Download> snapshot) {
             return ds.loading.Guard(
               loading: !(snapshot.hasData || snapshot.hasError),

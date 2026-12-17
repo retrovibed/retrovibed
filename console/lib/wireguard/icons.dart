@@ -7,7 +7,7 @@ Future<void> _noop() => Future.value();
 abstract class Icons {
   static ds.LoadingIconButton delete(
     api.Wireguard current, {
-    ds.AsyncVoidCallback? onPressed,
+    required ds.AsyncVoidCallback onPressed,
     Key? key,
     String? tooltip,
     Color? color,
@@ -16,7 +16,7 @@ abstract class Icons {
       key: key,
       color: color,
       tooltip: tooltip,
-      onPressed: onPressed ?? () => api.wireguard.delete(current.id),
+      onPressed: onPressed,
     );
   }
 

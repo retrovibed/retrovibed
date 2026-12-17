@@ -4,12 +4,12 @@ import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/netmonx/api.dart' as api;
+import 'api.scope.dart';
 import './metered.toggle.dart';
 
 class MeteredDetails extends StatefulWidget {
   final EdgeInsets margin;
-  final api.FnNetworkDiagnostics apinetwork;
-  const MeteredDetails({super.key, this.margin = EdgeInsets.zero, this.apinetwork = api.network.get});
+  const MeteredDetails({super.key, this.margin = EdgeInsets.zero});
 
   @override
   State<MeteredDetails> createState() => _MeteredDetailsState();
@@ -32,7 +32,7 @@ class _MeteredDetailsState extends State<MeteredDetails> with ds.LoadingState {
 
     final auth = [context.authz.meta.request];
     httpx
-        .withRetry(() => widget.apinetwork(options: auth))
+        .withRetry(() => context.apidiagnostics.network(options: auth))
         .then((v) {
           setState(() {
             loading = false;

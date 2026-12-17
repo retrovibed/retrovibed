@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/authn.dart' as authn;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'publisher.typography.dart';
+
+Iterable<String> _none() => const [];
 
 class PublisherDropdown extends StatefulWidget {
   final ValueNotifier<api.PluginPublisher> current;
@@ -10,7 +14,8 @@ class PublisherDropdown extends StatefulWidget {
   final EdgeInsets margin;
   final Widget help;
   final bool readonly;
-  final Future<api.PluginPublisherSearchResponse> Function(api.PluginPublisherSearchRequest) search;
+  // publisher ids to leave out of the results, read on every search.
+  final Iterable<String> Function() excluded;
   final void Function(api.PluginPublisher selected) onSelected;
   const PublisherDropdown({
     super.key,
@@ -19,7 +24,7 @@ class PublisherDropdown extends StatefulWidget {
     this.leading = const [],
     this.help = const ds.Hint(const Text("select from known social media platforms")),
     this.readonly = false,
-    this.search = api.publishers.search,
+    this.excluded = _none,
     this.onSelected = ds.fnNoop,
     this.margin = EdgeInsets.zero,
   });
@@ -78,7 +83,10 @@ class _PublisherDropdownState extends State<PublisherDropdown> with ds.LoadingSt
           leading: widget.leading,
           trailing: widget.trailing,
           onSearch: (query, onClick) {
-            return widget.search(api.PluginPublisherSearchRequest()..query = query).then((response) {
+            final req = api.PluginPublisherSearchRequest()
+              ..query = query
+              ..excluded.addAll(widget.excluded());
+            return context.apicommunity.publishers.search(req, options: [context.authz.meta.request]).then((response) {
               if (response.items.isEmpty) return ds.Empty;
               return ds.Container(
                 constraints: BoxConstraints(maxHeight: 400),

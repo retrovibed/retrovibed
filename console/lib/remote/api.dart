@@ -251,6 +251,9 @@ abstract class messages {
   }
 }
 
+typedef FnRemoteListen = Future<RemoteControlSocket> Function({List<httpx.Option> options});
+typedef FnRemoteConnect = Future<RemoteControlSocket> Function({required String host, List<httpx.Option> options});
+
 abstract class remotecontrol {
   // listen is always this device's own local frontend: authenticated with
   // the process-local token exposed over the native bridge, never the

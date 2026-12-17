@@ -7,6 +7,7 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
+import 'api.scope.dart';
 
 /// What an installed publisher actually is: the identity the catalog and every
 /// community selection hang off, the module it resolves to on disk, and the
@@ -41,7 +42,7 @@ class _PublisherDetails extends State<PublisherDetails> with ds.LoadingState {
     }
 
     setState(() => loading = true);
-    return api.publishers
+    return context.apicommunity.publishers
         .update(_pending, options: [context.authz.meta.request])
         .then((v) {
           setState(() {

@@ -11,6 +11,16 @@ import './meta.billing.pb.dart';
 
 export './meta.billing.pb.dart';
 
+typedef FnBillingLookup = Future<BillingLookupResponse> Function({List<httpx.Option> options});
+typedef FnBillingCreate = Future<BillingCreateResponse> Function({List<httpx.Option> options});
+typedef FnBillingSession = Future<BillingSessionResponse> Function(String plan, {List<httpx.Option> options});
+typedef FnBillingPlans = Future<BillingPlansResponse> Function({List<httpx.Option> options});
+typedef FnBillingAttribution = Future<AttributionTokenResponse> Function({List<httpx.Option> options});
+typedef FnBillingConsumeAttribution =
+    Future<AttributionConsumeResponse> Function(String token, {List<httpx.Option> options});
+typedef FnBillingDelete = Future<void> Function({List<httpx.Option> options});
+typedef FnBillingSubscribe = Future<BillingSubscribeResponse> Function(String plan);
+
 final _lock = Lock();
 
 final _cache = LruTypedDataCache<String, Uint8List>(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/authn/attribution.cache.dart';
+import 'package:retrovibed/billing/api.scope.dart';
 import 'package:retrovibed/billing/meta.billing.pb.dart' as billing;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -11,15 +12,19 @@ void main() {
         BuildContext? capturedCtx;
 
         await tester.pumpApp(
-          AttributionCache(
-            Builder(
-              builder: (ctx) {
-                capturedCtx = ctx;
-                return const Text('child');
-              },
+          ScopeBilling.fake(
+            AttributionCache(
+              Builder(
+                builder: (ctx) {
+                  capturedCtx = ctx;
+                  return const Text('child');
+                },
+              ),
             ),
-            apibillingattribution: ({options = const []}) =>
-                Future.value(billing.AttributionTokenResponse(token: 'attr-jwt-token')),
+            billing: APIBilling.fake(
+              attribution: ({options = const []}) =>
+                  Future.value(billing.AttributionTokenResponse(token: 'attr-jwt-token')),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -34,17 +39,21 @@ void main() {
         BuildContext? capturedCtx;
 
         await tester.pumpApp(
-          AttributionCache(
-            Builder(
-              builder: (ctx) {
-                capturedCtx = ctx;
-                return const Text('child');
+          ScopeBilling.fake(
+            AttributionCache(
+              Builder(
+                builder: (ctx) {
+                  capturedCtx = ctx;
+                  return const Text('child');
+                },
+              ),
+            ),
+            billing: APIBilling.fake(
+              attribution: ({options = const []}) {
+                callCount++;
+                return Future.value(billing.AttributionTokenResponse(token: 'attr-v$callCount'));
               },
             ),
-            apibillingattribution: ({options = const []}) {
-              callCount++;
-              return Future.value(billing.AttributionTokenResponse(token: 'attr-v$callCount'));
-            },
           ),
         );
         await tester.pumpAndSettle();

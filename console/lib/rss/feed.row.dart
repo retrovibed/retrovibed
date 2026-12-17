@@ -4,6 +4,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/storage.dart' as storage;
 import './api.dart' as api;
+import './api.scope.dart';
 
 class FeedRow extends StatefulWidget {
   final api.Feed current;
@@ -48,7 +49,7 @@ class _FeedRowState extends State<FeedRow> with ds.LoadingState {
             onPressed: () {
               return httpx
                   .withRetry(() {
-                    return api.refresh(
+                    return context.apirss.refresh(
                       api.FeedCreateRequest(feed: widget.current),
                       options: [context.authz.meta.request],
                     );
@@ -67,6 +68,8 @@ class _FeedRowState extends State<FeedRow> with ds.LoadingState {
             icon: Icon(Icons.delete_outline),
             tooltip: "delete feed",
             onPressed: () async {
+              // the modal sits outside the scope, so resolve the call before opening it.
+              final delete = context.apirss.delete;
               ds.modals
                   .of(context)
                   ?.push(
@@ -77,7 +80,7 @@ class _FeedRowState extends State<FeedRow> with ds.LoadingState {
                       onConfirm: (context) {
                         httpx
                             .withRetry(
-                              () => api.delete(
+                              () => delete(
                                 widget.current.id,
                                 options: [context.authz.meta.request],
                               ),

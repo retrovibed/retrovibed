@@ -63,11 +63,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          MetricsDashboard(
-            community: testCommunity(),
-            segments: _segments,
-            apicommunitysync: mockSync,
-            apicommunitymetrics: mockEmptyMetrics,
+          ScopeCommunity.fake(
+            MetricsDashboard(community: testCommunity(), segments: _segments),
+            metrics: APIMetrics.fake(sync: mockSync, search: mockEmptyMetrics),
           ),
         );
         await tester.pumpAndSettle();
@@ -82,11 +80,9 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          MetricsDashboard(
-            community: testCommunity(),
-            segments: _segments,
-            apicommunitysync: mockSync,
-            apicommunitymetrics: mockMetrics,
+          ScopeCommunity.fake(
+            MetricsDashboard(community: testCommunity(), segments: _segments),
+            metrics: APIMetrics.fake(sync: mockSync, search: mockMetrics),
           ),
         );
         await tester.pumpAndSettle();

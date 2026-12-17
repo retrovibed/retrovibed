@@ -5,7 +5,7 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/library/api.dart' as library_api;
-import 'package:retrovibed/media/api.dart' as media_api;
+import 'package:retrovibed/media/api.scope.dart' as media_api;
 import 'package:retrovibed/media/media.pb.dart';
 import 'package:retrovibed/media/media.known.pb.dart';
 
@@ -14,7 +14,6 @@ class PublishMetadata extends StatefulWidget {
   final void Function(Known) onConfirm;
   final Future<KnownLookupResponse> Function(String, {List<httpx.Option> options}) knownGet;
   final Future<KnownCreateResponse> Function(KnownCreateRequest, {List<httpx.Option> options}) knownCreate;
-  final Future<MetadataSyncResponse> Function(String, Media, {List<httpx.Option> options}) metadataSync;
 
   const PublishMetadata({
     super.key,
@@ -22,7 +21,6 @@ class PublishMetadata extends StatefulWidget {
     required this.onConfirm,
     this.knownGet = library_api.known.get,
     this.knownCreate = library_api.known.create,
-    this.metadataSync = media_api.discovered.metadatasync,
   });
 
   @override
@@ -120,7 +118,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
 
     httpx
         .withRetry(
-          () => widget.metadataSync(
+          () => context.apimedia.discovered.metadatasync(
             widget.download!.media.torrentId,
             updatedMedia,
             options: authOptions,

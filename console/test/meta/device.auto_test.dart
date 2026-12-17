@@ -2,8 +2,10 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:retrovibed/authn/authed.endpoint.dart' show EndpointContext;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta/api.dart' as api;
+import 'package:retrovibed/meta/api.scope.dart';
 import 'package:retrovibed/meta/device.auto.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
@@ -24,19 +26,50 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        MaterialApp(
-          home: EndpointAuto(
-            latest: mockLatest,
-            connectable: mockConnectable,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const SizedBox(),
+        ScopeMeta.fake(
+          MaterialApp(
+            home: EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const SizedBox(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
         ),
       );
 
       await tester.pumpAndSettle();
 
       expect(latestCalled, true);
+    });
+
+    testWidgets('exposes the resolved daemon to descendants through context.endpoint', (
+      WidgetTester tester,
+    ) async {
+      Future<api.DaemonLookupResponse> mockLatest() async {
+        return api.DaemonLookupResponse(
+          daemon: api.Daemon(hostname: 'localhost:9998'),
+        );
+      }
+
+      Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
+
+      await tester.pumpApp(
+        ScopeMeta.fake(
+          MaterialApp(
+            home: EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const SizedBox(key: ValueKey('child')),
+            ),
+          ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      // read at call time, the way DownloadingScope does, once the daemon is resolved.
+      final context = tester.element(find.byKey(const ValueKey('child')));
+      expect(context.endpoint.current.hostname, 'localhost:9998');
     });
 
     testWidgets('defaults to the local daemon on non-retryable exception', (
@@ -47,12 +80,14 @@ void main() {
       }
 
       await tester.pumpApp(
-        MaterialApp(
-          home: EndpointAuto(
-            latest: mockLatest,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const Placeholder(),
+        ScopeMeta.fake(
+          MaterialApp(
+            home: EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const Placeholder(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest),
         ),
       );
 
@@ -69,12 +104,14 @@ void main() {
       }
 
       await tester.pumpApp(
-        MaterialApp(
-          home: EndpointAuto(
-            latest: mockLatest,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const SizedBox(),
+        ScopeMeta.fake(
+          MaterialApp(
+            home: EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const SizedBox(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest),
         ),
       );
 
@@ -94,12 +131,14 @@ void main() {
       }
 
       await tester.pumpApp(
-        MaterialApp(
-          home: EndpointAuto(
-            latest: mockLatest,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const SizedBox(),
+        ScopeMeta.fake(
+          MaterialApp(
+            home: EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const SizedBox(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest),
         ),
       );
 
@@ -121,13 +160,14 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        MaterialApp(
-          home: EndpointAuto(
-            latest: mockLatest,
-            connectable: mockConnectable,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const Placeholder(),
+        ScopeMeta.fake(
+          MaterialApp(
+            home: EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const Placeholder(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
         ),
       );
 
@@ -156,13 +196,14 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        ds.loading.Pending(
-          EndpointAuto(
-            latest: mockLatest,
-            connectable: mockConnectable,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const Placeholder(),
+        ScopeMeta.fake(
+          ds.loading.Pending(
+            EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const Placeholder(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
         ),
       );
       await tester.pumpAndSettle();
@@ -185,13 +226,14 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.loading.Pending(
-            EndpointAuto(
-              latest: mockLatest,
-              create: mockCreate,
-              backoff: httpx.Backoff.constant(Duration.zero),
-              const Placeholder(),
+          ScopeMeta.fake(
+            ds.loading.Pending(
+              EndpointAuto(
+                backoff: httpx.Backoff.constant(Duration.zero),
+                const Placeholder(),
+              ),
             ),
+            daemons: APIDaemons.fake(latest: mockLatest, create: mockCreate),
           ),
         );
 
@@ -211,13 +253,14 @@ void main() {
       }
 
       await tester.pumpApp(
-        ds.loading.Pending(
-          EndpointAuto(
-            latest: mockLatest,
-            connectable: mockConnectable,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const SizedBox(),
+        ScopeMeta.fake(
+          ds.loading.Pending(
+            EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const SizedBox(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
         ),
       );
 
@@ -247,13 +290,14 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        ds.loading.Pending(
-          EndpointAuto(
-            latest: mockLatest,
-            connectable: mockConnectable,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const Placeholder(),
+        ScopeMeta.fake(
+          ds.loading.Pending(
+            EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const Placeholder(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
         ),
       );
 
@@ -274,13 +318,14 @@ void main() {
       }
 
       await tester.pumpApp(
-        ds.loading.Pending(
-          EndpointAuto(
-            latest: mockLatest,
-            connectable: mockConnectable,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const Placeholder(),
+        ScopeMeta.fake(
+          ds.loading.Pending(
+            EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const Placeholder(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
         ),
       );
 
@@ -300,13 +345,14 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.loading.Pending(
-            EndpointAuto(
-              latest: mockLatest,
-              connectable: mockConnectable,
-              backoff: httpx.Backoff.constant(Duration.zero),
-              const SizedBox(),
+          ScopeMeta.fake(
+            ds.loading.Pending(
+              EndpointAuto(
+                backoff: httpx.Backoff.constant(Duration.zero),
+                const SizedBox(),
+              ),
             ),
+            daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
           ),
         );
 
@@ -341,14 +387,15 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.loading.Pending(
-            EndpointAuto(
-              latest: mockLatest,
-              connectable: mockConnectable,
-              register: mockRegister,
-              backoff: httpx.Backoff.constant(Duration.zero),
-              const Placeholder(),
+          ScopeMeta.fake(
+            ds.loading.Pending(
+              EndpointAuto(
+                register: mockRegister,
+                backoff: httpx.Backoff.constant(Duration.zero),
+                const Placeholder(),
+              ),
             ),
+            daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
           ),
         );
 
@@ -382,14 +429,15 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.loading.Pending(
-            EndpointAuto(
-              latest: mockLatest,
-              connectable: mockConnectable,
-              register: mockRegister,
-              backoff: httpx.Backoff.constant(Duration.zero),
-              const Placeholder(),
+          ScopeMeta.fake(
+            ds.loading.Pending(
+              EndpointAuto(
+                register: mockRegister,
+                backoff: httpx.Backoff.constant(Duration.zero),
+                const Placeholder(),
+              ),
             ),
+            daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
           ),
         );
 
@@ -414,12 +462,14 @@ void main() {
       }
 
       await tester.pumpApp(
-        ds.loading.Pending(
-          EndpointAuto(
-            latest: mockLatest,
-            backoff: httpx.Backoff.constant(Duration.zero),
-            const Placeholder(),
+        ScopeMeta.fake(
+          ds.loading.Pending(
+            EndpointAuto(
+              backoff: httpx.Backoff.constant(Duration.zero),
+              const Placeholder(),
+            ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest),
         ),
       );
 
@@ -446,16 +496,16 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        MaterialApp(
-          home: ds.loading.Pending(
-            EndpointAuto(
-              latest: mockLatest,
-              create: mockCreate,
-              connectable: mockConnectable,
-              backoff: httpx.Backoff.constant(Duration.zero),
-              const Placeholder(),
+        ScopeMeta.fake(
+          MaterialApp(
+            home: ds.loading.Pending(
+              EndpointAuto(
+                backoff: httpx.Backoff.constant(Duration.zero),
+                const Placeholder(),
+              ),
             ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, create: mockCreate, reachable: mockConnectable),
         ),
       );
 
@@ -474,12 +524,14 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.loading.Pending(
-              EndpointAuto(
-                latest: mockLatest,
-                backoff: httpx.Backoff.constant(Duration.zero),
-                const Placeholder(),
+            ScopeMeta.fake(
+              ds.loading.Pending(
+                EndpointAuto(
+                  backoff: httpx.Backoff.constant(Duration.zero),
+                  const Placeholder(),
+                ),
               ),
+              daemons: APIDaemons.fake(latest: mockLatest),
             ),
             fit: FlexFit.loose,
           );
@@ -497,12 +549,14 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.loading.Pending(
-              EndpointAuto(
-                latest: mockLatest,
-                backoff: httpx.Backoff.constant(Duration.zero),
-                const Placeholder(),
+            ScopeMeta.fake(
+              ds.loading.Pending(
+                EndpointAuto(
+                  backoff: httpx.Backoff.constant(Duration.zero),
+                  const Placeholder(),
+                ),
               ),
+              daemons: APIDaemons.fake(latest: mockLatest),
             ),
             fit: FlexFit.tight,
           );
@@ -522,12 +576,14 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.loading.Pending(
-              EndpointAuto(
-                latest: mockLatest,
-                backoff: httpx.Backoff.constant(Duration.zero),
-                const Placeholder(),
+            ScopeMeta.fake(
+              ds.loading.Pending(
+                EndpointAuto(
+                  backoff: httpx.Backoff.constant(Duration.zero),
+                  const Placeholder(),
+                ),
               ),
+              daemons: APIDaemons.fake(latest: mockLatest),
             ),
             fit: FlexFit.loose,
           );
@@ -545,12 +601,14 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.loading.Pending(
-              EndpointAuto(
-                latest: mockLatest,
-                backoff: httpx.Backoff.constant(Duration.zero),
-                const Placeholder(),
+            ScopeMeta.fake(
+              ds.loading.Pending(
+                EndpointAuto(
+                  backoff: httpx.Backoff.constant(Duration.zero),
+                  const Placeholder(),
+                ),
               ),
+              daemons: APIDaemons.fake(latest: mockLatest),
             ),
             fit: FlexFit.tight,
           );
@@ -568,14 +626,16 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            Scaffold(
-              body: ds.loading.Pending(
-                EndpointAuto(
-                  latest: mockLatest,
-                  backoff: httpx.Backoff.constant(Duration.zero),
-                  const Placeholder(),
+            ScopeMeta.fake(
+              Scaffold(
+                body: ds.loading.Pending(
+                  EndpointAuto(
+                    backoff: httpx.Backoff.constant(Duration.zero),
+                    const Placeholder(),
+                  ),
                 ),
               ),
+              daemons: APIDaemons.fake(latest: mockLatest),
             ),
           );
           await tester.pumpAndSettle();
@@ -597,15 +657,16 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        MaterialApp(
-          home: ds.loading.Pending(
-            EndpointAuto(
-              latest: mockLatest,
-              connectable: mockConnectable,
-              backoff: httpx.Backoff.constant(Duration.zero),
-              const SizedBox(),
+        ScopeMeta.fake(
+          MaterialApp(
+            home: ds.loading.Pending(
+              EndpointAuto(
+                backoff: httpx.Backoff.constant(Duration.zero),
+                const SizedBox(),
+              ),
             ),
           ),
+          daemons: APIDaemons.fake(latest: mockLatest, reachable: mockConnectable),
         ),
       );
       await tester.pump();

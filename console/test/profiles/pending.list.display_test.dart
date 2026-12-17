@@ -55,7 +55,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        profiles.PendingListDisplay(search: _mockSearchEmpty),
+        meta.ScopeMeta.fake(profiles.PendingListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchEmpty)),
       );
       await tester.pumpAndSettle();
 
@@ -67,7 +67,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        profiles.PendingListDisplay(search: _mockSearchWithItems),
+        meta.ScopeMeta.fake(
+          profiles.PendingListDisplay(),
+          profiles: meta.APIProfiles.fake(search: _mockSearchWithItems),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -82,7 +85,10 @@ void main() {
         // The empty-state guard in build() hides everything, including the
         // error, when there are no items to show alongside it.
         await tester.pumpApp(
-          profiles.PendingListDisplay(search: _mockSearchFailure),
+          meta.ScopeMeta.fake(
+            profiles.PendingListDisplay(),
+            profiles: meta.APIProfiles.fake(search: _mockSearchFailure),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -95,7 +101,10 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         physicalSize: entry.value,
-        profiles.PendingListDisplay(search: _mockSearchWithItems),
+        meta.ScopeMeta.fake(
+          profiles.PendingListDisplay(),
+          profiles: meta.APIProfiles.fake(search: _mockSearchWithItems),
+        ),
       );
       await tester.pumpAndSettle();
 

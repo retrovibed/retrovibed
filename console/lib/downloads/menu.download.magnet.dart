@@ -7,18 +7,20 @@ import 'magnet.links.dart';
 
 Future<List<media.Download>> addMagnetLinks(BuildContext context) {
   final completer = Completer<List<media.Download>>();
+  // resolved here, the modal sits outside of any scope above context.
+  final api = context.apimedia.discovered;
   ds.modals.push(
     context,
     MagnetDownloads(
       onSubmitted: (magnets) {
         final pending = magnets.map(
-          (v) => media.discovered
+          (v) => api
               .magnet(
                 media.MagnetCreateRequest(uri: v),
                 options: [context.authz.meta.request],
               )
               .then((created) {
-                return media.discovered.download(
+                return api.download(
                   created.download.media.id,
                   options: [context.authz.meta.request],
                 );

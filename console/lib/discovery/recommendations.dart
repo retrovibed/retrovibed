@@ -42,7 +42,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
     final auth = context.authz.meta.request;
     return httpx
         .withRetry(
-          () => context.medialib.recommendations.latest(
+          () => context.apilibrary.recommendations.latest(
             lib.recommendations.request(
               mimetype: widget.mimetype,
               language: langcodex.locale().languageCode,
@@ -91,7 +91,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
               onPressed: () {
                 return httpx
                     .withRetry(
-                      () => context.medialib.recommendations.refresh(
+                      () => context.apilibrary.recommendations.refresh(
                         lib.RecommendationRefreshRequest(
                           mimetype: widget.mimetype,
                           language: langcodex.locale().languageCode,

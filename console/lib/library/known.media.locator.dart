@@ -10,7 +10,6 @@ import 'known.media.card.dart';
 class KnownMediaLocator extends StatefulWidget {
   final api.Known current;
   final Future<api.LocateCreateResponse> Function(api.Locate req, {List<httpx.Option> options}) locate;
-  final Future<ddisc.DiscoveryDownloadResponse> Function(String id, {List<httpx.Option> options}) download;
   final Future<void> Function(BuildContext context, {List<httpx.Option> options}) ensureP2P;
   final Future<api.RecommendationDeleteResponse> Function(String id, {List<httpx.Option> options}) delete;
   final void Function(api.Known? v) onChange;
@@ -25,7 +24,6 @@ class KnownMediaLocator extends StatefulWidget {
     this.onChange = ds.fnNoop,
     this.ensureP2P = disc.ensureP2P,
     this.locate = api.locate.create,
-    this.download = ddisc.api.download,
     this.delete = api.recommendations.delete,
     this.icon = Icons.download_rounded,
     this.help = ds.HelpScope.None,
@@ -39,8 +37,6 @@ class KnownMediaLocator extends StatefulWidget {
     void Function(api.Known? v) onChange = ds.fnNoop,
     Future<void> Function(BuildContext context, {List<httpx.Option> options}) ensureP2P = disc.ensureP2P,
     Future<api.LocateCreateResponse> Function(api.Locate req, {List<httpx.Option> options}) locate = api.locate.create,
-    Future<ddisc.DiscoveryDownloadResponse> Function(String id, {List<httpx.Option> options}) download =
-        ddisc.api.download,
     Future<api.RecommendationDeleteResponse> Function(String id, {List<httpx.Option> options}) delete =
         api.recommendations.delete,
     IconData icon = Icons.download_rounded,
@@ -62,7 +58,6 @@ class KnownMediaLocator extends StatefulWidget {
                   onChange: onChange,
                   ensureP2P: ensureP2P,
                   locate: locate,
-                  download: download,
                   delete: delete,
                   icon: icon,
                   help: help,
@@ -117,7 +112,7 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
       case ddisc.sources.searchplugin:
         widget
             .ensureP2P(context, options: options)
-            .then((_) => complete(() => widget.download(widget.current.uid, options: options)))
+            .then((_) => complete(() => context.apiddisc.download(widget.current.uid, options: options)))
             .catchError((e) {
               setState(() {
                 loading = false;

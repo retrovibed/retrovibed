@@ -5,11 +5,10 @@ import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'list.dart';
 import 'feed.new.dart';
 import 'api.dart' as api;
+import 'api.scope.dart';
 
 class ListSearchable extends StatefulWidget {
-  final api.FnSearch search;
-
-  ListSearchable({super.key, this.search = api.search});
+  ListSearchable({super.key});
 
   @override
   State<ListSearchable> createState() => SearchableView();
@@ -28,7 +27,7 @@ class SearchableView extends State<ListSearchable> with ds.LoadingState {
   );
 
   Future<api.FeedSearchResponse> refresh(api.FeedSearchRequest next) {
-    return widget
+    return context.apirss
         .search(next, options: [context.authz.meta.request])
         .then((r) {
           setState(() {

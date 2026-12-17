@@ -1,26 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
 import './create.inlined.dart';
 import './filter.status.dart';
 import './list.row.dart';
 
-typedef FnSearch =
-    Future<meta.ProfileSearchResponse> Function(
-      meta.ProfileSearchRequest req, {
-      List<httpx.Option> options,
-    });
-
 class ListDisplay extends StatefulWidget {
-  final FnSearch search;
   final TextEditingController? controller;
   final InputDecoration? decoration;
   final ValueNotifier<int>? events;
   const ListDisplay({
     super.key,
-    this.search = meta.profiles.search,
     this.controller,
     this.decoration,
     this.events,
@@ -38,7 +29,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
   VoidCallback? _eventsListener;
 
   Future<void> refresh(meta.ProfileSearchRequest req) {
-    return widget
+    return context.apimeta.profiles
         .search(req, options: [context.authz.meta.request])
         .then((v) {
           setState(() {

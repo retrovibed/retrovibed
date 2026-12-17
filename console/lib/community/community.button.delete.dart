@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/community/api.dart';
+import 'package:retrovibed/community/api.scope.dart';
 import 'package:retrovibed/authn.dart' as authn;
 
 class DeleteButton extends StatelessWidget {
@@ -36,7 +37,7 @@ class DeleteButton extends StatelessWidget {
       if (confirmed != true) return Future.value();
       final auth = [context.authz.cloud.request];
       return httpx
-          .withRetry(() => communities.delete(community.id, options: auth))
+          .withRetry(() => context.apicommunity.communities.delete(community.id, options: auth))
           .then((v) => onDeleted?.call(v.community));
     });
   }

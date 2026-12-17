@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/design.kit/inputs.dart' as inputs;
 import 'api.dart' as communityapi;
+import 'api.scope.dart';
 
 List<timex.Range> _defaultSegments() {
   final now = DateTime.now();
@@ -18,25 +19,11 @@ List<timex.Range> _defaultSegments() {
 
 class MetricsDashboard extends StatefulWidget {
   final communityapi.Community community;
-  final Future<communityapi.MetricsSyncProgress> Function(
-    String id, {
-    List<httpx.Option> options,
-  })
-  apicommunitysync;
-  final Future<communityapi.CommunityMetricsResponse> Function(
-    String id, {
-    required DateTime startDate,
-    required DateTime endDate,
-    List<httpx.Option> options,
-  })
-  apicommunitymetrics;
   final List<timex.Range> segments;
 
   MetricsDashboard({
     super.key,
     required this.community,
-    this.apicommunitysync = communityapi.metrics.sync,
-    this.apicommunitymetrics = communityapi.metrics.search,
     List<timex.Range>? segments,
   }) : segments = segments ?? _defaultSegments();
 
@@ -64,7 +51,7 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
     final auth = [context.authz.meta.request];
 
     return httpx
-        .withRetry(() => widget.apicommunitysync(widget.community.id, options: auth))
+        .withRetry(() => context.apicommunity.metrics.sync(widget.community.id, options: auth))
         .then((_) => _loadMetrics())
         .catchError((cause) {
           setState(() {
@@ -88,7 +75,7 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
 
     return httpx
         .withRetry(
-          () => widget.apicommunitymetrics(
+          () => context.apicommunity.metrics.search(
             widget.community.id,
             startDate: _selected.begin,
             endDate: _selected.end,

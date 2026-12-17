@@ -3,26 +3,14 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'api.dart';
+import 'api.scope.dart';
 import 'list.display.item.dart';
 import 'community.create.dart';
 import 'qr.scanner.dart';
 import 'link.content.dart';
 
-typedef FnSearch =
-    Future<CommunitySearchResponse> Function(
-      CommunitySearchRequest req, {
-      List<httpx.Option> options,
-    });
-
 class ListDisplay extends StatefulWidget {
-  final FnSearch search;
-  final FnSubscribe subscribe;
-
-  const ListDisplay({
-    super.key,
-    this.search = communities.search,
-    this.subscribe = communities.subscribe,
-  });
+  const ListDisplay({super.key});
 
   @override
   State<ListDisplay> createState() => _ListDisplayState();
@@ -40,7 +28,7 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
   Future<void> _refresh(CommunitySearchRequest req) {
     setState(() => loading = true);
     return httpx
-        .withRetry(() => widget.search(req, options: [context.authz.meta.request]))
+        .withRetry(() => context.apicommunity.communities.search(req, options: [context.authz.meta.request]))
         .then((response) {
           setState(() {
             _resp = response;
@@ -84,7 +72,7 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
           constraints: BoxConstraints(maxWidth: 512.0),
           create: (c) {
             return httpx.withRetry(
-              () => communities.create(
+              () => context.apicommunity.communities.create(
                 CommunityCreateRequest(community: c),
                 options: [context.authz.cloud.request],
               ),
@@ -175,7 +163,6 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
               );
             });
           },
-          subscribe: widget.subscribe,
         ),
       ),
     );

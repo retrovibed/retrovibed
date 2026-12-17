@@ -4,13 +4,13 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/timex.dart' as timex;
 import 'api.dart';
+import 'api.scope.dart';
 
 class SubscribeButton extends StatelessWidget {
   final Community community;
   final void Function(Community)? onChanged;
-  final FnSubscribe subscribe;
 
-  const SubscribeButton({super.key, required this.community, this.onChanged, this.subscribe = communities.subscribe});
+  const SubscribeButton({super.key, required this.community, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,9 @@ class SubscribeButton extends StatelessWidget {
       ),
       onPressed: () {
         final auth = [context.authz.meta.request];
-        return httpx.withRetry(() => subscribe(community.id, options: auth)).then((v) => onChanged?.call(v.community));
+        return httpx
+            .withRetry(() => context.apicommunity.communities.subscribe(community.id, options: auth))
+            .then((v) => onChanged?.call(v.community));
       },
       tooltip: subscribed ? 'Unsubscribe' : 'Subscribe',
       help: ds.Hint(Text(subscribed ? "tap to unsubscribe from this community" : "tap to subscribe to this community")),

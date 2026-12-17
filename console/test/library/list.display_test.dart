@@ -92,7 +92,10 @@ void main() {
     testWidgets('renders empty without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableListDisplay(search: _mockSearchEmpty, upload: _mockUpload),
+        media.ScopeMedia.fake(
+          AvailableListDisplay(),
+          media: media.APIMedia.fake(search: _mockSearchEmpty, upload: _mockUpload),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -104,7 +107,10 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableListDisplay(search: _mockSearchWithItems, upload: _mockUpload),
+        media.ScopeMedia.fake(
+          AvailableListDisplay(),
+          media: media.APIMedia.fake(search: _mockSearchWithItems, upload: _mockUpload),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -116,9 +122,9 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableListDisplay(
-          search: _mockSearchWithLongNames,
-          upload: _mockUpload,
+        media.ScopeMedia.fake(
+          AvailableListDisplay(),
+          media: media.APIMedia.fake(search: _mockSearchWithLongNames, upload: _mockUpload),
         ),
         physicalSize: entry.value,
       );
@@ -131,10 +137,9 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        AvailableListDisplay(
-          search: _mockSearchWithItems,
-          upload: _mockUpload,
-          row: (v) => Text(v.description),
+        media.ScopeMedia.fake(
+          AvailableListDisplay(row: (v) => Text(v.description)),
+          media: media.APIMedia.fake(search: _mockSearchWithItems, upload: _mockUpload),
         ),
         physicalSize: entry.value,
       );
@@ -149,10 +154,9 @@ void main() {
       final controller = TextEditingController(text: 'initial query');
       addTearDown(controller.dispose);
       await tester.pumpApp(
-        AvailableListDisplay(
-          search: _mockSearchWithItems,
-          upload: _mockUpload,
-          controller: controller,
+        media.ScopeMedia.fake(
+          AvailableListDisplay(controller: controller),
+          media: media.APIMedia.fake(search: _mockSearchWithItems, upload: _mockUpload),
         ),
         physicalSize: entry.value,
       );
@@ -164,7 +168,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        AvailableListDisplay(search: _mockSearchEmpty, upload: _mockUpload),
+        media.ScopeMedia.fake(
+          AvailableListDisplay(),
+          media: media.APIMedia.fake(search: _mockSearchEmpty, upload: _mockUpload),
+        ),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();
@@ -175,7 +182,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        AvailableListDisplay(search: _mockSearchWithItems, upload: _mockUpload),
+        media.ScopeMedia.fake(
+          AvailableListDisplay(),
+          media: media.APIMedia.fake(search: _mockSearchWithItems, upload: _mockUpload),
+        ),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();

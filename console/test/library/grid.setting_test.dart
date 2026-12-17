@@ -2,9 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/library/grid.setting.dart';
-import 'package:retrovibed/torrents.dart' as torrents;
-import 'package:retrovibed/dht.dart' as dht;
-import 'package:retrovibed/storage.dart' as storage;
+import 'package:retrovibed/storage.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _resolutions = Resolutions.variant();
@@ -14,11 +12,7 @@ void main() {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        GridSettings(
-          torrents: ({options = const []}) => Future.value(torrents.TorrentSettings()),
-          dht: ({options = const []}) => Future.value(dht.DHTSettings()),
-          storage: ({options = const []}) => Future.value(storage.StorageSettingsResponse()),
-        ),
+        ScopeSettings.fake(GridSettings()),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -86,11 +80,7 @@ void main() {
             maxCrossAxisExtent: 600,
             aspectRatio: 7 / 8,
             children: [
-              GridSettings(
-                torrents: ({options = const []}) => Future.value(torrents.TorrentSettings()),
-                dht: ({options = const []}) => Future.value(dht.DHTSettings()),
-                storage: ({options = const []}) => Future.value(storage.StorageSettingsResponse()),
-              ),
+              ScopeSettings.fake(GridSettings()),
             ],
           ),
         ),
@@ -109,11 +99,7 @@ void main() {
           width: 500,
           height: 900,
           child: ds.Card(
-            GridSettings(
-              torrents: ({options = const []}) => Future.value(torrents.TorrentSettings()),
-              dht: ({options = const []}) => Future.value(dht.DHTSettings()),
-              storage: ({options = const []}) => Future.value(storage.StorageSettingsResponse()),
-            ),
+            ScopeSettings.fake(GridSettings()),
           ),
         ),
       );

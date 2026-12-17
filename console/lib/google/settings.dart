@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/google/api.dart' as api;
+import 'package:retrovibed/community/api.scope.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class Settings extends StatefulWidget {
@@ -38,7 +39,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
 
     final auth = [context.authz.meta.request];
     httpx
-        .withRetry(() => api.YouTube.status(options: auth))
+        .withRetry(() => context.apicommunity.youtube.status(options: auth))
         .then((v) {
           if (v.linked) _poll?.cancel();
           setState(() {
@@ -82,7 +83,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
                       onPressed: () {
                         return httpx
                             .withRetry(
-                              () => api.YouTube.unlink(options: auth),
+                              () => context.apicommunity.youtube.unlink(options: auth),
                             )
                             .then((_) => _fetch())
                             .catchError((e) {

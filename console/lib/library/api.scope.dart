@@ -2,61 +2,99 @@ import 'package:material_ui/material_ui.dart';
 import 'api.dart' as apid;
 import 'api.dev.dart' as apifake;
 
-class Recent {
+class APIRecent {
   final apid.FnRecent latest;
-  final apid.FnRecentTombstone tombstone;
-  const Recent({
+  final apid.FnRecentTombstone delete;
+  final apid.FnRecentRecord record;
+  final apid.FnRecentHistory history;
+  const APIRecent({
     this.latest = apid.recent.latest,
-    this.tombstone = apid.recent.delete,
+    this.delete = apid.recent.delete,
+    this.record = apid.recent.record,
+    this.history = apid.recent.history,
+  });
+
+  // every function defaults to its fake, so a test overrides only what it cares about.
+  const APIRecent.fake({
+    this.latest = apifake.recent.latest,
+    this.delete = apifake.recent.delete,
+    this.record = apifake.recent.record,
+    this.history = apifake.recent.history,
   });
 }
 
-class Recommendations {
+class APIKnown {
+  final apid.FnKnownSearch search;
+  final apid.FnKnownGet get;
+  final apid.FnKnownLatest latest;
+  final apid.FnKnownCreate create;
+  const APIKnown({
+    this.search = apid.known.search,
+    this.get = apid.known.get,
+    this.latest = apid.known.latest,
+    this.create = apid.known.create,
+  });
+
+  const APIKnown.fake({
+    this.search = apifake.known.search,
+    this.get = apifake.known.get,
+    this.latest = apifake.known.latest,
+    this.create = apifake.known.create,
+  });
+}
+
+class APIRecommendations {
   final apid.FnRecommendationsSearch latest;
   final apid.FnRecommendationsRequest refresh;
-  const Recommendations({
+  const APIRecommendations({
     this.latest = apid.recommendations.latest,
     this.refresh = apid.recommendations.refresh,
   });
-}
 
-class Endpoints {
-  final Recent recent;
-  final Recommendations recommendations;
-
-  const Endpoints({
-    this.recent = const Recent(),
-    this.recommendations = const Recommendations(),
+  const APIRecommendations.fake({
+    this.latest = apifake.recommendations.latest,
+    this.refresh = apifake.recommendations.refresh,
   });
 }
 
-class EndpointsScope extends InheritedWidget {
-  static final EndpointsScope real = EndpointsScope(api: Endpoints(), child: const SizedBox());
-  final Endpoints api;
+class EndpointsLibrary {
+  final APIRecent recent;
+  final APIKnown known;
+  final APIRecommendations recommendations;
 
-  const EndpointsScope({required this.api, required super.child, super.key});
+  const EndpointsLibrary({
+    this.recent = const APIRecent(),
+    this.known = const APIKnown(),
+    this.recommendations = const APIRecommendations(),
+  });
+}
 
-  factory EndpointsScope.faked({required Widget child, Key? key}) {
-    return EndpointsScope(
+class ScopeLibrary extends InheritedWidget {
+  static final ScopeLibrary real = ScopeLibrary(api: EndpointsLibrary(), child: const SizedBox());
+  final EndpointsLibrary api;
+
+  const ScopeLibrary({required this.api, required super.child, super.key});
+
+  // every group is faked unless overridden:
+  //   ScopeLibrary.fake(Recent(v), recent: APIRecent.fake(latest: apifake.recent.empty))
+  factory ScopeLibrary.fake(
+    Widget child, {
+    Key? key,
+    APIRecent recent = const APIRecent.fake(),
+    APIKnown known = const APIKnown.fake(),
+    APIRecommendations recommendations = const APIRecommendations.fake(),
+  }) {
+    return ScopeLibrary(
       key: key,
       child: child,
-      api: Endpoints(
-        recent: Recent(
-          latest: apifake.recent.latest,
-          tombstone: apifake.recent.tombstone,
-        ),
-        recommendations: Recommendations(
-          latest: apifake.recommendations.latest,
-          refresh: apifake.recommendations.refresh,
-        ),
-      ),
+      api: EndpointsLibrary(recent: recent, known: known, recommendations: recommendations),
     );
   }
 
   @override
-  bool updateShouldNotify(EndpointsScope old) => false;
+  bool updateShouldNotify(ScopeLibrary old) => false;
 }
 
-extension LibraryAPIContext on BuildContext {
-  Endpoints get medialib => getInheritedWidgetOfExactType<EndpointsScope>()?.api ?? EndpointsScope.real.api;
+extension APILibraryContext on BuildContext {
+  EndpointsLibrary get apilibrary => getInheritedWidgetOfExactType<ScopeLibrary>()?.api ?? ScopeLibrary.real.api;
 }

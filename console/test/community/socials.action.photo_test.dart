@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/community/api.dart';
+import 'package:retrovibed/community/api.scope.dart';
 import 'package:retrovibed/community/socials.action.photo.dart';
 import 'package:retrovibed/design.kit/file.drop.well.dart';
 import 'package:retrovibed/design.kit/theme.defaults.dart';
 import 'package:retrovibed/media/media.pb.dart';
+import 'package:retrovibed/media.dart' as apimedia;
 
 final _community = Community(
   id: 'c1',
@@ -23,12 +25,18 @@ void main() {
   group('SocialActionPhoto', () {
     testWidgets('desktop renders a file drop well for images', (tester) async {
       await tester.pumpApp(
-        SocialActionPhoto(
-          _community,
-          apiupload: (mkreq) async => throw UnimplementedError(),
-          apipublish: (cid, req, {options = const []}) async => throw UnimplementedError(),
-          capture: () async => throw UnimplementedError(),
-          permission: () async => throw UnimplementedError(),
+        apimedia.ScopeMedia.fake(
+          ScopeCommunity.fake(
+            SocialActionPhoto(
+              _community,
+              capture: () async => throw UnimplementedError(),
+              permission: () async => throw UnimplementedError(),
+            ),
+            publishing: APIPublishing.fake(
+              publish: (cid, req, {options = const []}) async => throw UnimplementedError(),
+            ),
+          ),
+          media: apimedia.APIMedia.fake(upload: (mkreq) async => throw UnimplementedError()),
         ),
         theme: ThemeData().copyWith(extensions: [Defaults(mobile: false)]),
       );
@@ -49,21 +57,29 @@ void main() {
       PublishContentRequest? published;
 
       await tester.pumpApp(
-        SocialActionPhoto(
-          _community,
-          apiupload: (mkreq) async {
-            uploaded++;
-            return MediaUploadResponse(
-              media: Media(id: 'm1', knownMediaId: 'k1'),
-            );
-          },
-          apipublish: (cid, req, {options = const []}) async {
-            publishedTo = cid;
-            published = req;
-            return PublishContentResponse();
-          },
-          capture: () async => XFile(photo.path),
-          permission: () async => true,
+        apimedia.ScopeMedia.fake(
+          ScopeCommunity.fake(
+            SocialActionPhoto(
+              _community,
+              capture: () async => XFile(photo.path),
+              permission: () async => true,
+            ),
+            publishing: APIPublishing.fake(
+              publish: (cid, req, {options = const []}) async {
+                publishedTo = cid;
+                published = req;
+                return PublishContentResponse();
+              },
+            ),
+          ),
+          media: apimedia.APIMedia.fake(
+            upload: (mkreq) async {
+              uploaded++;
+              return MediaUploadResponse(
+                media: Media(id: 'm1', knownMediaId: 'k1'),
+              );
+            },
+          ),
         ),
         theme: ThemeData().copyWith(extensions: [Defaults(mobile: true)]),
       );
@@ -90,18 +106,26 @@ void main() {
       var publishes = 0;
 
       await tester.pumpApp(
-        SocialActionPhoto(
-          _community,
-          apiupload: (mkreq) async {
-            uploaded++;
-            return MediaUploadResponse(media: Media(id: 'm1'));
-          },
-          apipublish: (cid, req, {options = const []}) async {
-            publishes++;
-            return PublishContentResponse();
-          },
-          capture: () async => null,
-          permission: () async => true,
+        apimedia.ScopeMedia.fake(
+          ScopeCommunity.fake(
+            SocialActionPhoto(
+              _community,
+              capture: () async => null,
+              permission: () async => true,
+            ),
+            publishing: APIPublishing.fake(
+              publish: (cid, req, {options = const []}) async {
+                publishes++;
+                return PublishContentResponse();
+              },
+            ),
+          ),
+          media: apimedia.APIMedia.fake(
+            upload: (mkreq) async {
+              uploaded++;
+              return MediaUploadResponse(media: Media(id: 'm1'));
+            },
+          ),
         ),
         theme: ThemeData().copyWith(extensions: [Defaults(mobile: true)]),
       );
@@ -121,15 +145,21 @@ void main() {
       // the denial is reported as a snackbar, which needs a Scaffold to land in.
       await tester.pumpApp(
         Scaffold(
-          body: SocialActionPhoto(
-            _community,
-            apiupload: (mkreq) async => throw UnimplementedError(),
-            apipublish: (cid, req, {options = const []}) async => throw UnimplementedError(),
-            capture: () async {
-              captures++;
-              return null;
-            },
-            permission: () async => false,
+          body: apimedia.ScopeMedia.fake(
+            ScopeCommunity.fake(
+              SocialActionPhoto(
+                _community,
+                capture: () async {
+                  captures++;
+                  return null;
+                },
+                permission: () async => false,
+              ),
+              publishing: APIPublishing.fake(
+                publish: (cid, req, {options = const []}) async => throw UnimplementedError(),
+              ),
+            ),
+            media: apimedia.APIMedia.fake(upload: (mkreq) async => throw UnimplementedError()),
           ),
         ),
         theme: ThemeData().copyWith(extensions: [Defaults(mobile: true)]),
@@ -154,15 +184,23 @@ void main() {
       // the failure is reported as a snackbar, which needs a Scaffold to land in.
       await tester.pumpApp(
         Scaffold(
-          body: SocialActionPhoto(
-            _community,
-            apiupload: (mkreq) async => MediaUploadResponse(media: Media(id: 'm1')),
-            apipublish: (cid, req, {options = const []}) async {
-              attempted++;
-              throw Exception('boom');
-            },
-            capture: () async => XFile(photo.path),
-            permission: () async => true,
+          body: apimedia.ScopeMedia.fake(
+            ScopeCommunity.fake(
+              SocialActionPhoto(
+                _community,
+                capture: () async => XFile(photo.path),
+                permission: () async => true,
+              ),
+              publishing: APIPublishing.fake(
+                publish: (cid, req, {options = const []}) async {
+                  attempted++;
+                  throw Exception('boom');
+                },
+              ),
+            ),
+            media: apimedia.APIMedia.fake(
+              upload: (mkreq) async => MediaUploadResponse(media: Media(id: 'm1')),
+            ),
           ),
         ),
         theme: ThemeData().copyWith(extensions: [Defaults(mobile: true)]),

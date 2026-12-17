@@ -48,9 +48,9 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
 
     return httpx
         .withRetry(
-          () => meta.profiles.create(request, options: [context.authz.meta.request]).then((v) {
+          () => context.apimeta.profiles.create(request, options: [context.authz.meta.request]).then((v) {
             return httpx.withRetry(
-              () => meta.authz
+              () => context.apimeta.authz
                   .grant(
                     v.profile.id,
                     _token,

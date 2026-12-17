@@ -12,19 +12,12 @@ import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/remote/api.dart' as remote;
+import 'package:retrovibed/remote/api.scope.dart';
 import 'package:retrovibed/remote/connect.dart';
 import 'package:retrovibed/remote/player.control.playback.dart';
 import 'package:retrovibed/remote/player.control.playpause.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/uuidx.dart' as uuidx;
-
-Future<Stream<meta.Daemon>> _noopDaemonDiscover({List<httpx.Option> options = const []}) async {
-  return const Stream<meta.Daemon>.empty();
-}
-
-Future<meta.DaemonSearchResponse> _noopDaemonSearch(meta.DaemonSearchRequest req) async {
-  return meta.DaemonSearchResponse(items: const [], next: req);
-}
 
 // never emits/closes on its own, so the _connect() future it's awaited
 // under stays pending and _socket never gets reset back to noop by
@@ -117,21 +110,26 @@ Future<(_FakeRemoteControlSocket, List<lib.RecentRecordRequest>, String)> _mount
 
   await tester.pumpApp(
     authn.Endpoint(
-      Connect(
-        search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-        daemonDiscover: _noopDaemonDiscover,
-        daemonSearch: _noopDaemonSearch,
-        connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-        apisearch: (host, options) => fakeSearch,
-        apirandom: media.media.randomendpoint,
-        autoqueueTarget: 5,
-        apirecentrecord: (req, {String? host, List<httpx.Option> options = const []}) async {
-          recorded.add(req);
-          return lib.RecentRecordResponse();
-        },
-        apirecenthistory: (req, {String? host, List<httpx.Option> options = const []}) async =>
-            lib.WatchHistoryRecordResponse(),
-        recentRecordThrottle: recentRecordThrottle,
+      lib.ScopeLibrary.fake(
+        media.ScopeMedia.fake(
+          ScopeRemote.fake(
+            Connect(
+              search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+              autoqueueTarget: 5,
+              recentRecordThrottle: recentRecordThrottle,
+            ),
+            remote: APIRemote.fake(
+              connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+            ),
+          ),
+          media: media.APIMedia.fake(search: fakeSearch),
+        ),
+        recent: lib.APIRecent.fake(
+          record: (req, {String? host, List<httpx.Option> options = const []}) async {
+            recorded.add(req);
+            return lib.RecentRecordResponse();
+          },
+        ),
       ),
       endpoint: daemon,
     ),
@@ -196,14 +194,21 @@ void main() {
     final other = meta.Daemon(id: uuidx.v7(), description: "Living Room", hostname: "example.remote:1234");
 
     await tester.pumpApp(
-      AutoConnect(
-        search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-        daemonDiscover: _noopDaemonDiscover,
-        daemonSearch: (req) async => meta.DaemonSearchResponse(items: [other], next: req),
-        connect: ({required String host, List<httpx.Option> options = const []}) async {
-          connectCalled = true;
-          throw StateError('connect should not be called for the local device');
-        },
+      meta.ScopeMeta.fake(
+        ScopeRemote.fake(
+          AutoConnect(
+            search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+          ),
+          remote: APIRemote.fake(
+            connect: ({required String host, List<httpx.Option> options = const []}) async {
+              connectCalled = true;
+              throw StateError('connect should not be called for the local device');
+            },
+          ),
+        ),
+        daemons: meta.APIDaemons.fake(
+          search: (req) async => meta.DaemonSearchResponse(items: [other], next: req),
+        ),
       ),
     );
     await tester.pumpN(5);
@@ -220,12 +225,15 @@ void main() {
 
   testWidgets('a forbidden response from connect disables remote control', (tester) async {
     await tester.pumpApp(
-      AutoConnect(
-        search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-        daemonDiscover: _noopDaemonDiscover,
-        connect: ({required String host, List<httpx.Option> options = const []}) async {
-          throw http.Response('', 403);
-        },
+      ScopeRemote.fake(
+        AutoConnect(
+          search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+        ),
+        remote: APIRemote.fake(
+          connect: ({required String host, List<httpx.Option> options = const []}) async {
+            throw http.Response('', 403);
+          },
+        ),
       ),
     );
     await tester.pumpN(5);
@@ -246,14 +254,14 @@ void main() {
 
     await tester.pumpApp(
       authn.Endpoint(
-        Connect(
-          search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-          daemonDiscover: _noopDaemonDiscover,
-          daemonSearch: _noopDaemonSearch,
-          connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-          apisearch: media.media.searchendpoint,
-          apirandom: media.media.randomendpoint,
-          autoqueueTarget: 5,
+        ScopeRemote.fake(
+          Connect(
+            search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+            autoqueueTarget: 5,
+          ),
+          remote: APIRemote.fake(
+            connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+          ),
         ),
         endpoint: daemon,
       ),
@@ -286,14 +294,14 @@ void main() {
 
     await tester.pumpApp(
       authn.Endpoint(
-        Connect(
-          search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-          daemonDiscover: _noopDaemonDiscover,
-          daemonSearch: _noopDaemonSearch,
-          connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-          apisearch: media.media.searchendpoint,
-          apirandom: media.media.randomendpoint,
-          autoqueueTarget: 5,
+        ScopeRemote.fake(
+          Connect(
+            search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+            autoqueueTarget: 5,
+          ),
+          remote: APIRemote.fake(
+            connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+          ),
         ),
         endpoint: daemon,
       ),
@@ -337,14 +345,14 @@ void main() {
           builder: (context, setState) {
             setLocalState = setState;
             return visible
-                ? Connect(
-                    search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-                    daemonDiscover: _noopDaemonDiscover,
-                    daemonSearch: _noopDaemonSearch,
-                    connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-                    apisearch: media.media.searchendpoint,
-                    apirandom: media.media.randomendpoint,
-                    autoqueueTarget: 5,
+                ? ScopeRemote.fake(
+                    Connect(
+                      search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                      autoqueueTarget: 5,
+                    ),
+                    remote: APIRemote.fake(
+                      connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+                    ),
                   )
                 : const SizedBox();
           },
@@ -409,14 +417,17 @@ void main() {
 
     await tester.pumpApp(
       authn.Endpoint(
-        Connect(
-          search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-          daemonDiscover: _noopDaemonDiscover,
-          daemonSearch: _noopDaemonSearch,
-          connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-          apisearch: (host, options) => fakeSearch,
-          apirandom: media.media.randomendpoint,
-          autoqueueTarget: 5,
+        media.ScopeMedia.fake(
+          ScopeRemote.fake(
+            Connect(
+              search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+              autoqueueTarget: 5,
+            ),
+            remote: APIRemote.fake(
+              connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+            ),
+          ),
+          media: media.APIMedia.fake(search: fakeSearch),
         ),
         endpoint: daemon,
       ),
@@ -486,14 +497,17 @@ void main() {
 
     await tester.pumpApp(
       authn.Endpoint(
-        Connect(
-          search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-          daemonDiscover: _noopDaemonDiscover,
-          daemonSearch: _noopDaemonSearch,
-          connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-          apisearch: (host, options) => fakeSearch,
-          apirandom: media.media.randomendpoint,
-          autoqueueTarget: 5,
+        media.ScopeMedia.fake(
+          ScopeRemote.fake(
+            Connect(
+              search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+              autoqueueTarget: 5,
+            ),
+            remote: APIRemote.fake(
+              connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+            ),
+          ),
+          media: media.APIMedia.fake(search: fakeSearch),
         ),
         endpoint: daemon,
       ),
@@ -571,14 +585,14 @@ void main() {
 
     await tester.pumpApp(
       authn.Endpoint(
-        Connect(
-          search: search,
-          daemonDiscover: _noopDaemonDiscover,
-          daemonSearch: _noopDaemonSearch,
-          connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-          apisearch: media.media.searchendpoint,
-          apirandom: media.media.randomendpoint,
-          autoqueueTarget: 5,
+        ScopeRemote.fake(
+          Connect(
+            search: search,
+            autoqueueTarget: 5,
+          ),
+          remote: APIRemote.fake(
+            connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+          ),
         ),
         endpoint: daemon,
       ),
@@ -633,14 +647,14 @@ void main() {
 
     await tester.pumpApp(
       authn.Endpoint(
-        Connect(
-          search: search,
-          daemonDiscover: _noopDaemonDiscover,
-          daemonSearch: _noopDaemonSearch,
-          connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-          apisearch: media.media.searchendpoint,
-          apirandom: media.media.randomendpoint,
-          autoqueueTarget: 5,
+        ScopeRemote.fake(
+          Connect(
+            search: search,
+            autoqueueTarget: 5,
+          ),
+          remote: APIRemote.fake(
+            connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+          ),
         ),
         endpoint: daemon,
       ),
@@ -725,20 +739,25 @@ void main() {
 
         await tester.pumpApp(
           authn.Endpoint(
-            Connect(
-              search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-              daemonDiscover: _noopDaemonDiscover,
-              daemonSearch: _noopDaemonSearch,
-              connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
-              apisearch: (host, options) => fakeSearch,
-              apirandom: media.media.randomendpoint,
-              autoqueueTarget: 5,
-              apirecentrecord: (req, {String? host, List<httpx.Option> options = const []}) async {
-                recorded.add(req);
-                return lib.RecentRecordResponse();
-              },
-              apirecenthistory: (req, {String? host, List<httpx.Option> options = const []}) async =>
-                  lib.WatchHistoryRecordResponse(),
+            lib.ScopeLibrary.fake(
+              media.ScopeMedia.fake(
+                ScopeRemote.fake(
+                  Connect(
+                    search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+                    autoqueueTarget: 5,
+                  ),
+                  remote: APIRemote.fake(
+                    connect: ({required String host, List<httpx.Option> options = const []}) async => socket,
+                  ),
+                ),
+                media: media.APIMedia.fake(search: fakeSearch),
+              ),
+              recent: lib.APIRecent.fake(
+                record: (req, {String? host, List<httpx.Option> options = const []}) async {
+                  recorded.add(req);
+                  return lib.RecentRecordResponse();
+                },
+              ),
             ),
             endpoint: daemon,
           ),

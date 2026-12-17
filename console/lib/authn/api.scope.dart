@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'api.dart' as authnapi;
+import 'api.dev.dart' as apifake;
 
 typedef FnSessionCurrent = authnapi.Session Function();
 typedef FnSessionAuto = Future<authnapi.Session> Function();
@@ -85,6 +86,19 @@ class SessionAPI extends InheritedWidget {
     required super.child,
     super.key,
   });
+
+  // faked unless overridden:
+  //   SessionAPI.fake(Login(), login: _mock)
+  factory SessionAPI.fake(
+    Widget child, {
+    Key? key,
+    Future<authnapi.Authed> Function() login = apifake.session.login,
+    Future<authnapi.Session> Function() signup = apifake.session.signup,
+    Future<authnapi.Session> Function(String token) current = apifake.session.current,
+    Future<void> Function() logout = apifake.session.logout,
+  }) {
+    return SessionAPI(key: key, login: login, signup: signup, current: current, logout: logout, child: child);
+  }
 
   @override
   bool updateShouldNotify(SessionAPI old) => false;

@@ -3,6 +3,11 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import './storage.pb.dart';
 export './storage.pb.dart';
 
+typedef FnStorageGet = Future<StorageSettingsResponse> Function({List<httpx.Option> options});
+typedef FnStorageCreate =
+    Future<StorageSettingsResponse> Function(StorageSettingsResponse req, {List<httpx.Option> options});
+typedef FnStorageDelete = Future<StorageSettingsResponse> Function({List<httpx.Option> options});
+
 abstract class api {
   static Future<StorageSettingsResponse> get({
     List<httpx.Option> options = const [],

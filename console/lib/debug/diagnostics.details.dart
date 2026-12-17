@@ -7,19 +7,11 @@ import 'package:retrovibed/dhtx/api.dart' as dhtx;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/torrentx/api.dart' as torrentx;
+import 'api.scope.dart';
 
 class DiagnosticsDetails extends StatefulWidget {
   final EdgeInsets margin;
-  final torrentx.FnTorrentDiagnostics apitorrent;
-  final dhtx.FnDHTDiagnostics apidht;
-  final ddisc.FnDiscoveryDiagnostics apidiscovery;
-  const DiagnosticsDetails({
-    super.key,
-    this.margin = EdgeInsets.zero,
-    this.apitorrent = torrentx.diagnostics.get,
-    this.apidht = dhtx.diagnostics.get,
-    this.apidiscovery = ddisc.diagnostics.get,
-  });
+  const DiagnosticsDetails({super.key, this.margin = EdgeInsets.zero});
 
   @override
   State<DiagnosticsDetails> createState() => _DiagnosticsDetailsState();
@@ -44,9 +36,9 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Loading
 
     final auth = [context.authz.meta.request];
     Future.wait([
-          httpx.withRetry(() => widget.apitorrent(options: auth)),
-          httpx.withRetry(() => widget.apidht(options: auth)),
-          httpx.withRetry(() => widget.apidiscovery(options: auth)),
+          httpx.withRetry(() => context.apidiagnostics.torrent(options: auth)),
+          httpx.withRetry(() => context.apidiagnostics.dht(options: auth)),
+          httpx.withRetry(() => context.apidiagnostics.discovery(options: auth)),
         ])
         .then((v) {
           setState(() {

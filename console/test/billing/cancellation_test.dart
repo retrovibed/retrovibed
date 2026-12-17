@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/authn/api.dart' as api;
 import 'package:retrovibed/authn/api.scope.dart';
+import 'package:retrovibed/billing/api.scope.dart';
 import 'package:retrovibed/billing/cancellation.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
@@ -93,15 +94,19 @@ void main() {
           bool identityCalled = false;
           await tester.pumpApp(
             _wrap(
-              CancellationButton(
-                apibillingdelete: ({options = const []}) {
-                  billingCalled = true;
-                  return Future.value();
-                },
-                apiidentitydelete: ({options = const []}) {
-                  identityCalled = true;
-                  return Future.value();
-                },
+              ScopeBilling.fake(
+                CancellationButton(
+                  apiidentitydelete: ({options = const []}) {
+                    identityCalled = true;
+                    return Future.value();
+                  },
+                ),
+                billing: APIBilling.fake(
+                  delete: ({options = const []}) {
+                    billingCalled = true;
+                    return Future.value();
+                  },
+                ),
               ),
             ),
           );
@@ -148,11 +153,14 @@ void main() {
           bool called = false;
           await tester.pumpApp(
             _wrap(
-              CancellationButton(
-                apibillingdelete: ({options = const []}) {
-                  called = true;
-                  return Future.value();
-                },
+              ScopeBilling.fake(
+                CancellationButton(),
+                billing: APIBilling.fake(
+                  delete: ({options = const []}) {
+                    called = true;
+                    return Future.value();
+                  },
+                ),
               ),
             ),
           );
@@ -226,7 +234,10 @@ void main() {
 
       group('confirmation', () {
         testWidgets('tapping delete icon shows yes/no confirmation', (tester) async {
-          await pumpWithBilling(tester, _wrap(CancellationButton(apibillingdelete: _pending)));
+          await pumpWithBilling(
+            tester,
+            _wrap(ScopeBilling.fake(CancellationButton(), billing: APIBilling.fake(delete: _pending))),
+          );
           await tester.pumpAndSettle();
 
           await tester.tap(find.byIcon(Icons.delete));
@@ -242,11 +253,14 @@ void main() {
           await pumpWithBilling(
             tester,
             _wrap(
-              CancellationButton(
-                apibillingdelete: ({options = const []}) {
-                  called = true;
-                  return Future.value();
-                },
+              ScopeBilling.fake(
+                CancellationButton(),
+                billing: APIBilling.fake(
+                  delete: ({options = const []}) {
+                    called = true;
+                    return Future.value();
+                  },
+                ),
               ),
             ),
           );
@@ -269,11 +283,14 @@ void main() {
           await pumpWithBilling(
             tester,
             _wrap(
-              CancellationButton(
-                apibillingdelete: ({options = const []}) {
-                  called = true;
-                  return Future.value();
-                },
+              ScopeBilling.fake(
+                CancellationButton(),
+                billing: APIBilling.fake(
+                  delete: ({options = const []}) {
+                    called = true;
+                    return Future.value();
+                  },
+                ),
               ),
             ),
           );
@@ -290,7 +307,10 @@ void main() {
         });
 
         testWidgets('tapping Yes dismisses confirmation', (tester) async {
-          await pumpWithBilling(tester, _wrap(CancellationButton(apibillingdelete: _noop)));
+          await pumpWithBilling(
+            tester,
+            _wrap(ScopeBilling.fake(CancellationButton(), billing: APIBilling.fake(delete: _noop))),
+          );
           await tester.pumpAndSettle();
 
           await tester.tap(find.byIcon(Icons.delete));
@@ -307,7 +327,10 @@ void main() {
 
       group('errors', () {
         testWidgets('API failure dismisses confirmation', (tester) async {
-          await pumpWithBilling(tester, _wrap(CancellationButton(apibillingdelete: _failing)));
+          await pumpWithBilling(
+            tester,
+            _wrap(ScopeBilling.fake(CancellationButton(), billing: APIBilling.fake(delete: _failing))),
+          );
           await tester.pumpAndSettle();
 
           await tester.tap(find.byIcon(Icons.delete));
@@ -326,11 +349,14 @@ void main() {
           await pumpWithBilling(
             tester,
             _wrap(
-              CancellationButton(
-                apibillingdelete: ({options = const []}) {
-                  callCount++;
-                  return Future.error(Exception('fail'));
-                },
+              ScopeBilling.fake(
+                CancellationButton(),
+                billing: APIBilling.fake(
+                  delete: ({options = const []}) {
+                    callCount++;
+                    return Future.error(Exception('fail'));
+                  },
+                ),
               ),
             ),
           );

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/storage/api.scope.dart';
 import './sku.dart';
 import './api.dart' as quotas;
 import './typography.dart' as _typography;
@@ -27,7 +28,7 @@ class _CardState extends State<Card> {
   void initState() {
     super.initState();
     _storageFuture = httpx.withRetry(
-      () => quotas.api
+      () => context.apisettings.quotas
           .get(Storage.sku, options: [context.session.request])
           .then((v) => v.quota..description = Storage.description)
           .catchError((cause) {
@@ -36,7 +37,7 @@ class _CardState extends State<Card> {
     );
 
     _bandwidthFuture = httpx.withRetry(
-      () => quotas.api
+      () => context.apisettings.quotas
           .get(Bandwidth.sku, options: [context.session.request])
           .then((v) => v.quota..description = Bandwidth.description)
           .catchError((cause) {

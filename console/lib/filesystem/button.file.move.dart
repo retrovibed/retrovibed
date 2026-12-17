@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/filesystem/api.dart' as api;
+import 'package:retrovibed/filesystem/api.scope.dart';
 import 'package:retrovibed/library/list.display.dart' as lib;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
@@ -16,15 +17,11 @@ class ButtonFileMove extends StatelessWidget {
   final media.Media current;
   // null signals the entry left the listed directory.
   final void Function(media.Media? upd)? onChange;
-  final media.FnMediaSearch apisearch;
-  final api.FnFilesystemMove apimove;
 
   const ButtonFileMove({
     super.key,
     required this.current,
     this.onChange,
-    this.apisearch = media.media.search,
-    this.apimove = api.filesystem.move,
   });
 
   @override
@@ -36,17 +33,22 @@ class ButtonFileMove extends StatelessWidget {
       onPressed: () {
         // captured while the caller's context is still valid; the picker outlives it.
         final options = [context.authz.meta.request];
+        // the modal sits outside of the scope above context, so it is provided again.
+        final endpoints = context.apimedia;
+        final apimove = context.apifilesystem.move;
         return ds.modals
             .asyncfn<media.Media?>(
               context,
               (completion) => ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 512.0),
-                child: _FileMovePicker(
-                  current,
-                  completion: completion,
-                  options: options,
-                  apisearch: apisearch,
-                  apimove: apimove,
+                child: media.ScopeMedia(
+                  api: endpoints,
+                  child: _FileMovePicker(
+                    current,
+                    completion: completion,
+                    options: options,
+                    apimove: apimove,
+                  ),
                 ),
               ),
             )
@@ -62,14 +64,12 @@ class _FileMovePicker extends StatefulWidget {
   final media.Media current;
   final Completer<media.Media?> completion;
   final List<httpx.Option> options;
-  final media.FnMediaSearch apisearch;
   final api.FnFilesystemMove apimove;
 
   const _FileMovePicker(
     this.current, {
     required this.completion,
     required this.options,
-    required this.apisearch,
     required this.apimove,
   });
 
@@ -114,7 +114,6 @@ class _FileMovePickerState extends State<_FileMovePicker> with ds.LoadingState {
       ds.loading.Guard(
         cause: cause,
         lib.AvailableListDisplay(
-          search: widget.apisearch,
           mimetypes: [mimex.directory],
           leading: [
             media.RowDisplay(

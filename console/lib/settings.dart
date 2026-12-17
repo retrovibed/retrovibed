@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/billing.dart' as billing;
 import 'package:retrovibed/quotas.dart' as quotas;
@@ -36,14 +35,7 @@ class AutoHelp extends StatelessWidget {
 }
 
 class Display extends StatefulWidget {
-  final Future<meta.DaemonSearchResponse> Function(meta.DaemonSearchRequest) daemonSearch;
-  final Future<Stream<meta.Daemon>> Function({List<httpx.Option> options}) daemonDiscover;
-
-  const Display({
-    super.key,
-    this.daemonSearch = meta.daemons.search,
-    this.daemonDiscover = meta.daemons.discover,
-  });
+  const Display({super.key});
 
   @override
   State<Display> createState() => _DisplayState();
@@ -177,8 +169,6 @@ class _DisplayState extends State<Display> {
               children: [
                 meta.DaemonDropdown(
                   library: _library,
-                  search: widget.daemonSearch,
-                  discover: widget.daemonDiscover,
                   padding: margin,
                   color: theme.colorScheme.surfaceContainerLow,
                   trailing: [

@@ -5,6 +5,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'feed.edit.dart';
 import 'feed.row.dart';
 import 'api.dart' as api;
+import 'api.scope.dart';
 
 class Item extends StatelessWidget {
   final api.Feed current;
@@ -30,7 +31,7 @@ class Item extends StatelessWidget {
               onChange: (u) {
                 httpx
                     .withRetry(
-                      () => api.create(
+                      () => context.apirss.create(
                         api.FeedCreateRequest(feed: u),
                         options: [context.authz.meta.request],
                       ),

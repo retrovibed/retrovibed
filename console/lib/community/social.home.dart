@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/media.dart' as media;
 import 'api.dart';
+import 'api.scope.dart';
 import 'socials.card.dart';
 import 'socials.details.dart';
 
@@ -16,10 +17,6 @@ class SocialHome extends StatefulWidget {
   final ValueNotifier<media.SearchMode> mode;
   final void Function(media.SearchMode) onModeChanged;
   final ValueNotifier<media.MediaSearchState> search;
-  final FnCommunitySearch apisearch;
-  final FnSocialsSearch apidetails;
-  final FnSocialsEnable apienable;
-  final FnSocialsDisable apidisable;
 
   const SocialHome({
     super.key,
@@ -27,10 +24,6 @@ class SocialHome extends StatefulWidget {
     required this.onModeChanged,
     required this.search,
     this.padding = EdgeInsets.zero,
-    this.apisearch = communities.search,
-    this.apidetails = socials.search,
-    this.apienable = socials.enable,
-    this.apidisable = socials.disable,
   });
 
   @override
@@ -49,7 +42,7 @@ class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
   Future<void> _refresh() {
     setState(() => loading = true);
     return httpx
-        .withRetry(() => widget.apisearch(_resp.next, options: [context.authz.meta.request]))
+        .withRetry(() => context.apicommunity.communities.search(_resp.next, options: [context.authz.meta.request]))
         .then((response) {
           setState(() {
             _resp = response;
@@ -123,12 +116,7 @@ class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
                       : ds.Container(
                           key: key,
                           padding: defaults.padding.copyWith(top: 0, bottom: 0),
-                          SocialCommunityDetails(
-                            v,
-                            search: widget.apidetails,
-                            enable: widget.apienable,
-                            disable: widget.apidisable,
-                          ),
+                          SocialCommunityDetails(v),
                         );
                 }),
               ),

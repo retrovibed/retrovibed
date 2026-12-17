@@ -5,53 +5,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/discovery/recent.dart';
 import 'package:retrovibed/library.dart' as lib;
-import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/library/api.dev.dart' as apifake;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
-
-Future<lib.RecentSearchResponse> Function(
-  lib.RecentSearchRequest req, {
-  String? host,
-  List<httpx.Option> options,
-})
-_loading(Future<lib.RecentSearchResponse> pending) {
-  return (
-    lib.RecentSearchRequest req, {
-    String? host,
-    List<httpx.Option> options = const [],
-  }) {
-    return pending;
-  };
-}
-
-Future<lib.RecentSearchResponse> _notimplemented(
-  lib.RecentSearchRequest req, {
-  String? host,
-  List<httpx.Option> options = const [],
-}) => Future.error(http.Response('', 501));
-
-Future<lib.RecentSearchResponse> _unauthorized(
-  lib.RecentSearchRequest req, {
-  String? host,
-  List<httpx.Option> options = const [],
-}) => Future.error(http.Response('', 401));
-
-Future<lib.RecentSearchResponse> _empty(
-  lib.RecentSearchRequest req, {
-  String? host,
-  List<httpx.Option> options = const [],
-}) => Future.value(lib.RecentSearchResponse(items: []));
 
 void main() {
   group('Recent', () {
     testWidgets('displays loading state initially', (tester) async {
       final c = Completer<lib.RecentSearchResponse>();
       await tester.pumpApp(
-        lib.EndpointsScope(
-          api: lib.Endpoints(recent: lib.Recent(latest: _loading(c.future))),
-          child: Recent(
-            mimex.video,
-          ),
+        lib.ScopeLibrary.fake(
+          Recent(mimex.video),
+          recent: lib.APIRecent.fake(latest: apifake.recent.loading(c.future)),
         ),
       );
       await tester.pump();
@@ -63,11 +28,9 @@ void main() {
 
     testWidgets('displays empty state after loading', (tester) async {
       await tester.pumpApp(
-        lib.EndpointsScope(
-          api: lib.Endpoints(recent: lib.Recent(latest: _empty)),
-          child: Recent(
-            mimex.video,
-          ),
+        lib.ScopeLibrary.fake(
+          Recent(mimex.video),
+          recent: lib.APIRecent.fake(latest: apifake.recent.empty),
         ),
       );
       await tester.pumpAndSettle();
@@ -76,11 +39,9 @@ void main() {
 
     testWidgets('silently ignores not implemented response', (tester) async {
       await tester.pumpApp(
-        lib.EndpointsScope(
-          api: lib.Endpoints(recent: lib.Recent(latest: _notimplemented)),
-          child: Recent(
-            mimex.video,
-          ),
+        lib.ScopeLibrary.fake(
+          Recent(mimex.video),
+          recent: lib.APIRecent.fake(latest: apifake.recent.failure(http.Response('', 501))),
         ),
       );
       await tester.pumpAndSettle();
@@ -90,11 +51,9 @@ void main() {
 
     testWidgets('displays error on unauthorized response', (tester) async {
       await tester.pumpApp(
-        lib.EndpointsScope(
-          api: lib.Endpoints(recent: lib.Recent(latest: _unauthorized)),
-          child: Recent(
-            mimex.video,
-          ),
+        lib.ScopeLibrary.fake(
+          Recent(mimex.video),
+          recent: lib.APIRecent.fake(latest: apifake.recent.failure(http.Response('', 401))),
         ),
       );
       await tester.pumpAndSettle();
@@ -104,11 +63,9 @@ void main() {
 
     testWidgets('renders at all resolutions', (tester) async {
       await tester.pumpApp(
-        lib.EndpointsScope(
-          api: lib.Endpoints(recent: lib.Recent(latest: _empty)),
-          child: Recent(
-            mimex.video,
-          ),
+        lib.ScopeLibrary.fake(
+          Recent(mimex.video),
+          recent: lib.APIRecent.fake(latest: apifake.recent.empty),
         ),
       );
       await tester.pumpAndSettle();

@@ -79,7 +79,10 @@ void main() {
     testWidgets('renders empty without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        SearchMinimal(apisearch: _mockSearchEmpty, search: _search()),
+        media.ScopeMedia.fake(
+          SearchMinimal(search: _search()),
+          media: media.APIMedia.fake(search: _mockSearchEmpty),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -91,7 +94,10 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        SearchMinimal(apisearch: _mockSearchWithItems, search: _search()),
+        media.ScopeMedia.fake(
+          SearchMinimal(search: _search()),
+          media: media.APIMedia.fake(search: _mockSearchWithItems),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -103,7 +109,10 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        SearchMinimal(apisearch: _mockSearchWithLongNames, search: _search()),
+        media.ScopeMedia.fake(
+          SearchMinimal(search: _search()),
+          media: media.APIMedia.fake(search: _mockSearchWithLongNames),
+        ),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -114,7 +123,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        SearchMinimal(apisearch: _mockSearchEmpty, search: _search()),
+        media.ScopeMedia.fake(
+          SearchMinimal(search: _search()),
+          media: media.APIMedia.fake(search: _mockSearchEmpty),
+        ),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();
@@ -125,7 +137,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        SearchMinimal(apisearch: _mockSearchWithItems, search: _search()),
+        media.ScopeMedia.fake(
+          SearchMinimal(search: _search()),
+          media: media.APIMedia.fake(search: _mockSearchWithItems),
+        ),
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();
@@ -140,12 +155,14 @@ void main() {
         ),
       );
       await tester.pumpApp(
-        SearchMinimal(
-          apisearch: (req, {String? host, List<httpx.Option> options = const []}) async {
-            requests.add(req.clone());
-            return media.media.response(next: req);
-          },
-          search: search,
+        media.ScopeMedia.fake(
+          SearchMinimal(search: search),
+          media: media.APIMedia.fake(
+            search: (req, {String? host, List<httpx.Option> options = const []}) async {
+              requests.add(req.clone());
+              return media.media.response(next: req);
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -160,12 +177,14 @@ void main() {
       final List<media.MediaSearchRequest> requests = [];
       final search = _search();
       await tester.pumpApp(
-        SearchMinimal(
-          apisearch: (req, {String? host, List<httpx.Option> options = const []}) async {
-            requests.add(req.clone());
-            return media.media.response(next: req);
-          },
-          search: search,
+        media.ScopeMedia.fake(
+          SearchMinimal(search: search),
+          media: media.APIMedia.fake(
+            search: (req, {String? host, List<httpx.Option> options = const []}) async {
+              requests.add(req.clone());
+              return media.media.response(next: req);
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();

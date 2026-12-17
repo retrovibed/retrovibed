@@ -67,7 +67,7 @@ void main() {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        profiles.ListDisplay(search: _mockSearchWithItems),
+        meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -79,7 +79,7 @@ void main() {
     ) async {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
-        profiles.ListDisplay(search: _mockSearchWithLongNames),
+        meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithLongNames)),
         physicalSize: entry.value,
       );
       await tester.pumpAndSettle();
@@ -91,7 +91,9 @@ void main() {
     testWidgets('replaces the matching row in place when onChange fires', (
       WidgetTester tester,
     ) async {
-      await tester.pumpApp(profiles.ListDisplay(search: _mockSearchWithItems));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
+      );
       await tester.pumpAndSettle();
 
       final rows = tester.widgetList<ListRow>(find.byType(ListRow)).toList();
@@ -113,7 +115,7 @@ void main() {
     group('Typography rows at default size', () {
       testWidgets('renders rows without overflow', (WidgetTester tester) async {
         await tester.pumpApp(
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         );
         await tester.pumpAndSettle();
 
@@ -127,7 +129,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         );
         await tester.pumpAndSettle();
 
@@ -143,7 +145,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
           physicalSize: Size(280, 568),
         );
         await tester.pumpAndSettle();
@@ -163,7 +165,7 @@ void main() {
       ) async {
         await tester.pumpApp(
           physicalSize: Size(280, 568),
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         );
         await tester.pumpAndSettle();
 
@@ -175,7 +177,10 @@ void main() {
       ) async {
         await tester.pumpApp(
           physicalSize: Size(280, 568),
-          profiles.ListDisplay(search: _mockSearchWithLongNames),
+          meta.ScopeMeta.fake(
+            profiles.ListDisplay(),
+            profiles: meta.APIProfiles.fake(search: _mockSearchWithLongNames),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -187,7 +192,7 @@ void main() {
       ) async {
         await tester.pumpApp(
           physicalSize: Size(240, 400),
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         );
         await tester.pumpAndSettle();
 
@@ -201,7 +206,7 @@ void main() {
       ) async {
         await tester.pumpApp(
           physicalSize: Size(400, 568),
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         );
         await tester.pumpAndSettle();
 
@@ -214,7 +219,7 @@ void main() {
       testWidgets('shows all columns at 420x568', (WidgetTester tester) async {
         await tester.pumpApp(
           physicalSize: Size(420, 568),
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         );
         await tester.pumpAndSettle();
 
@@ -230,7 +235,7 @@ void main() {
       ) async {
         await tester.pumpApp(
           physicalSize: Size(250, 400),
-          profiles.ListDisplay(search: _mockSearchWithItems),
+          meta.ScopeMeta.fake(profiles.ListDisplay(), profiles: meta.APIProfiles.fake(search: _mockSearchWithItems)),
         );
         await tester.pumpAndSettle();
 
@@ -248,7 +253,10 @@ void main() {
           Column(
             children: [
               Expanded(
-                child: profiles.ListDisplay(search: _mockSearchWithLongNames),
+                child: meta.ScopeMeta.fake(
+                  profiles.ListDisplay(),
+                  profiles: meta.APIProfiles.fake(search: _mockSearchWithLongNames),
+                ),
               ),
             ],
           ),

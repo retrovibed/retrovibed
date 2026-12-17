@@ -1,3 +1,4 @@
+export 'debug/api.scope.dart';
 export 'debug/card.dart';
 export 'debug/lifecycle.dart';
 export 'debug/metered.toggle.dart';

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/community/publish.metadata.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/media/media.pb.dart';
+import 'package:retrovibed/media.dart' as apimedia;
 import 'package:retrovibed/media/media.known.pb.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -37,18 +38,20 @@ Future<KnownCreateResponse> _defaultKnownCreate(KnownCreateRequest req, {List<ht
 Future<MetadataSyncResponse> _noopMetadataSync(String id, Media media, {List<httpx.Option> options = const []}) =>
     Future.value(MetadataSyncResponse());
 
-PublishMetadata _build({
+Widget _build({
   Download? download,
   void Function(Known)? onConfirm,
   Future<KnownLookupResponse> Function(String, {List<httpx.Option> options})? knownGet,
   Future<KnownCreateResponse> Function(KnownCreateRequest, {List<httpx.Option> options})? knownCreate,
   Future<MetadataSyncResponse> Function(String, Media, {List<httpx.Option> options})? metadataSync,
-}) => PublishMetadata(
-  download: download ?? _download(),
-  onConfirm: onConfirm ?? (_) {},
-  knownGet: knownGet ?? _noopKnownGet,
-  knownCreate: knownCreate ?? _defaultKnownCreate,
-  metadataSync: metadataSync ?? _noopMetadataSync,
+}) => apimedia.ScopeMedia.fake(
+  PublishMetadata(
+    download: download ?? _download(),
+    onConfirm: onConfirm ?? (_) {},
+    knownGet: knownGet ?? _noopKnownGet,
+    knownCreate: knownCreate ?? _defaultKnownCreate,
+  ),
+  discovered: apimedia.APIDiscovered.fake(metadatasync: metadataSync ?? _noopMetadataSync),
 );
 
 void main() {

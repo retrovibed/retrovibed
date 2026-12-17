@@ -10,6 +10,7 @@ import 'package:retrovibed/timex.dart' as timex;
 import 'known.media.card.dart';
 import 'known.media.typography.dart';
 import './api.dart' as api;
+import './api.scope.dart';
 
 class KnownMediaDropdown extends StatefulWidget {
   final api.FnKnownSearch search;
@@ -36,7 +37,7 @@ class KnownMediaDropdown extends StatefulWidget {
     List<httpx.Option> authOptions,
     _media.Media current,
     api.Known? known, {
-    api.FnLibraryMetadataSync libraryMetadataSync = _media.media.metadatasync,
+    required api.FnLibraryMetadataSync libraryMetadataSync,
   }) {
     if (known == null && uuidx.isMinMax(uuidx.fromString(current.knownMediaId))) {
       return Future.value(current);
@@ -51,11 +52,11 @@ class KnownMediaDropdown extends StatefulWidget {
     String mimetype = "",
     void Function(_media.Media) onChange = ds.fnNoop,
     api.FnKnownSearch search = api.known.search,
-    api.FnLibraryMetadataSync libraryMetadataSync = _media.media.metadatasync,
   }) {
     return () {
-      // Capture auth while the caller's context is still valid (modal opening).
+      // Capture auth and the api while the caller's context is still valid (modal opening).
       final authOptions = [context.authz.meta.request];
+      final libraryMetadataSync = context.apimedia.media.metadatasync;
       return ds.modals.asyncfn<void>(
         context,
         (completion) => ConstrainedBox(
@@ -141,7 +142,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.LoadingState
       api.known
           .cached(
             widget.current,
-            () => api.known.get(widget.current, options: [context.authz.meta.request]),
+            () => context.apilibrary.known.get(widget.current, options: [context.authz.meta.request]),
           )
           .then(
             (w) => setState(() {

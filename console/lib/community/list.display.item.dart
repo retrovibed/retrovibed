@@ -8,13 +8,11 @@ import 'package:retrovibed/community/list.display.item.subscriber.dart';
 class ListDisplayItem extends StatelessWidget {
   final Community community;
   final void Function(Community)? onChanged;
-  final FnSubscribe subscribe;
 
   const ListDisplayItem({
     super.key,
     required this.community,
     this.onChanged,
-    this.subscribe = communities.subscribe,
   });
 
   @override
@@ -28,12 +26,10 @@ class ListDisplayItem extends StatelessWidget {
       overlay: SubscriberListDisplayItem(
         community: community,
         onChanged: onChanged,
-        subscribe: subscribe,
       ),
       child: ManagementListDisplayItem(
         community: community,
         onChanged: onChanged,
-        subscribe: subscribe,
       ),
     );
   }

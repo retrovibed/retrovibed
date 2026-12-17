@@ -1,38 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:retrovibed/filesystem/api.dart' as api;
+import 'package:retrovibed/filesystem.dart' as filesystem;
 import 'package:retrovibed/filesystem/directory.create.dart';
-import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
-
-Future<api.FilesystemCreateResponse> _mockCreate(
-  api.FilesystemCreateRequest req, {
-  List<httpx.Option> options = const [],
-}) {
-  return Future.value(
-    api.FilesystemCreateResponse(
-      media: media.Media(id: 'created-id', description: req.name),
-    ),
-  );
-}
-
-Future<api.FilesystemCreateResponse> _mockCreateFailure(
-  api.FilesystemCreateRequest req, {
-  List<httpx.Option> options = const [],
-}) {
-  return Future.error(Exception('create failed'));
-}
 
 void main() {
   group('DirectoryCreate', () {
     testWidgets('renders without overflow', (WidgetTester tester) async {
       await tester.pumpApp(
-        DirectoryCreate(
-          parent: 'parent-id',
-          create: _mockCreate,
-          onCreated: (_) {},
-          onCancel: () {},
+        filesystem.ScopeFilesystem.fake(
+          DirectoryCreate(
+            parent: 'parent-id',
+            onCreated: (_) {},
+            onCancel: () {},
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -46,11 +28,12 @@ void main() {
       media.Media? created;
 
       await tester.pumpApp(
-        DirectoryCreate(
-          parent: 'parent-id',
-          create: _mockCreate,
-          onCreated: (m) => created = m,
-          onCancel: () {},
+        filesystem.ScopeFilesystem.fake(
+          DirectoryCreate(
+            parent: 'parent-id',
+            onCreated: (m) => created = m,
+            onCancel: () {},
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -70,11 +53,12 @@ void main() {
       var created = false;
 
       await tester.pumpApp(
-        DirectoryCreate(
-          parent: 'parent-id',
-          create: _mockCreate,
-          onCreated: (_) => created = true,
-          onCancel: () {},
+        filesystem.ScopeFilesystem.fake(
+          DirectoryCreate(
+            parent: 'parent-id',
+            onCreated: (_) => created = true,
+            onCancel: () {},
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -90,11 +74,15 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        DirectoryCreate(
-          parent: 'parent-id',
-          create: _mockCreateFailure,
-          onCreated: (_) {},
-          onCancel: () {},
+        filesystem.ScopeFilesystem.fake(
+          DirectoryCreate(
+            parent: 'parent-id',
+            onCreated: (_) {},
+            onCancel: () {},
+          ),
+          filesystem: filesystem.APIFilesystem.fake(
+            create: (req, {options = const []}) => Future.error(Exception('create failed')),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -113,11 +101,12 @@ void main() {
       var cancelled = false;
 
       await tester.pumpApp(
-        DirectoryCreate(
-          parent: 'parent-id',
-          create: _mockCreate,
-          onCreated: (_) {},
-          onCancel: () => cancelled = true,
+        filesystem.ScopeFilesystem.fake(
+          DirectoryCreate(
+            parent: 'parent-id',
+            onCreated: (_) {},
+            onCancel: () => cancelled = true,
+          ),
         ),
       );
       await tester.pumpAndSettle();

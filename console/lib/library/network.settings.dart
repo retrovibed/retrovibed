@@ -4,16 +4,10 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/torrents.dart' as torrents;
 import 'package:retrovibed/dht.dart' as dht;
+import 'package:retrovibed/storage/api.scope.dart';
 
 class NetworkSettings extends StatelessWidget {
-  final Future<torrents.TorrentSettings> Function({List<httpx.Option> options}) torrent;
-  final Future<dht.DHTSettings> Function({List<httpx.Option> options}) dhts;
-
-  const NetworkSettings({
-    super.key,
-    this.torrent = torrents.api.get,
-    this.dhts = dht.api.get,
-  });
+  const NetworkSettings({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,13 +18,13 @@ class NetworkSettings extends StatelessWidget {
       children: [
         ds.Heading(Text("sharing")),
         torrents.Settings.future(
-          torrent(options: [context.authz.meta.request]),
-          onChange: (v) => torrents.api.create(v, options: [context.authz.meta.request]),
+          httpx.withRetry(() => context.apisettings.torrents.get(options: [context.authz.meta.request])),
+          onChange: (v) => context.apisettings.torrents.create(v, options: [context.authz.meta.request]),
         ),
         ds.Heading(Text("dht")),
         dht.Settings.future(
-          dhts(options: [context.authz.meta.request]),
-          onChange: (v) => dht.api.create(v, options: [context.authz.meta.request]),
+          httpx.withRetry(() => context.apisettings.dht.get(options: [context.authz.meta.request])),
+          onChange: (v) => context.apisettings.dht.create(v, options: [context.authz.meta.request]),
         ),
       ],
     );

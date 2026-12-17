@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/torrents.dart' as libtorrents;
 import 'package:retrovibed/storage.dart' as libstorage;
+import 'package:retrovibed/storage/api.scope.dart';
 import 'package:retrovibed/discovery.dart' as discovery;
 import 'package:retrovibed/library/network.settings.dart';
-import 'package:retrovibed/dht.dart' as libdht;
 
 class _GridItem extends StatelessWidget {
   final Widget child;
@@ -23,45 +22,22 @@ class _GridItem extends StatelessWidget {
 }
 
 class GridSettings extends StatelessWidget {
-  final Future<libtorrents.TorrentSettings> Function({
-    List<httpx.Option> options,
-  })
-  torrents;
-  final Future<libdht.DHTSettings> Function({
-    List<httpx.Option> options,
-  })
-  dht;
-  final Future<libstorage.StorageSettingsResponse> Function({
-    List<httpx.Option> options,
-  })
-  storage;
-
-  GridSettings({
-    super.key,
-    this.torrents = libtorrents.api.get,
-    this.dht = libdht.api.get,
-    this.storage = libstorage.api.get,
-  });
+  GridSettings({super.key});
 
   @override
   Widget build(BuildContext context) {
     final items = [
       _GridItem(discovery.Settings()),
-      _GridItem(
-        NetworkSettings(
-          torrent: ({options = const []}) => httpx.withRetry(() => torrents(options: options)),
-          dhts: ({options = const []}) => httpx.withRetry(() => dht(options: options)),
-        ),
-      ),
+      _GridItem(NetworkSettings()),
       _GridItem(
         libstorage.MinimalSettings.future(
           httpx.withRetry(
-            () => storage(
+            () => context.apisettings.storage.get(
               options: [context.authz.meta.request],
             ),
           ),
           onChange: (v) {
-            return libstorage.api.create(
+            return context.apisettings.storage.create(
               v,
               options: [context.authz.meta.request],
             );

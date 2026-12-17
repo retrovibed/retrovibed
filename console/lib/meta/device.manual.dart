@@ -4,20 +4,17 @@ import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/design.kit/stateful.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import './api.dart' as api;
+import './api.scope.dart';
 
 class ManualConfiguration extends StatefulWidget {
   final void Function()? retry;
   final void Function(api.Daemon) onConnected;
-  final Future<api.Daemon> Function(api.Daemon) apiconnect;
-  final Future<api.DaemonCreateResponse> Function(api.DaemonCreateRequest req) apicreate;
   final Alignment? alignment;
 
   ManualConfiguration(
     this.onConnected, {
     super.key,
     this.retry,
-    this.apiconnect = api.daemons.connectable,
-    this.apicreate = api.daemons.create,
     this.alignment = Alignment.topCenter,
   });
 
@@ -47,7 +44,7 @@ class _ManualConfigurationView extends State<ManualConfiguration> with LoadingSt
     return httpx
         .withRetry(
           () async {
-            return widget.apiconnect(daemon).then((d) => _create(d));
+            return context.apimeta.daemons.connectable(daemon).then((d) => _create(d));
           },
           maxRetries: 2,
           backoff: (attempt) => Duration(milliseconds: 200),
@@ -122,8 +119,8 @@ class _ManualConfigurationView extends State<ManualConfiguration> with LoadingSt
   }
 
   Future<void> _create(api.Daemon daemon) {
-    return widget
-        .apicreate(api.DaemonCreateRequest(daemon: daemon))
+    return context.apimeta.daemons
+        .create(api.DaemonCreateRequest(daemon: daemon))
         .then((response) {
           setState(() {
             loading = false;

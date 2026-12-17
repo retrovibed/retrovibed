@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta/api.dart' as api;
+import 'package:retrovibed/meta/api.scope.dart';
 import 'package:retrovibed/meta/device.dropdown.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -22,12 +23,13 @@ void main() {
   group('DaemonDropdown remoteonly', () {
     testWidgets('includes the local device by default', (WidgetTester tester) async {
       await tester.pumpApp(
-        Scaffold(
-          body: DaemonDropdown(
-            library: ValueNotifier(api.Daemon(id: 'current')),
-            search: fakesearch,
-            discover: noopDiscover,
+        ScopeMeta.fake(
+          Scaffold(
+            body: DaemonDropdown(
+              library: ValueNotifier(api.Daemon(id: 'current')),
+            ),
           ),
+          daemons: APIDaemons.fake(search: fakesearch, discover: noopDiscover),
         ),
       );
       await tester.pumpAndSettle();
@@ -41,13 +43,14 @@ void main() {
 
     testWidgets('excludes the local device when remoteonly is true', (WidgetTester tester) async {
       await tester.pumpApp(
-        Scaffold(
-          body: DaemonDropdown(
-            library: ValueNotifier(api.Daemon(id: 'current')),
-            search: fakesearch,
-            discover: noopDiscover,
-            remoteonly: true,
+        ScopeMeta.fake(
+          Scaffold(
+            body: DaemonDropdown(
+              library: ValueNotifier(api.Daemon(id: 'current')),
+              remoteonly: true,
+            ),
           ),
+          daemons: APIDaemons.fake(search: fakesearch, discover: noopDiscover),
         ),
       );
       await tester.pumpAndSettle();
@@ -69,12 +72,13 @@ void main() {
       }
 
       await tester.pumpApp(
-        Scaffold(
-          body: DaemonDropdown(
-            library: ValueNotifier(api.Daemon(id: 'current')),
-            search: fakesearch,
-            discover: discover,
+        ScopeMeta.fake(
+          Scaffold(
+            body: DaemonDropdown(
+              library: ValueNotifier(api.Daemon(id: 'current')),
+            ),
           ),
+          daemons: APIDaemons.fake(search: fakesearch, discover: discover),
         ),
       );
       await tester.pumpAndSettle();
@@ -106,12 +110,13 @@ void main() {
       // it, so a bounded number of pumps is used instead until the stream
       // is closed below.
       await tester.pumpApp(
-        Scaffold(
-          body: DaemonDropdown(
-            library: ValueNotifier(api.Daemon(id: 'current')),
-            search: search,
-            discover: discover,
+        ScopeMeta.fake(
+          Scaffold(
+            body: DaemonDropdown(
+              library: ValueNotifier(api.Daemon(id: 'current')),
+            ),
           ),
+          daemons: APIDaemons.fake(search: search, discover: discover),
         ),
       );
       await tester.pump();

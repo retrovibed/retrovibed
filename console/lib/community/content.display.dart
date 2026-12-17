@@ -5,21 +5,16 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'content.detail.dart';
 
 class CommunityContentDisplay extends StatefulWidget {
   final api.Community community;
-  final api.FnPublishingSearch apipublished;
-  final api.FnPublishingSearch apiresync;
-  final api.FnPublishingTombstone apitombstone;
   final Widget help;
 
   const CommunityContentDisplay({
     super.key,
     required this.community,
-    this.apipublished = api.publishing.search,
-    this.apiresync = api.communities.resync,
-    this.apitombstone = api.publishing.tombstone,
     this.help = ds.HelpScope.None,
   });
 
@@ -73,7 +68,7 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
   }
 
   Future<void> _refresh(api.PublishedContentSearchRequest req) => _load(
-    () => widget.apipublished(
+    () => context.apicommunity.publishing.search(
       widget.community.id,
       req: req,
       options: [context.authz.meta.request],
@@ -81,7 +76,7 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
   );
 
   Future<void> _resync() => _load(
-    () => widget.apiresync(
+    () => context.apicommunity.communities.resync(
       widget.community.id,
       options: [context.authz.meta.request],
     ),
@@ -102,7 +97,8 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
           onDelete: owned
               ? (content) => httpx
                     .withRetry(
-                      () => widget.apitombstone(content.id, options: [context.authz.meta.request]),
+                      () =>
+                          context.apicommunity.publishing.tombstone(content.id, options: [context.authz.meta.request]),
                     )
                     .then((_) {
                       setState(() {

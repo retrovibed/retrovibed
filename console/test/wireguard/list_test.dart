@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/wireguard/list.dart';
 import 'package:retrovibed/wireguard/list.row.dart';
 import 'package:retrovibed/wireguard/api.dart' as api;
+import 'package:retrovibed/wireguard/api.scope.dart';
 import 'package:retrovibed/wireguard/meta.wireguard.pb.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -24,7 +25,7 @@ void main() {
     testWidgets('onChange replaces the matching peer in place', (
       WidgetTester tester,
     ) async {
-      await tester.pumpApp(ListDisplay(apisearch: _mockSearch));
+      await tester.pumpApp(ScopeWireguard.fake(ListDisplay(), wireguard: APIWireguard.fake(get: _mockSearch)));
       await tester.pumpAndSettle();
 
       final rows = tester.widgetList<ListRow>(find.byType(ListRow)).toList();
@@ -41,7 +42,7 @@ void main() {
     });
 
     testWidgets('onDelete removes the matching peer', (WidgetTester tester) async {
-      await tester.pumpApp(ListDisplay(apisearch: _mockSearch));
+      await tester.pumpApp(ScopeWireguard.fake(ListDisplay(), wireguard: APIWireguard.fake(get: _mockSearch)));
       await tester.pumpAndSettle();
 
       final rows = tester.widgetList<ListRow>(find.byType(ListRow)).toList();

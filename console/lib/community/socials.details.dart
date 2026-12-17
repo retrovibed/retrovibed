@@ -8,17 +8,8 @@ import 'socials.publishers.dart';
 // publishers it publishes through.
 class SocialCommunityDetails extends StatelessWidget {
   final Community community;
-  final FnSocialsSearch search;
-  final FnSocialsEnable enable;
-  final FnSocialsDisable disable;
 
-  const SocialCommunityDetails(
-    this.community, {
-    super.key,
-    required this.search,
-    required this.enable,
-    required this.disable,
-  });
+  const SocialCommunityDetails(this.community, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,12 +26,7 @@ class SocialCommunityDetails extends StatelessWidget {
       Column(
         children: [
           CommunityDetail(community: community),
-          SocialsPublishers(
-            community,
-            search: search,
-            enable: enable,
-            disable: disable,
-          ),
+          SocialsPublishers(community),
         ],
       ),
     );

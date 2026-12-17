@@ -5,6 +5,9 @@ import './meta.quota.pb.dart';
 
 export './meta.quota.pb.dart';
 
+typedef FnQuotasSearch = Future<QuotaSearchResponse> Function({List<httpx.Option> options});
+typedef FnQuotasGet = Future<QuotaFindResponse> Function(String id, {List<httpx.Option> options});
+
 abstract class api {
   static Future<QuotaSearchResponse> search({
     List<httpx.Option> options = const [],

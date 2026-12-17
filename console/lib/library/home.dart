@@ -11,9 +11,6 @@ import 'search.dart';
 class Home extends StatefulWidget {
   static const EdgeInsets kMargin = const EdgeInsets.all(8.0);
   final EdgeInsets margin;
-  final media.FnMediaSearch apisearch;
-  final media.FnUploadRequest apiupload;
-  final media.FnDownloadSearch apidownloading;
   final TextEditingController? controller;
   final FocusNode? focus;
   final String highlighted;
@@ -21,9 +18,6 @@ class Home extends StatefulWidget {
 
   const Home({
     super.key,
-    this.apisearch = media.media.search,
-    this.apiupload = media.media.upload,
-    this.apidownloading = media.discovered.downloading,
     this.margin = kMargin,
     this.controller,
     this.focus,
@@ -60,9 +54,6 @@ class _HomeState extends State<Home> with ds.LoadingState {
         valueListenable: _mode,
         builder: (context, mode, _) => switch (mode) {
           media.SearchMode.library => Search(
-            apisearch: widget.apisearch,
-            apiupload: widget.apiupload,
-            apidownloading: widget.apidownloading,
             controller: widget.controller,
             focus: widget.focus,
             highlighted: widget.highlighted,
@@ -71,8 +62,6 @@ class _HomeState extends State<Home> with ds.LoadingState {
             onModeChanged: _switchToMode,
           ),
           media.SearchMode.discovery => disc.Search(
-            apiupload: widget.apiupload,
-            apidownloading: widget.apidownloading,
             controller: widget.controller,
             focus: widget.focus,
             search: widget.search,
@@ -81,7 +70,6 @@ class _HomeState extends State<Home> with ds.LoadingState {
           ),
           media.SearchMode.filesystem => filesystem.Browser(
             search: widget.search,
-            apiupload: widget.apiupload,
             controller: widget.controller,
             focus: widget.focus,
             mode: _mode,

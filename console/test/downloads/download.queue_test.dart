@@ -64,10 +64,12 @@ void main() {
       ];
 
       await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-          apiwatch: watch.call,
+        media.ScopeMedia.fake(
+          DownloadQueue(ValueNotifier(Future.value(const []))),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
+            watch: watch.call,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -88,10 +90,12 @@ void main() {
       ];
 
       await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-          apiwatch: watch.call,
+        media.ScopeMedia.fake(
+          DownloadQueue(ValueNotifier(Future.value(const []))),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
+            watch: watch.call,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -110,17 +114,19 @@ void main() {
       int loads = 0;
 
       await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async {
-            loads++;
-            // the database lags the live torrent, so the finished download is still listed.
-            return media.DownloadSearchResponse(items: [item.deepCopy()]);
-          },
-          apiwatch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
-            opened[id] = (opened[id] ?? 0) + 1;
-            return socket.stream;
-          },
+        media.ScopeMedia.fake(
+          DownloadQueue(ValueNotifier(Future.value(const []))),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async {
+              loads++;
+              // the database lags the live torrent, so the finished download is still listed.
+              return media.DownloadSearchResponse(items: [item.deepCopy()]);
+            },
+            watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
+              opened[id] = (opened[id] ?? 0) + 1;
+              return socket.stream;
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -146,11 +152,15 @@ void main() {
       ];
 
       await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-          apiwatch: watch.call,
-          minCompletedDisplay: const Duration(milliseconds: 100),
+        media.ScopeMedia.fake(
+          DownloadQueue(
+            ValueNotifier(Future.value(const [])),
+            minCompletedDisplay: const Duration(milliseconds: 100),
+          ),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
+            watch: watch.call,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -177,11 +187,15 @@ void main() {
       ];
 
       await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-          apiwatch: watch.call,
-          minCompletedDisplay: const Duration(milliseconds: 100),
+        media.ScopeMedia.fake(
+          DownloadQueue(
+            ValueNotifier(Future.value(const [])),
+            minCompletedDisplay: const Duration(milliseconds: 100),
+          ),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
+            watch: watch.call,
+          ),
         ),
       );
       await tester.pump();
@@ -204,12 +218,16 @@ void main() {
       var completed = 0;
 
       await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async =>
-              media.DownloadSearchResponse(items: completed++ == 0 ? downloads : const []),
-          apiwatch: watch.call,
-          minCompletedDisplay: const Duration(milliseconds: 100),
+        media.ScopeMedia.fake(
+          DownloadQueue(
+            ValueNotifier(Future.value(const [])),
+            minCompletedDisplay: const Duration(milliseconds: 100),
+          ),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async =>
+                media.DownloadSearchResponse(items: completed++ == 0 ? downloads : const []),
+            watch: watch.call,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -229,12 +247,14 @@ void main() {
       var completed = 0;
 
       await tester.pumpApp(
-        DownloadQueue(
-          ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const [], endpoint = httpx.host}) async {
-            completed++;
-            return media.DownloadSearchResponse();
-          },
+        media.ScopeMedia.fake(
+          DownloadQueue(ValueNotifier(Future.value(const []))),
+          discovered: media.APIDiscovered.fake(
+            downloading: (req, {options = const [], endpoint = httpx.host}) async {
+              completed++;
+              return media.DownloadSearchResponse();
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();

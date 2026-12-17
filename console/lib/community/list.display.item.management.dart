@@ -3,6 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'api.dart';
+import 'api.scope.dart';
 import 'qr.attribution.dart';
 import 'metrics.dashboard.dart';
 import 'community.detail.dart';
@@ -17,13 +18,11 @@ import 'content.display.dart';
 class ManagementListDisplayItem extends StatelessWidget {
   final Community community;
   final void Function(Community)? onChanged;
-  final FnSubscribe subscribe;
 
   const ManagementListDisplayItem({
     super.key,
     required this.community,
     this.onChanged,
-    this.subscribe = communities.subscribe,
   });
 
   @override
@@ -39,7 +38,6 @@ class ManagementListDisplayItem extends StatelessWidget {
           SubscribeButton(
             community: community,
             onChanged: onChanged,
-            subscribe: subscribe,
           ),
         ),
         ShareButton(community: community),
@@ -73,7 +71,7 @@ class ManagementListDisplayItem extends StatelessWidget {
                 var auth = [context.authz.cloud.request];
                 return httpx.withRetry(
                   () {
-                    return communities.update(
+                    return context.apicommunity.communities.update(
                       updated.id,
                       CommunityUpdateRequest(community: updated),
                       options: auth,

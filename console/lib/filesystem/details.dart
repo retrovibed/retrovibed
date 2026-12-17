@@ -8,6 +8,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/storage.dart' as storage;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'button.file.move.dart';
 
 // deleting a directory deletes what it holds, which is not recoverable from this screen,
@@ -41,18 +42,18 @@ class FilesystemDetails extends StatelessWidget {
   final media.Media current;
   // null signals the entry was removed.
   final void Function(media.Media? upd) onChange;
-  final api.FnFilesystemDelete apiremove;
 
   const FilesystemDetails(
     this.current, {
     super.key,
     required this.onChange,
-    this.apiremove = api.filesystem.delete,
   });
 
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
+    // resolved here, the confirmation modal sits outside of any scope above context.
+    final apiremove = context.apifilesystem.delete;
     final directory = current.mimetype == mimex.directory;
 
     return forms.Container(
@@ -77,7 +78,7 @@ class FilesystemDetails extends StatelessWidget {
                       : (v) {
                           httpx
                               .withRetry(
-                                () => media.media.update(
+                                () => context.apimedia.media.update(
                                   current.id,
                                   current..encryptionSeed = v.id,
                                   options: [context.authz.meta.request],

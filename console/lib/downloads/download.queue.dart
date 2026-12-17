@@ -4,20 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media/api.dart' as api;
+import 'package:retrovibed/media/api.scope.dart' as api;
 import 'download.watch.dart';
 
 class DownloadQueue extends StatefulWidget {
   final ValueNotifier<Future<List<api.Download>>> queue;
   final Duration interval;
-  final api.FnDownloadSearch apidownloading;
-  final api.FnDownloadWatch apiwatch;
   final Duration minCompletedDisplay;
   const DownloadQueue(
     this.queue, {
     super.key,
     this.interval = const Duration(milliseconds: 5000),
-    this.apidownloading = api.discovered.downloading,
-    this.apiwatch = api.discovered.watch,
     this.minCompletedDisplay = const Duration(seconds: 15),
   });
 
@@ -54,7 +51,7 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
     });
     widget.queue.value
         .then(
-          (_) => widget.apidownloading(
+          (_) => context.apimedia.discovered.downloading(
             api.discoveredsearch.request(limit: 128),
             options: [context.authz.meta.request],
           ),
@@ -106,7 +103,6 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
                     RefreshingDownload(
                       current: item,
                       interval: widget.interval,
-                      watch: widget.apiwatch,
                       updates: _updates,
                       onCompleted: _onItemCompleted,
                     ),

@@ -5,7 +5,8 @@ import 'authz.context.dart' as authn;
 import 'cache.dart' as authn;
 import 'endpoint.dart';
 
-Future<_meta.AuthzResponse> _authzcurrent(BuildContext context, {String? host}) => _meta.authz.current(host: host);
+Future<_meta.AuthzResponse> _authzcurrent(BuildContext context, {String? host}) =>
+    context.apimeta.authz.current(host: host);
 
 // Scopes a device and its matching auth token together around a subtree, so
 // a caller can target a specific (possibly remote) device without disturbing

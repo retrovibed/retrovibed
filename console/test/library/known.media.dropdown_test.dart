@@ -104,22 +104,26 @@ void main() {
         );
 
         await tester.pumpApp(
-          ds.Node(
-            Builder(
-              builder: (ctx) => TextButton(
-                onPressed: () => pending = KnownMediaDropdown.modal(
-                  ctx,
-                  current,
-                  search: _mockSearch,
-                  onChange: (v) => resultMedia = v,
-                  libraryMetadataSync: (id, m, {options = const []}) async {
-                    syncedId = id;
-                    syncedKnownId = m.knownMediaId;
-                    return media.MediaUpdateResponse(media: m.deepCopy());
-                  },
-                )(),
-                child: const Text('identify'),
+          media.ScopeMedia.fake(
+            ds.Node(
+              Builder(
+                builder: (ctx) => TextButton(
+                  onPressed: () => pending = KnownMediaDropdown.modal(
+                    ctx,
+                    current,
+                    search: _mockSearch,
+                    onChange: (v) => resultMedia = v,
+                  )(),
+                  child: const Text('identify'),
+                ),
               ),
+            ),
+            media: media.APIMedia.fake(
+              metadatasync: (id, m, {options = const []}) async {
+                syncedId = id;
+                syncedKnownId = m.knownMediaId;
+                return media.MediaUpdateResponse(media: m.deepCopy());
+              },
             ),
           ),
         );
@@ -155,21 +159,25 @@ void main() {
         );
 
         await tester.pumpApp(
-          ds.Node(
-            Builder(
-              builder: (ctx) => TextButton(
-                onPressed: () => pending = KnownMediaDropdown.modal(
-                  ctx,
-                  current,
-                  search: _mockSearch,
-                  onChange: (v) => resultMedia = v,
-                  libraryMetadataSync: (id, m, {options = const []}) async {
-                    synced = true;
-                    return media.MediaUpdateResponse(media: m);
-                  },
-                )(),
-                child: const Text('identify'),
+          media.ScopeMedia.fake(
+            ds.Node(
+              Builder(
+                builder: (ctx) => TextButton(
+                  onPressed: () => pending = KnownMediaDropdown.modal(
+                    ctx,
+                    current,
+                    search: _mockSearch,
+                    onChange: (v) => resultMedia = v,
+                  )(),
+                  child: const Text('identify'),
+                ),
               ),
+            ),
+            media: media.APIMedia.fake(
+              metadatasync: (id, m, {options = const []}) async {
+                synced = true;
+                return media.MediaUpdateResponse(media: m);
+              },
             ),
           ),
         );

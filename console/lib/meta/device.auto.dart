@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/authn/endpoint.dart' as authn;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import './api.dart' as api;
+import './api.scope.dart';
 
 class DaemonHttpOverrides extends HttpOverrides {
   DaemonHttpOverrides() {}
@@ -21,19 +23,13 @@ class DaemonHttpOverrides extends HttpOverrides {
 class EndpointAuto extends StatefulWidget {
   final Widget child;
   final void Function(api.Daemon v)? onTap;
-  final Future<api.DaemonLookupResponse> Function() latest;
-  final Future<api.DaemonCreateResponse> Function(api.DaemonCreateRequest) create;
-  final Future<api.Daemon> Function(api.Daemon) connectable;
   final Future<api.Session> Function(api.Identity, {String? host}) register;
   final Duration Function(int attempt)? backoff;
 
   const EndpointAuto(
     this.child, {
     super.key,
-    this.latest = api.daemons.latest,
     this.onTap,
-    this.create = api.daemons.create,
-    this.connectable = api.daemons.reachable,
     this.register = api.register,
     this.backoff,
   });
@@ -58,11 +54,11 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
 
   Future<api.Daemon> latest() {
     return httpx.withRetry(
-      () => widget.latest().then((r) => r.daemon).catchError((e) {
+      () => context.apimeta.daemons.latest().then((r) => r.daemon).catchError((e) {
         // no service known
         return httpx
             .withRetry(
-              () => widget.create(
+              () => context.apimeta.daemons.create(
                 api.DaemonCreateRequest(
                   daemon: api.Daemon(hostname: httpx.localhost()),
                 ),
@@ -83,7 +79,7 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
   Future<void> refreshNoErrHandling(Future<api.Daemon> pending) {
     return pending
         .then((v) {
-          return widget.connectable(v).catchError((e, _) {
+          return context.apimeta.daemons.reachable(v).catchError((e, _) {
             var c = Completer<api.Daemon>();
             setState(() {
               loading = false;
@@ -205,11 +201,14 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
 
   @override
   Widget build(BuildContext context) {
-    return ds.loading.Boundary(
-      widget.child,
-      loading: loading,
-      cause: cause,
-      origin: '_EndpointAuto',
+    return authn.Endpoint(
+      endpoint: changed,
+      ds.loading.Boundary(
+        widget.child,
+        loading: loading,
+        cause: cause,
+        origin: '_EndpointAuto',
+      ),
     );
   }
 }

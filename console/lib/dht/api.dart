@@ -4,6 +4,9 @@ import 'package:retrovibed/httpx.dart' as httpx;
 
 export 'package:retrovibed/torrents/torrent.pb.dart' show DHTSettings, GeneratedMessageGenericExtensions;
 
+typedef FnDHTGet = Future<DHTSettings> Function({List<httpx.Option> options});
+typedef FnDHTCreate = Future<DHTSettings> Function(DHTSettings req, {List<httpx.Option> options});
+
 abstract class api {
   static Future<DHTSettings> get({
     List<httpx.Option> options = const [],

@@ -4,20 +4,17 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/timex.dart' as timex;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'plan.summary.dart';
 
 class Registered extends StatefulWidget {
   final Widget child;
   final AlignmentGeometry alignment;
-  final Future<api.BillingLookupResponse> Function({List<httpx.Option> options}) lookup;
-  final Future<api.BillingCreateResponse> Function({List<httpx.Option> options}) create;
 
   const Registered(
     this.child, {
     super.key,
     this.alignment = Alignment.center,
-    this.lookup = api.lookup,
-    this.create = api.create,
   });
 
   static RegisteredState of(BuildContext context) {
@@ -49,7 +46,7 @@ class RegisteredState extends State<Registered> with ds.LoadingState {
 
     httpx
         .withRetry(
-          () => widget.lookup(options: [context.session.request]),
+          () => context.apibilling.lookup(options: [context.session.request]),
         )
         .then((v) {
           setState(() {
@@ -60,7 +57,7 @@ class RegisteredState extends State<Registered> with ds.LoadingState {
 
           if (v.billing.customerId.isEmpty) {
             return httpx.withRetry(
-              () => widget.create(options: [context.session.request]).then((v) => v.billing),
+              () => context.apibilling.create(options: [context.session.request]).then((v) => v.billing),
             );
           }
           return Future.value(v.billing);

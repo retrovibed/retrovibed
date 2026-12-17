@@ -63,11 +63,13 @@ class _Searches {
   }
 }
 
-Widget _harness(_Searches searches) => filesystem.Browser(
-  apisearch: searches.call,
-  search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
-  mode: ValueNotifier(media.SearchMode.filesystem),
-  onModeChanged: (_) {},
+Widget _harness(_Searches searches) => filesystem.ScopeFilesystem.fake(
+  filesystem.Browser(
+    search: ValueNotifier(media.MediaSearchState(next: media.MediaSearchRequest())),
+    mode: ValueNotifier(media.SearchMode.filesystem),
+    onModeChanged: (_) {},
+  ),
+  filesystem: filesystem.APIFilesystem.fake(search: searches.call),
 );
 
 void main() {

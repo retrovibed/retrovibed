@@ -4,6 +4,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/media/api.dart' as api;
+import 'package:retrovibed/media/api.scope.dart' as api;
 
 typedef DownloadingNotifier = ValueNotifier<Future<List<api.Download>>>;
 
@@ -23,15 +24,11 @@ class Downloading {
 class DownloadingScope extends StatefulWidget {
   final Widget child;
   final Duration interval;
-  final api.FnDownloadSearch apidownloading;
-  final api.FnDownloadWatch watch;
 
   const DownloadingScope(
     this.child, {
     super.key,
     this.interval = const Duration(seconds: 5),
-    this.apidownloading = api.discovered.downloading,
-    this.watch = api.discovered.watch,
   });
 
   @override
@@ -63,7 +60,7 @@ class _DownloadingState extends State<DownloadingScope> {
 
   void _connect(String id, int generation) {
     if (!mounted || generation != _generation) return;
-    widget
+    context.apimedia.discovered
         .watch(
           id,
           options: [context.authz.meta.request],
@@ -95,8 +92,8 @@ class _DownloadingState extends State<DownloadingScope> {
 
   void _poll() {
     if (!mounted) return;
-    widget
-        .apidownloading(
+    context.apimedia.discovered
+        .downloading(
           api.discoveredsearch.request(limit: 128),
           options: [context.authz.meta.request],
           endpoint: () => context.endpoint.current.hostname,

@@ -6,6 +6,7 @@ import 'package:retrovibed/design.kit/stateful.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/timex.dart' as timex;
 import './api.dart' as api;
+import './api.scope.dart';
 import './icons.dart' as wgicons;
 
 class Edit extends StatefulWidget {
@@ -106,13 +107,15 @@ class _EditState extends State<Edit> with LoadingState {
                 color: defaults.danger,
                 tooltip: "delete tunnel",
                 onPressed: () {
+                  // the modal sits outside the scope, so resolve the call before opening it.
+                  final delete = context.apiwireguard.delete;
                   return ds.modals
                       .asyncfn(
                         context,
                         ds.Confirmation.dangerous(
                           content: Text('Delete ${current.description}?'),
                           onConfirm: (_) => httpx
-                              .withRetry(() => api.wireguard.delete(current.id))
+                              .withRetry(() => delete(current.id))
                               .then((_) => widget.onDelete(current))
                               .catchError((_) => widget.onDelete(current), test: httpx.ErrorsTest.err404),
                         ),

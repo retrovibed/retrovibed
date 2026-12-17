@@ -52,7 +52,9 @@ final _resolutions = Resolutions.variant();
 void main() {
   group('meta.DaemonList', () {
     testWidgets('renders items once loaded', (WidgetTester tester) async {
-      await tester.pumpApp(meta.DaemonList(search: _mockSearchWithItems));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(meta.DaemonList(), daemons: meta.APIDaemons.fake(search: _mockSearchWithItems)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Alice Server'), findsOneWidget);
@@ -63,7 +65,9 @@ void main() {
     testWidgets('renders empty state when there are no devices', (
       WidgetTester tester,
     ) async {
-      await tester.pumpApp(meta.DaemonList(search: _mockSearchEmpty));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(meta.DaemonList(), daemons: meta.APIDaemons.fake(search: _mockSearchEmpty)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('no other devices found'), findsOneWidget);
@@ -73,7 +77,9 @@ void main() {
     testWidgets('surfaces an error when the search fails', (
       WidgetTester tester,
     ) async {
-      await tester.pumpApp(meta.DaemonList(search: _mockSearchFailure));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(meta.DaemonList(), daemons: meta.APIDaemons.fake(search: _mockSearchFailure)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('an unexpected problem has occurred'), findsOneWidget);
@@ -84,7 +90,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        meta.DaemonList(search: _mockSearchWithItems, readonly: true),
+        meta.ScopeMeta.fake(
+          meta.DaemonList(readonly: true),
+          daemons: meta.APIDaemons.fake(search: _mockSearchWithItems),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -96,7 +105,7 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         physicalSize: entry.value,
-        meta.DaemonList(search: _mockSearchWithItems),
+        meta.ScopeMeta.fake(meta.DaemonList(), daemons: meta.APIDaemons.fake(search: _mockSearchWithItems)),
       );
       await tester.pumpAndSettle();
 
@@ -109,9 +118,12 @@ void main() {
       final alice = _daemon(id: 'id-1', description: 'Alice Server')..downloads = true;
       final bob = _daemon(id: 'id-2', description: 'Bob Server');
       await tester.pumpApp(
-        meta.DaemonList(
-          search: (req) async => _response(items: [alice, bob]),
-          download: (id, upd) async => meta.DaemonUpdateResponse(daemon: upd..downloads = true),
+        meta.ScopeMeta.fake(
+          meta.DaemonList(),
+          daemons: meta.APIDaemons.fake(
+            search: (req) async => _response(items: [alice, bob]),
+            download: (id, upd) async => meta.DaemonUpdateResponse(daemon: upd..downloads = true),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -129,9 +141,12 @@ void main() {
       final bob = _daemon(id: 'id-2', description: 'Bob Server');
       await tester.pumpApp(
         Scaffold(
-          body: meta.DaemonList(
-            search: (req) async => _response(items: [alice, bob]),
-            download: _downloadFailure,
+          body: meta.ScopeMeta.fake(
+            meta.DaemonList(),
+            daemons: meta.APIDaemons.fake(
+              search: (req) async => _response(items: [alice, bob]),
+              download: _downloadFailure,
+            ),
           ),
         ),
       );
@@ -149,9 +164,12 @@ void main() {
     testWidgets('cover the whole row and clear when tapped', (WidgetTester tester) async {
       final bob = _daemon(id: 'id-2', description: 'Bob Server');
       await tester.pumpApp(
-        meta.DaemonList(
-          search: (req) async => _response(items: [bob]),
-          download: _downloadFailure,
+        meta.ScopeMeta.fake(
+          meta.DaemonList(),
+          daemons: meta.APIDaemons.fake(
+            search: (req) async => _response(items: [bob]),
+            download: _downloadFailure,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -175,7 +193,12 @@ void main() {
   group('meta.DaemonList labels', () {
     testWidgets('names the local device instead of its address', (WidgetTester tester) async {
       final local = meta.Daemon(id: 'local', description: httpx.localhost(), hostname: httpx.localhost());
-      await tester.pumpApp(meta.DaemonList(search: (req) async => _response(items: [local])));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(
+          meta.DaemonList(),
+          daemons: meta.APIDaemons.fake(search: (req) async => _response(items: [local])),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('local library'), findsOneWidget);
@@ -186,7 +209,9 @@ void main() {
 
   group('meta.DaemonList editing', () {
     testWidgets('tapping a row expands its edit form', (WidgetTester tester) async {
-      await tester.pumpApp(meta.DaemonList(search: _mockSearchWithItems));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(meta.DaemonList(), daemons: meta.APIDaemons.fake(search: _mockSearchWithItems)),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DaemonEdit), findsNothing);
 
@@ -198,7 +223,12 @@ void main() {
     });
 
     testWidgets('readonly rows do not expand', (WidgetTester tester) async {
-      await tester.pumpApp(meta.DaemonList(search: _mockSearchWithItems, readonly: true));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(
+          meta.DaemonList(readonly: true),
+          daemons: meta.APIDaemons.fake(search: _mockSearchWithItems),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Alice Server'));
@@ -211,12 +241,15 @@ void main() {
     testWidgets('edits are persisted and applied to the row', (WidgetTester tester) async {
       meta.Daemon? persisted;
       await tester.pumpApp(
-        meta.DaemonList(
-          search: _mockSearchWithItems,
-          update: (id, upd) async {
-            persisted = upd.deepCopy();
-            return meta.DaemonUpdateResponse(daemon: upd.deepCopy());
-          },
+        meta.ScopeMeta.fake(
+          meta.DaemonList(),
+          daemons: meta.APIDaemons.fake(
+            search: _mockSearchWithItems,
+            update: (id, upd) async {
+              persisted = upd.deepCopy();
+              return meta.DaemonUpdateResponse(daemon: upd.deepCopy());
+            },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -240,12 +273,15 @@ void main() {
       String? removed;
       await tester.pumpApp(
         ds.Node(
-          meta.DaemonList(
-            search: _mockSearchWithItems,
-            delete: (id) async {
-              removed = id;
-              return meta.DaemonDisableResponse();
-            },
+          meta.ScopeMeta.fake(
+            meta.DaemonList(),
+            daemons: meta.APIDaemons.fake(
+              search: _mockSearchWithItems,
+              delete: (id) async {
+                removed = id;
+                return meta.DaemonDisableResponse();
+              },
+            ),
           ),
         ),
       );
@@ -270,7 +306,12 @@ void main() {
 
     testWidgets('the local device can not be removed', (WidgetTester tester) async {
       final local = meta.Daemon(id: 'local', description: httpx.localhost(), hostname: httpx.localhost());
-      await tester.pumpApp(meta.DaemonList(search: (req) async => _response(items: [local])));
+      await tester.pumpApp(
+        meta.ScopeMeta.fake(
+          meta.DaemonList(),
+          daemons: meta.APIDaemons.fake(search: (req) async => _response(items: [local])),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('local library'));

@@ -222,7 +222,7 @@ void main() {
         );
 
     api.FnMediaFind _random(String id) =>
-        (req, {options = const []}) async => api.MediaFindResponse(media: _m(id));
+        (req, {host, options = const []}) async => api.MediaFindResponse(media: _m(id));
 
     test('yields items starting from current', () async {
       final q = PlayQueue();
@@ -340,7 +340,7 @@ void main() {
         _req(10),
         q,
         search: _search([_m('a')], 10),
-        random: (req, {options = const []}) async {
+        random: (req, {host, options = const []}) async {
           randomCalled = true;
           return api.MediaFindResponse(media: _m('rand'));
         },
@@ -360,7 +360,7 @@ void main() {
         _req(10),
         q,
         search: _search([_m('a')], 10),
-        random: (req, {options = const []}) async {
+        random: (req, {host, options = const []}) async {
           calls++;
           if (calls == 1) throw Exception('network blip');
           return api.MediaFindResponse(media: _m('rand'));

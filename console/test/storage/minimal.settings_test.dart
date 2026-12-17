@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/storage/minimal.settings.dart';
 import 'package:retrovibed/storage/api.dart' as api;
+import 'package:retrovibed/storage/api.scope.dart';
 import 'package:retrovibed/storage/local.storage.dart';
 import 'package:retrovibed/storage/archive.storage.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -23,12 +24,14 @@ void main() {
         Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 384, maxHeight: 384),
-            child: MinimalSettings(
-              initialSettings,
-              onChange: (settings) async {
-                return settings;
-              },
-              archiveQuota: _mockArchiveQuota,
+            child: ScopeSettings.fake(
+              MinimalSettings(
+                initialSettings,
+                onChange: (settings) async {
+                  return settings;
+                },
+              ),
+              quotas: APIQuotas.fake(get: _mockArchiveQuota),
             ),
           ),
         ),
@@ -60,12 +63,14 @@ void main() {
       final initialSettings = api.StorageSettingsResponse()..local = api.Local();
 
       await tester.pumpApp(
-        MinimalSettings(
-          initialSettings,
-          onChange: (settings) async {
-            return settings;
-          },
-          archiveQuota: _mockArchiveQuota,
+        ScopeSettings.fake(
+          MinimalSettings(
+            initialSettings,
+            onChange: (settings) async {
+              return settings;
+            },
+          ),
+          quotas: APIQuotas.fake(get: _mockArchiveQuota),
         ),
       );
       await tester.pumpAndSettle();
@@ -84,13 +89,15 @@ void main() {
       bool onChangeCalled = false;
 
       await tester.pumpApp(
-        MinimalSettings(
-          initialSettings,
-          onChange: (settings) async {
-            onChangeCalled = true;
-            return settings;
-          },
-          archiveQuota: _mockArchiveQuota,
+        ScopeSettings.fake(
+          MinimalSettings(
+            initialSettings,
+            onChange: (settings) async {
+              onChangeCalled = true;
+              return settings;
+            },
+          ),
+          quotas: APIQuotas.fake(get: _mockArchiveQuota),
         ),
       );
       await tester.pumpAndSettle();
@@ -107,12 +114,14 @@ void main() {
       final initialSettings = api.StorageSettingsResponse()..local = api.Local();
 
       await tester.pumpApp(
-        MinimalSettings(
-          initialSettings,
-          onChange: (settings) async {
-            return settings;
-          },
-          archiveQuota: _mockArchiveQuota,
+        ScopeSettings.fake(
+          MinimalSettings(
+            initialSettings,
+            onChange: (settings) async {
+              return settings;
+            },
+          ),
+          quotas: APIQuotas.fake(get: _mockArchiveQuota),
         ),
       );
       await tester.pumpAndSettle();

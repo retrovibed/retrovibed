@@ -11,20 +11,12 @@ import 'locate.p2p.prompt.dart' as p2p;
 
 class DiscoveredCard extends StatefulWidget {
   final ddisc.Discovery current;
-  final Future<ddisc.DiscoveryDownloadResponse> Function(
-    String id, {
-    ddisc.Discovery? discovery,
-    bool autodownload,
-    List<httpx.Option> options,
-  })
-  download;
   final Future<void> Function(BuildContext context, {List<httpx.Option> options}) ensureP2P;
   final Widget help;
 
   const DiscoveredCard(
     this.current, {
     super.key,
-    this.download = ddisc.api.download,
     this.ensureP2P = p2p.ensureP2P,
     this.help = ds.HelpScope.None,
   });
@@ -61,7 +53,7 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
     lib.known
         .cached(
           widget.current.knownMediaId,
-          () => lib.known.get(widget.current.knownMediaId, options: [context.authz.meta.request]),
+          () => context.apilibrary.known.get(widget.current.knownMediaId, options: [context.authz.meta.request]),
         )
         .then((w) => setState(() => _known = w.known..description = widget.current.title));
   }
@@ -78,7 +70,12 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
         .ensureP2P(context, options: options)
         .then(
           (_) => httpx.withRetry(
-            () => widget.download(widget.current.id, discovery: widget.current, autodownload: true, options: options),
+            () => context.apiddisc.download(
+              widget.current.id,
+              discovery: widget.current,
+              autodownload: true,
+              options: options,
+            ),
           ),
         )
         .then((v) {

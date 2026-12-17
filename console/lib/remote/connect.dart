@@ -16,6 +16,7 @@ import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/downloads.dart' as downloads;
 import 'api.dart' as remote;
+import 'api.scope.dart';
 import 'empty.dart';
 import 'player.control.downloading.dart';
 import 'player.control.seek.dart';
@@ -31,14 +32,6 @@ import 'playlist.queue.dart';
 // scoped auth token, independent of the app-root EndpointAuto/AuthzCache.
 class AutoConnect extends StatelessWidget {
   final ValueNotifier<media.MediaSearchState> search;
-  final Future<Stream<meta.Daemon>> Function({List<httpx.Option> options}) daemonDiscover;
-  final Future<meta.DaemonSearchResponse> Function(meta.DaemonSearchRequest) daemonSearch;
-  final Future<remote.RemoteControlSocket> Function({required String host, List<httpx.Option> options}) connect;
-  // endpoint factories for the remote daemon's search/random lookups,
-  // defaulting to the real hardwired HTTP endpoints - lets tests seed the
-  // autoqueue without a live network.
-  final media.FnMediaSearch Function(String host, List<httpx.Option> options) apisearch;
-  final media.FnMediaFind Function(String host, List<httpx.Option> options) apirandom;
   // long-lived autoqueue: tapping a search result seeds this from the tapped
   // item's search results, and _fillQueue tops it back up toward
   // _autoqueueTarget every time the daemon echoes a sync showing its
@@ -49,11 +42,6 @@ class AutoConnect extends StatelessWidget {
   const AutoConnect({
     super.key,
     required this.search,
-    this.daemonDiscover = meta.daemons.discover,
-    this.daemonSearch = meta.daemons.search,
-    this.connect = remote.remotecontrol.connect,
-    this.apisearch = media.media.searchendpoint,
-    this.apirandom = media.media.randomendpoint,
     this.autoqueueTarget = Connect._autoqueueTargetDefault,
   });
 
@@ -63,11 +51,6 @@ class AutoConnect extends StatelessWidget {
       downloads.DownloadingScope(
         Connect(
           search: search,
-          daemonDiscover: daemonDiscover,
-          daemonSearch: daemonSearch,
-          connect: connect,
-          apisearch: apisearch,
-          apirandom: apirandom,
           autoqueueTarget: autoqueueTarget,
         ),
       ),
@@ -78,15 +61,6 @@ class AutoConnect extends StatelessWidget {
 class Connect extends StatefulWidget {
   static const _autoqueueTargetDefault = 5;
   final ValueNotifier<media.MediaSearchState> search;
-  final Future<Stream<meta.Daemon>> Function({List<httpx.Option> options}) daemonDiscover;
-  final Future<meta.DaemonSearchResponse> Function(meta.DaemonSearchRequest) daemonSearch;
-  final Future<remote.RemoteControlSocket> Function({required String host, List<httpx.Option> options}) connect;
-  final media.FnMediaSearch Function(String host, List<httpx.Option> options) apisearch;
-  final media.FnMediaFind Function(String host, List<httpx.Option> options) apirandom;
-  final lib.FnRecent apirecentlatest;
-  final lib.FnRecentTombstone apirecenttombstone;
-  final lib.FnRecentRecord apirecentrecord;
-  final lib.FnRecentHistory apirecenthistory;
   // test seam: the window a test passes to tester.pump() to deterministically
   // control when the throttled recent-watch recording (see _State._record)
   // fires, mirroring RemoteControlListener's own position-echo throttle test.
@@ -95,15 +69,6 @@ class Connect extends StatefulWidget {
 
   const Connect({
     required this.search,
-    required this.daemonDiscover,
-    required this.daemonSearch,
-    required this.connect,
-    required this.apisearch,
-    required this.apirandom,
-    this.apirecentlatest = lib.recent.latest,
-    this.apirecenttombstone = lib.recent.delete,
-    this.apirecentrecord = lib.recent.record,
-    this.apirecenthistory = lib.recent.history,
     this.recentRecordThrottle = const Duration(seconds: 3),
     this.autoqueueTarget = _autoqueueTargetDefault,
   });
@@ -177,17 +142,27 @@ class _State extends State<Connect> with LoadingState {
     });
   }
 
-  media.FnMediaSearch get _apisearch =>
-      widget.apisearch(_latest.sync.library.hostname, [httpx.Request.bearer(() => Future.value(_latest.sync.token))]);
-  media.FnMediaFind get _apirandom => (req, {List<httpx.Option> options = const []}) async {
-    if (!_autoplay.isCompleted) await _autoplay.future;
-    return widget.apirandom(_latest.sync.library.hostname, [
-      httpx.Request.bearer(() => Future.value(_latest.sync.token)),
-    ])(
+  // search and random against the connected daemon's library: the scope's functions bound to its host and token.
+  media.FnMediaSearch get _apisearch {
+    final search = context.apimedia.media.search;
+    return (req, {String? host, List<httpx.Option> options = const []}) => search(
       req,
-      options: options,
+      host: _latest.sync.library.hostname,
+      options: [httpx.Request.bearer(() => Future.value(_latest.sync.token))],
     );
-  };
+  }
+
+  media.FnMediaFind get _apirandom {
+    final random = context.apimedia.media.random;
+    return (req, {String? host, List<httpx.Option> options = const []}) async {
+      if (!_autoplay.isCompleted) await _autoplay.future;
+      return random(
+        req,
+        host: _latest.sync.library.hostname,
+        options: [httpx.Request.bearer(() => Future.value(_latest.sync.token)), ...options],
+      );
+    };
+  }
 
   // Mirrors media.PlayAction's shape but queues the media on the connected
   // remote daemon's playlist instead of this device's local Playlist, since
@@ -275,8 +250,8 @@ class _State extends State<Connect> with LoadingState {
 
     final playback = msg.playback;
 
-    widget
-        .apirecentrecord(
+    context.apilibrary.recent
+        .record(
           lib.RecentRecordRequest(
             media: lib.Media(id: playback.media.id),
             query: _sessionQuery,
@@ -295,8 +270,8 @@ class _State extends State<Connect> with LoadingState {
 
     final record = _history.tick(playback.media.id);
 
-    widget
-        .apirecenthistory(
+    context.apilibrary.recent
+        .history(
           lib.WatchHistoryRecordRequest(record: record),
           host: _latest.sync.library.hostname,
           options: [httpx.Request.bearer(() => Future.value(_latest.sync.token))],
@@ -354,9 +329,8 @@ class _State extends State<Connect> with LoadingState {
         _socket = remote.RemoteControlSocket.disabled;
         _focused = SizedBox.expand(
           child: meta.DaemonList(
-            search: widget.daemonSearch,
             remoteonly: true,
-            decoration: const InputDecoration(hintText: "search for device to control"),
+            decoration: const InputDecoration(hintText: "search for the device to control"),
             onSelect: (v) => meta.DaemonDropdown.local(context, v).then((v) {
               _endpoint.value = v;
               return v;
@@ -367,7 +341,7 @@ class _State extends State<Connect> with LoadingState {
     }
     setState(() => loading = true);
 
-    widget
+    context.apiremote
         .connect(host: _endpoint.value.hostname, options: [authn.AuthedEndpoint.token(context).request])
         .then((socket) {
           final c = Completer();
@@ -495,28 +469,39 @@ class _State extends State<Connect> with LoadingState {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
-    final search = lib.SearchMinimal(
+    // searches below here run against the remote library, not the local one.
+    // keyed on the scope, _focused compares the key to toggle the search in and out.
+    final search = media.ScopeMedia(
       key: const ValueKey("search"),
-      empty: ds.Empty,
-      onPlay: _onPlay,
-      apisearch: _apisearch,
-      search: _search,
+      api: media.EndpointsMedia(
+        media: context.apimedia.media.copyWith(search: _apisearch),
+        discovered: context.apimedia.discovered,
+      ),
+      child: lib.SearchMinimal(
+        empty: ds.Empty,
+        onPlay: _onPlay,
+        search: _search,
+      ),
     );
 
-    final queue = Empty(
-      _latest.sync,
-      search: _search,
-      socket: _socket,
-      sessionID: _sessionID,
-      onPlay: _onPlay,
-      apirecentlatest: widget.apirecentlatest,
-      apisearch: _apisearch,
-      onChange: (mut) {
-        final upd = _latest.deepCopy()..sync = mut(_latest.sync.deepCopy());
-        setState(() {
-          _latest = upd;
-        });
-      },
+    final queue = media.ScopeMedia(
+      api: media.EndpointsMedia(
+        media: context.apimedia.media.copyWith(search: _apisearch),
+        discovered: context.apimedia.discovered,
+      ),
+      child: Empty(
+        _latest.sync,
+        search: _search,
+        socket: _socket,
+        sessionID: _sessionID,
+        onPlay: _onPlay,
+        onChange: (mut) {
+          final upd = _latest.deepCopy()..sync = mut(_latest.sync.deepCopy());
+          setState(() {
+            _latest = upd;
+          });
+        },
+      ),
     );
 
     return ds.Shortcuts(
@@ -553,7 +538,6 @@ class _State extends State<Connect> with LoadingState {
             meta.DaemonDropdown(
               padding: EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble / 2),
               library: _endpoint,
-              discover: widget.daemonDiscover,
               onSelect: meta.DaemonDropdown.local,
               remoteonly: true,
               readonly: true,

@@ -8,6 +8,7 @@ import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'known.media.source.dart';
 
 class KnownMediaDisplay extends StatefulWidget {
@@ -97,7 +98,7 @@ class KnownMediaDisplay extends StatefulWidget {
       api.known
           .cached(
             m.knownMediaId,
-            () => api.known.get(
+            () => context.apilibrary.known.get(
               m.knownMediaId,
               options: [context.authz.meta.request],
             ),

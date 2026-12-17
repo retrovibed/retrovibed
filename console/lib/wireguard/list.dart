@@ -8,19 +8,14 @@ import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'nettype.icon.dart';
 import 'api.dart' as api;
+import 'api.scope.dart';
 import 'list.row.dart';
 
 class ListDisplay extends StatefulWidget {
-  final api.FnWireguardSearch apisearch;
-  final api.FnUploadRequest apiupload;
-  final api.FnWireguardCurrent apicurrent;
   final TextEditingController? controller;
   final FocusNode? focus;
   const ListDisplay({
     super.key,
-    this.apisearch = api.wireguard.get,
-    this.apiupload = api.wireguard.upload,
-    this.apicurrent = api.wireguard.current,
     this.controller,
     this.focus,
   });
@@ -35,8 +30,8 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
   );
 
   Future<void> refresh(api.WireguardSearchRequest req) {
-    return widget
-        .apisearch(req)
+    return context.apiwireguard
+        .get(req)
         .then((v) {
           setState(() {
             _res = v;
@@ -93,13 +88,13 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
             return Future.wait(
                   multiparts.map((fv) {
                     return fv.then((v) {
-                      return widget
-                          .apiupload((req) {
+                      return context.apiwireguard
+                          .upload((req) {
                             req..files.add(v);
                             return req;
                           })
                           .then(
-                            (v) => api.wireguard
+                            (v) => context.apiwireguard
                                 .touch(
                                   v.wireguard.id,
                                   v.wireguard.nettype,

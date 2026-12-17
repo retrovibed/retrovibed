@@ -11,6 +11,16 @@ export 'package:retrovibed/meta/meta.discovery.pb.dart';
 
 typedef FnDiscoveryDiagnostics = Future<DiscoveryMetricsResponse> Function({List<httpx.Option> options});
 
+typedef FnDDiscDownload =
+    Future<DiscoveryDownloadResponse> Function(
+      String id, {
+      Discovery? discovery,
+      bool autodownload,
+      List<httpx.Option> options,
+    });
+
+typedef FnDDiscLocate = Future<Stream<Discovery>> Function(Locate req, {List<httpx.Option> options});
+
 abstract class sources {
   static const String random = "7ddf32e1-7a6a-c5ce-04a8-ecbf782ca509"; // md5 of RecommendationSourceRandom
   static const String discovered = "538416cf-3bc5-9332-670a-f4cae9485ebe"; // md5 of RecommendationSourceDiscovered

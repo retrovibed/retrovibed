@@ -17,8 +17,6 @@ class Empty extends StatelessWidget {
   final remote.Sync current;
   final void Function(remote.Sync Function(remote.Sync c) mutated) onChange;
   final Future<void> Function()? Function(BuildContext, media.Media, media.MediaSearchResponse) onPlay;
-  final lib.FnRecent apirecentlatest;
-  final media.FnMediaSearch apisearch;
 
   const Empty(
     remote.Sync this.current, {
@@ -27,9 +25,7 @@ class Empty extends StatelessWidget {
     required this.socket,
     required this.sessionID,
     required this.onPlay,
-    required this.apisearch,
     this.onChange = ds.fnNoop,
-    this.apirecentlatest = lib.recent.latest,
   }) : super(key: key);
 
   @override
@@ -58,7 +54,7 @@ class Empty extends StatelessWidget {
                   child: disc.RecentList(
                     margin: defaults.margin.copyWith(left: 0, right: 0),
                     padding: defaults.padding / 2,
-                    latest: apirecentlatest,
+                    latest: context.apilibrary.recent.latest,
                     host: current.library.hostname,
                     authz: httpx.Request.bearer(() => Future.value(current.token)),
                     onTap: (BuildContext context, media.RecentRecordRequest item) async {
@@ -69,7 +65,6 @@ class Empty extends StatelessWidget {
                       key: const ValueKey("search-empty"),
                       empty: ds.Empty,
                       onPlay: onPlay,
-                      apisearch: apisearch,
                       search: search,
                     ),
                     category,

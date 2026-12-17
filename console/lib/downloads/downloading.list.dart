@@ -7,14 +7,10 @@ import 'package:retrovibed/media.dart' as media;
 import 'download.watch.dart';
 
 class DownloadingListDisplay extends StatefulWidget {
-  final media.FnDownloadSearch search;
-  final media.FnDownloadWatch watch;
   final StreamController<media.Download> events;
   const DownloadingListDisplay(
     this.events, {
     super.key,
-    this.search = media.discovered.downloading,
-    this.watch = media.discovered.watch,
   });
 
   @override
@@ -31,7 +27,7 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
   void refresh() {
     httpx
         .withRetry(
-          () => widget.search(
+          () => context.apimedia.discovered.downloading(
             _res.next,
             options: [context.authz.meta.request],
           ),
@@ -101,7 +97,6 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
               key: ValueKey(v.media.id),
               RefreshingDownload(
                 current: v,
-                watch: widget.watch,
                 updates: widget.events,
                 onCompleted: (d) {
                   refresh();
