@@ -25,7 +25,7 @@ func main() {
 		// 	ctx, deb,
 		// 	eg.Sequential(
 		// 		eg.Parallel(
-		// 			eg.Sequential(console.GenerateBinding, console.BuildLinux),
+		// 			eg.Sequential(console.GenerateTestBinding, console.BuildLinux),
 		// 			shallows.Compile(),
 		// 		),
 		// 		eg.Parallel(

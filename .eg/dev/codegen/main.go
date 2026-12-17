@@ -30,7 +30,7 @@ func main() {
 					console.Generate,
 					shallows.Generate,
 				),
-				console.GenerateBinding,
+				console.GenerateTestBinding,
 			),
 		),
 	)

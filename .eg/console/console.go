@@ -46,7 +46,7 @@ func Linting(ctx context.Context, _ eg.Op) error {
 	)
 }
 
-func GenerateBinding(ctx context.Context, _ eg.Op) error {
+func GenerateTestBinding(ctx context.Context, _ eg.Op) error {
 	runtime := flutterRuntimev2(shell.Runtime())
 	return shell.Run(
 		ctx,

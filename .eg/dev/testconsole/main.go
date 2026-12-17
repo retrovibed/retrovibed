@@ -26,7 +26,7 @@ func main() {
 			deb,
 			eg.Sequential(
 				console.Generate,
-				console.GenerateBinding,
+				console.GenerateTestBinding,
 				console.Tests,
 			),
 		),
