@@ -70,7 +70,7 @@ class Grid<T> extends StatelessWidget {
               reverse: defaults.isCompact,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
+                  minHeight: constraints.hasBoundedHeight ? constraints.maxHeight : 0,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.max,
