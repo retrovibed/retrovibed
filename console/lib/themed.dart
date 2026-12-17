@@ -85,6 +85,7 @@ class Themed extends StatelessWidget {
                   surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
                   shadowColor: WidgetStatePropertyAll(Colors.black),
                   visualDensity: VisualDensity.standard,
+                  iconSize: WidgetStatePropertyAll(24),
                   alignment: AlignmentDirectional.centerStart,
                   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble)),
                   side: WidgetStatePropertyAll(BorderSide.none),

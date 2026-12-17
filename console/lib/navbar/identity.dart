@@ -13,7 +13,10 @@ import 'login.register.dart';
 class Identity extends StatelessWidget {
   final BuildContext opener;
 
-  const Identity(this.opener, {super.key});
+  /// the gap between a button's icon and its label.
+  final double gap;
+
+  const Identity(this.opener, {super.key, this.gap = 8});
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +25,6 @@ class Identity extends StatelessWidget {
     if (!token.available) return const SizedBox.shrink();
 
     // the split is restyled to read as menu rows, flat and square, with the hamburger menu's outline on its own menu.
-    return LoginRegister(opener);
+    return LoginRegister(opener, gap: gap);
   }
 }

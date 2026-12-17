@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/windowx.dart';
@@ -48,6 +50,9 @@ class _HamburgerState extends State<Hamburger> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // the icon gap of a menu item, which is 12 adjusted by the ambient density (8 on desktop's compact).
+    final double gap = math.max(4, 12 + theme.visualDensity.horizontal * 2);
+
     return Theme(
       data: theme.copyWith(
         outlinedButtonTheme: OutlinedButtonThemeData(
@@ -68,9 +73,9 @@ class _HamburgerState extends State<Hamburger> {
             requestFocusOnHover: false,
             leadingIcon: Icon(Icons.help),
             onPressed: () => ds.HelpScope.of(context)?.toggle(),
-            child: Tooltip(message: "shortcut (alt+?)", child: Text("help")),
+            child: Tooltip(message: "shortcut (alt+?)", child: Text("Help")),
           ),
-          Identity(context),
+          Identity(context, gap: gap),
           MenuItemButton(
             requestFocusOnHover: false,
             leadingIcon: Icon(Icons.close),
@@ -86,7 +91,7 @@ class _HamburgerState extends State<Hamburger> {
             visualDensity: VisualDensity.standard,
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           ),
-          icon: const Icon(Icons.menu, size: 24.0),
+          icon: const Icon(Icons.menu),
           onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         ),
       ),

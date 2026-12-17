@@ -8,7 +8,10 @@ import 'package:retrovibed/meta/api.dart';
 class LoginRegister extends StatelessWidget {
   final BuildContext opener;
 
-  const LoginRegister(this.opener, {super.key});
+  /// the gap between a button's icon and its label, matching the hamburger's menu items (8 on desktop's compact density).
+  final double gap;
+
+  const LoginRegister(this.opener, {super.key, this.gap = 8});
 
   @override
   Widget build(BuildContext context) {
@@ -18,16 +21,22 @@ class LoginRegister extends StatelessWidget {
 
     final guest = token.localOnly;
 
-    final Widget btnregister = OutlinedButton.icon(
-      icon: Icon(Icons.person_add, size: 24),
+    final Widget btnregister = OutlinedButton(
       // a menu item closes the menu when pressed.
       onPressed: () => login.Login.modal(opener, confirmation: true),
-      label: Text("Register"),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: gap,
+        children: [Icon(Icons.person_add),Text("Register")],
+      ),
     );
 
-    final Widget btnlogin = OutlinedButton.icon(
-      icon: const Icon(Icons.login, size: 24),
-      label: Text("Login"),
+    final Widget btnlogin = OutlinedButton(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: gap,
+        children: [const Icon(Icons.login),Text("Login")],
+      ),
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(0, kMinInteractiveDimension)),
       ),
@@ -38,9 +47,12 @@ class LoginRegister extends StatelessWidget {
       },
     );
 
-    final Widget btnlogout = OutlinedButton.icon(
-      icon: Icon(Icons.logout, size: 24),
-      label: Text("Logout"),
+    final Widget btnlogout = OutlinedButton(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: gap,
+        children: [Icon(Icons.logout),Text("Logout")],
+      ),
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(0, kMinInteractiveDimension)),
       ),
