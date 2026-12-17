@@ -6,7 +6,6 @@ import (
 	"eg/compute/console"
 	"eg/compute/debuild/duckdb"
 	"eg/compute/eggradlex"
-	"eg/compute/maintainer"
 	"eg/compute/neurals"
 	"eg/compute/release"
 	"log"
@@ -41,8 +40,6 @@ func main() {
 	err := eg.Perform(
 		ctx,
 		eggit.AutoClone,
-		eg.Build(eg.Container(maintainer.Container).BuildFromFile(".eg/Containerfile")),
-		eg.Build(deb.BuildFromFile(".eg/release/android/Containerfile")),
 		eg.Module(
 			ctx,
 			deb,

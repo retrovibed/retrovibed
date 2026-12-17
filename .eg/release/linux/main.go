@@ -4,8 +4,6 @@ import (
 	"context"
 	"eg/compute/console"
 	"eg/compute/dist"
-	"eg/compute/egbugx"
-	"eg/compute/maintainer"
 	"eg/compute/release"
 	"eg/compute/shallows"
 	"eg/compute/tarballs"
@@ -14,37 +12,29 @@ import (
 	"github.com/egdaemon/eg/runtime/wasi/eg"
 	"github.com/egdaemon/eg/runtime/wasi/egenv"
 	"github.com/egdaemon/eg/runtime/wasi/eggit"
-	"github.com/egdaemon/eg/runtime/x/wasi/egbug"
+	"github.com/egdaemon/eg/runtime/wasi/shell"
 )
 
 func main() {
 	ctx, done := context.WithTimeout(context.Background(), egenv.TTL())
 	defer done()
 
-	deb := eg.Container(maintainer.Container)
 	err := eg.Perform(
 		ctx,
+		shell.Op(
+			shell.Newf("sudo chown root:root %s", egenv.DirectoryCache()),
+			shell.Newf("sudo chmod 0755 %s", egenv.DirectoryCache()),
+		),
 		eggit.AutoClone,
-		eg.Build(deb.BuildFromFile(".eg/Containerfile")),
-		eg.Module(
-			ctx,
-			deb,
-			egbug.Debug(
-				eg.Sequential(
-					shallows.NeuralsBuild(),
-					console.GenerateFlutter,
-					console.CompileBinding,
-					console.BuildLinux,
-					shallows.Compile(),
-					dist.Linux(),
-					eg.Parallel(
-						dist.AppImageBuild(),
-						dist.FlatpakManifest(),
-						tarballs.Tarchive,
-					),
-				),
-				egbugx.Compute,
-			),
+		shallows.NeuralsBuild(),
+		console.GenerateFlutter,
+		console.CompileBinding,
+		console.BuildLinux,
+		shallows.Compile(),
+		dist.Linux(),
+		eg.Parallel(
+			dist.AppImageBuild(),
+			tarballs.Tarchive,
 		),
 		release.SmokeTest(),
 		release.Release(),

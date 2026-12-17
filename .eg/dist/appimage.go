@@ -4,7 +4,6 @@ import (
 	"eg/compute/maintainer"
 	"eg/compute/tarballs"
 
-	_eg "github.com/egdaemon/eg"
 	"github.com/egdaemon/eg/runtime/wasi/eg"
 	"github.com/egdaemon/eg/runtime/wasi/egenv"
 	"github.com/egdaemon/eg/runtime/wasi/shell"
@@ -23,13 +22,15 @@ func AppImageBuild() eg.OpFn {
 	// a clone of the tarball directory to keep the tarball, and the builds sharing it, untouched.
 	appdir := egtarball.Path(tarballs.AppImageBuild())
 	// persistent cache for build independent data (apt debs and indexes, AppRun binaries, runtime).
-	cachedir := egenv.DirectoryCache(_eg.DefaultModuleDirectory())
+	cachedir := egenv.DirectoryCache("appimage")
 	return shell.Op(
+		shell.Newf("tree -L 3 %s", egenv.DirectoryCache()),
 		shell.Newf("rsync -a --mkpath %s/ %s/", egtarball.Path(tarballs.Retrovibed()), appdir),
 		shell.Newf(
-			"appimage-builder --recipe %s --skip-tests --appdir ${APPDIR}",
+			"appimage-builder --log INFO --recipe %s --skip-tests --appdir ${APPDIR}",
 			egenv.DirectoryWorking(".dist", "AppImageBuilder.yml"),
 		).Directory(egenv.DirectoryWorkload()).
+			Debug().
 			Timeout(egenv.TTL()).
 			Environ("APPIMAGE_BUILDER_BUILD_DIR", builddir).
 			Environ("APPIMAGE_BUILDER_CACHE_DIR", cachedir).
@@ -40,6 +41,8 @@ func AppImageBuild() eg.OpFn {
 			Environ("APPIMAGE_COMP", "zstd").
 			Environ("APPIMAGE_FILE_NAME", appimage).
 			Environ("GPG_ID", maintainer.GPGID),
+		shell.Newf("tree -L 3 %s", egenv.DirectoryCache()),
 		shell.Newf("cp %s* %s", egenv.DirectoryWorkload(appimage), egenv.DirectoryCache()),
+		shell.Newf("tree -L 3 %s", egenv.DirectoryCache()),
 	)
 }

@@ -100,7 +100,7 @@ func Tarball() eg.OpFn {
 		eg.When(
 			!egenv.CloneEnabled(),
 			shell.Op(
-				shell.Newf("cp %s %s", egtarball.Archive(archive), egenv.DirectoryCache()),
+				shell.Newf("cp %s %s", egtarball.Archive(archive), egenv.DirectoryCache()).Debug(),
 			),
 		),
 	)
