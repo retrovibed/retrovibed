@@ -101,10 +101,12 @@ class Routes extends StatelessWidget {
                       }),
                     ),
                   ),
-                  modals.Node(
-                    media.Playlist.wrap((ctx, s) {
-                      return remote.AutoConnect(search: s.search, daemonDiscover: daemonDiscover);
-                    }),
+                  ds.LoadingGuard(
+                    modals.Node(
+                      media.Playlist.wrap((ctx, s) {
+                        return remote.AutoConnect(search: s.search, daemonDiscover: daemonDiscover);
+                      }),
+                    ),
                   ),
                   modals.Node(community.AutoHelp(community.Management())),
                   modals.Node(
