@@ -2,18 +2,25 @@ import 'package:material_ui/material_ui.dart';
 import '../flutterx.dart' show postframe;
 import '../errors.dart' as errors;
 import 'loading.dart';
+import 'loading.surface.dart';
 import 'error.dart';
 
 class LoadingGuard extends StatefulWidget {
   final Widget child;
   final Widget overlay;
   final BorderRadius borderRadius;
+  final bool maintainState;
+  final bool maintainAnimation;
+  final bool maintainSize;
 
   const LoadingGuard(
     this.child, {
     super.key,
     this.overlay = Loading.Icon,
     this.borderRadius = BorderRadius.zero,
+    this.maintainState = true,
+    this.maintainAnimation = false,
+    this.maintainSize = false,
   });
 
   static LoadingGuardState? of(BuildContext context) {
@@ -42,11 +49,12 @@ class LoadingGuardState extends State<LoadingGuard> {
 
   @override
   Widget build(BuildContext context) {
-    return Loading(
+    return LoadingSurface(
       widget.child,
       loading: loading,
-      maintainAnimation: false,
-      maintainSize: false,
+      maintainState: widget.maintainState,
+      maintainAnimation: widget.maintainAnimation,
+      maintainSize: widget.maintainSize,
       overlay: widget.overlay,
       borderRadius: widget.borderRadius,
     );
