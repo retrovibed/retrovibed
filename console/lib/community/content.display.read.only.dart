@@ -102,6 +102,7 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
       loading: loading,
       cause: cause,
       children: _resp.items,
+      padding: EdgeInsets.zero,
       leading: ds.SearchTray(
         input: ds.SearchTray.kInput.copyWith(hintText: "search content"),
         onSubmitted: (q) {
@@ -158,8 +159,11 @@ class _ContentRow extends StatelessWidget {
 
     return ds.TableRow(
       key: ValueKey(item.id),
+      onTap: () {
+        print("DERP DERP ${item.magnetUri}");
+      },
       [
-        Icon(mimex.icon(item.mimetype), size: 40, color: theme.colorScheme.primary),
+        Icon(mimex.icon(item.mimetype)),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

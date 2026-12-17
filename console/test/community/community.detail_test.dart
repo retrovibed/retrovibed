@@ -35,7 +35,7 @@ void main() {
       await tester.pumpApp(CommunityDetail(community: community));
       await tester.pumpAndSettle();
 
-      expect(find.text('A test community'), findsOneWidget);
+      expect(find.textContaining('A test community'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

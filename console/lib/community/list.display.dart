@@ -104,7 +104,6 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
       children: _resp.items,
       overlay: _overlay,
       empty: ds.Container(Center(child: Text('No communities found'))),
-      padding: defaults.padding / 2,
       leading: ds.SearchTray(
         autoscroll: true,
         input: ds.SearchTray.kInput.copyWith(hintText: "search communities"),

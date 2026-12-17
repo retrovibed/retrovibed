@@ -161,7 +161,6 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
             autofocus: defaults.desktop,
             input: ds.SearchTray.kInput.copyWith(hintText: "search downloadable content"),
             controller: widget.controller,
-            disabled: loading,
             filters: [
               lucene.Boolean.auto('completed', false, (v) {
                 setState(() => _res.next.completed = v);
@@ -236,10 +235,10 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
             help: ds.Hint(const Text("search discovered content, use @ to access advanced filtering")),
           ),
           meta.TransfersRow(),
-          ...widget.trailing,
         ],
       ),
       ds.Table.expanded<media.Download>(
+        leading: [...widget.trailing, _tuning],
         (v) {
           return ds.KeyPressAware.delete(
             onPress: () {
@@ -398,7 +397,6 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
             ),
           );
         },
-        leading: [_tuning],
       ),
     );
   }

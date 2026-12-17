@@ -21,19 +21,25 @@ class CommunityDetail extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             Flexible(
-              child: SelectableText(
-                api.communities.domain(community.url),
-                style: theme.textTheme.titleLarge,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: api.communities.domain(community.url), style: theme.textTheme.titleLarge),
+                    if (community.description.isNotEmpty)
+                      TextSpan(text: '  ${community.description}', style: theme.textTheme.bodyMedium),
+                  ],
+                ),
                 maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            Spacer(),
             Visibility(
               visible: community.hidden,
               child: Icon(Icons.lock, size: 16, color: theme.colorScheme.outline),
             ),
           ],
         ),
-        if (community.description.isNotEmpty) Text(community.description, style: theme.textTheme.bodyMedium),
         ds.Timestamp.iso8601(
           community.createdAt,
           leading: Text('Created: ', style: theme.textTheme.bodySmall),
