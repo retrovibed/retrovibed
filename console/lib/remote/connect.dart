@@ -14,8 +14,10 @@ import 'package:retrovibed/media/play.queue.dart' as playqueue;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/uuidx.dart' as uuidx;
+import 'package:retrovibed/downloads.dart' as downloads;
 import 'api.dart' as remote;
 import 'empty.dart';
+import 'player.control.downloading.dart';
 import 'player.control.seek.dart';
 import 'player.control.fullscreen.dart';
 import 'player.control.playpause.dart';
@@ -58,14 +60,16 @@ class AutoConnect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return authn.AuthedEndpoint(
-      Connect(
-        search: search,
-        daemonDiscover: daemonDiscover,
-        daemonSearch: daemonSearch,
-        connect: connect,
-        apisearch: apisearch,
-        apirandom: apirandom,
-        autoqueueTarget: autoqueueTarget,
+      downloads.DownloadingScope(
+        Connect(
+          search: search,
+          daemonDiscover: daemonDiscover,
+          daemonSearch: daemonSearch,
+          connect: connect,
+          apisearch: apisearch,
+          apirandom: apirandom,
+          autoqueueTarget: autoqueueTarget,
+        ),
       ),
     );
   }
@@ -473,7 +477,7 @@ class _State extends State<Connect> with LoadingState {
     super.initState();
     _search = widget.search;
     _autoplay.complete(); // enable autoplay by default.
-    _endpoint = authn.AuthedEndpoint.daemon(context);
+    _endpoint = context.endpoint.watch;
     _endpoint.addListener(_onEndpointChanged);
     ds.postframe(_connect);
   }
@@ -651,6 +655,7 @@ class _State extends State<Connect> with LoadingState {
                                     const Text("search the remote device's library to queue media on it"),
                                   ),
                                 ),
+                                if (context.developer.debug) PlayerControlDownloading(),
                                 if (context.developer.debug) PlayerControlSync(socket: _socket, sessionId: _sessionID),
                               ],
                             ),

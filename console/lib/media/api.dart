@@ -31,12 +31,14 @@ typedef FnDownloadSearch =
     Future<DownloadSearchResponse> Function(
       DownloadSearchRequest req, {
       List<httpx.Option> options,
+      String Function() endpoint,
     });
 
 typedef FnDownloadWatch =
     Future<Stream<Download>> Function(
       String id, {
       List<httpx.Option> options,
+      String Function() endpoint,
     });
 
 typedef FnMediaDownload =
@@ -324,11 +326,12 @@ abstract class discovered {
   static Future<DownloadSearchResponse> available(
     DownloadSearchRequest req, {
     List<httpx.Option> options = const [],
+    String Function() endpoint = httpx.host,
   }) async {
     return httpx
         .get(
           Uri.https(
-            httpx.host(),
+            endpoint(),
             "/d/available",
             httpx.params(req.toProto3Json()),
           ),
@@ -344,11 +347,12 @@ abstract class discovered {
   static Future<DownloadSearchResponse> downloading(
     DownloadSearchRequest req, {
     List<httpx.Option> options = const [],
+    String Function() endpoint = httpx.host,
   }) async {
     return httpx
         .get(
           Uri.https(
-            httpx.host(),
+            endpoint(),
             "/d/downloading",
             httpx.params(req.toProto3Json()),
           ),
@@ -431,10 +435,11 @@ abstract class discovered {
   static Future<Stream<Download>> watch(
     String id, {
     List<httpx.Option> options = const [],
+    String Function() endpoint = httpx.host,
   }) async {
     return httpx
         .websocket(
-          Uri.https(httpx.host(), "/d/${id}/socket", null),
+          Uri.https(endpoint(), "/d/${id}/socket", null),
           options: options,
         )
         .then((socket) {

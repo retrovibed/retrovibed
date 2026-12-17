@@ -12,6 +12,7 @@ import 'package:retrovibed/testing/widget_tester_extensions.dart';
 Future<media.DownloadSearchResponse> _mockSearchEmpty(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
 }) async {
   return media.discoveredsearch.response(
     next: media.discoveredsearch.request(limit: 32),
@@ -55,11 +56,11 @@ void main() {
       await tester.pumpApp(
         DownloadingListDisplay(
           StreamController<media.Download>.broadcast(),
-          search: (media.DownloadSearchRequest req, {List<httpx.Option> options = const []}) async {
+          search: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
             searches++;
             return media.discoveredsearch.response(next: req)..items.add(inprogress);
           },
-          watch: (String id, {List<httpx.Option> options = const []}) async => stream.stream,
+          watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async => stream.stream,
         ),
       );
       await tester.pumpAndSettle();
@@ -95,10 +96,10 @@ void main() {
       await tester.pumpApp(
         DownloadingListDisplay(
           StreamController<media.Download>.broadcast(),
-          search: (media.DownloadSearchRequest req, {List<httpx.Option> options = const []}) async {
+          search: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
             return media.discoveredsearch.response(next: req)..items.addAll(items);
           },
-          watch: (String id, {List<httpx.Option> options = const []}) async {
+          watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
             opened[id] = (opened[id] ?? 0) + 1;
             final StreamController<media.Download> c = StreamController<media.Download>(
               onCancel: () => closed[id] = (closed[id] ?? 0) + 1,

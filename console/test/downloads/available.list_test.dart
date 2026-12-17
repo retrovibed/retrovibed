@@ -11,6 +11,7 @@ import 'package:retrovibed/testing/widget_tester_extensions.dart';
 Future<media.DownloadSearchResponse> _mockSearchEmpty(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
 }) async {
   return media.discoveredsearch.response(
     next: media.discoveredsearch.request(limit: 32),
@@ -20,6 +21,7 @@ Future<media.DownloadSearchResponse> _mockSearchEmpty(
 Future<media.DownloadSearchResponse> _mockSearchWithItems(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
 }) async {
   return media.DownloadSearchResponse(
     items: [
@@ -53,6 +55,7 @@ Future<media.DownloadSearchResponse> _mockSearchWithItems(
 Future<media.DownloadSearchResponse> _mockSearchWithLongNames(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
 }) async {
   return media.DownloadSearchResponse(
     items: [
@@ -81,7 +84,7 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
         ),
         physicalSize: entry.value,
@@ -96,7 +99,7 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
         ),
         physicalSize: entry.value,
@@ -111,7 +114,7 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithLongNames),
         ),
         physicalSize: entry.value,
@@ -125,7 +128,7 @@ void main() {
     ) async {
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchEmpty),
         ),
         physicalSize: const Size(300, 600),
@@ -139,7 +142,7 @@ void main() {
     ) async {
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           AvailableList(StreamController<media.Download>.broadcast(), search: _mockSearchWithItems),
         ),
         physicalSize: const Size(300, 600),

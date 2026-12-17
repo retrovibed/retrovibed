@@ -4,6 +4,7 @@ import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/discovery/discovery.card.dart';
 import 'package:retrovibed/discovery/locate.p2p.prompt.dart' as p2p;
 import 'package:retrovibed/library/known.media.card.dart';
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -22,7 +23,7 @@ void main() {
       final current = ddisc.Discovery(id: 'd-1', title: 'Ubuntu', description: 'iso');
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           DiscoveredCard(
             current,
             ensureP2P: (context, {options = const []}) async {},

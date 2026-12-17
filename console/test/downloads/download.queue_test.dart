@@ -39,7 +39,7 @@ class _FakeWatch {
   StreamController<media.Download> operator [](String id) =>
       _controllers.putIfAbsent(id, () => StreamController<media.Download>());
 
-  Future<Stream<media.Download>> call(String id, {List<httpx.Option> options = const []}) async {
+  Future<Stream<media.Download>> call(String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
     return this[id].stream;
   }
 }
@@ -66,7 +66,7 @@ void main() {
       await tester.pumpApp(
         DownloadQueue(
           ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(items: downloads),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
           apiwatch: watch.call,
         ),
       );
@@ -90,7 +90,7 @@ void main() {
       await tester.pumpApp(
         DownloadQueue(
           ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(items: downloads),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
           apiwatch: watch.call,
         ),
       );
@@ -112,12 +112,12 @@ void main() {
       await tester.pumpApp(
         DownloadQueue(
           ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async {
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async {
             loads++;
             // the database lags the live torrent, so the finished download is still listed.
             return media.DownloadSearchResponse(items: [item.deepCopy()]);
           },
-          apiwatch: (String id, {List<httpx.Option> options = const []}) async {
+          apiwatch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
             opened[id] = (opened[id] ?? 0) + 1;
             return socket.stream;
           },
@@ -148,7 +148,7 @@ void main() {
       await tester.pumpApp(
         DownloadQueue(
           ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(items: downloads),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
           apiwatch: watch.call,
           minCompletedDisplay: const Duration(milliseconds: 100),
         ),
@@ -179,7 +179,7 @@ void main() {
       await tester.pumpApp(
         DownloadQueue(
           ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(items: downloads),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
           apiwatch: watch.call,
           minCompletedDisplay: const Duration(milliseconds: 100),
         ),
@@ -206,7 +206,7 @@ void main() {
       await tester.pumpApp(
         DownloadQueue(
           ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async =>
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async =>
               media.DownloadSearchResponse(items: completed++ == 0 ? downloads : const []),
           apiwatch: watch.call,
           minCompletedDisplay: const Duration(milliseconds: 100),
@@ -231,7 +231,7 @@ void main() {
       await tester.pumpApp(
         DownloadQueue(
           ValueNotifier(Future.value(const [])),
-          apidownloading: (req, {options = const []}) async {
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async {
             completed++;
             return media.DownloadSearchResponse();
           },

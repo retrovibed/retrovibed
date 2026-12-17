@@ -72,14 +72,6 @@ class _UploadChip extends StatelessWidget {
           Expanded(child: Text(name, overflow: TextOverflow.ellipsis, maxLines: 1)),
           Text(detail, maxLines: 1),
           if (completed)
-            // ds.Help(
-            //   IconButton(
-            //     icon: const ds.Icon(Icon(Icons.close)),
-            //     visualDensity: VisualDensity.compact,
-            //     onPressed: () => context.uploading.remove(id),
-            //   ),
-            //   ds.Hint(Text("clear the upload from the list")),
-            // )
             ds.LoadingIconButton(
               icon: const ds.Icon(
                 Icon(Icons.close),

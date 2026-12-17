@@ -133,7 +133,7 @@ Future<(_FakeRemoteControlSocket, List<lib.RecentRecordRequest>, String)> _mount
             lib.WatchHistoryRecordResponse(),
         recentRecordThrottle: recentRecordThrottle,
       ),
-      daemon: daemon,
+      endpoint: daemon,
     ),
   );
   await tester.pumpN(5);
@@ -208,7 +208,7 @@ void main() {
     );
     await tester.pumpN(5);
 
-    authn.AuthedEndpoint.daemon(tester.element(find.byType(meta.DaemonDropdown))).value = meta.Daemon(
+    tester.element(find.byType(meta.DaemonDropdown)).endpoint.watch.value = meta.Daemon(
       hostname: "localhost:9998",
     );
     await tester.pumpN(5);
@@ -230,7 +230,7 @@ void main() {
     );
     await tester.pumpN(5);
 
-    authn.AuthedEndpoint.daemon(tester.element(find.byType(meta.DaemonDropdown))).value = meta.Daemon(
+    tester.element(find.byType(meta.DaemonDropdown)).endpoint.watch.value = meta.Daemon(
       hostname: "example.remote:1234",
     );
     await tester.pumpN(5);
@@ -255,7 +255,7 @@ void main() {
           apirandom: media.media.randomendpoint,
           autoqueueTarget: 5,
         ),
-        daemon: daemon,
+        endpoint: daemon,
       ),
     );
     await tester.pumpN(5);
@@ -295,7 +295,7 @@ void main() {
           apirandom: media.media.randomendpoint,
           autoqueueTarget: 5,
         ),
-        daemon: daemon,
+        endpoint: daemon,
       ),
     );
     await tester.pumpN(5);
@@ -349,7 +349,7 @@ void main() {
                 : const SizedBox();
           },
         ),
-        daemon: daemon,
+        endpoint: daemon,
       ),
     );
     await tester.pumpN(5);
@@ -418,7 +418,7 @@ void main() {
           apirandom: media.media.randomendpoint,
           autoqueueTarget: 5,
         ),
-        daemon: daemon,
+        endpoint: daemon,
       ),
     );
     await tester.pumpN(5);
@@ -495,7 +495,7 @@ void main() {
           apirandom: media.media.randomendpoint,
           autoqueueTarget: 5,
         ),
-        daemon: daemon,
+        endpoint: daemon,
       ),
     );
     await tester.pumpN(5);
@@ -580,7 +580,7 @@ void main() {
           apirandom: media.media.randomendpoint,
           autoqueueTarget: 5,
         ),
-        daemon: daemon,
+        endpoint: daemon,
       ),
     );
     await tester.pumpN(5);
@@ -642,7 +642,7 @@ void main() {
           apirandom: media.media.randomendpoint,
           autoqueueTarget: 5,
         ),
-        daemon: daemon,
+        endpoint: daemon,
       ),
     );
     await tester.pumpN(5);
@@ -740,7 +740,7 @@ void main() {
               apirecenthistory: (req, {String? host, List<httpx.Option> options = const []}) async =>
                   lib.WatchHistoryRecordResponse(),
             ),
-            daemon: daemon,
+            endpoint: daemon,
           ),
         );
         await tester.pumpN(5);

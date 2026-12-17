@@ -51,6 +51,8 @@ extension WidgetTesterExtensions on WidgetTester {
     await runAsync(_loadRoboto);
     await idle();
     await pump();
+    final endpoint = ValueNotifier(meta.Daemon());
+    addTearDown(endpoint.dispose);
     final base = theme ?? ThemeData();
     final defaultTextButtonStyle = TextButton.styleFrom(
       enabledMouseCursor: SystemMouseCursors.click,
@@ -91,7 +93,7 @@ extension WidgetTesterExtensions on WidgetTester {
                               data: Theme.of(context).copyWith(
                                 extensions: [defaults.copyWith(isCompact: isCompact)],
                               ),
-                              child: child,
+                              child: authn.Endpoint(child, endpoint: endpoint),
                             );
                           },
                         ),

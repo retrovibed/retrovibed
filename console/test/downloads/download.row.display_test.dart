@@ -48,6 +48,7 @@ void main() {
       Future<Stream<api.Download>> mockWatch(
         String id, {
         List<httpx.Option> options = const [],
+        String Function() endpoint = httpx.host,
       }) async {
         watchCallCount++;
         final c = StreamController<api.Download>();
@@ -79,6 +80,7 @@ void main() {
       Future<Stream<api.Download>> mockWatch(
         String id, {
         List<httpx.Option> options = const [],
+        String Function() endpoint = httpx.host,
       }) async {
         watchCallCount++;
         final c = StreamController<api.Download>();
@@ -110,6 +112,7 @@ void main() {
       Future<Stream<api.Download>> mockWatch(
         String id, {
         List<httpx.Option> options = const [],
+        String Function() endpoint = httpx.host,
       }) async {
         watchCallCount++;
         final c = StreamController<api.Download>();
@@ -142,6 +145,7 @@ void main() {
       Future<Stream<api.Download>> mockWatch(
         String id, {
         List<httpx.Option> options = const [],
+        String Function() endpoint = httpx.host,
       }) async {
         watchCallCount++;
         final c = StreamController<api.Download>();
@@ -186,7 +190,7 @@ void main() {
           current: _download(),
           interval: _reconnectInterval,
           updates: StreamController<api.Download>().sink,
-          watch: (id, {options = const []}) async {
+          watch: (id, {options = const [], endpoint = httpx.host}) async {
             final c = StreamController<api.Download>();
             controllers.add(c);
             return c.stream;

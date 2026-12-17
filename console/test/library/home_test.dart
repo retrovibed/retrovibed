@@ -6,6 +6,7 @@ import 'package:retrovibed/downloads.dart' show DownloadingScope;
 import 'package:retrovibed/library/dropdown.nav.menu.dart';
 import 'package:retrovibed/library/home.dart';
 import 'package:retrovibed/library/known.media.display.dart';
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
@@ -30,7 +31,7 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(
@@ -48,7 +49,7 @@ void main() {
                 next: req,
               );
             },
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             search: search,
             highlighted: '',
           ),
@@ -77,12 +78,12 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(items: [], next: req);
             },
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             search: search,
             highlighted: '',
           ),
@@ -126,12 +127,12 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(items: [], next: req);
             },
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             search: search,
             highlighted: '',
           ),
@@ -169,12 +170,12 @@ void main() {
       addTearDown(search.dispose);
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Home(
             apisearch: (req, {host, options = const []}) async {
               return media.MediaSearchResponse(items: [], next: req);
             },
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             search: search,
             highlighted: '',
           ),

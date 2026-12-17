@@ -64,7 +64,11 @@ class _DownloadingState extends State<DownloadingScope> {
   void _connect(String id, int generation) {
     if (!mounted || generation != _generation) return;
     widget
-        .watch(id, options: [context.authz.meta.request])
+        .watch(
+          id,
+          options: [context.authz.meta.request],
+          endpoint: () => context.endpoint.current.hostname,
+        )
         .then((socket) {
           final c = Completer<void>();
           _socket?.cancel();
@@ -95,6 +99,7 @@ class _DownloadingState extends State<DownloadingScope> {
         .apidownloading(
           api.discoveredsearch.request(limit: 128),
           options: [context.authz.meta.request],
+          endpoint: () => context.endpoint.current.hostname,
         )
         .then((v) {
           if (!mounted) return;

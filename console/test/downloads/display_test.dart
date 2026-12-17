@@ -11,7 +11,8 @@ import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 Future<Stream<media.Download>> _mockWatch(
   String id, {
-  List<httpx.Option> options = const [], // ignore: avoid_unused_parameters
+  List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host, // ignore: avoid_unused_parameters
 }) async {
   return StreamController<media.Download>().stream;
 }
@@ -19,6 +20,7 @@ Future<Stream<media.Download>> _mockWatch(
 Future<media.DownloadSearchResponse> _mockSearchWithItems(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
 }) async {
   return media.DownloadSearchResponse(
     items: [
@@ -52,6 +54,7 @@ Future<media.DownloadSearchResponse> _mockSearchWithItems(
 Future<media.DownloadSearchResponse> _mockSearchWithLongNames(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
 }) async {
   return media.DownloadSearchResponse(
     items: [
@@ -79,6 +82,7 @@ Future<media.DownloadSearchResponse> _mockSearchWithLongNames(
 Future<media.DownloadSearchResponse> _mockSearchHonoringLimit(
   media.DownloadSearchRequest req, {
   List<httpx.Option> options = const [],
+  String Function() endpoint = httpx.host,
 }) async {
   final limit = req.limit.toInt().clamp(0, 100);
   return media.DownloadSearchResponse(
@@ -108,7 +112,7 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Display(
             downloadingSearch: _mockSearchWithItems,
             apiavailablesearch: _mockSearchWithItems,
@@ -128,7 +132,7 @@ void main() {
       final entry = _resolutions.currentValue!;
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Display(
             downloadingSearch: _mockSearchWithLongNames,
             apiavailablesearch: _mockSearchWithLongNames,
@@ -148,7 +152,7 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           DownloadingScope(
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             Display(
               downloadingSearch: _mockSearchHonoringLimit,
               apiavailablesearch: _mockSearchHonoringLimit,
@@ -169,7 +173,7 @@ void main() {
     ) async {
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Display(
             downloadingSearch: _mockSearchWithItems,
             apiavailablesearch: _mockSearchWithItems,
@@ -188,7 +192,7 @@ void main() {
     ) async {
       await tester.pumpApp(
         DownloadingScope(
-          apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+          apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
           Display(
             downloadingSearch: _mockSearchWithLongNames,
             apiavailablesearch: _mockSearchWithLongNames,
@@ -217,7 +221,7 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           DownloadingScope(
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             Display(
               downloadingSearch: _mockSearchWithItems,
               apiavailablesearch: _mockSearchWithItems,
@@ -235,7 +239,7 @@ void main() {
       testWidgets('opens at narrow 300x600', (WidgetTester tester) async {
         await tester.pumpApp(
           DownloadingScope(
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             Display(
               downloadingSearch: _mockSearchWithItems,
               apiavailablesearch: _mockSearchWithItems,
@@ -255,7 +259,7 @@ void main() {
       ) async {
         await tester.pumpApp(
           DownloadingScope(
-            apidownloading: (req, {options = const []}) async => media.DownloadSearchResponse(),
+            apidownloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(),
             Display(
               downloadingSearch: _mockSearchWithItems,
               apiavailablesearch: _mockSearchWithItems,

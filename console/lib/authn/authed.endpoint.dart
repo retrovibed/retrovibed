@@ -25,8 +25,6 @@ class AuthedEndpoint extends StatefulWidget {
     this.current = _authzcurrent,
   });
 
-  static ValueNotifier<_meta.Daemon> daemon(BuildContext context) => Endpoint.of(context)!.widget.daemon;
-
   // the token of this daemon. it is its own marker, so context.authz.meta still
   // resolves the app-root token for descendants that want the default one (e.g. an
   // unrelated request against httpx.host() while nested under AuthedEndpoint).
@@ -40,9 +38,9 @@ class AuthedEndpoint extends StatefulWidget {
   // uri belongs to the enclosing AuthedEndpoint's daemon, otherwise the
   // app-host defaults.
   static Map<String, String>? headers(BuildContext context, String uri) {
-    final daemon = Endpoint.of(context)?.widget.daemon.value;
+    final daemon = context.endpoint.current;
     final bearer = token(context).current.bearer;
-    if (daemon == null || daemon.hostname.isEmpty || bearer.isEmpty) return httpx.localheaders(uri);
+    if (daemon.hostname.isEmpty || bearer.isEmpty) return httpx.localheaders(uri);
     if (!uri.startsWith("https://${daemon.hostname}")) return httpx.localheaders(uri);
     return {"Authorization": bearer.toLowerCase().startsWith("bearer ") ? bearer : "bearer $bearer"};
   }
@@ -74,7 +72,7 @@ class _AuthedEndpoint extends State<AuthedEndpoint> {
   @override
   Widget build(BuildContext context) {
     return Endpoint(
-      daemon: _daemon,
+      endpoint: _daemon,
       authn.AuthzCache<authn.AuthzEndpoint>(
         key: ValueKey(_daemon.value.hostname),
         current: authn.AuthzCache.retrying(
@@ -83,5 +81,13 @@ class _AuthedEndpoint extends State<AuthedEndpoint> {
         widget.child,
       ),
     );
+  }
+}
+
+extension EndpointContext on BuildContext {
+  Endpoint get endpoint {
+    final scope = getInheritedWidgetOfExactType<Endpoint>();
+    assert(scope != null, 'context.endpoint called with no AuthedEndpoint ancestor');
+    return scope!;
   }
 }
