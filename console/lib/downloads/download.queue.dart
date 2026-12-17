@@ -91,7 +91,6 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    final defaults = ds.Defaults.of(context);
     final downloading = _pending.where(api.download.downloading).sorted((a, b) => b.downloaded.compareTo(a.downloaded));
     return ds.loading.Guard(
       loading: loading,
@@ -104,7 +103,6 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
                   final item = downloading.first;
                   return ds.Container(
                     key: ValueKey("${item.media.id}.${item.media.updatedAt}"),
-                    padding: defaults.padding,
                     RefreshingDownload(
                       current: item,
                       interval: widget.interval,

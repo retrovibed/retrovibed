@@ -86,6 +86,41 @@ void main() {
     });
   });
 
+  group('TableRow onTap failure', () {
+    testWidgets('a ds.Error failure is displayed on the row', (tester) async {
+      await tester.pumpApp(
+        ds.TableRow.single(
+          Text('row'),
+          onTap: () => Future.error(ds.Error.text('boom')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('boom'), findsNothing);
+
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('boom'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('any other failure is displayed as ds.Error.unknown', (tester) async {
+      await tester.pumpApp(
+        ds.TableRow.single(
+          Text('row'),
+          onTap: () => Future.error(Exception('plain')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('an unexpected problem has occurred'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('TableRow onTap precedence', () {
     testWidgets('onTap wins over expand toggle', (tester) async {
       int taps = 0;

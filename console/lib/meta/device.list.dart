@@ -93,7 +93,6 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
       loading: loading,
       cause: cause,
       children: items,
-      padding: EdgeInsets.zero,
       decoration: BoxDecoration(
         color: Colors.transparent,
       ),
@@ -278,43 +277,45 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
       cause: cause,
       tint: defaults.dangerTint,
       borderRadius: defaults.borderRadius,
-      ds.TableRow(
-        margin: defaults.margin.copyWith(
-          top: defaults.margin.top / 4,
-          bottom: defaults.margin.bottom / 4,
-        ),
-        expanded: widget.readonly
-            ? ds.Empty
-            : DaemonEdit(
-                current: current,
-                padding: defaults.padding,
-                deletable: context.ffiretro.isLocalDevice(current)
-                    ? ds.Empty
-                    : ds.LoadingIconButton.delete(color: defaults.danger, tooltip: "remove library", onPressed: remove),
-                onChange: update,
+      ds.Container(
+        ds.TableRow(
+          expanded: widget.readonly
+              ? ds.Empty
+              : DaemonEdit(
+                  current: current,
+                  padding: defaults.padding,
+                  deletable: context.ffiretro.isLocalDevice(current)
+                      ? ds.Empty
+                      : ds.LoadingIconButton.delete(
+                          color: defaults.danger,
+                          tooltip: "remove library",
+                          onPressed: remove,
+                        ),
+                  onChange: update,
+                ),
+          onTap: widget.onSelect == null ? null : select,
+          [
+            Opacity(
+              opacity: current.hostname == widget.hostname || current.default_100 ? 1.0 : 0.0,
+              child: Icon(Icons.check, color: Colors.lightGreenAccent),
+            ),
+            if (!widget.readonly)
+              ds.LoadingIconButton(
+                disabled: current.downloads,
+                onPressed: download,
+                icon: Icon(Icons.downloading_rounded, color: current.downloads ? Colors.lightGreenAccent : null),
+                tooltip: current.downloads
+                    ? "downloads will be sent to this library by default for background processes"
+                    : "mark this library the default for downloads from background processes",
               ),
-        onTap: widget.onSelect == null ? null : select,
-        [
-          Opacity(
-            opacity: current.hostname == widget.hostname || current.default_100 ? 1.0 : 0.0,
-            child: Icon(Icons.check, color: Colors.lightGreenAccent),
-          ),
-          if (!widget.readonly)
-            ds.LoadingIconButton(
-              disabled: current.downloads,
-              onPressed: download,
-              icon: Icon(Icons.downloading_rounded, color: current.downloads ? Colors.lightGreenAccent : null),
-              tooltip: current.downloads
-                  ? "downloads will be sent to this library by default for background processes"
-                  : "mark this library the default for downloads from background processes",
+            Expanded(
+              child: Text(
+                DaemonTypography.description(current, isLocalDevice: context.ffiretro.isLocalDevice),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          Expanded(
-            child: Text(
-              DaemonTypography.description(current, isLocalDevice: context.ffiretro.isLocalDevice),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

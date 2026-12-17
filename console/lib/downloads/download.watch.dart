@@ -68,7 +68,10 @@ class _DownloadingState extends State<RefreshingDownload> with ds.LoadingState {
 
   void _reconnect() {
     if (!mounted) return;
-    Future.delayed(widget.interval, _connect);
+    Future.delayed(widget.interval, () {
+      // unmounted while waiting out the interval, context is gone.
+      if (mounted) _connect();
+    });
   }
 
   void _connect() {
@@ -98,6 +101,7 @@ class _DownloadingState extends State<RefreshingDownload> with ds.LoadingState {
           return c.future;
         })
         .then((x) {
+          if (!mounted) return;
           ds.RefreshBoundary.of(context)?.reset();
           debugPrint('download watch stream closed cleanly, reconnecting');
           _reconnect();
@@ -145,29 +149,27 @@ class _DownloadingState extends State<RefreshingDownload> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    return ds.ErrorScreen(
+    return DownloadRowDisplay(
       cause: cause,
-      DownloadRowDisplay(
-        current: current,
-        rate: rate,
-        help: ds.Hint.multiline([
-          Text("An active download showing progress, peer count, transfer rate, and completion percentage."),
-          ds.HelpLabelled(
-            label: Text("pause"),
-            description: Text("suspend the download"),
-          ),
-          ds.HelpLabelled(
-            label: Text("check"),
-            description: Text("mark as processed once completed"),
-          ),
-        ]),
-        trailing: (ctx) => DownloadRowControls(
-          current: current,
-          onChange: (d) {
-            widget.updates.add(d);
-            ds.RefreshBoundary.of(ctx)?.reset();
-          },
+      current: current,
+      rate: rate,
+      help: ds.Hint.multiline([
+        Text("An active download showing progress, peer count, transfer rate, and completion percentage."),
+        ds.HelpLabelled(
+          label: Text("pause"),
+          description: Text("suspend the download"),
         ),
+        ds.HelpLabelled(
+          label: Text("check"),
+          description: Text("mark as processed once completed"),
+        ),
+      ]),
+      trailing: (ctx) => DownloadRowControls(
+        current: current,
+        onChange: (d) {
+          widget.updates.add(d);
+          ds.RefreshBoundary.of(ctx)?.reset();
+        },
       ),
     );
   }

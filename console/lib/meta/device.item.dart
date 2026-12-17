@@ -34,7 +34,7 @@ class _DaemonDropdownItemState extends State<DaemonDropdownItem> with ds.Loading
           widget.library,
         ),
         onTap: () {
-          widget
+          return widget
               .onSelect(context, widget.library)
               .then((v) => widget.onTap(v))
               .catchError((cause) {

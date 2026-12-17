@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:fixnum/fixnum.dart' as fixnum;
 import 'errors.dart' as errors;
@@ -8,12 +9,12 @@ import 'lazy.visible.dart';
 import 'theme.defaults.dart';
 import 'inputs.dart';
 import 'screens.dart' as screens;
+import 'stateful.dart';
 
 class TableRow extends StatefulWidget {
-  static const EdgeInsets kPadding = const EdgeInsets.all(Defaults.kPaddingDouble / 2);
-  static const EdgeInsets kMargin = const EdgeInsets.symmetric(horizontal: Defaults.kMarginDouble);
+  static const EdgeInsets kPadding = const EdgeInsets.symmetric(horizontal: Defaults.kPaddingDouble / 2);
   final List<Widget> children;
-  final void Function()? onTap;
+  final FutureOr<void> Function()? onTap;
   final EdgeInsets padding;
   final EdgeInsets margin;
   final Widget expanded;
@@ -22,13 +23,16 @@ class TableRow extends StatefulWidget {
   final bool autoexpand;
   // defaults to the theme's border, const Border() removes it.
   final Border? border;
+  // externally supplied error displayed on the row, takes effect when the row has no error of its own.
+  final Widget cause;
 
   const TableRow(
     this.children, {
     super.key,
+    this.cause = errors.Error.zero,
     this.onTap,
     this.padding = kPadding,
-    this.margin = kMargin,
+    this.margin = EdgeInsets.zero,
     this.expanded = Empty,
     this.maintainState = true,
     this.tint = const [],
@@ -39,9 +43,10 @@ class TableRow extends StatefulWidget {
   factory TableRow.single(
     Widget child, {
     Key? key,
-    void Function()? onTap,
+    Widget cause = errors.Error.zero,
+    FutureOr<void> Function()? onTap,
     EdgeInsets padding = kPadding,
-    EdgeInsets margin = kMargin,
+    EdgeInsets margin = EdgeInsets.zero,
     Widget expanded = Empty,
     bool maintainState = true,
     List<BoxShadow> tint = const [],
@@ -51,6 +56,7 @@ class TableRow extends StatefulWidget {
     return TableRow(
       [Expanded(child: child)],
       key: key,
+      cause: cause,
       onTap: onTap,
       padding: padding,
       margin: margin,
@@ -66,16 +72,28 @@ class TableRow extends StatefulWidget {
   State<TableRow> createState() => _TableRowState();
 }
 
-class _TableRowState extends State<TableRow> {
+class _TableRowState extends State<TableRow> with LoadingState {
   bool _expanded = false;
 
   void _toggle() {
     setState(() => _expanded = !_expanded);
   }
 
+  Future<void> _handleTap(FutureOr<void> Function() fn) {
+    reseterr();
+    return Future.sync(fn)
+        .catchError((e) {
+          setState(() => cause = e as errors.Error);
+        }, test: (e) => e is errors.Error)
+        .catchError((e, s) {
+          setState(() => cause = errors.Error.unknown(e, trace: s, onTap: reseterr));
+        });
+  }
+
   @override
   void initState() {
     super.initState();
+    loading = false;
     _expanded = widget.autoexpand;
   }
 
@@ -83,7 +101,8 @@ class _TableRowState extends State<TableRow> {
   Widget build(BuildContext context) {
     final themex = Theme.of(context);
     final defaults = Defaults.of(context);
-    final onTap = widget.onTap ?? (widget.expanded != Empty ? _toggle : null);
+    final FutureOr<void> Function()? tap = widget.onTap ?? (widget.expanded != Empty ? _toggle : null);
+    final VoidCallback? onTap = tap == null ? null : () => _handleTap(tap);
     final row = Material(
       // Ensure Material doesn't block underlying colors
       color: Colors.transparent,
@@ -111,17 +130,21 @@ class _TableRowState extends State<TableRow> {
       ),
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-      children: [
-        row,
-        LazyVisible(
-          widget.expanded,
-          visible: _expanded,
-          maintainState: widget.maintainState,
-        ),
-      ],
+    return screens.ErrorScreen(
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+        spacing: defaults.spacing / 2,
+        children: [
+          row,
+          LazyVisible(
+            widget.expanded,
+            visible: _expanded,
+            maintainState: widget.maintainState,
+          ),
+        ],
+      ),
+      cause: cause != errors.Error.zero ? cause : widget.cause,
     );
   }
 }

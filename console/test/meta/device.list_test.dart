@@ -159,7 +159,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.downloading_rounded));
       await tester.pumpAndSettle();
 
-      final row = find.ancestor(of: find.text('Bob Server'), matching: find.byType(ds.ErrorScreen)).first;
+      final row = find.ancestor(of: find.text('Bob Server'), matching: find.byType(ds.ErrorScreen)).at(1);
       final cause = find.descendant(of: row, matching: find.byType(ds.Error));
       expect(cause, findsOneWidget);
       expect(tester.getSize(cause), tester.getSize(row));

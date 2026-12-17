@@ -110,6 +110,7 @@ class _SearchState extends State<Search> with ds.LoadingState {
             ),
           ),
           meta.TransfersRow(),
+          downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
           Expanded(
             child: Grid(
               apisearch: widget.apisearch,
@@ -118,7 +119,6 @@ class _SearchState extends State<Search> with ds.LoadingState {
               empty: EmptyResults(onDiscover: () => widget.onModeChanged(media.SearchMode.discovery)),
               leading: [
                 _tuning,
-                downloads.DownloadQueue(context.downloading.list, apidownloading: widget.apidownloading),
               ],
             ),
           ),
