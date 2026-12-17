@@ -38,10 +38,14 @@ void main(List<String> args) async {
     FlutterError.onError = FlutterError.dumpErrorToConsole;
     ErrorWidget.builder = (FlutterErrorDetails details) {
       FlutterError.dumpErrorToConsole(details);
-      return Material(
-        child: InkWell(
-          onTap: () => ds.postframe(() => runApp(meta.UploadScope(Retrovibed()))),
-          child: const Center(child: Text('Something went wrong. Tap to restart.')),
+      // opaque, otherwise whatever is stacked underneath (e.g. a carousel's empty text) bleeds through.
+      return Builder(
+        builder: (context) => Material(
+          color: Theme.of(context).colorScheme.surface,
+          child: InkWell(
+            onTap: () => ds.postframe(() => runApp(meta.UploadScope(Retrovibed()))),
+            child: const Center(child: Text('Something went wrong. Tap to restart.')),
+          ),
         ),
       );
     };
