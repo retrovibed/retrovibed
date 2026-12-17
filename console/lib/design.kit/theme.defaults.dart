@@ -18,6 +18,8 @@ class Defaults extends ThemeExtension<Defaults> {
   static const kSuccess = Color.fromARGB(255, 0, 255, 17);
   static const kOpaque = Color.fromRGBO(0, 0, 0, 0.80);
   static const kHighlight = Color.fromRGBO(140, 120, 220, 0.25);
+  static const kHover = const Color(0x0AFFFFFF);
+  static const kSplash = const Color(0x40CCCCCC);
   static const kDisabled = Colors.white38;
   static const kDangerTint = [
     BoxShadow(

@@ -47,44 +47,16 @@ class _HamburgerState extends State<Hamburger> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final surface = theme.colorScheme.surface;
 
     return Theme(
       data: theme.copyWith(
-        menuButtonTheme: MenuButtonThemeData(
-          style: ButtonStyle(
-            // menu item buttons default to the arrow cursor on desktop.
-            mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.click),
-            // the theme's hover, focus and press colors, which the login row resolves as well.
-            overlayColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.pressed)) return theme.splashColor;
-              if (states.contains(WidgetState.hovered)) return theme.hoverColor;
-              if (states.contains(WidgetState.focused)) return theme.focusColor;
-              return null;
-            }),
-            // desktop's compact density would shave the width and height off the minimum.
-            visualDensity: VisualDensity.standard,
-            minimumSize: WidgetStatePropertyAll(Size(_width, kMinInteractiveDimension)),
-          ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: theme.menuButtonTheme.style,
         ),
       ),
       child: MenuAnchor(
-        style: MenuStyle(
-          alignment: AlignmentDirectional.bottomEnd,
-          // the rows are full width, so the panel has no padding of its own.
-          padding: WidgetStatePropertyAll(EdgeInsets.zero),
-          backgroundColor: WidgetStatePropertyAll(surface),
-          surfaceTintColor: WidgetStatePropertyAll(surface),
-          elevation: WidgetStatePropertyAll(12),
-          shadowColor: WidgetStatePropertyAll(Colors.black),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
-            ),
-          ),
-        ),
         menuChildren: [
+          SizedBox(width: _width),
           // a hovered item takes focus, and an item losing focus closes the menu's child menus, which is the login entry's.
           MenuItemButton(
             requestFocusOnHover: false,
@@ -98,9 +70,12 @@ class _HamburgerState extends State<Hamburger> {
             onPressed: () => ds.HelpScope.of(context)?.toggle(),
             child: Tooltip(message: "shortcut (alt+?)", child: Text("help")),
           ),
-          SizedBox(
-            width: _width,
-            child: Identity(context, onExit: widget.windowManager.close),
+          Identity(context),
+          MenuItemButton(
+            requestFocusOnHover: false,
+            leadingIcon: Icon(Icons.close),
+            onPressed: () => widget.windowManager.close(),
+            child: Text("Quit"),
           ),
         ],
         builder: (context, controller, _) => IconButton(
@@ -110,7 +85,6 @@ class _HamburgerState extends State<Hamburger> {
             minimumSize: Size.square(kTextTabBarHeight),
             visualDensity: VisualDensity.standard,
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-            foregroundColor: Colors.white,
           ),
           icon: const Icon(Icons.menu, size: 24.0),
           onPressed: () => controller.isOpen ? controller.close() : controller.open(),

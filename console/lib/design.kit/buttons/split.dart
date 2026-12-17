@@ -24,7 +24,7 @@ class SplitButton extends StatefulWidget {
     required this.current,
     this.children = const [],
     this.toggle = const Text("»"),
-    this.spacing = Defaults.kSpacing,
+    this.spacing = 0,
   });
 
   @override
@@ -63,8 +63,6 @@ class _SplitButtonState extends State<SplitButton> {
     // the menu panel shrinks to its widest item, so the items carry the split's width.
     // menu item buttons also default to the arrow cursor and desktop's compact density.
     final items = ButtonStyle(
-      mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.click),
-      visualDensity: VisualDensity.standard,
       minimumSize: WidgetStatePropertyAll(Size(_width, kMinInteractiveDimension)),
     );
     final menu = (theme.menuButtonTheme.style ?? const ButtonStyle()).merge(items);
@@ -72,7 +70,6 @@ class _SplitButtonState extends State<SplitButton> {
     // the toggle is stretched to the height of current, which the theme may size.
     return IntrinsicHeight(
       child: Row(
-        key: _row,
         mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: widget.spacing,
@@ -113,7 +110,11 @@ class _SplitButtonState extends State<SplitButton> {
                   setState(() => _width = box?.size.width ?? _width);
                   WidgetsBinding.instance.addPostFrameCallback((_) => controller.open());
                 },
-                child: widget.toggle,
+                // child: widget.toggle,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: widget.toggle,
+                ),
               ),
             ),
           ),

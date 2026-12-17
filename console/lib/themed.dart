@@ -14,6 +14,7 @@ class Themed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = ThemeData.dark();
     const defaults = ds.Defaults.defaults;
     const disabledForeground = WidgetStateProperty<Color?>.fromMap(<WidgetStatesConstraint, Color?>{
       WidgetState.disabled: ds.Defaults.kDisabled,
@@ -27,6 +28,12 @@ class Themed extends StatelessWidget {
       mouseCursor: cursor,
       foregroundColor: disabledForeground,
       iconColor: disabledForeground,
+      overlayColor: const WidgetStateProperty<Color?>.fromMap(<WidgetStatesConstraint, Color?>{
+        WidgetState.pressed: ds.Defaults.kSplash,
+        WidgetState.hovered: ds.Defaults.kHover,
+        WidgetState.focused: ds.Defaults.kHighlight,
+        WidgetState.any: null,
+      }),
     );
 
     final query = MediaQuery.of(context);
@@ -40,6 +47,7 @@ class Themed extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             darkTheme: ThemeData(
               brightness: Brightness.dark,
+              splashColor: ds.Defaults.kSplash,
               hoverColor: ds.Defaults.kHighlight,
               disabledColor: ds.Defaults.kDisabled,
               extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
@@ -53,6 +61,35 @@ class Themed extends StatelessWidget {
               cardTheme: const CardThemeData(margin: EdgeInsets.all(10.0)),
               inputDecorationTheme: const InputDecorationTheme(
                 focusColor: Colors.transparent,
+              ),
+              menuTheme: MenuThemeData(
+                style: MenuStyle(
+                  mouseCursor: cursor,
+                  backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                  surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                  shadowColor: WidgetStatePropertyAll(Colors.black),
+                  alignment: AlignmentDirectional.bottomEnd,
+                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  elevation: WidgetStatePropertyAll(12),
+                  shape: WidgetStatePropertyAll(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+              menuButtonTheme: MenuButtonThemeData(
+                style: stylebuttons.copyWith(
+                  foregroundColor: WidgetStatePropertyAll(Colors.white),
+                  backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                  surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                  shadowColor: WidgetStatePropertyAll(Colors.black),
+                  visualDensity: VisualDensity.standard,
+                  alignment: AlignmentDirectional.centerStart,
+                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble)),
+                  side: WidgetStatePropertyAll(BorderSide.none),
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+                ),
               ),
               popupMenuTheme: const PopupMenuThemeData(mouseCursor: cursor),
               listTileTheme: const ListTileThemeData(mouseCursor: cursor),

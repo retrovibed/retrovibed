@@ -18,16 +18,19 @@ class LoginRegister extends StatelessWidget {
 
     final guest = token.localOnly;
 
-    final Widget btnregister = MenuItemButton(
-      leadingIcon: Icon(Icons.person_add),
+    final Widget btnregister = OutlinedButton.icon(
+      icon: Icon(Icons.person_add, size: 24),
       // a menu item closes the menu when pressed.
       onPressed: () => login.Login.modal(opener, confirmation: true),
-      child: Text("Register"),
+      label: Text("Register"),
     );
 
     final Widget btnlogin = OutlinedButton.icon(
-      icon: const Icon(Icons.login),
+      icon: const Icon(Icons.login, size: 24),
       label: Text("Login"),
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, kMinInteractiveDimension)),
+      ),
       onPressed: () {
         // the button is not a menu item, so it does not close the menu itself.
         MenuController.maybeOf(context)?.close();
@@ -36,8 +39,11 @@ class LoginRegister extends StatelessWidget {
     );
 
     final Widget btnlogout = OutlinedButton.icon(
-      icon: Icon(Icons.logout),
+      icon: Icon(Icons.logout, size: 24),
       label: Text("Logout"),
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, kMinInteractiveDimension)),
+      ),
       onPressed: () {
         // the button is not a menu item, so it does not close the menu itself.
         MenuController.maybeOf(context)?.close();
