@@ -64,7 +64,7 @@ class Grid<T> extends StatelessWidget {
         );
 
         return Help(
-          screens.Loading(
+          screens.loading.Guard(
             SingleChildScrollView(
               physics: physics ?? NeverScrollableScrollPhysics(),
               reverse: defaults.isCompact,

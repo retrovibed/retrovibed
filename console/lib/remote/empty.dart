@@ -45,7 +45,7 @@ class Empty extends StatelessWidget {
           key: const ValueKey("queue"),
           sessionId: sessionID,
           onChange: onChange,
-          empty: ds.Loading(
+          empty: ds.loading.Guard(
             loading: current.token.isEmpty,
             maintainState: false,
             maintainAnimation: false,

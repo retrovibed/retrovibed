@@ -173,7 +173,7 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
           )
         : emptyState;
 
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: loading,
       cause: cause,
       Column(

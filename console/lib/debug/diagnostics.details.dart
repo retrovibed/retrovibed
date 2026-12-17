@@ -129,7 +129,7 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Loading
                 ),
               ],
             ),
-            ds.Loading(
+            ds.loading.Guard(
               loading: loading,
               cause: cause,
               Column(

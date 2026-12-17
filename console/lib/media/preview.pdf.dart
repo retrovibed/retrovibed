@@ -26,7 +26,7 @@ class PreviewPdf extends StatelessWidget {
           current: current,
           description: const Text("unable to render this document"),
         ),
-        loadingBannerBuilder: (context, bytes, total) => ds.Loading(ds.Empty, loading: true),
+        loadingBannerBuilder: (context, bytes, total) => ds.loading.Guard(ds.Empty, loading: true),
       ),
     );
   }

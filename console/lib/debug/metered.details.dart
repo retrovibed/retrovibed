@@ -76,7 +76,7 @@ class _MeteredDetailsState extends State<MeteredDetails> with ds.LoadingState {
                 const MeteredToggle(),
               ],
             ),
-            ds.Loading(
+            ds.loading.Guard(
               loading: loading,
               cause: cause,
               Column(

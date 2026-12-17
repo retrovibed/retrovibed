@@ -40,7 +40,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ds.Loading(
+        ds.loading.Guard(
           const _TrackedWidget(tag: 'child'),
           loading: true,
           maintainState: true,
@@ -54,7 +54,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ds.Loading(
+        ds.loading.Guard(
           const _TrackedWidget(tag: 'child'),
           loading: true,
           maintainState: false,
@@ -70,7 +70,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ds.Loading(
+        ds.loading.Guard(
           const _TrackedWidget(tag: 'child'),
           loading: true,
         ),
@@ -90,7 +90,7 @@ void main() {
       const contentHeight = 120.0;
       await tester.pumpApp(
         UnconstrainedBox(
-          child: ds.Loading(
+          child: ds.loading.Guard(
             const SizedBox(width: contentWidth, height: contentHeight),
             loading: true,
             maintainState: true,
@@ -109,7 +109,7 @@ void main() {
       const contentHeight = 120.0;
       await tester.pumpApp(
         UnconstrainedBox(
-          child: ds.Loading(
+          child: ds.loading.Guard(
             const SizedBox(width: contentWidth, height: contentHeight),
             loading: true,
             maintainState: false,
@@ -133,7 +133,7 @@ void main() {
           width: 200,
           height: 100,
           child: Center(
-            child: ds.Loading(
+            child: ds.loading.Guard(
               TextButton(
                 child: const Text('Test Child Widget'),
                 onPressed: () {},

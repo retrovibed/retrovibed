@@ -205,7 +205,7 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
 
   @override
   Widget build(BuildContext context) {
-    return ds.LoadingBoundary(
+    return ds.loading.Boundary(
       widget.child,
       loading: loading,
       cause: cause,

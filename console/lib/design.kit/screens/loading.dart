@@ -1,21 +1,97 @@
 import 'package:material_ui/material_ui.dart';
+import '../flutterx.dart' show postframe;
 import '../errors.dart' as errors;
 import '../empty.dart';
-import 'loading.guard.dart';
+import 'error.dart';
+import 'overlay.dart' as s;
 
-class Loading extends StatelessWidget {
-  static const Widget Icon = const Center(
-    child: const CircularProgressIndicator(
-      padding: EdgeInsets.all(4),
-      backgroundColor: Color.fromARGB(0, 0, 0, 0),
-      semanticsLabel: 'Linear progress indicator',
-    ),
-  );
+const Widget _icon = const Center(
+  child: const CircularProgressIndicator(
+    padding: EdgeInsets.all(4),
+    backgroundColor: Color.fromARGB(0, 0, 0, 0),
+    semanticsLabel: 'Linear progress indicator',
+  ),
+);
 
-  static Widget Sized({double? width, double? height}) {
-    return Container(width: width, height: height, child: Icon);
+class _Namespace {
+  const _Namespace();
+
+  Widget get Icon => _icon;
+
+  Widget Sized({double? width, double? height}) {
+    return Container(width: width, height: height, child: _icon);
   }
 
+  LoadingGuardState? of(BuildContext context) {
+    return context.findAncestorStateOfType<LoadingGuardState>();
+  }
+
+  Widget Guard(
+    Widget? child, {
+    Key? key,
+    Widget overlay = _icon,
+    bool loading = false,
+    bool maintainState = true,
+    bool maintainSize = true,
+    bool maintainAnimation = true,
+    Widget cause = errors.Error.zero,
+    BorderRadius borderRadius = BorderRadius.zero,
+  }) {
+    return Loading(
+      child,
+      key: key,
+      overlay: overlay,
+      loading: loading,
+      maintainState: maintainState,
+      maintainSize: maintainSize,
+      maintainAnimation: maintainAnimation,
+      cause: cause,
+      borderRadius: borderRadius,
+    );
+  }
+
+  Widget Pending(
+    Widget? child, {
+    Key? key,
+    Widget overlay = _icon,
+    bool loading = false,
+    bool maintainState = true,
+    Widget cause = errors.Error.zero,
+    BorderRadius borderRadius = BorderRadius.zero,
+  }) {
+    return Loading(
+      child,
+      key: key,
+      overlay: overlay,
+      loading: loading,
+      maintainState: maintainState,
+      maintainSize: false,
+      maintainAnimation: false,
+      cause: cause,
+      borderRadius: borderRadius,
+    );
+  }
+
+  Widget Boundary(
+    Widget child, {
+    Key? key,
+    bool loading = true,
+    Widget cause = errors.Error.zero,
+    String origin = 'unknown',
+  }) {
+    return _LoadingBoundary(
+      child,
+      key: key,
+      loading: loading,
+      cause: cause,
+      origin: origin,
+    );
+  }
+}
+
+const _Namespace loading = _Namespace();
+
+class Loading extends StatefulWidget {
   final Widget? child;
   final bool loading;
   final bool maintainState;
@@ -28,29 +104,96 @@ class Loading extends StatelessWidget {
   const Loading(
     this.child, {
     super.key,
-    this.overlay = Loading.Icon,
-    this.loading = false,
-    this.maintainState = true,
-    this.maintainSize = true,
-    this.maintainAnimation = true,
-    this.cause = errors.Error.zero,
-    this.borderRadius = BorderRadius.zero,
+    required this.overlay,
+    required this.loading,
+    required this.maintainState,
+    required this.maintainSize,
+    required this.maintainAnimation,
+    required this.cause,
+    required this.borderRadius,
   });
 
   @override
+  State<Loading> createState() => LoadingGuardState();
+}
+
+class LoadingGuardState extends State<Loading> {
+  int _count = 0;
+  bool get loading => widget.loading || _count > 0;
+
+  void setState(VoidCallback fn) {
+    if (!mounted) return;
+    super.setState(fn);
+  }
+
+  void delta(int d, [String origin = 'unknown']) {
+    debugPrint('LoadingGuard.delta: origin=$origin delta=$d count=$_count -> ${_count + d}');
+    _count += d;
+    assert(_count >= 0, 'LoadingGuard: decrement() called without a matching increment()');
+    postframe(() => setState(() {}));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return LoadingGuard(
-      LoadingBoundary(
-        child ?? Empty,
-        loading: loading,
-        cause: cause,
-        origin: 'Loading',
+    final Widget _overlay = loading ? widget.overlay : Empty;
+
+    return ErrorScreen(
+      cause: widget.cause,
+      s.Overlay(
+        Visibility(
+          visible: !loading,
+          maintainState: widget.maintainState,
+          maintainAnimation: widget.maintainAnimation,
+          maintainSize: widget.maintainSize,
+          child: widget.child ?? Empty,
+        ),
+        overlay: _overlay,
+        borderRadius: widget.borderRadius,
       ),
-      overlay: overlay,
-      borderRadius: borderRadius,
-      maintainState: maintainState,
-      maintainAnimation: maintainAnimation,
-      maintainSize: maintainSize,
     );
   }
+}
+
+class _LoadingBoundary extends StatefulWidget {
+  final Widget child;
+  final Widget cause;
+  final bool loading;
+  final String origin;
+  const _LoadingBoundary(
+    this.child, {
+    super.key,
+    required this.loading,
+    required this.cause,
+    required this.origin,
+  });
+
+  @override
+  State<_LoadingBoundary> createState() => _LoadingBoundaryState();
+}
+
+class _LoadingBoundaryState extends State<_LoadingBoundary> {
+  LoadingGuardState? _guard;
+
+  @override
+  void initState() {
+    super.initState();
+    _guard = loading.of(context);
+    if (widget.loading) _guard?.delta(1, widget.origin);
+  }
+
+  @override
+  void didUpdateWidget(_LoadingBoundary old) {
+    super.didUpdateWidget(old);
+    if (old.loading == widget.loading) return;
+    _guard?.delta(widget.loading ? 1 : -1, widget.origin);
+  }
+
+  @override
+  void dispose() {
+    if (widget.loading) _guard?.delta(-1, widget.origin);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ErrorScreen(widget.child, cause: widget.cause);
 }

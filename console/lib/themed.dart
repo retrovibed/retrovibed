@@ -103,7 +103,7 @@ class Themed extends StatelessWidget {
             home: Material(
               child: SafeArea(
                 child: ds.MaterialLegacy(
-                  ds.LoadingGuard(
+                  ds.loading.Pending(
                     ds.ErrorBoundary(
                       ds.HelpScope(child),
                     ),

@@ -111,7 +111,7 @@ class _FileMovePickerState extends State<_FileMovePicker> with ds.LoadingState {
           ],
         ),
       ],
-      ds.Loading(
+      ds.loading.Guard(
         cause: cause,
         lib.AvailableListDisplay(
           search: widget.apisearch,

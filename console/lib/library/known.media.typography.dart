@@ -45,7 +45,7 @@ class KnownMediaTypography extends StatelessWidget {
               )
               .then((w) => w.known),
           builder: (BuildContext ctx, AsyncSnapshot<api.Known> snapshot) {
-            return ds.Loading(
+            return ds.loading.Guard(
               loading: !(snapshot.hasData || snapshot.hasError),
               cause: ds.Error.maybeErr(snapshot.error),
               snapshot.data == null

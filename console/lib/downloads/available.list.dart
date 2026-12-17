@@ -161,6 +161,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
             autofocus: defaults.desktop,
             input: ds.SearchTray.kInput.copyWith(hintText: "search downloadable content"),
             controller: widget.controller,
+            disabled: loading,
             filters: [
               lucene.Boolean.auto('completed', false, (v) {
                 setState(() => _res.next.completed = v);

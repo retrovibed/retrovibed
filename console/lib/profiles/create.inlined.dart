@@ -77,7 +77,7 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
 
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: loading,
       cause: cause,
       ds.Container(

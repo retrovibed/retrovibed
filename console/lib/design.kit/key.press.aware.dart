@@ -81,7 +81,7 @@ class _KeyPressAwareState extends State<KeyPressAware> {
     return Focus(
       canRequestFocus: false,
       onKeyEvent: _handleKeyPress,
-      child: screens.Loading(loading: _processing, widget.child),
+      child: screens.loading.Guard(loading: _processing, widget.child),
     );
   }
 }

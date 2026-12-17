@@ -137,7 +137,7 @@ class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
             : FutureBuilder<Widget>(
                 future: _foundContent,
                 builder: (context, snapshot) {
-                  return ds.Loading(
+                  return ds.loading.Guard(
                     snapshot.data ?? idle,
                     loading: !(snapshot.hasData || snapshot.hasError),
                     cause: snapshot.hasError ? ds.Errors.httpauto(snapshot.error!, onTap: _onTap) : ds.Error.zero,
@@ -161,7 +161,7 @@ class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
       _LocateState.found => null,
     };
 
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: _state == _LocateState.loading,
       cause: cause,
       ds.Poll(

@@ -12,7 +12,7 @@ class Container extends ds.Container {
     Widget cause = ds.Error.zero,
     bool loading = false,
   }) : super(
-         ds.Loading(
+         ds.loading.Guard(
            FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(), child: child),
            cause: cause,
            loading: loading,

@@ -93,7 +93,7 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
     final downloading = _pending.where(api.download.downloading).sorted((a, b) => b.downloaded.compareTo(a.downloaded));
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: loading,
       cause: cause,
       ds.ErrorBoundary(

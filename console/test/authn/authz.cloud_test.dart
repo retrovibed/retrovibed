@@ -341,7 +341,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Material(
-            child: ds.LoadingGuard(
+            child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),
@@ -364,7 +364,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Material(
-            child: ds.LoadingGuard(
+            child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),
@@ -391,7 +391,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Material(
-            child: ds.LoadingGuard(
+            child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),
@@ -428,7 +428,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Material(
-            child: ds.LoadingGuard(
+            child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
                 LocalOnlyGuard(
                   const Text('protected'),

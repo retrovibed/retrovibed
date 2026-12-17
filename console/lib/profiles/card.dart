@@ -89,7 +89,7 @@ class _CardState extends State<Card> with ds.LoadingState {
       margin: widget.margin,
       onTap: tap,
       help: ds.Hint(const Text("manage user profiles")),
-      ds.Loading(
+      ds.loading.Guard(
         loading: loading,
         cause: cause,
         Column(

@@ -156,7 +156,7 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           EndpointAuto(
             latest: mockLatest,
             connectable: mockConnectable,
@@ -185,7 +185,7 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.LoadingGuard(
+          ds.loading.Pending(
             EndpointAuto(
               latest: mockLatest,
               create: mockCreate,
@@ -211,7 +211,7 @@ void main() {
       }
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           EndpointAuto(
             latest: mockLatest,
             connectable: mockConnectable,
@@ -247,7 +247,7 @@ void main() {
       Future<api.Daemon> mockConnectable(api.Daemon d) async => d;
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           EndpointAuto(
             latest: mockLatest,
             connectable: mockConnectable,
@@ -274,7 +274,7 @@ void main() {
       }
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           EndpointAuto(
             latest: mockLatest,
             connectable: mockConnectable,
@@ -300,7 +300,7 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.LoadingGuard(
+          ds.loading.Pending(
             EndpointAuto(
               latest: mockLatest,
               connectable: mockConnectable,
@@ -341,7 +341,7 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.LoadingGuard(
+          ds.loading.Pending(
             EndpointAuto(
               latest: mockLatest,
               connectable: mockConnectable,
@@ -382,7 +382,7 @@ void main() {
         }
 
         await tester.pumpApp(
-          ds.LoadingGuard(
+          ds.loading.Pending(
             EndpointAuto(
               latest: mockLatest,
               connectable: mockConnectable,
@@ -414,7 +414,7 @@ void main() {
       }
 
       await tester.pumpApp(
-        ds.LoadingGuard(
+        ds.loading.Pending(
           EndpointAuto(
             latest: mockLatest,
             backoff: httpx.Backoff.constant(Duration.zero),
@@ -447,7 +447,7 @@ void main() {
 
       await tester.pumpApp(
         MaterialApp(
-          home: ds.LoadingGuard(
+          home: ds.loading.Pending(
             EndpointAuto(
               latest: mockLatest,
               create: mockCreate,
@@ -474,7 +474,7 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.LoadingGuard(
+            ds.loading.Pending(
               EndpointAuto(
                 latest: mockLatest,
                 backoff: httpx.Backoff.constant(Duration.zero),
@@ -497,7 +497,7 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.LoadingGuard(
+            ds.loading.Pending(
               EndpointAuto(
                 latest: mockLatest,
                 backoff: httpx.Backoff.constant(Duration.zero),
@@ -522,7 +522,7 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.LoadingGuard(
+            ds.loading.Pending(
               EndpointAuto(
                 latest: mockLatest,
                 backoff: httpx.Backoff.constant(Duration.zero),
@@ -545,7 +545,7 @@ void main() {
 
           await tester.pumpApp(
             physicalSize: entry.value,
-            ds.LoadingGuard(
+            ds.loading.Pending(
               EndpointAuto(
                 latest: mockLatest,
                 backoff: httpx.Backoff.constant(Duration.zero),
@@ -569,7 +569,7 @@ void main() {
           await tester.pumpApp(
             physicalSize: entry.value,
             Scaffold(
-              body: ds.LoadingGuard(
+              body: ds.loading.Pending(
                 EndpointAuto(
                   latest: mockLatest,
                   backoff: httpx.Backoff.constant(Duration.zero),
@@ -598,7 +598,7 @@ void main() {
 
       await tester.pumpApp(
         MaterialApp(
-          home: ds.LoadingGuard(
+          home: ds.loading.Pending(
             EndpointAuto(
               latest: mockLatest,
               connectable: mockConnectable,

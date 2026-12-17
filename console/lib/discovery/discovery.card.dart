@@ -110,7 +110,7 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: loading,
       cause: cause,
       lib.KnownMediaCard(

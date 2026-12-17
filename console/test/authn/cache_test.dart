@@ -31,7 +31,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Material(
-            child: ds.LoadingGuard(
+            child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
                 const Text('protected content'),
                 current: (context, {host}) => completer.future,
@@ -60,7 +60,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Material(
-              child: ds.LoadingGuard(
+              child: ds.loading.Pending(
                 AuthzCache<AuthzMeta>(
                   Builder(
                     builder: (ctx) {
@@ -109,7 +109,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Material(
-              child: ds.LoadingGuard(
+              child: ds.loading.Pending(
                 AuthzCache<AuthzMeta>(
                   Builder(
                     builder: (ctx) {
@@ -152,7 +152,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Material(
-              child: ds.LoadingGuard(
+              child: ds.loading.Pending(
                 AuthzCache<AuthzMeta>(
                   Builder(
                     builder: (ctx) {

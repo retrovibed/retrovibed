@@ -43,7 +43,7 @@ class DownloadDisplay extends StatefulWidget {
             options: [context.authz.meta.request],
           ).then((v) => v.download).catchError((_) => api.Download(), test: httpx.ErrorsTest.err404),
           builder: (BuildContext ctx, AsyncSnapshot<api.Download> snapshot) {
-            return ds.Loading(
+            return ds.loading.Guard(
               loading: !(snapshot.hasData || snapshot.hasError),
               cause: ds.Error.maybeErr(snapshot.error),
               DownloadDisplay(

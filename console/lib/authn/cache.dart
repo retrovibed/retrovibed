@@ -169,7 +169,7 @@ class _AuthzCache<K> extends State<AuthzCache<K>> {
       view: view,
       child: ListenableBuilder(
         listenable: Listenable.merge([loading, cause]),
-        builder: (context, _) => ds.LoadingBoundary(
+        builder: (context, _) => ds.loading.Boundary(
           loading: loading.value,
           cause: cause.value,
           origin: '_AuthzCache',

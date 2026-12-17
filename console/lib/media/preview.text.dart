@@ -75,7 +75,7 @@ class _PreviewText extends State<PreviewText> with ds.LoadingState {
     final defaults = ds.Defaults.of(context);
     final theme = Theme.of(context);
 
-    return ds.Loading(
+    return ds.loading.Guard(
       cause: cause,
       loading: loading,
       Column(

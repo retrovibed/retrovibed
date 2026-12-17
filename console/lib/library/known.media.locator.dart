@@ -51,7 +51,7 @@ class KnownMediaLocator extends StatefulWidget {
     return FutureBuilder<api.Known>(
       future: pending,
       builder: (context, snapshot) {
-        return ds.Loading(
+        return ds.loading.Guard(
           loading: !(snapshot.hasData || snapshot.hasError),
           cause: snapshot.hasError ? ds.Errors.httpauto(snapshot.error!) : ds.Error.zero,
           snapshot.data == null
@@ -204,7 +204,7 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
 
   @override
   Widget build(BuildContext context) {
-    return ds.Loading(
+    return ds.loading.Guard(
       loading: loading,
       cause: cause,
       KnownMediaCard(

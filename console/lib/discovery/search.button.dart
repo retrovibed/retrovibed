@@ -95,7 +95,7 @@ class _SearchButtonState extends State<SearchButton> with ds.LoadingState {
           );
 
     return ds.Help(
-      ds.Loading(
+      ds.loading.Guard(
         cause: cause,
         btn,
       ),

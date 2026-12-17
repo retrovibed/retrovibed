@@ -39,18 +39,20 @@ class _DisplayState extends State<Display> {
   Widget build(BuildContext context) {
     return ds.Container(
       padding: widget.padding,
-      AvailableList(
-        refresh,
-        search: widget.apiavailablesearch,
-        controller: controller,
-        leading: widget.leading,
-        trailing: [
-          DownloadingListDisplay(
-            refresh,
-            search: widget.downloadingSearch,
-            watch: widget.downloadWatch,
-          ),
-        ],
+      ds.loading.Guard(
+        AvailableList(
+          refresh,
+          search: widget.apiavailablesearch,
+          controller: controller,
+          leading: widget.leading,
+          trailing: [
+            DownloadingListDisplay(
+              refresh,
+              search: widget.downloadingSearch,
+              watch: widget.downloadWatch,
+            ),
+          ],
+        ),
       ),
     );
   }

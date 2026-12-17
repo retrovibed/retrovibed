@@ -97,7 +97,7 @@ class _CarouselState extends State<Carousel> {
                     borderRadius: defaults.borderRadius,
                     boxShadow: _focus.hasFocus ? defaults.highlightTint : [],
                   ),
-                  Loading(
+                  loading.Guard(
                     loading: widget.loading,
                     cause: widget.cause,
                     Stack(
