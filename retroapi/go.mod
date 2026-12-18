@@ -7,8 +7,8 @@ require (
 	github.com/bits-and-blooms/bloom/v3 v3.7.2
 	github.com/brianvoe/gofakeit/v7 v7.15.0
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf
-	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261125170832-89188e153bcf
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218152405-c7faf9596bf5
+	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218152405-c7faf9596bf5
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-playground/form/v4 v4.3.0
 	github.com/golang-jwt/jwt/v5 v5.3.1

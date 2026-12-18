@@ -102,10 +102,8 @@ github.com/eapache/go-xerial-snappy v0.0.0-20180814174437-776d5712da21/go.mod h1
 github.com/eapache/queue v1.1.0/go.mod h1:6eCeP0CKFpHLu8blIFXhExK/dRa7WDZfr6jVFPTqq+I=
 github.com/edsrzf/mmap-go v1.2.0 h1:hXLYlkbaPzt1SaQk+anYwKSRNhufIDCchSPkUD6dD84=
 github.com/edsrzf/mmap-go v1.2.0/go.mod h1:19H/e8pUPLicwkyNgOykDXkJ9F0MHE+Z52B8EIth78Q=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf h1:MMfNDxQon4aEuj8y7OdcVEZ/xC/SGu5UCeDZ4wv6PGc=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf/go.mod h1:2/G25/idU+fUZa8vElMrvgKi2RRkNM/0z0hHRsIfvkQ=
-github.com/egdaemon/wasinet/wazeronet v0.0.0-20261125170832-89188e153bcf h1:d5l4KHeCz5i039jmEElMDyGnhoNbmPlOmMJhWn/pUbw=
-github.com/egdaemon/wasinet/wazeronet v0.0.0-20261125170832-89188e153bcf/go.mod h1:24MLedTkSsszJFr4scqXeDTqieTAtdymhflkj1joXB4=
+github.com/egdaemon/wasinet/wasinet v0.0.0-20261218152405-c7faf9596bf5 h1:YPt4acFmadSYtHVoCnFb4zQBK7EI9doS+OUIUb4eFds=
+github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218152405-c7faf9596bf5 h1:CbiT6ylyM/5tdDXIY0yqYUY4PN53TtIFnBrggkXs0Jo=
 github.com/envoyproxy/go-control-plane v0.9.0/go.mod h1:YTl/9mNaCwkRvm6d1a2C3ymFceY/DCBVvsKhRF0iEA4=
 github.com/envoyproxy/go-control-plane v0.9.1-0.20191026205805-5f8ba28d4473/go.mod h1:YTl/9mNaCwkRvm6d1a2C3ymFceY/DCBVvsKhRF0iEA4=
 github.com/envoyproxy/go-control-plane v0.9.4/go.mod h1:6rpuAdCZL397s3pYoYcLgu1mIlRU8Am5FuJP05cCM98=

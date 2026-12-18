@@ -58,6 +58,12 @@ func LocateWithin(dir, name string) string {
 		if _, err := os.Stat(path); err == nil {
 			return path
 		}
+
+		// a relative dir reaches "." (or "" ) not "/", and filepath.Dir of those is itself, so stop when
+		// there is no parent left to prevent looping forever.
+		if filepath.Dir(dir) == dir {
+			break
+		}
 	}
 
 	return name
@@ -173,6 +179,11 @@ func DirExists(path string) error {
 	return nil
 }
 
+func PrintEntry(path string, d fs.DirEntry) {
+	info := errorsx.Zero(d.Info())
+	errorsx.Log(log.Output(7, fmt.Sprintf("%v %4d %s\n", info.Mode(), info.Size(), path)))
+}
+
 func PrintFS(d fs.FS) {
 	errorsx.Log(log.Output(2, fmt.Sprintln("--------- FS WALK INITIATED ---------")))
 	defer func() { errorsx.Log(log.Output(3, fmt.Sprintln("--------- FS WALK COMPLETED ---------"))) }()
@@ -182,8 +193,7 @@ func PrintFS(d fs.FS) {
 			return err
 		}
 
-		info := errorsx.Zero(d.Info())
-		errorsx.Log(log.Output(7, fmt.Sprintf("%v %4d %s\n", info.Mode(), info.Size(), path)))
+		PrintEntry(path, d)
 
 		return nil
 	})

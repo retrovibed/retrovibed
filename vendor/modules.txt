@@ -492,7 +492,7 @@ github.com/egdaemon/duckproxy/usqlx/rline
 github.com/egdaemon/duckproxy/usqlx/stmt
 github.com/egdaemon/duckproxy/usqlx/styles
 github.com/egdaemon/duckproxy/usqlx/text
-# github.com/egdaemon/eg v0.0.0-20261209170916-2d29d8647918
+# github.com/egdaemon/eg v0.0.0-20261218152504-0e930d7af8a4
 ## explicit; go 1.27.2
 github.com/egdaemon/eg
 github.com/egdaemon/eg/astcodec
@@ -510,6 +510,7 @@ github.com/egdaemon/eg/internal/envx
 github.com/egdaemon/eg/internal/errorsx
 github.com/egdaemon/eg/internal/execx
 github.com/egdaemon/eg/internal/fsx
+github.com/egdaemon/eg/internal/gcpx
 github.com/egdaemon/eg/internal/gitx
 github.com/egdaemon/eg/internal/goosex
 github.com/egdaemon/eg/internal/gpgx
@@ -591,7 +592,7 @@ github.com/egdaemon/gdx/internal/langx
 github.com/egdaemon/gdx/konggdx
 github.com/egdaemon/gdx/konggdx/cmdopts
 github.com/egdaemon/gdx/konggdx/userx
-# github.com/egdaemon/wasinet/wasinet v0.0.0-20261125170832-89188e153bcf
+# github.com/egdaemon/wasinet/wasinet v0.0.0-20261218152405-c7faf9596bf5
 ## explicit; go 1.26.0
 github.com/egdaemon/wasinet/wasinet
 github.com/egdaemon/wasinet/wasinet/autohijack
@@ -603,8 +604,9 @@ github.com/egdaemon/wasinet/wasinet/internal/errorsx
 github.com/egdaemon/wasinet/wasinet/internal/langx
 github.com/egdaemon/wasinet/wasinet/stdlib/wasip1net
 github.com/egdaemon/wasinet/wasinet/stdlib/wasip1syscall
+github.com/egdaemon/wasinet/wasinet/wasipoll
 github.com/egdaemon/wasinet/wasinet/wnetruntime
-# github.com/egdaemon/wasinet/wazeronet v0.0.0-20261125170832-89188e153bcf
+# github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218152405-c7faf9596bf5
 ## explicit; go 1.25.0
 github.com/egdaemon/wasinet/wazeronet
 # github.com/emirpasic/gods v1.18.1
@@ -1159,7 +1161,7 @@ github.com/quic-go/quic-go/qlog
 github.com/quic-go/quic-go/qlogwriter
 github.com/quic-go/quic-go/qlogwriter/jsontext
 github.com/quic-go/quic-go/quicvarint
-# github.com/retrovibed/retrovibed/retroapi v0.0.0-20261209075823-4822e3be7671
+# github.com/retrovibed/retrovibed/retroapi v0.0.0-20261218130636-a88d6b54ffca
 ## explicit; go 1.27.0
 # github.com/rivo/uniseg v0.4.7
 ## explicit; go 1.18
