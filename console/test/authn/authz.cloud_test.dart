@@ -1,6 +1,8 @@
 import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/authn/api.dart' as api;
+import 'package:retrovibed/authn/api.scope.dart';
 import 'package:retrovibed/authn/authz.context.dart';
 import 'package:retrovibed/authn/cache.dart';
 import 'package:retrovibed/authn/local.only.guard.dart';
@@ -340,6 +342,15 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          // the guard holds back the cloud until the session has followed the meta token.
+          builder: (context, child) => SessionData(
+            view: SessionView(
+              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
+              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              (next) {},
+            ),
+            child: child!,
+          ),
           home: Material(
             child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
@@ -363,6 +374,15 @@ void main() {
     testWidgets('mounts the cloud cache once the local token is not local_only', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          // the guard holds back the cloud until the session has followed the meta token.
+          builder: (context, child) => SessionData(
+            view: SessionView(
+              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
+              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              (next) {},
+            ),
+            child: child!,
+          ),
           home: Material(
             child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
@@ -390,6 +410,15 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          // the guard holds back the cloud until the session has followed the meta token.
+          builder: (context, child) => SessionData(
+            view: SessionView(
+              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
+              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              (next) {},
+            ),
+            child: child!,
+          ),
           home: Material(
             child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
@@ -427,6 +456,15 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          // the guard holds back the cloud until the session has followed the meta token.
+          builder: (context, child) => SessionData(
+            view: SessionView(
+              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
+              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              (next) {},
+            ),
+            child: child!,
+          ),
           home: Material(
             child: ds.loading.Pending(
               AuthzCache<AuthzMeta>(
