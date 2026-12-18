@@ -94,11 +94,12 @@ github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512 h1:0qMvPQV/XiRx9HcqqNGusr5n8/0ak15W7du4jQ3z7pA=
 github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512/go.mod h1:HmUy4eFjC13nVTjcaPdVqAsevqazg43QN/UP07CWqRM=
-github.com/egdaemon/eg v0.0.0-20261218152504-0e930d7af8a4 h1:x8r+K8Zxvuvosx0WRnjEyGcIMfvtVN5CU3iPVpaS0h0=
-github.com/egdaemon/eg v0.0.0-20261218152504-0e930d7af8a4/go.mod h1:Z9qM5FviDlQJoGKg0lmawig+ZVQJHqkxyf6AFEOjb+s=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261218152405-c7faf9596bf5 h1:YPt4acFmadSYtHVoCnFb4zQBK7EI9doS+OUIUb4eFds=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261218152405-c7faf9596bf5/go.mod h1:2/G25/idU+fUZa8vElMrvgKi2RRkNM/0z0hHRsIfvkQ=
-github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218152405-c7faf9596bf5 h1:CbiT6ylyM/5tdDXIY0yqYUY4PN53TtIFnBrggkXs0Jo=
+github.com/egdaemon/eg v0.0.0-20261218160625-56a761008608 h1:CCstMytLLJ++rnLsni94GigB0wRbSrvl2btpeZ8uqfw=
+github.com/egdaemon/eg v0.0.0-20261218160625-56a761008608/go.mod h1:Taii5ChMP2gMIhpYYkEl3bFDp5NNhtPvU5Ha65pryOo=
+github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e h1:h3JiLwHGpzP4Ms6PbHJv4a/dXcgkGVA5gq17v+kNAes=
+github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e/go.mod h1:2/G25/idU+fUZa8vElMrvgKi2RRkNM/0z0hHRsIfvkQ=
+github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218160301-039db258f50e h1:ChWDZ1eWvZVaLYl/mOyZc870PdXCW+0VE4/7CHcCojE=
+github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218160301-039db258f50e/go.mod h1:24MLedTkSsszJFr4scqXeDTqieTAtdymhflkj1joXB4=
 github.com/emirpasic/gods v1.18.1 h1:FXtiHYKDGKCW2KzwZKx0iC0PQmdlorYgdFG9jPXJ1Bc=
 github.com/emirpasic/gods v1.18.1/go.mod h1:8tpGGwCnJ5H4r6BWwaV6OrWmMoPhUl5jm/FMNAnJvWQ=
 github.com/envoyproxy/go-control-plane v0.14.0 h1:hbG2kr4RuFj222B6+7T83thSPqLjwBIfQawTkC++2HA=
@@ -322,6 +323,7 @@ github.com/stretchr/testify v1.8.1/go.mod h1:w2LPCIKwWwSfY2zedu0+kehJoqGctiVI29o
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/tetratelabs/wazero v1.12.0 h1:DuWcpNu/FzgEXgGBDp8J1Spc+CWOvvtvVyjKlaZopYU=
+github.com/tetratelabs/wazero v1.12.0/go.mod h1:LvKtzl2RqO4gyF27BiXU+nKAjcV8f38U+kP/q2vgxh0=
 github.com/yuin/goldmark v1.4.13/go.mod h1:6yULJ656Px+3vBD8DxQVa3kxgyrAnzto9xy5taEt/CY=
 github.com/zeebo/xxh3 v1.1.0 h1:s7DLGDK45Dyfg7++yxI0khrfwq9661w9EN78eP/UZVs=
 github.com/zenazn/goji v0.9.0/go.mod h1:7S9M489iMyHBNxwZnk9/EHS098H4/F6TATF2mIxtB1Q=

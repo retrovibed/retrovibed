@@ -22,7 +22,7 @@ require (
 	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
 	github.com/egdaemon/gdx v0.0.0-20261210143934-47132d1c99a5
 	github.com/egdaemon/gdx/konggdx v0.0.0-20261210143934-47132d1c99a5
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218152405-c7faf9596bf5
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gabriel-vasile/mimetype v1.4.15
 	github.com/go-playground/form/v4 v4.3.0
@@ -105,7 +105,7 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/edsrzf/mmap-go v1.2.0 // indirect
 	github.com/egdaemon/duckproxy/usqlx v0.0.0-20261209082257-74747f17e512 // indirect
-	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218152405-c7faf9596bf5 // indirect
+	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218160301-039db258f50e // indirect
 	github.com/ericlagergren/decimal v0.0.0-20240411145413-00de7ca16731 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/fatih/camelcase v1.0.0 // indirect

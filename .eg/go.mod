@@ -3,8 +3,8 @@ module eg/compute
 go 1.27.2
 
 require (
-	github.com/egdaemon/eg v0.0.0-20261218152504-0e930d7af8a4
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218152405-c7faf9596bf5
+	github.com/egdaemon/eg v0.0.0-20261218160625-56a761008608
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e
 	golang.org/x/net v0.65.0
 	google.golang.org/api v0.307.0
 )
