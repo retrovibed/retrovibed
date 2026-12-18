@@ -188,6 +188,7 @@ class _ContentRow extends StatelessWidget {
               )
               .then((r) {
                 context.downloading.current.value = r.download;
+                context.downloading.autopeer(r.download.media.id, options: [context.authz.meta.request]);
               })
               .catchError((e, s) {
                 throw ds.Errors.httpauto(e, trace: s);

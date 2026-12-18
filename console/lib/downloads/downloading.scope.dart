@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/downloads/autopeers.dart';
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/media/api.dart' as api;
 import 'package:retrovibed/media/api.scope.dart' as api;
@@ -16,19 +18,27 @@ class Downloading {
   // the active download furthest along (api.download.empty() when none), kept live by a socket to it.
   final ValueNotifier<api.Download> current;
 
-  const Downloading(this.list, this.current);
+  // best-effort: offers the default peers (see autopeers.dart) to the download with the given id.
+  // from DownloadingScope.autopeer, so tests and fake scopes don't touch the network.
+  final FnAutopeer autopeer;
+
+  const Downloading(this.list, this.current, this.autopeer);
 }
+
+typedef FnAutopeer = Future<void> Function(String id, {List<httpx.Option> options});
 
 // used to track ongoing downloads. polls for the active downloads, publishing context.downloading.list when the
 // set changes, and keeps a socket open to the one furthest along to keep context.downloading.current live.
 class DownloadingScope extends StatefulWidget {
   final Widget child;
   final Duration interval;
+  final FnAutopeer autopeer;
 
   const DownloadingScope(
     this.child, {
     super.key,
     this.interval = const Duration(seconds: 5),
+    this.autopeer = autotunepeers,
   });
 
   @override
@@ -36,10 +46,8 @@ class DownloadingScope extends StatefulWidget {
 }
 
 class _DownloadingState extends State<DownloadingScope> {
-  final Downloading _downloading = Downloading(
-    ValueNotifier(Future.value(const [])),
-    ValueNotifier<api.Download>(api.download.empty()),
-  );
+  final DownloadingNotifier _list = ValueNotifier(Future.value(const []));
+  final ValueNotifier<api.Download> _current = ValueNotifier<api.Download>(api.download.empty());
   Timer _timer = Timer(Duration.zero, () {});
   // hash of the active download ids last published.
   String _hash = uuidx.md5x('');
@@ -55,7 +63,7 @@ class _DownloadingState extends State<DownloadingScope> {
   void _update(api.Download v) {
     if (!mounted || v.media.id != _watching) return;
     // a download that completed or paused is no longer current, the next poll picks the next one.
-    _downloading.current.value = _active(v) ? v : api.download.empty();
+    _current.value = _active(v) ? v : api.download.empty();
   }
 
   void _connect(String id, int generation) {
@@ -86,7 +94,7 @@ class _DownloadingState extends State<DownloadingScope> {
     _generation++;
     _socket?.cancel();
     _socket = null;
-    _downloading.current.value = furthest ?? api.download.empty();
+    _current.value = furthest ?? api.download.empty();
     if (furthest != null) _connect(id, _generation);
   }
 
@@ -110,7 +118,7 @@ class _DownloadingState extends State<DownloadingScope> {
           // DownloadQueue reloads on every change, only publish when the set of active downloads changed.
           if (hash == _hash) return;
           _hash = hash;
-          _downloading.list.value = Future.value(active);
+          _list.value = Future.value(active);
         })
         .catchError((cause) {
           debugPrint("unable to poll active downloads: $cause");
@@ -131,14 +139,17 @@ class _DownloadingState extends State<DownloadingScope> {
     _timer.cancel();
     _generation++;
     _socket?.cancel();
-    _downloading.list.dispose();
-    _downloading.current.dispose();
+    _list.dispose();
+    _current.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return _DownloadingInherited(downloading: _downloading, child: widget.child);
+    return _DownloadingInherited(
+      downloading: Downloading(_list, _current, widget.autopeer),
+      child: widget.child,
+    );
   }
 }
 
@@ -149,7 +160,10 @@ class _DownloadingInherited extends InheritedWidget {
   // the notifiers are owned by the scope and their identity is stable, consumers listen to the notifiers
   // themselves, so the lookup is deliberately not a dependency. this keeps it legal from initState and callbacks.
   @override
-  bool updateShouldNotify(_DownloadingInherited old) => downloading != old.downloading;
+  bool updateShouldNotify(_DownloadingInherited old) =>
+      downloading.list != old.downloading.list ||
+      downloading.current != old.downloading.current ||
+      downloading.autopeer != old.downloading.autopeer;
 }
 
 extension DownloadingContext on BuildContext {

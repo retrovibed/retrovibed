@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media/api.dart' as api;
+import 'package:retrovibed/downloads/downloading.scope.dart';
 
 class DownloadRowControls extends StatefulWidget {
   final api.Download current;
@@ -42,12 +43,7 @@ class _ControlState extends State<DownloadRowControls> {
     };
     final tune = () {
       setState(() => disabled = true);
-      api.discovered
-          .tune(
-            widget.current.media.id,
-            api.DownloadTuneRequest(peers: []),
-            options: [context.authz.meta.request],
-          )
+      context.downloading.autopeer(widget.current.media.id, options: [context.authz.meta.request])
           .then((v) {
             setState(() => disabled = false);
           })
