@@ -34,7 +34,7 @@ Future<String> _saveToDownloads(Uint8List bytes, String filename) {
           dst.path,
           filename,
         ).then(
-          (ok) => ok ?? false ? Future.value('Downloads/$filename') : Future.error('failed to copy file $filename'),
+          (saved) => saved != null ? Future.value('Downloads/$filename') : Future.error('failed to copy file $filename'),
         );
       });
     });

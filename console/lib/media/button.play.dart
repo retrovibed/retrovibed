@@ -51,7 +51,7 @@ Future<void> Function() DownloadAction(BuildContext context, Media current) {
                 return copyFileIntoDownloadFolder(
                   dst.path,
                   fname,
-                ).then((b) => b ?? false ? Future.value() : Future.error("failed to copy file $fname"));
+                ).then((saved) => saved != null ? Future.value() : Future.error("failed to copy file $fname"));
               });
             });
       });

@@ -64,8 +64,7 @@ dependencies:
   iso_duration_parser: ^1.1.1
   stream_transform: ^2.1.1
   window_manager: ^0.7.0
-  shake: ^3.0.0
-  downloadsfolder: ^1.2.0
+  downloadsfolder: ^2.0.0
   connectivity_plus: ^7.1.1
   material_ui: ^1.11.1
 

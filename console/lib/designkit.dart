@@ -40,7 +40,6 @@ export 'design.kit/poll.dart';
 export 'design.kit/refresh.dart';
 export 'design.kit/repeat.dart';
 export 'design.kit/rating.dart';
-export 'design.kit/shake.dart';
 export 'design.kit/shortcuts.dart';
 export 'design.kit/search.dropdown.dart';
 export 'design.kit/compacting.menu.dart';
