@@ -14,11 +14,12 @@ class data {
   // the account of the faked session, communities built with it are owned by that session.
   static const String account = '00000000-0000-0000-0000-000000000001';
 
-  static Community community({String? id, String? accountId, bool subscribed = false}) {
+  static Community community({String? id, String? accountId, bool subscribed = false, bool hidden = false}) {
     final ts = faker.date.dateTimeBetween(DateTime(2000, 1, 1), DateTime.now());
     return Community(
       id: id ?? faker.guid.guid(),
       accountId: accountId,
+      hidden: hidden,
       subscribedAt: subscribed ? ts.toIso8601String() : null,
       createdAt: ts.toIso8601String(),
       updatedAt: ts.add(Duration(days: faker.randomGenerator.integer(10))).toIso8601String(),
@@ -246,6 +247,7 @@ class communities {
           data.community(accountId: data.account),
           data.community(accountId: faker.guid.guid(), subscribed: true),
           data.community(accountId: faker.guid.guid()),
+          data.community(accountId: data.account, hidden: true),
         ],
       ),
     );

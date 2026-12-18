@@ -37,20 +37,21 @@ class CommunityDetail extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Spacer(),
-            Visibility(
-              visible: community.hidden,
-              child: Icon(Icons.lock, size: 16, color: theme.colorScheme.outline),
-            ),
           ],
         ),
-        // the timestamp text has no style of its own, it takes the ambient one.
-        DefaultTextStyle.merge(
-          style: theme.textTheme.bodySmall,
-          child: ds.Timestamp.iso8601(
-            community.createdAt,
-            leading: Text('Created: ', style: theme.textTheme.bodySmall),
-          ),
+        Row(
+          spacing: ds.Defaults.kSpacing / 2,
+          children: [
+            if (community.hidden) Icon(Icons.lock, size: 12, color: theme.colorScheme.outline),
+            // the timestamp text has no style of its own, it takes the ambient one.
+            DefaultTextStyle.merge(
+              style: theme.textTheme.bodySmall,
+              child: ds.Timestamp.iso8601(
+                community.createdAt,
+                leading: Text('Created: ', style: theme.textTheme.bodySmall),
+              ),
+            ),
+          ],
         ),
       ],
     );

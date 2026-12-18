@@ -32,6 +32,7 @@ Widget mixed() {
     apifake.data.community(accountId: me),
     apifake.data.community(accountId: faker.guid.guid(), subscribed: true),
     apifake.data.community(accountId: faker.guid.guid()),
+    apifake.data.community(accountId: me, hidden: true),
   ];
 
   return authn.AuthzCache<authn.AuthzMeta>(
