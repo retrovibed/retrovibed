@@ -897,10 +897,10 @@ packages:
     dependency: "direct main"
     description:
       name: pdfrx
-      sha256: "820387d60b80dc831d3b557dc4a382f659bf72a6beb2bc726926ec563dba6234"
+      sha256: bff4df216fbbd75c0abd746b45fbfd4637f69f8633080f78a00f7fd230d203f6
       url: "https://pub.dev"
     source: hosted
-    version: "3.7.0"
+    version: "3.7.1"
   pdfrx_engine:
     dependency: transitive
     description:
