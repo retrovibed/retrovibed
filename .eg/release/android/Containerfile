@@ -64,7 +64,7 @@ RUN curl -fsSL -o /tmp/watchexec.deb https://github.com/watchexec/watchexec/rele
 
 RUN echo "cache buster 2f6b1c0e-5d3a-4b7e-9a41-8c2d7e0f6a15"
 RUN sh /usr/share/eg/install/google-cloud.sh
-RUN apt-get update && apt-get install -y openjdk-17-jdk curl unzip google-cloud-cli
+RUN apt-get update && apt-get install -y openjdk-21-jdk curl unzip google-cloud-cli
 
 RUN mkdir -p /opt/android-sdk/cmdline-tools && chown -R egd:egd /opt/android-sdk
 RUN curl -L https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/tools.zip
