@@ -49,7 +49,7 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			nil,
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/").Subrouter())
 
@@ -89,7 +89,7 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			nil,
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/").Subrouter())
 
@@ -125,7 +125,7 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			nil,
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/").Subrouter())
 
@@ -161,7 +161,7 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			nil,
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/").Subrouter())
 
@@ -184,7 +184,7 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			nil,
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/").Subrouter())
 
@@ -210,7 +210,7 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			nil,
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/").Subrouter())
 
@@ -264,7 +264,7 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			nil,
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/").Subrouter())
 

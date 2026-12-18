@@ -49,12 +49,12 @@ func HTTPDiscoveryOptionQueryCleaner(mc library.QueryCleaner) HTTPDiscoveryOptio
 	}
 }
 
-func NewHTTPDiscovery(q sqlx.Queryer, plugins searchplugin.T, peertube ddisc.DiscoverStrategy, importer tracking.URIImport, options ...HTTPDiscoveryOption) *HTTPDiscovery {
+func NewHTTPDiscovery(q sqlx.Queryer, plugins searchplugin.T, peertube ddisc.DiscoverStrategy, dl ddisc.Downloader, options ...HTTPDiscoveryOption) *HTTPDiscovery {
 	svc := langx.Clone(HTTPDiscovery{
 		q:         q,
 		plugins:   plugins,
 		peertube:  peertube,
-		importer:  importer,
+		dl:        dl,
 		jwtsecret: env.JWTSecret,
 		decoder:   formx.NewDecoder(),
 		cleaner:   library.QueryCleanerNoop(),
@@ -67,7 +67,7 @@ type HTTPDiscovery struct {
 	q         sqlx.Queryer
 	plugins   searchplugin.T
 	peertube  ddisc.DiscoverStrategy
-	importer  tracking.URIImport
+	dl        ddisc.Downloader
 	jwtsecret jwtx.SecretSource
 	decoder   *form.Decoder
 	cleaner   library.QueryCleaner
@@ -150,7 +150,7 @@ func (t *HTTPDiscovery) download(w http.ResponseWriter, r *http.Request) {
 		acquisition = ddisc.AcquisitionStateDownloading
 	}
 
-	disc, _, err := ddisc.DownloadDiscovered(r.Context(), t.q, t.importer, disc, acquisition)
+	disc, err := ddisc.DownloadDiscovered(r.Context(), t.q, t.dl, disc, acquisition)
 	if err != nil {
 		log.Println(errorsx.Wrap(err, "unable to download discovered"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))

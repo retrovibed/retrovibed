@@ -48,7 +48,7 @@ func TestDiscoveryIdentify(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			ddisc.UnimplementedStrategy{},
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/ddisc/discovery").Subrouter())
 		ddiscapi.NewHTTPMedia(
@@ -110,7 +110,7 @@ func TestDiscoveryIdentify(t *testing.T) {
 			q,
 			searchplugin.Unimplemented{},
 			ddisc.UnimplementedStrategy{},
-			tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())),
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
 			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
 		).Bind(routes.PathPrefix("/ddisc/discovery").Subrouter())
 		ddiscapi.NewHTTPMedia(

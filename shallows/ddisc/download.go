@@ -4,22 +4,88 @@ import (
 	"context"
 	"log"
 
+	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
-// DownloadDiscovered resolves d's torrent metadata via importer, persists d
-// (correcting whatever placeholder infohash it carried until now), and
-// either marks the resulting torrent for auto-download or records a
-// Recommendation for later review. Full info-dict resolution (if not
-// already available from d.URI) is left to the normal download/resume
-// machinery (see daemons.ResumeDownloads) once initiated_at is set - same as
-// every other ingestion path (RSS, Locate, etc.).
-func DownloadDiscovered(ctx context.Context, db sqlx.Queryer, importer tracking.URIImport, d Discovered, acquisition AcquisitionState, options ...DiscoveredOption) (Discovered, tracking.Metadata, error) {
-	lmd, err := importer.Import(
+// Downloader retrieves the content a candidate points at, there is one per
+// kind of source (see Discovered.Contentmime).
+type Downloader interface {
+	// handles reports whether this downloader can download d.
+	handles(d Discovered) bool
+	// resolve creates any supplemental records needed to download d and
+	// returns d corrected by what it learned.
+	resolve(ctx context.Context, db sqlx.Queryer, d Discovered) (Discovered, error)
+	// download starts retrieving d's content.
+	download(ctx context.Context, db sqlx.Queryer, d Discovered) error
+}
+
+// NewDownloader combines downloaders, a candidate is handled by the first
+// one that handles it.
+func NewDownloader(impls ...Downloader) Downloader {
+	return downloaders(impls)
+}
+
+type downloaders []Downloader
+
+func (t downloaders) pick(d Discovered) (Downloader, error) {
+	for _, impl := range t {
+		if impl.handles(d) {
+			return impl, nil
+		}
+	}
+
+	return nil, errorsx.Errorf("no downloader for %s content: %s", d.Contentmime, d.ID)
+}
+
+func (t downloaders) handles(d Discovered) bool {
+	_, err := t.pick(d)
+	return err == nil
+}
+
+func (t downloaders) resolve(ctx context.Context, db sqlx.Queryer, d Discovered) (Discovered, error) {
+	impl, err := t.pick(d)
+	if err != nil {
+		return d, err
+	}
+
+	return impl.resolve(ctx, db, d)
+}
+
+func (t downloaders) download(ctx context.Context, db sqlx.Queryer, d Discovered) error {
+	impl, err := t.pick(d)
+	if err != nil {
+		return err
+	}
+
+	return impl.download(ctx, db, d)
+}
+
+// DownloadTorrent downloads torrents (and magnets) resolved by importer.
+func DownloadTorrent(importer tracking.URIImport) Downloader {
+	return torrentDownloader{importer: importer}
+}
+
+type torrentDownloader struct {
+	importer tracking.URIImport
+}
+
+func (t torrentDownloader) handles(d Discovered) bool {
+	return d.Contentmime == mimex.Bittorrent || d.Contentmime == mimex.Magnet
+}
+
+// resolve the uri into torrent metadata and record it, correcting d's
+// placeholder infohash and default-private flag (see NewDiscoveredFromImport)
+// to what the torrent actually says - the only point BEP 27 privacy becomes
+// known.
+func (t torrentDownloader) resolve(ctx context.Context, db sqlx.Queryer, d Discovered) (Discovered, error) {
+	lmd, err := t.importer.Resolve(
 		ctx,
 		d.URI,
 		tracking.MetadataOptionKnownMediaID(d.KnownMediaID),
@@ -27,39 +93,64 @@ func DownloadDiscovered(ctx context.Context, db sqlx.Queryer, importer tracking.
 		tracking.MetadataOptionAutoHidden,
 	)
 	if err != nil {
-		return d, lmd, errorsx.Wrapf(err, "unable to import uri for download %s", d.ID)
+		return d, errorsx.Wrapf(err, "unable to resolve uri for download %s", d.ID)
 	}
 
-	// import resolved the real infohash (parsed from the magnet, or hashed
-	// from the actually-fetched .torrent bytes) - persist d now, correcting
-	// whatever placeholder infohash it carried until this point. It also
-	// clears d's default-private flag (see NewDiscoveredFromImport) to
-	// whatever the fetched torrent's info dict actually says - the only
-	// point BEP 27 privacy becomes known.
+	if err = tracking.MetadataInsertWithDefaults(ctx, db, lmd).Scan(&lmd); err != nil {
+		return d, errorsx.Wrapf(err, "unable to record torrent metadata for %s", d.ID)
+	}
+
+	return langx.Clone(
+		d,
+		DiscoveredOptionInfoHash(lmd.Infohash),
+		DiscoveredOptionPrivate(lmd.Private),
+	), nil
+}
+
+// download marks the torrent for auto-download and leaves it to the normal
+// download/resume machinery (see daemons.ResumeDownloads) - same as every other
+// ingestion path (RSS, Locate, etc.).
+func (t torrentDownloader) download(ctx context.Context, db sqlx.Queryer, d Discovered) error {
+	var lmd tracking.Metadata
+	if err := tracking.MetadataAutoDownloadByID(ctx, db, torrentx.HashUID(new(int160.FromBytes(d.Infohash)))).Scan(&lmd); err != nil {
+		return errorsx.Wrapf(err, "unable to mark torrent for download from uri %s", d.ID)
+	}
+
+	log.Println("marked for download", lmd.ID, lmd.Description)
+	return nil
+}
+
+// DownloadDiscovered resolves d and persists it (correcting whatever
+// placeholder infohash it carried until now), then either starts the download
+// or records a Recommendation for later review. How it resolves and downloads
+// is up to dl.
+func DownloadDiscovered(ctx context.Context, db sqlx.Queryer, dl Downloader, d Discovered, acquisition AcquisitionState, options ...DiscoveredOption) (Discovered, error) {
+	d, err := dl.resolve(ctx, db, d)
+	if err != nil {
+		return d, err
+	}
+
 	d = langx.Clone(
 		d,
 		DiscoveredOptionAcquisitionState(acquisition),
-		DiscoveredOptionInfoHash(lmd.Infohash),
-		DiscoveredOptionPrivate(lmd.Private),
 		langx.Compose(options...),
 	)
-	if err = DiscoveredInsertWithDefaults(ctx, db, d).Scan(&d); err != nil {
-		return d, lmd, errorsx.Wrapf(err, "unable to persist discovered candidate %s", d.ID)
+	if err := DiscoveredInsertWithDefaults(ctx, db, d).Scan(&d); err != nil {
+		return d, errorsx.Wrapf(err, "unable to persist discovered candidate %s", d.ID)
 	}
 
 	switch acquisition {
 	case AcquisitionStateDownloading:
-		if err = tracking.MetadataAutoDownloadByID(ctx, db, lmd.ID).Scan(&lmd); err != nil {
-			return d, lmd, errorsx.Wrapf(err, "unable to mark torrent for download from uri %s", d.ID)
+		if err := dl.download(ctx, db, d); err != nil {
+			return d, err
 		}
-		log.Println("marked for download", lmd.ID, lmd.Description)
 	default:
 		var rec library.Recommendation
-		if err = library.RecommendationInsertWithDefaults(ctx, db, RecommendationFromDiscovered(d)).Scan(&rec); err != nil {
-			return d, lmd, errorsx.Wrap(err, "unable to record recommendation for discovered media")
+		if err := library.RecommendationInsertWithDefaults(ctx, db, RecommendationFromDiscovered(d)).Scan(&rec); err != nil {
+			return d, errorsx.Wrap(err, "unable to record recommendation for discovered media")
 		}
 		log.Println("recommendation created", rec.ID, rec.Title)
 	}
 
-	return d, lmd, nil
+	return d, nil
 }

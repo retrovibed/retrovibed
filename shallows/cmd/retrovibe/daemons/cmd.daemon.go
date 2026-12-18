@@ -505,9 +505,13 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		log.Println("*************************************** acoustic indexing is disabled ***************************************")
 	}
 
-	discoveryimporter := tracking.NewURIImport(db, httpx.BindRetryTransport(&http.Client{
+	discoveryclient := httpx.BindRetryTransport(&http.Client{
 		Transport: &http.Transport{DialContext: distributionringDialer.DialContext},
-	}, http.StatusTooManyRequests, http.StatusBadGateway), rootstore)
+	}, http.StatusTooManyRequests, http.StatusBadGateway)
+	discoverydl := ddisc.NewDownloader(
+		ddisc.DownloadHTTP(discoveryclient, mediastore),
+		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore)),
+	)
 
 	log.Println("checkpoint - http service")
 	httpmux := mux.NewRouter()
@@ -577,7 +581,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		db,
 		plugins,
 		peertube,
-		discoveryimporter,
+		discoverydl,
 		ddiscapi.HTTPDiscoveryOptionQueryCleaner(mc),
 	).Bind(httpmux.PathPrefix("/ddisc/discovery").Subrouter())
 	ddiscapi.NewHTTPMedia(db).Bind(httpmux.PathPrefix("/ddisc/media").Subrouter())

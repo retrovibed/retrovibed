@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/james-lawrence/torrent/dht"
+	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
@@ -15,8 +16,8 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/ddisc/ddisctorrent"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/library"
-	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
 // Locate runs (if dhts and partitions are non-nil, and loc has a resolved
@@ -83,7 +84,7 @@ func Locate(ctx context.Context, db sqlx.Queryer, disc *DiscoverySettings, dhts 
 // is set - same as every other ingestion path (RSS, etc.). This is also the
 // only ddisc_media write the whole locate ever makes: non-winning candidates
 // are never persisted.
-func DiscoveredDownload(ctx context.Context, db sqlx.Queryer, importer tracking.URIImport, loc ddisc.Locate, d ddisc.Discovered) (err error) {
+func DiscoveredDownload(ctx context.Context, db sqlx.Queryer, dl ddisc.Downloader, loc ddisc.Locate, d ddisc.Discovered) (err error) {
 	var l ddisc.Locate
 
 	acquisition := ddisc.AcquisitionStateAvailable
@@ -91,12 +92,12 @@ func DiscoveredDownload(ctx context.Context, db sqlx.Queryer, importer tracking.
 		acquisition = ddisc.AcquisitionStateDownloading
 	}
 
-	_, lmd, err := ddisc.DownloadDiscovered(ctx, db, importer, d, acquisition)
+	d, err = ddisc.DownloadDiscovered(ctx, db, dl, d, acquisition)
 	if err != nil {
 		return err
 	}
 
-	if err = ddisc.LocateLocated(ctx, db, loc.ID, lmd.ID).Scan(&l); err != nil {
+	if err = ddisc.LocateLocated(ctx, db, loc.ID, torrentx.HashUID(new(int160.FromBytes(d.Infohash)))).Scan(&l); err != nil {
 		return errorsx.Wrapf(err, "unable to mark locate torrent %s", loc.ID)
 	}
 
@@ -105,7 +106,7 @@ func DiscoveredDownload(ctx context.Context, db sqlx.Queryer, importer tracking.
 
 // LocateMedia drains pending ddisc_locate rows, locating and downloading
 // the best candidate for each.
-func LocateMedia(ctx context.Context, db sqlx.Queryer, importer tracking.URIImport, disc *DiscoverySettings, dhts *dht.Server, partitions *ddisc.Partition, plugins searchplugin.T, peertube ddisc.DiscoverStrategy, policy ddisc.Policy, mc library.QueryCleaner) error {
+func LocateMedia(ctx context.Context, db sqlx.Queryer, dl ddisc.Downloader, disc *DiscoverySettings, dhts *dht.Server, partitions *ddisc.Partition, plugins searchplugin.T, peertube ddisc.DiscoverStrategy, policy ddisc.Policy, mc library.QueryCleaner) error {
 	var task *trace.Task
 	ctx, task = trace.NewTask(ctx, "ddisc.locate_media")
 	defer task.End()
@@ -143,7 +144,7 @@ func LocateMedia(ctx context.Context, db sqlx.Queryer, importer tracking.URIImpo
 			continue
 		}
 
-		if err := DiscoveredDownload(ctx, db, importer, loc, d); err != nil {
+		if err := DiscoveredDownload(ctx, db, dl, loc, d); err != nil {
 			errorsx.Log(err)
 			trace.Logf(ctx, "outcome", "known_media_id: %q status: download_error err: %v", loc.KnownMediaID, err)
 			continue

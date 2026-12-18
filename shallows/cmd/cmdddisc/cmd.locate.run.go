@@ -124,7 +124,7 @@ func (t cmdLocateRun) Run(gctx *cmdopts.Global) (err error) {
 
 	rootstore := fsx.DirVirtual(userx.DefaultCacheDirectory("torrentddisc"))
 	importer := tracking.NewURIImport(db, http.DefaultClient, rootstore)
-	if err := daemons.DiscoveredDownload(bctx, db, importer, loc, found); err != nil {
+	if err := daemons.DiscoveredDownload(bctx, db, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, rootstore), ddisc.DownloadTorrent(importer)), loc, found); err != nil {
 		return errorsx.Wrap(err, "unable to initiate download")
 	}
 	log.Println("media located", loc.ID, found.ID)
