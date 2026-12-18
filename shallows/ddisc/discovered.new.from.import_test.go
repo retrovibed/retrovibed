@@ -128,4 +128,36 @@ func TestNewDiscoveredFromImport(t *testing.T) {
 		require.Equal(t, mimex.Bittorrent, magnetCandidate.Contentmime)
 		require.Equal(t, magnet, magnetCandidate.URI)
 	})
+
+	t.Run("takes content mime from the plugin declared uritype", func(t *testing.T) {
+		d := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{
+			Uri:     "https://prod-1.storage.jamendo.com/download/track/1848357/mp32/",
+			Uritype: mimex.HTTP,
+		})
+		require.Equal(t, mimex.HTTP, d.Contentmime)
+	})
+
+	t.Run("keeps a declared bittorrent uritype on an http uri", func(t *testing.T) {
+		d := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{
+			Uri:     "https://archive.org/download/x/x_archive.torrent",
+			Uritype: mimex.Bittorrent,
+		})
+		require.Equal(t, mimex.Bittorrent, d.Contentmime)
+	})
+
+	t.Run("falls back to bittorrent when the plugin declares no uritype", func(t *testing.T) {
+		// the contentmime column rejects blank values, and plugins built
+		// before uritype was consumed never set it.
+		d := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{Uri: "https://tracker.example/download/1.torrent"})
+		require.Equal(t, mimex.Bittorrent, d.Contentmime)
+		require.NotEmpty(t, d.Contentmime)
+	})
+
+	t.Run("lets a caller option override the uritype", func(t *testing.T) {
+		d := ddisc.NewDiscoveredFromImport(
+			&ddiscapi.Import{Uri: "https://example.com/a.mp3", Uritype: mimex.Bittorrent},
+			ddisc.DiscoveredOptionContentMime(mimex.HTTP),
+		)
+		require.Equal(t, mimex.HTTP, d.Contentmime)
+	})
 }

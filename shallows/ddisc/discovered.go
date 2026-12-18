@@ -371,7 +371,7 @@ func NewDiscoveredFromImport(imp *ddiscapi.Import, options ...DiscoveredOption) 
 		Bytes:                  imp.Bytes,
 		KnownMediaID:           uuidx.Max().String(),
 		Mimetype:               mimex.Binary,
-		Contentmime:            mimex.Bittorrent,
+		Contentmime:            langx.FirstNonZero(imp.Uritype, mimex.Bittorrent),
 		Category:               mimex.Application,
 		SyncUID:                uuidx.NewV7().String(),
 		Partition:              uuidx.Nil().String(),
