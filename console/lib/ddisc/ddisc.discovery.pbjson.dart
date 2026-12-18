@@ -58,6 +58,7 @@ const Discovery$json = {
       '6': '.ddisc.AcquisitionState',
       '10': 'acquisition_state'
     },
+    {'1': 'mimetype', '3': 16, '4': 1, '5': 9, '10': 'mimetype'},
   ],
 };
 
@@ -71,7 +72,7 @@ final $typed_data.Uint8List discoveryDescriptor = $convert.base64Decode(
     'l0ZXMSIAoLcG9saWN5X3JhbmsYCyABKA1SC3BvbGljeV9yYW5rEiYKDmtub3duX21lZGlhX2lk'
     'GAwgASgJUg5rbm93bl9tZWRpYV9pZBIWCgZzb3VyY2UYDSABKAlSBnNvdXJjZRIQCgN1cmkYDi'
     'ABKAlSA3VyaRJFChFhY3F1aXNpdGlvbl9zdGF0ZRgPIAEoDjIXLmRkaXNjLkFjcXVpc2l0aW9u'
-    'U3RhdGVSEWFjcXVpc2l0aW9uX3N0YXRl');
+    'U3RhdGVSEWFjcXVpc2l0aW9uX3N0YXRlEhoKCG1pbWV0eXBlGBAgASgJUghtaW1ldHlwZQ==');
 
 @$core.Deprecated('Use discoverySearchRequestDescriptor instead')
 const DiscoverySearchRequest$json = {

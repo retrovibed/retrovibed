@@ -6,6 +6,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
+	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
@@ -48,6 +49,7 @@ func NewDiscoveryFromDiscovered(d ddisc.Discovered) *Discovery {
 		KnownMediaId:     uuidx.FromStringOrNil(d.KnownMediaID).String(),
 		Uri:              d.URI,
 		AcquisitionState: AcquisitionState(d.AcquisitionState),
+		Mimetype:         d.Contentmime,
 	}
 }
 
@@ -71,5 +73,6 @@ func NewDiscoveredFromDiscovery(d *Discovery) ddisc.Discovered {
 	m.Source = d.Source
 	m.Bytes = d.Bytes
 	m.Attempts = d.Attempts
+	m.Contentmime = langx.FirstNonZero(d.Mimetype, m.Contentmime)
 	return m
 }

@@ -29,6 +29,8 @@ message Discovery {
   string source = 13 [ json_name = "source" ];
   string uri = 14 [ json_name = "uri" ];
   AcquisitionState acquisition_state = 15 [ json_name = "acquisition_state" ];
+  // mimetype of the content the uri resolves to.
+  string mimetype = 16 [ json_name = "mimetype" ];
 }
 
 message DiscoverySearchRequest {

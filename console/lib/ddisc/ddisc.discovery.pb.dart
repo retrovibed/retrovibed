@@ -39,6 +39,7 @@ class Discovery extends $pb.GeneratedMessage {
     $core.String? source,
     $core.String? uri,
     AcquisitionState? acquisitionState,
+    $core.String? mimetype,
   }) {
     final result = Discovery._();
     if (id != null) result.id = id;
@@ -56,6 +57,7 @@ class Discovery extends $pb.GeneratedMessage {
     if (source != null) result.source = source;
     if (uri != null) result.uri = uri;
     if (acquisitionState != null) result.acquisitionState = acquisitionState;
+    if (mimetype != null) result.mimetype = mimetype;
     return result;
   }
 
@@ -91,6 +93,7 @@ class Discovery extends $pb.GeneratedMessage {
     ..aOS(14, _omitFieldNames ? '' : 'uri')
     ..aE<AcquisitionState>(15, _omitFieldNames ? '' : 'acquisition_state',
         enumValues: AcquisitionState.values)
+    ..aOS(16, _omitFieldNames ? '' : 'mimetype')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -247,6 +250,16 @@ class Discovery extends $pb.GeneratedMessage {
   $core.bool hasAcquisitionState() => $_has(14);
   @$pb.TagNumber(15)
   void clearAcquisitionState() => $_clearField(15);
+
+  /// mimetype of the content the uri resolves to.
+  @$pb.TagNumber(16)
+  $core.String get mimetype => $_getSZ(15);
+  @$pb.TagNumber(16)
+  set mimetype($core.String value) => $_setString(15, value);
+  @$pb.TagNumber(16)
+  $core.bool hasMimetype() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearMimetype() => $_clearField(16);
 }
 
 class DiscoverySearchRequest extends $pb.GeneratedMessage {
