@@ -470,7 +470,23 @@ func Resume(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, mc library.Que
 	// to avoid racing with the caller's use of md.
 	go func(md Metadata) {
 		log.Println("running download into", md.ID, md.Description)
-		errorsx.Log(errorsx.Wrap(DownloadInto(ctx, q, vfs, mc, &md, dl, md5.New(), pub), "download failed"))
+		err := DownloadInto(ctx, q, vfs, mc, &md, dl, md5.New(), pub)
+		if err == nil {
+			return
+		}
+
+		log.Println(errorsx.Wrap(err, "download failed"))
+
+		// shutdown or reload cancels ctx, the download is resumed by the next start so only
+		// record failures that happen while the daemon is still running.
+		if ctx.Err() != nil {
+			return
+		}
+
+		// the download is dead (idle unload, import failure), stop the torrent so anything watching it,
+		// such as the frontend's websocket, fails and restarts the download. the row is left untouched
+		// so it is not treated as paused.
+		errorsx.Log(errorsx.Wrap(tclient.Stop(t), "unable to stop failed download"))
 	}(md)
 
 	return dl, true, nil
@@ -609,7 +625,12 @@ func DownloadProgress(ctx context.Context, q sqlx.Queryer, md *Metadata, dl torr
 				log.Println("failed to update progress", err)
 			}
 			done()
-		case evt := <-sub.Values:
+		case evt, ok := <-sub.Values:
+			// the subscription closes when the torrent is stopped, nothing more to monitor.
+			if !ok {
+				return
+			}
+
 			switch evt.(type) {
 			case torrent.TorrentComplete:
 				// when torrent is complete should should trigger emit a final event.

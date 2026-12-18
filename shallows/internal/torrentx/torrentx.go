@@ -469,7 +469,12 @@ func DownloadProgress(ctx context.Context, dl torrent.Torrent) {
 				log.Println("unable to request new connections", err)
 				continue
 			}
-		case <-sub.Values:
+		case _, ok := <-sub.Values:
+			// the subscription closes when the torrent is stopped, nothing more to monitor.
+			if !ok {
+				return
+			}
+
 			if !l.Allow() {
 				continue
 			}

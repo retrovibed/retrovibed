@@ -1,6 +1,7 @@
 package tracking_test
 
 import (
+	"context"
 	"path/filepath"
 	"testing"
 	"time"
@@ -268,5 +269,113 @@ func TestResume(t *testing.T) {
 		assert.EqualValues(t, mi.TotalLength(), actual.Available, "all bytes are on disk")
 		assert.EqualValues(t, mi.TotalLength(), actual.Downloaded, "downloaded is the verified bytes on disk, the stale value from the interrupted session must be refreshed")
 		assert.EqualValues(t, previouslyUploaded, actual.Uploaded, "uploaded is a running total across sessions and must not be replaced by the new session's count")
+	})
+
+	t.Run("leaves the download unpaused and restartable when the torrent is dropped while the daemon is running", func(t *testing.T) {
+		ctx := t.Context()
+		q := sqltestx.Metadatabase(t)
+
+		seedir := t.TempDir()
+		mi, err := torrenttest.RandomMulti(seedir, 5, 16*bytesx.KiB, 64*bytesx.KiB)
+		require.NoError(t, err)
+
+		root := fsx.DirVirtual(t.TempDir())
+		leechdir := root.Path("torrent")
+		require.NoError(t, fsx.MkDirs(0700, leechdir, root.Path("media")))
+
+		leecher := torrenttestx.Client(
+			t,
+			autobind.NewLoopback(),
+
+			torrent.NewMetadataCache(leechdir),
+			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)),
+		)
+		defer leecher.Close()
+
+		imd, err := torrent.NewFromInfo(mi)
+		require.NoError(t, err)
+
+		lmd := tracking.NewMetadata(
+			new(imd.ID),
+			tracking.MetadataOptionFromInfo(mi),
+			tracking.MetadataOptionAutoDescription,
+		)
+		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
+		require.True(t, lmd.PausedAt.After(time.Now()), "the download must start out not paused")
+
+		tstore := blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir))
+		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, tstore, lmd, asyncx.NewWakeup(ctx), nil)
+		require.NoError(t, err)
+		require.True(t, added)
+
+		// we stop the torrent to simulate the client's idle unload: with no peers the download
+		// sits blocked reading until the torrent is dropped, which fails it with a closed pipe.
+		// that failure is the trigger under test, the download must not be marked paused (resume
+		// ignores paused rows) and the torrent must be gone from the client so the frontend's
+		// reconnect can add it again.
+		metadata, err := tracking.NewResumableMetadata(root, tstore, lmd, nil)
+		require.NoError(t, err)
+		require.NoError(t, leecher.Stop(metadata))
+
+		var actual tracking.Metadata
+		require.Never(t, func() bool {
+			require.NoError(t, tracking.MetadataFindByID(ctx, q, lmd.ID).Scan(&actual))
+			return actual.PausedAt.Before(time.Now())
+		}, 2*time.Second, 100*time.Millisecond)
+
+		// the download restarts when the frontend reconnects, which requires the torrent to be gone.
+		_, added, err = tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, tstore, lmd, asyncx.NewWakeup(ctx), nil)
+		require.NoError(t, err)
+		require.True(t, added)
+	})
+
+	t.Run("does not pause the download when the daemon is shutting down", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		q := sqltestx.Metadatabase(t)
+
+		seedir := t.TempDir()
+		mi, err := torrenttest.RandomMulti(seedir, 5, 16*bytesx.KiB, 64*bytesx.KiB)
+		require.NoError(t, err)
+
+		root := fsx.DirVirtual(t.TempDir())
+		leechdir := root.Path("torrent")
+		require.NoError(t, fsx.MkDirs(0700, leechdir, root.Path("media")))
+
+		leecher := torrenttestx.Client(
+			t,
+			autobind.NewLoopback(),
+
+			torrent.NewMetadataCache(leechdir),
+			blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir)),
+		)
+		defer leecher.Close()
+
+		imd, err := torrent.NewFromInfo(mi)
+		require.NoError(t, err)
+
+		lmd := tracking.NewMetadata(
+			new(imd.ID),
+			tracking.MetadataOptionFromInfo(mi),
+			tracking.MetadataOptionAutoDescription,
+		)
+		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
+
+		tstore := blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(leechdir))
+		_, added, err := tracking.Resume(ctx, q, root, library.QueryCleanerNoop(), leecher, tstore, lmd, asyncx.NewWakeup(ctx), nil)
+		require.NoError(t, err)
+		require.True(t, added)
+
+		// the shutdown cancels the context, closing the client is what then fails the blocked download.
+		cancel()
+		metadata, err := tracking.NewResumableMetadata(root, tstore, lmd, nil)
+		require.NoError(t, err)
+		require.NoError(t, leecher.Stop(metadata))
+
+		var actual tracking.Metadata
+		require.Never(t, func() bool {
+			require.NoError(t, tracking.MetadataFindByID(t.Context(), q, lmd.ID).Scan(&actual))
+			return actual.PausedAt.Before(time.Now())
+		}, 2*time.Second, 100*time.Millisecond)
 	})
 }

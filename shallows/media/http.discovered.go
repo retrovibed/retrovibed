@@ -808,7 +808,15 @@ func (t *HTTPDiscovered) websocket(w http.ResponseWriter, r *http.Request) {
 
 	for {
 		select {
-		case <-sub.Values:
+		case _, ok := <-sub.Values:
+			// the subscription closes when the torrent is stopped, failing the socket
+			// is what makes the frontend reconnect and restart the download.
+			if !ok {
+				log.Println("torrent stopped", id)
+				errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusInternalServerError), "torrent stopped"), "failed to close websocket"))
+				return
+			}
+
 			if err := genmsg(ctx); err != nil {
 				log.Println(err)
 				errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusInternalServerError), "internal service error"), "failed to close websocket"))
