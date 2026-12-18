@@ -84,8 +84,8 @@ func AutoTorrentSettings(defaults *TorrentSettings, options ...func(*TorrentSett
 		Peers:           &Peers{Min: 16, Max: 64},
 		Upload:          &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
 		Download:        &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
-		Outbound:        &Limit{Rate: 4, Burst: 16},
-		Inbound:         &Limit{Rate: 4, Burst: 1},
+		Outbound:        &Limit{Rate: 28, Burst: 16},
+		Inbound:         &Limit{Rate: math.MaxUint32, Burst: math.MaxUint32},
 	}, options...))
 }
 
@@ -491,7 +491,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			ceiling,
 			int(langx.FirstNonZero(cfg.Outbound.Burst, 16)),
 		),
-		ratex.Initial(1),
+		ratex.Initial(ceiling/2),
 		ratex.Min(rate.Every(time.Minute)),
 		ratex.Unit(1),
 	)
