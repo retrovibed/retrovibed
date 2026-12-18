@@ -28,6 +28,19 @@ func TestParse(t *testing.T) {
 		}, envfile.Parse("FOO=bar\n"))
 	})
 
+	t.Run("sensitive marker sets the flag and stays out of the hint", func(t *testing.T) {
+		require.Equal(t, []envfile.Variable{
+			{Key: "TOKEN", Value: "", Hint: "api token", Sensitive: true},
+			{Key: "NAME", Value: "bar"},
+		}, envfile.Parse("# api token\n# sensitive\nTOKEN=\"\"\nNAME=bar\n"))
+	})
+
+	t.Run("redacted value sets the sensitive flag", func(t *testing.T) {
+		require.Equal(t, []envfile.Variable{
+			{Key: "TOKEN", Value: "*****", Sensitive: true},
+		}, envfile.Parse("TOKEN=\"*****\"\n"))
+	})
+
 	t.Run("blank line clears pending comment", func(t *testing.T) {
 		require.Equal(t, []envfile.Variable{
 			{Key: "FOO", Value: "bar", Hint: ""},

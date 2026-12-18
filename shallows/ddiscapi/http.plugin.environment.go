@@ -138,7 +138,10 @@ func (t *HTTPPluginEnvironment) get(w http.ResponseWriter, r *http.Request) {
 	// file supplies the values; Apply keeps each declared line's comment
 	// while swapping in what was configured, and appends anything
 	// configured that the plugin never declared.
-	content := envfile.Apply(t.declared(r, path), envfile.Parse(string(saved)))
+	// values the plugin declares sensitive are redacted, they never leave
+	// the machine they're saved on.
+	declared := t.declared(r, path)
+	content := envfile.Apply(declared, envfile.Redact(declared, envfile.Parse(string(saved))))
 
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	if _, err := w.Write([]byte(content)); err != nil {
@@ -164,6 +167,15 @@ func (t *HTTPPluginEnvironment) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// a redacted value submitted back means unchanged, restore what is saved.
+	saved, err := os.ReadFile(path)
+	if fsx.IgnoreIsNotExist(err) != nil {
+		log.Println(errorsx.Wrap(err, "unable to load plugin environment"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+	content = []byte(envfile.Restore(string(content), envfile.Parse(string(saved))))
+
 	if err = t.dir.MkDirAll("", 0o700); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to create search plugin directory"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
@@ -176,8 +188,16 @@ func (t *HTTPPluginEnvironment) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// echo what was written with only the sensitive values redacted.
+	var redacted []envfile.Variable
+	for _, v := range envfile.Redact(t.declared(r, path), envfile.Parse(string(content))) {
+		if v.Sensitive {
+			redacted = append(redacted, v)
+		}
+	}
+
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	if _, err := w.Write(content); err != nil {
+	if _, err := w.Write([]byte(envfile.Apply(string(content), redacted))); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
 	}

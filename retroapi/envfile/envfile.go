@@ -13,9 +13,56 @@ import (
 )
 
 type Variable struct {
-	Key   string `json:"key"`
-	Value string `json:"value"`
-	Hint  string `json:"hint"`
+	Key       string `json:"key"`
+	Value     string `json:"value"`
+	Hint      string `json:"hint"`
+	Sensitive bool   `json:"sensitive"`
+}
+
+// SensitiveMarker is the comment line that marks the variable below it
+// sensitive, as is declaring its value as Redacted (KEY="*****").
+const SensitiveMarker = "sensitive"
+
+// Redacted stands in for the real value of a sensitive variable whenever it
+// is shown.
+const Redacted = "*****"
+
+// Redact masks the value of every saved variable that declared marks
+// sensitive, so the real values never leave the machine they are saved on.
+func Redact(declared string, saved []Variable) []Variable {
+	sensitive := make(map[string]bool)
+	for _, v := range Parse(declared) {
+		sensitive[v.Key] = sensitive[v.Key] || v.Sensitive
+	}
+
+	out := make([]Variable, 0, len(saved))
+	for _, v := range saved {
+		if sensitive[v.Key] {
+			v.Value, v.Sensitive = Redacted, true
+		}
+		out = append(out, v)
+	}
+
+	return out
+}
+
+// Restore replaces every Redacted value in content with the value stored for
+// that key, so submitting a masked variable back leaves it unchanged. Every
+// other line is left byte-identical.
+func Restore(content string, stored []Variable) string {
+	current := make(map[string]string, len(stored))
+	for _, v := range stored {
+		current[v.Key] = v.Value
+	}
+
+	var edits []Variable
+	for _, v := range Parse(content) {
+		if v.Value == Redacted {
+			edits = append(edits, Variable{Key: v.Key, Value: current[v.Key]})
+		}
+	}
+
+	return Apply(content, edits)
 }
 
 var assignment = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_]*)=(.*)$`)
@@ -55,6 +102,7 @@ func Parse(content string) []Variable {
 	var (
 		variables []Variable
 		pending   []string
+		marked    bool
 	)
 
 	for _, line := range strings.Split(content, "\n") {
@@ -62,16 +110,21 @@ func Parse(content string) []Variable {
 
 		switch {
 		case strings.HasPrefix(trimmed, "#"):
-			pending = append(pending, strings.TrimSpace(strings.TrimPrefix(trimmed, "#")))
+			comment := strings.TrimSpace(strings.TrimPrefix(trimmed, "#"))
+			if strings.EqualFold(comment, SensitiveMarker) {
+				marked = true
+				continue
+			}
+			pending = append(pending, comment)
 			continue
 		case trimmed == "":
-			pending = nil
+			pending, marked = nil, false
 			continue
 		}
 
 		m := assignment.FindStringSubmatch(trimmed)
 		if m == nil {
-			pending = nil
+			pending, marked = nil, false
 			continue
 		}
 
@@ -80,9 +133,10 @@ func Parse(content string) []Variable {
 		if hint == "" {
 			hint = strings.Join(pending, " ")
 		}
+		marked = marked || value == Redacted
 
-		variables = append(variables, Variable{Key: m[1], Value: value, Hint: hint})
-		pending = nil
+		variables = append(variables, Variable{Key: m[1], Value: value, Hint: hint, Sensitive: marked})
+		pending, marked = nil, false
 	}
 
 	return variables

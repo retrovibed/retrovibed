@@ -26,7 +26,8 @@ func readEnvFile(path string) (pairs []string, err error) {
 	}
 
 	for _, v := range envfile.Parse(string(content)) {
-		if stringsx.Blank(v.Value) {
+		// a redacted value is a placeholder, never the real thing.
+		if stringsx.Blank(v.Value) || v.Value == envfile.Redacted {
 			continue
 		}
 
