@@ -16,6 +16,7 @@ require (
 	github.com/dashotv/tvdb v0.5.2
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
 	github.com/duckdb/duckdb-go/v2 v2.10505.0
+	github.com/dustin/go-humanize v1.1.0
 	github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512
 	github.com/egdaemon/duckproxy/duckkong v0.0.0-20261209082257-74747f17e512
 	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
@@ -42,7 +43,7 @@ require (
 	github.com/pkg/errors v0.9.1
 	github.com/pressly/goose/v3 v3.30.1
 	github.com/quic-go/quic-go v0.62.0
-	github.com/retrovibed/retrovibed/retroapi v0.0.0-20261209075823-4822e3be7671
+	github.com/retrovibed/retrovibed/retroapi v0.0.0-20261218130636-a88d6b54ffca
 	github.com/shirou/gopsutil/v4 v4.26.10
 	github.com/stretchr/testify v1.12.1
 	github.com/things-go/go-socks5 v0.1.1
@@ -101,7 +102,6 @@ require (
 	github.com/duckdb/duckdb-go-bindings/lib/linux-amd64 v0.10505.0 // indirect
 	github.com/duckdb/duckdb-go-bindings/lib/linux-arm64 v0.10505.0 // indirect
 	github.com/duckdb/duckdb-go-bindings/lib/windows-amd64 v0.10505.0 // indirect
-	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/edsrzf/mmap-go v1.2.0 // indirect
 	github.com/egdaemon/duckproxy/usqlx v0.0.0-20261209082257-74747f17e512 // indirect

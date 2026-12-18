@@ -153,3 +153,12 @@ func IterSlice[T any](v iter.Seq[T]) []T {
 	}
 	return o
 }
+
+// Reduce folds values into accum by applying tx to each in order.
+func Reduce[T any, Y any](tx func(T, Y) T, accum T, values ...Y) T {
+	for _, v := range values {
+		accum = tx(accum, v)
+	}
+
+	return accum
+}

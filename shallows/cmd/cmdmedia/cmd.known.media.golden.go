@@ -38,6 +38,8 @@ type knowngolden struct {
 type goldenenv struct {
 	ExcludeSource []string `flag:"" name:"exclude-source" help:"exclude the specified source(s) from the calculation" optional:""`
 	IncludeSource []string `flag:"" name:"include-source" help:"limit the calculation to the specified source(s)" optional:""`
+	Start         string   `flag:"" name:"start" help:"archive start date (YYYY-MM-DD), defaults to the start date reported by deeppool" env:"RETROVIBED_ARCHIVE_START_DATE" optional:""`
+	End           string   `flag:"" name:"end" help:"archive end date (YYYY-MM-DD), defaults to one year after the start date" env:"RETROVIBED_ARCHIVE_END_DATE" optional:""`
 }
 
 func (t goldenenv) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) error {
@@ -55,12 +57,14 @@ func (t goldenenv) run(ctx context.Context, w io.Writer, httpc *http.Client) err
 		return errorsx.Wrap(err, "unable to retrieve environment from deeppool")
 	}
 
+	start := langx.FirstNonZero(t.Start, resp.Start)
+
 	return envx.Build().Var(
 		"RETROVIBED_ARCHIVE_START_DATE",
-		resp.Start,
+		start,
 	).Var(
 		"RETROVIBED_ARCHIVE_END_DATE",
-		timex.FirstNonZero(errorsx.ZeroSilent(time.Parse("2006-01-02", resp.Start)).Add(365*24*time.Hour), time.Now()).Format("2006-01-02"),
+		langx.FirstNonZero(t.End, timex.FirstNonZero(errorsx.ZeroSilent(time.Parse("2006-01-02", start)).Add(365*24*time.Hour), time.Now()).Format("2006-01-02")),
 	).Var(
 		"RETROVIBED_ARCHIVE_LATEST_UID",
 		resp.Uid,
