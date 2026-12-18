@@ -78,6 +78,7 @@ RUN yes | sudo -u egd /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk
     "platforms;android-34" \
     "platforms;android-35" \
     "platforms;android-36" \
+    "platforms;android-37.0" \
     "cmake;3.22.1" \
     "platform-tools"
 
