@@ -25,7 +25,7 @@ func PrepareDefaultCommunities() (_ []*communityapi.Community, err error) {
 			},
 			{
 				Id:          "4b43c380-89e5-44f0-a5a1-c4e0b52a4bef",
-				Description: "Retrovibed - media metadata. posters, ratings, descriptions. recommended for desktop/mobile. (~3 GiB)",
+				Description: "Retrovibed - media metadata and public search sources (Internet Archive). posters, ratings, descriptions. recommended for desktop/mobile. (~3 GiB)",
 				Url:         community.CommunityURLFromDomain("media"),
 			},
 		})
