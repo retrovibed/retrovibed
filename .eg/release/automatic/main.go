@@ -33,13 +33,12 @@ func main() {
 			// gh.New("gh workflow run release.macosx.yml --ref main").Attempts(3),
 		),
 		uploads.Run(egpool.Slice(
-			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/linux",
-			"eg compute upload --no-follow --ttl=3h --arch=arm64 --cores=2 --memory=3.5g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/linux",
-			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/debian",
 			// TODO: remove EG_UNSAFE_GIT_CLONE_ENABLED once eg stops inheriting it from the enclosing workload, it leaves the nested workload with an empty checkout.
-			"eg compute upload --no-follow --arch=amd64 --cores=8 --memory=6g -e EG_UNSAFE_GIT_CLONE_ENABLED=true release/retrokiosk",
-			// "eg compute upload --no-follow --arch=amd64 --cores=8 --memory=6g release/archlinux", // TODO: revisit arch linux.
-			// "eg compute upload --ttl=1h --arch=amd64 --cores=8 --memory=12g --gcp-auto release/android", // TODO: android requires gcp credentials.
+			"eg compute upload --no-follow --ttl=3h --arch=arm64 --cores=2 --memory=3.5g release/linux",
+			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g release/linux",
+			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g release/debian",
+			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=2 --memory=3g release/retrokiosk",
+			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g release/android",
 		)),
 		eg.Sequential(
 			egx.Retry(0).Delay(30*time.Second).Run(
