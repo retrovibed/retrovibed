@@ -53,6 +53,8 @@ Future<({String configDir, String dataDir, String cacheDir, String downloadDir})
   retro.setenv("XDG_CONFIG_HOME", configDir.path);
   retro.setenv("XDG_DATA_HOME", dataDir.path);
   retro.setenv("XDG_CACHE_HOME", cacheDir.path);
+  // mobile has no /run, the database socket needs a writable runtime directory.
+  retro.setenv("XDG_RUNTIME_DIR", cacheDir.path);
   retro.setenv("XDG_DOWNLOAD_DIR", downloadDir?.path ?? "");
   // On mobile the native bridge is a separate OS process env from whatever
   // launched the app (e.g. Android's Zygote/ActivityManager), so it never
