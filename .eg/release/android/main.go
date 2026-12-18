@@ -94,7 +94,7 @@ func main() {
 			egenv.DirectoryWorking("console/build/app/outputs/apk/release/retrovibed.apk"),
 			egenv.DirectoryWorking("console/build/app/outputs/bundle/release/retrovibed.aab"),
 		),
-		android.Draft(android.ID, egenv.DirectoryWorking("console/build/app/outputs/bundle/release/retrovibed.aab"), "internal"),
+		android.Deploy(android.ID, egenv.DirectoryWorking("console/build/app/outputs/bundle/release/retrovibed.aab"), "internal"),
 	)
 
 	if err != nil {
