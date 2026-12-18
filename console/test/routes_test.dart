@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:retrovibed/downloads.dart' show DownloadingScope;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
@@ -10,7 +11,7 @@ import 'package:retrovibed/testing/widget_tester_extensions.dart';
 // socket/HTTP client, which flutter_test's HttpOverrides blocks with its own
 // non-String error object - so every tab-switch test needs a no-op fake here
 // rather than the live network defaults.
-Widget _harness() => media.Playlist(routes.Routes());
+Widget _harness() => DownloadingScope(media.Playlist(routes.Routes()));
 
 const _movieIndex = 0;
 const _remoteIndex = 1;
