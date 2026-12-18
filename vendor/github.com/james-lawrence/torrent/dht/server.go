@@ -778,10 +778,6 @@ func (s *Server) SendMessageToNode(ctx context.Context, m any, node Addr, maximu
 }
 
 func (s *Server) SendToNode(ctx context.Context, b []byte, node Addr, maximum int) (wrote bool, err error) {
-	return s.sendToNode(ctx, b, node, maximum, s.retryon)
-}
-
-func (s *Server) sendToNode(ctx context.Context, b []byte, node Addr, maximum int, retry func(error) bool) (wrote bool, err error) {
 	err = func() error {
 		// This is a pain. It would be better if the blocklist returned an error if it was closed
 		// instead.
@@ -806,7 +802,7 @@ func (s *Server) sendToNode(ctx context.Context, b []byte, node Addr, maximum in
 	if binding == nil {
 		return false, fmt.Errorf("no socket available: %s", node.AddrPort())
 	}
-	n, err := repeatsend(ctx, binding.pc, node.Raw(), b, s.queryResendDelay(), maximum, retry)
+	n, err := repeatsend(ctx, binding.pc, node.Raw(), b, s.queryResendDelay(), maximum, s.retryon)
 	if err != nil {
 		return false, err
 	}
@@ -918,9 +914,6 @@ type QueryInput struct {
 	Tid      string
 	Encoded  []byte
 	NumTries int
-	// FailFast sends once and returns the error of a failed write, ie. syscall.EAGAIN of a paced socket, instead
-	// of retrying (see OptionRetryOn), so the caller can back off rather than hold the query until its context ends.
-	FailFast bool
 }
 
 // Performs an arbitrary query. `q` is the query value, defined by the DHT BEP. `a` should contain
@@ -962,12 +955,7 @@ func (s *Server) Query(ctx context.Context, addr Addr, input QueryInput) (ret Qu
 
 	go func() {
 		s.debugger().Printf("transmitting initiated %s %s %x %d\n", addr, input.Method, input.Tid, input.NumTries)
-		var err error
-		if input.FailFast {
-			_, err = s.sendToNode(sctx, input.Encoded, addr, 1, nil)
-		} else {
-			_, err = s.SendToNode(sctx, input.Encoded, addr, input.NumTries)
-		}
+		_, err := s.SendToNode(sctx, input.Encoded, addr, input.NumTries)
 		s.debugger().Printf("transmitting completed %s %s %x %d %v\n", addr, input.Method, input.Tid, input.NumTries, err)
 		if err != nil {
 			done(err)
@@ -1208,7 +1196,7 @@ func (s *Server) walkFindNode(ctx context.Context, binding *socketbinding, targe
 	tr := traversal2.New(
 		target,
 		traversal2.QuerierFunc(func(ctx context.Context, addr krpc.NodeAddr, target int160.T, _ bool) (traversal2.QueryResult, error) {
-			res := FindNode(ctx, failfast{s}, NewAddr(addr.AddrPort), s.ID(addr.AddrPort).AsByteArray(), target, s.defaultWant)
+			res := FindNode(ctx, s, NewAddr(addr.AddrPort), s.ID(addr.AddrPort).AsByteArray(), target, s.defaultWant)
 			if err := res.Err; err != nil && !errors.Is(err, ErrTransactionTimeout) {
 				binding.logger().Printf("error doing find node while refreshing bucket: %v\n", err)
 			}

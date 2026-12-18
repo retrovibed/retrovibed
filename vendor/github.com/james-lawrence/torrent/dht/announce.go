@@ -81,7 +81,7 @@ func (s *Server) AnnounceTraversal(ctx context.Context, id int160.T, implied boo
 		traversal: traversal2.New(
 			id,
 			traversal2.QuerierFunc(func(ctx context.Context, addr krpc.NodeAddr, target int160.T, scrape bool) (traversal2.QueryResult, error) {
-				res := FindPeers(ctx, failfast{s}, NewAddr(addr.AddrPort), s.ID(addr.AddrPort).AsByteArray(), target.AsByteArray(), scrape)
+				res := s.GetPeers(ctx, NewAddr(addr.AddrPort), target, scrape)
 				return traversal2.NewQueryResult(addr, res.Reply, res.ToError())
 			}),
 			traversal2.WithLimiter(s.limiter),

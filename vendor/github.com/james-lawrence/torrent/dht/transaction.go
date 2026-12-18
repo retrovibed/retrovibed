@@ -64,7 +64,7 @@ func repeatsend(
 	}
 
 	if last != nil {
-		return n, fmt.Errorf("error writing %d bytes to %s: %w", len(b), to, last)
+		return n, fmt.Errorf("error writing %d bytes to %s: %v", len(b), to, last)
 	}
 
 	return n, nil
