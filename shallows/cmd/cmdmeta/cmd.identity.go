@@ -6,4 +6,5 @@ type Identity struct {
 	Add       IdenAdd      `cmd:"" help:"add a user by public key via the api"`
 	Show      IdenDisplay  `cmd:"" help:"display current identity"`
 	Register  IdenRegister `cmd:"" help:"register the current identity with the cloud service"`
+	Token     IdenToken    `cmd:"" help:"print a bearer token for the local daemon's api"`
 }
