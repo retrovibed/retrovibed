@@ -17,7 +17,6 @@ import (
 	"github.com/egdaemon/eg/runtime/wasi/eg"
 	"github.com/egdaemon/eg/runtime/wasi/egenv"
 	"github.com/egdaemon/eg/runtime/wasi/shell"
-	"github.com/egdaemon/eg/runtime/x/wasi/egfs"
 	"github.com/egdaemon/eg/runtime/x/wasi/egsecrets"
 	"github.com/egdaemon/wasinet/wasinet"
 	"golang.org/x/net/http2"
@@ -106,8 +105,18 @@ func SigningKey(dstpath, alias string) eg.OpFn {
 	}
 }
 
+// KeystoreMissing reports true when path does not exist or is empty. an empty
+// keystore (e.g. from a failed secret fetch) is unreadable by gradle and would
+// otherwise never be re-fetched.
+func KeystoreMissing(path string) func(ctx context.Context) bool {
+	return func(ctx context.Context) bool {
+		info, err := os.Stat(path)
+		return err != nil || info.Size() == 0
+	}
+}
+
 func Keystore(secreturi, dstpath string) eg.OpFn {
-	return eg.WhenFn(egfs.FileNotExistsFn(dstpath), egsecrets.CopyIntoFileOp(dstpath, secreturi))
+	return eg.WhenFn(KeystoreMissing(dstpath), egsecrets.CopyIntoFileOp(dstpath, secreturi))
 }
 
 func Draft(id, bundlePath, trackName string) eg.OpFn {

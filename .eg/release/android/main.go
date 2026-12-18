@@ -15,7 +15,6 @@ import (
 	"github.com/egdaemon/eg/runtime/wasi/eggit"
 	"github.com/egdaemon/eg/runtime/wasi/shell"
 	"github.com/egdaemon/eg/runtime/x/wasi/egbug"
-	"github.com/egdaemon/eg/runtime/x/wasi/egfs"
 	"github.com/egdaemon/eg/runtime/x/wasi/eggithub"
 	"github.com/egdaemon/eg/runtime/x/wasi/egsecrets"
 )
@@ -45,7 +44,7 @@ func main() {
 		// 	runtime.New("gcloud auth list").Lenient(true),
 		// ),
 		eg.WhenFn(
-			egfs.FileNotExistsFn(egenv.DirectoryCache("android", "keystore")),
+			android.KeystoreMissing(egenv.DirectoryCache("android", "keystore")),
 			egsecrets.CopyIntoFileOp(
 				egenv.DirectoryCache("android", "keystore"),
 				egenv.String("", "RETROVIBED_RELEASE_ANDROID_KEYSTORE"),
