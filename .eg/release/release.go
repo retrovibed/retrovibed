@@ -33,7 +33,6 @@ func Release() eg.OpFn {
 		eggithub.Draft(
 			egtarball.Archive(tarballs.RetrovibedSource()),
 			egtarball.Archive(tarballs.Retrovibed()),
-			egenv.DirectoryCache(tarballs.Flatpak()),
 			egenv.DirectoryWorkload(tarballs.AppImage()),
 			egenv.DirectoryWorkload(tarballs.AppImageZsync()),
 		),
