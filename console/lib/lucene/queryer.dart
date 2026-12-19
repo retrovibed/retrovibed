@@ -173,6 +173,8 @@ class _QueryerState extends State<Queryer> {
       _updating = _w == null
           ? null
           : Focus(
+              // the editors no longer take focus themselves, so Enter has somewhere to land.
+              autofocus: true,
               onKeyEvent: (node, event) {
                 if (event.logicalKey != LogicalKeyboardKey.enter) return KeyEventResult.ignored;
                 if (event is! KeyDownEvent) return KeyEventResult.ignored;
