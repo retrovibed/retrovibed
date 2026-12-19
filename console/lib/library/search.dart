@@ -4,6 +4,8 @@ import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/downloads.dart' as downloads;
 import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/meta.dart' as meta;
+import 'package:retrovibed/meta/meta.search.pb.dart' show DateRange;
+import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/lucene.dart' as lucene;
 import 'grid.display.dart';
 import 'grid.setting.dart';
@@ -56,6 +58,22 @@ class _SearchState extends State<Search> with ds.Stateful, ds.LoadingState {
               filters: [
                 lucene.Boolean.auto('hidden', false, (v) {
                   final freshNext = widget.search.value.next.clone()..hidden = v;
+                  widget.search.value = media.MediaSearchState(
+                    next: freshNext,
+                    count: widget.search.value.count,
+                  );
+                }),
+                lucene.DateRange.auto('created', timex.Range.everything(), (v) {
+                  final freshNext = widget.search.value.next.clone()
+                    ..created = DateRange(oldest: timex.formatISO8601(v.begin), newest: timex.formatISO8601(v.end));
+                  widget.search.value = media.MediaSearchState(
+                    next: freshNext,
+                    count: widget.search.value.count,
+                  );
+                }),
+                lucene.DateRange.auto('updated', timex.Range.everything(), (v) {
+                  final freshNext = widget.search.value.next.clone()
+                    ..updated = DateRange(oldest: timex.formatISO8601(v.begin), newest: timex.formatISO8601(v.end));
                   widget.search.value = media.MediaSearchState(
                     next: freshNext,
                     count: widget.search.value.count,
