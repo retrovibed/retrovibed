@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/remote.dart' as remote;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/downloads.dart' as downloads;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/community/api.dev.dart' as communityfake;
 import 'package:retrovibed/meta/api.dev.dart' as apifake;
@@ -56,11 +57,15 @@ class PreviewNativeApp extends StatelessWidget {
                         authn.AuthzCache<authn.AuthzCloud>.lazy(
                           current: (context, {host}) => apifake.authz.current(host: host),
                           authn.LocalOnlyGuard(
-                            DeepLink(
-                              media.Playlist(
-                                tracing: media.Playlist.tracer,
-                                remote.RemoteControlListener(
-                                  ftux.AutoHelp(const routes.Routes()),
+                            downloads.DownloadingScope(
+                              // no autopeering, the preview must not reach the network.
+                              autopeer: (id, {options = const []}) async {},
+                              DeepLink(
+                                media.Playlist(
+                                  tracing: media.Playlist.tracer,
+                                  remote.RemoteControlListener(
+                                    ftux.AutoHelp(const routes.Routes()),
+                                  ),
                                 ),
                               ),
                             ),

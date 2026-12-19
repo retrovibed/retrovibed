@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/design.kit/inputs.dart' as inputs;
 
 Widget _card(int i) {
   return Container(
@@ -116,4 +117,59 @@ Widget searchtrays() {
       ),
     ],
   );
+}
+
+@Preview(name: 'Temporal Instance')
+Widget temporalInstance() {
+  DateTime value = DateTime.utc(2027, 1, 15, 13, 30, 45, 123, 456);
+
+  return Material(
+    child: StatefulBuilder(
+      builder: (context, setState) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            inputs.TemporalInstance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              onFocus: (v) => print("temporal instance focus: $v"),
+            ),
+            inputs.TemporalInstance.iso8601("2027-03-20T08:00:00Z", onChanged: (v) => print("iso8601 changed: $v")),
+            inputs.TemporalInstance.iso8601("", onChanged: (v) => print("neginf changed: $v")),
+            inputs.TemporalInstance.iso8601("garbage"),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+@Preview(name: 'Temporal Duration')
+Widget temporalDuration() {
+  return const Material(child: inputs.TemporalDuration());
+}
+
+@Preview(name: 'Temporal Year')
+Widget temporalYear() {
+  return const Material(child: inputs.TemporalYear());
+}
+
+@Preview(name: 'Temporal Month')
+Widget temporalMonth() {
+  return const Material(child: inputs.TemporalMonth());
+}
+
+@Preview(name: 'Temporal Calendar')
+Widget temporalCalendar() {
+  return const Material(child: inputs.TemporalCalendar());
+}
+
+@Preview(name: 'Temporal Time')
+Widget temporalTime() {
+  return const Material(child: inputs.TemporalTime());
+}
+
+@Preview(name: 'Temporal Range')
+Widget temporalRange() {
+  return const Material(child: inputs.TemporalRange());
 }
