@@ -168,7 +168,41 @@ Widget temporalInstance() {
 
 @Preview(name: 'Temporal Duration')
 Widget temporalDuration() {
-  return const Material(child: temporal.Duration());
+  Duration value = const Duration(hours: 26, minutes: 30, seconds: 45, milliseconds: 123, microseconds: 456);
+
+  return Material(
+    child: StatefulBuilder(
+      builder: (context, setState) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            temporal.Duration(value: value, onChanged: (v) => setState(() => value = v)),
+            temporal.Duration(
+              value: value,
+              layout: '±15:04:05.000',
+              onChanged: (v) => setState(() => value = v),
+            ),
+            temporal.Duration(
+              value: value,
+              layout: '±15:04:05.000',
+              onChanged: (v) => setState(() => value = v),
+            ),
+            temporal.Duration(
+              value: value,
+              layout: '02d 15h 04m 05s',
+              onChanged: (v) => setState(() => value = v),
+            ),
+            temporal.Duration(
+              value: value,
+              layout: '02d 15h 04m 05s',
+              onChanged: (v) => setState(() => value = v),
+            ),
+            temporal.Duration(value: -value, layout: '±15:04:05', onChanged: (v) => setState(() => value = v)),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 @Preview(name: 'Temporal Year')

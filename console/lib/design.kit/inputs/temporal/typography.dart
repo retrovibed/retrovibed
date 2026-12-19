@@ -1,9 +1,12 @@
+import 'dart:core' hide Duration;
+import 'dart:core' as core show Duration;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/design.kit/errors.dart' as errors;
 import 'package:retrovibed/design.kit/flutterx.dart';
-import 'package:retrovibed/design.kit/inputs/temporal/template.dart' hide Instant;
-import 'package:retrovibed/design.kit/inputs/temporal/template.dart' as template show Instant;
+import 'package:retrovibed/design.kit/inputs/temporal/template.dart' hide Instant, Span;
+import 'package:retrovibed/design.kit/inputs/temporal/template.dart' as template show Instant, Span;
 import 'package:retrovibed/design.kit/noop.dart' as noop;
 import 'package:retrovibed/design.kit/stateful.dart';
 import 'package:retrovibed/timex.dart' as timex;
@@ -33,6 +36,35 @@ class Instant extends StatelessWidget {
     return readonly
         ? ReadOnly<DateTime>(value, template: t)
         : Editable<DateTime>(value, template: t, onChanged: onChanged, onFocus: onFocus);
+  }
+}
+
+// a duration written in a layout of days 02, hours 15, minutes 04, seconds 05, fractions .000 and the sign ±,
+// see timex.Layout. the largest part is the total, so 15:04:05 holds 100 hours as 100:00:00. readonly shows
+// the parts as text, otherwise pressing or focusing it swaps the parts for boxes to edit them.
+class Duration extends StatelessWidget {
+  final core.Duration value;
+  final String layout;
+  final bool readonly;
+  final ValueChanged<core.Duration> onChanged;
+  // called with the current value when the display is pressed or gains focus.
+  final ValueChanged<core.Duration> onFocus;
+
+  const Duration(
+    this.value, {
+    super.key,
+    this.layout = '15:04:05',
+    this.readonly = false,
+    this.onChanged = noop.fnNoop,
+    this.onFocus = noop.fnNoop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = template.Span(timex.Layout(layout));
+    return readonly
+        ? ReadOnly<core.Duration>(value, template: t)
+        : Editable<core.Duration>(value, template: t, onChanged: onChanged, onFocus: onFocus);
   }
 }
 
@@ -86,7 +118,7 @@ class ReadOnly<V> extends StatelessWidget {
                   width: _digits(
                     context,
                     DefaultTextStyle.of(context).style.merge(_tabular),
-                    part.boxes * part.width,
+                    part.boxes * part.width(shown),
                   ),
                   child: Center(child: text),
                 )
@@ -263,6 +295,12 @@ class _EditorState<V> extends State<_Editor<V>> with Stateful<_Editor<V>>, Loadi
       } else if (part.toggle) {
         children.add(
           TextButton(
+            // no padding or minimum size, so it sits on the same baseline as the text and boxes around it.
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
             onPressed: () => _apply(part.flip(_draft)),
             child: Text(part.format(_draft)),
           ),
@@ -276,7 +314,8 @@ class _EditorState<V> extends State<_Editor<V>> with Stateful<_Editor<V>>, Loadi
               // a box reads its text once, so a layout that moves a part gets a new box.
               key: ValueKey((part, c)),
               part.value(_draft, chunk: c),
-              part.width,
+              part.width(_draft),
+              pad: part.pad,
               onChanged: (v) => _apply(part.set(_draft, v, chunk: c)),
               focusNode: i == start && c == 0 ? _target : null,
               onSubmitted: _commit,
@@ -320,11 +359,21 @@ class _Part extends StatelessWidget {
   final int value;
   // the most digits the box accepts.
   final int max;
+  // the digits shown at least, the rest of the box is empty.
+  final int pad;
   final ValueChanged<int> onChanged;
   final FocusNode? focusNode;
   final VoidCallback onSubmitted;
 
-  const _Part(this.value, this.max, {super.key, required this.onChanged, this.focusNode, required this.onSubmitted});
+  const _Part(
+    this.value,
+    this.max, {
+    super.key,
+    required this.pad,
+    required this.onChanged,
+    this.focusNode,
+    required this.onSubmitted,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +391,7 @@ class _Part extends StatelessWidget {
       child: SizedBox(
         width: field,
         child: TextFormField(
-          initialValue: value.toString().padLeft(max, '0'),
+          initialValue: value.toString().padLeft(pad, '0'),
           cursorWidth: 1,
           maxLines: 1,
           maxLength: max,

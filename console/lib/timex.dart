@@ -55,6 +55,8 @@ enum Unit {
   separator,
   fraction,
   meridiem,
+  // ± is the sign of a duration, a time has none.
+  sign,
 }
 
 // one token of a layout, text is exactly as written (2006, 01, _2, .000, PM).
@@ -120,7 +122,7 @@ class Token {
         final micros = (d.millisecond * 1000 + d.microsecond).toString().padLeft(6, '0').padRight(digits, '0');
         final s = micros.substring(0, digits);
         return trim ? s.replaceFirst(RegExp(r'0+$'), '') : s;
-      case Unit.separator:
+      case Unit.separator || Unit.sign:
         return text;
     }
   }
@@ -306,7 +308,7 @@ class Layout {
       }
 
       switch (t.unit) {
-        case Unit.monthName || Unit.monthAbbr || Unit.weekday || Unit.weekdayAbbr:
+        case Unit.monthName || Unit.monthAbbr || Unit.weekday || Unit.weekdayAbbr || Unit.sign:
           return null;
         case Unit.year:
           final v = take(4, 4);
@@ -418,6 +420,8 @@ class Layout {
         return const Token(Unit.minute, '4');
       case '5':
         return const Token(Unit.second, '5');
+      case '±':
+        return const Token(Unit.sign, '±');
       case 'P':
         if (at('PM')) return const Token(Unit.meridiem, 'PM');
       case 'p':
