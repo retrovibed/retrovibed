@@ -31,7 +31,8 @@ class durations {
       days: input.inDays.toDouble(),
       hours: input.inHours.remainder(24),
       minutes: input.inMinutes.remainder(60),
-      seconds: input.inSeconds.remainder(60),
+      // with the fraction, down to the microsecond.
+      seconds: input.inMicroseconds.remainder(Duration.microsecondsPerMinute) / Duration.microsecondsPerSecond,
     );
 
     return isoDuration.toIso();

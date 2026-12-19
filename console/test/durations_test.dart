@@ -92,12 +92,26 @@ void main() {
       );
     });
 
+    test('keeps the fraction of a second', () {
+      expect(
+        timex.durations.iso8601(const Duration(hours: 1, seconds: 15, milliseconds: 123, microseconds: 456)),
+        'PT1H15.123456S',
+      );
+      expect(timex.durations.iso8601(const Duration(milliseconds: 500)), 'PT0.5S');
+    });
+
     test('formats zero duration', () {
       expect(timex.durations.iso8601(Duration.zero), 'PT0S');
     });
 
     test('roundtrips through tryParse', () {
       const original = Duration(days: 2, hours: 3, minutes: 15, seconds: 30);
+      final encoded = timex.durations.iso8601(original);
+      expect(timex.durations.tryParse(encoded), original);
+    });
+
+    test('roundtrips the fraction through tryParse', () {
+      const original = Duration(days: 8, minutes: 30, seconds: 15, milliseconds: 123, microseconds: 456);
       final encoded = timex.durations.iso8601(original);
       expect(timex.durations.tryParse(encoded), original);
     });
