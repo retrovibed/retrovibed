@@ -28,7 +28,7 @@ class PlayerControlPlayback extends StatefulWidget {
   State<PlayerControlPlayback> createState() => _State();
 }
 
-class _State extends State<PlayerControlPlayback> with ds.LoadingState {
+class _State extends State<PlayerControlPlayback> with ds.Stateful, ds.LoadingState {
   // overrides widget.current while a drag is in progress, since the slider's
   // displayed position is otherwise driven by the daemon's echoed position,
   // which would make it lag behind the pointer until the round trip returns.

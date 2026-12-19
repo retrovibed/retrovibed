@@ -90,7 +90,7 @@ class KnownMediaDropdown extends StatefulWidget {
   State<StatefulWidget> createState() => _KnownMediaDropdown();
 }
 
-class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.LoadingState {
+class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds.LoadingState {
   api.KnownSearchResponse _res = api.known.response(
     next: api.known.request(limit: 4),
   );
@@ -115,13 +115,13 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.LoadingState
         }, test: httpx.ErrorsTest.err404)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -158,13 +158,13 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.LoadingState
           .then((_) => refresh(_res.next))
           .catchError((cause) {
             setState(() {
-              this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+              this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
               loading = false;
             });
           }, test: httpx.ErrorsTest.httpauto)
           .catchError((e) {
             setState(() {
-              cause = ds.Error.unknown(e, onTap: reseterr);
+              cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
               loading = false;
             });
           });

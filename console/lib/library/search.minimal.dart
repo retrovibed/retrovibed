@@ -23,7 +23,7 @@ class SearchMinimal extends StatefulWidget {
   State<StatefulWidget> createState() => _SearchMinimal();
 }
 
-class _SearchMinimal extends State<SearchMinimal> with ds.LoadingState {
+class _SearchMinimal extends State<SearchMinimal> with ds.Stateful, ds.LoadingState {
   media.MediaSearchResponse _res = media.media.response(
     next: media.media.request(limit: 32),
   );
@@ -47,13 +47,13 @@ class _SearchMinimal extends State<SearchMinimal> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            cause = ds.Error.unauthorized(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

@@ -25,7 +25,7 @@ class Settings extends StatefulWidget {
   State<Settings> createState() => _Settings();
 }
 
-class _Settings extends State<Settings> with ds.LoadingState {
+class _Settings extends State<Settings> with ds.Stateful, ds.LoadingState {
   RegisteredState? _billing;
   List<(PlanSummary, api.Plan)> _plans = [];
   PlanSummary current = free();
@@ -57,7 +57,7 @@ class _Settings extends State<Settings> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -132,7 +132,7 @@ class _Settings extends State<Settings> with ds.LoadingState {
                     })
                     .catchError((cause) {
                       setState(() {
-                        this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                        this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                       });
                     });
               },

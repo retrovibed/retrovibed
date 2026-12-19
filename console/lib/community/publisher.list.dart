@@ -18,7 +18,7 @@ class ListDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _ListDisplay();
 }
 
-class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
+class _ListDisplay extends State<ListDisplay> with ds.Stateful, ds.LoadingState {
   api.PluginPublisherSearchResponse _res = api.PluginPublisherSearchResponse();
 
   Future<void> refresh() {
@@ -28,15 +28,15 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
         .then((v) {
           setState(() {
             _res = v;
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
           });
         })
         .catchError((cause) {}, test: httpx.ErrorsTest.err404)
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unauthorized(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero));
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unknown(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero));
         })
         .whenComplete(() => setState(() => loading = false));
   }
@@ -89,7 +89,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                           })
                           .catchError((cause) {
                             setState(() {
-                              this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                              this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                             });
                           });
                     });
@@ -97,7 +97,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                 )
                 .then((v) => ds.NullWidget)
                 .catchError((cause) {
-                  return ds.Error.unknown(cause, onTap: reseterr);
+                  return ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                 })
                 .whenComplete(
                   () => setState(() {

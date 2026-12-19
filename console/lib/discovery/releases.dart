@@ -14,7 +14,7 @@ class NewReleases extends StatefulWidget {
   State<NewReleases> createState() => _NewReleasesState();
 }
 
-class _NewReleasesState extends State<NewReleases> with ds.LoadingState {
+class _NewReleasesState extends State<NewReleases> with ds.Stateful, ds.LoadingState {
   lib.KnownLatestResponse _result = lib.KnownLatestResponse();
 
   @override
@@ -60,13 +60,13 @@ class _NewReleasesState extends State<NewReleases> with ds.LoadingState {
         }, test: httpx.ErrorsTest.notimplemented)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

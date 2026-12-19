@@ -77,7 +77,7 @@ class Connect extends StatefulWidget {
   State<Connect> createState() => _State();
 }
 
-class _State extends State<Connect> with LoadingState {
+class _State extends State<Connect> with Stateful, LoadingState {
   ValueNotifier<media.MediaSearchState> _search = ValueNotifier(
     media.MediaSearchState(
       next: media.media.request(limit: 32, mimetypes: mimex.of(mimex.icoaudio)),
@@ -347,7 +347,7 @@ class _State extends State<Connect> with LoadingState {
           final c = Completer();
           setState(() {
             loading = false;
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
             _socket = socket;
             _messages = socket.messages.asBroadcastStream();
             _messages.listen(
@@ -410,10 +410,10 @@ class _State extends State<Connect> with LoadingState {
           setState(() {
             loading = false;
             _socket = remote.RemoteControlSocket.noop;
-            cause = ds.Error.unauthorized(
+            cause = ds.errors.cause.unauthorized(
               error,
               message: const Text("remote control is disabled on this device"),
-              decoration: ds.ErrorDecorations.info,
+              decoration: ds.errors.decorations.info,
             );
           });
         }, test: httpx.ErrorsTest.forbidden)
@@ -421,10 +421,10 @@ class _State extends State<Connect> with LoadingState {
           setState(() {
             loading = false;
             _socket = remote.RemoteControlSocket.noop;
-            cause = ds.Error.unauthorized(
+            cause = ds.errors.cause.unauthorized(
               error,
               message: const Text("you do not have permission to remotely control this device"),
-              decoration: ds.ErrorDecorations.info,
+              decoration: ds.errors.decorations.info,
             );
           });
         }, test: httpx.ErrorsTest.unauthorized)
@@ -432,7 +432,7 @@ class _State extends State<Connect> with LoadingState {
           setState(() {
             loading = false;
             _socket = remote.RemoteControlSocket.noop;
-            cause = ds.Errors.httpauto(error, onTap: reseterr);
+            cause = ds.errors.http.auto(error, onTap: () => this.cause = ds.Cause.zero);
           });
           _reconnect();
         }, test: httpx.ErrorsTest.httpauto)
@@ -440,7 +440,7 @@ class _State extends State<Connect> with LoadingState {
           setState(() {
             loading = false;
             _socket = remote.RemoteControlSocket.noop;
-            cause = ds.Error.unknown(error, onTap: reseterr);
+            cause = ds.errors.cause.unknown(error, onTap: () => this.cause = ds.Cause.zero);
           });
           _reconnect();
         });

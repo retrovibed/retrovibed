@@ -22,7 +22,7 @@ class ManualConfiguration extends StatefulWidget {
   State<ManualConfiguration> createState() => _ManualConfigurationView();
 }
 
-class _ManualConfigurationView extends State<ManualConfiguration> with LoadingState {
+class _ManualConfigurationView extends State<ManualConfiguration> with Stateful, LoadingState {
   final String defaultLocalhost = httpx.localhost();
   String _hostname = '';
 
@@ -62,7 +62,7 @@ class _ManualConfigurationView extends State<ManualConfiguration> with LoadingSt
           final proceed = await ds.modals.asyncfn<bool>(context, (completion) {
             return ds.Confirmation(
               constraints: BoxConstraints(maxWidth: 512),
-              content: ds.Error.offline(
+              content: ds.errors.cause.offline(
                 error,
                 constraints: BoxConstraints(minHeight: 128),
               ),
@@ -78,7 +78,7 @@ class _ManualConfigurationView extends State<ManualConfiguration> with LoadingSt
           }
 
           return;
-        }, test: ds.ErrorTests.offline)
+        }, test: ds.errors.network.offline)
         .catchError((error) async {
           setState(() {
             loading = false;
@@ -87,7 +87,7 @@ class _ManualConfigurationView extends State<ManualConfiguration> with LoadingSt
           final proceed = await ds.modals.asyncfn<bool>(context, (completion) {
             return ds.Confirmation(
               constraints: BoxConstraints(maxWidth: 512),
-              content: ds.Error.dnsresolution(
+              content: ds.errors.cause.dnsresolution(
                 error,
                 constraints: BoxConstraints(minHeight: 128),
               ),
@@ -103,17 +103,17 @@ class _ManualConfigurationView extends State<ManualConfiguration> with LoadingSt
           }
 
           return;
-        }, test: ds.ErrorTests.dnsresolution)
+        }, test: ds.errors.network.dnsresolution)
         .catchError((error) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(error, onTap: reseterr);
+            cause = ds.errors.http.auto(error, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((error) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(error, onTap: reseterr);
+            cause = ds.errors.cause.unknown(error, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -130,7 +130,7 @@ class _ManualConfigurationView extends State<ManualConfiguration> with LoadingSt
         .catchError((error) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(error, onTap: reseterr);
+            cause = ds.errors.cause.unknown(error, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

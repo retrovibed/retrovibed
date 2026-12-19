@@ -220,7 +220,7 @@ class _FileDropWell extends State<FileDropWell> {
             return widget.onDropped(resolved, progress: _progress.sink);
           })
           .catchError((cause) {
-            return ds.Error.unknown(cause);
+            return ds.errors.cause.unknown(cause);
           });
     }
 

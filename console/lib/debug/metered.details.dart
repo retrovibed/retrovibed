@@ -15,7 +15,7 @@ class MeteredDetails extends StatefulWidget {
   State<MeteredDetails> createState() => _MeteredDetailsState();
 }
 
-class _MeteredDetailsState extends State<MeteredDetails> with ds.LoadingState {
+class _MeteredDetailsState extends State<MeteredDetails> with ds.Stateful, ds.LoadingState {
   api.NetworkMetricsResponse _data = api.NetworkMetricsResponse();
 
   @override
@@ -27,7 +27,7 @@ class _MeteredDetailsState extends State<MeteredDetails> with ds.LoadingState {
   void _fetch() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final auth = [context.authz.meta.request];
@@ -42,13 +42,13 @@ class _MeteredDetailsState extends State<MeteredDetails> with ds.LoadingState {
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(e, onTap: _fetch);
+            cause = ds.errors.http.auto(e, onTap: _fetch);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(e, onTap: _fetch);
+            cause = ds.errors.cause.unknown(e, onTap: _fetch);
           });
         });
   }

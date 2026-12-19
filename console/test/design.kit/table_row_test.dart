@@ -91,7 +91,7 @@ void main() {
       await tester.pumpApp(
         ds.TableRow.single(
           Text('row'),
-          onTap: () => Future.error(ds.Error.text('boom')),
+          onTap: () => Future.error(ds.errors.cause.text('boom')),
         ),
       );
       await tester.pumpAndSettle();

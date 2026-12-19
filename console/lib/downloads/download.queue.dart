@@ -22,7 +22,7 @@ class DownloadQueue extends StatefulWidget {
   State<DownloadQueue> createState() => _DownloadQueue();
 }
 
-class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
+class _DownloadQueue extends State<DownloadQueue> with ds.Stateful, ds.LoadingState {
   List<api.Download> _pending = [];
   final StreamController<api.Download> _updates = StreamController<api.Download>.broadcast();
   StreamSubscription<api.Download> _subscription = const Stream<api.Download>.empty().listen(null);
@@ -65,7 +65,7 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -92,7 +92,7 @@ class _DownloadQueue extends State<DownloadQueue> with ds.LoadingState {
     return ds.loading.Guard(
       loading: loading,
       cause: cause,
-      ds.ErrorBoundary(
+      ds.errors.Boundary(
         downloading.isEmpty
             ? const SizedBox.shrink()
             : Builder(

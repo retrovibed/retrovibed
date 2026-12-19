@@ -16,13 +16,13 @@ class FeedRow extends StatefulWidget {
   State<FeedRow> createState() => _FeedRowState();
 }
 
-class _FeedRowState extends State<FeedRow> with ds.LoadingState {
+class _FeedRowState extends State<FeedRow> with ds.Stateful, ds.LoadingState {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
     final placeholder = defaults.isCompact ? SizedBox(width: 0.0, height: 0.0) : SizedBox(width: 24.0, height: 24.0);
 
-    return ds.ErrorScreen(
+    return ds.errors.Boundary(
       ds.CompactingMenu(
         [
           ds.CompactingMenu.expanded(
@@ -59,7 +59,7 @@ class _FeedRowState extends State<FeedRow> with ds.LoadingState {
                   })
                   .catchError((cause) {
                     setState(() {
-                      this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                      this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                     });
                   });
             },
@@ -92,9 +92,9 @@ class _FeedRowState extends State<FeedRow> with ds.LoadingState {
                             )
                             .catchError((cause) {
                               setState(() {
-                                this.cause = ds.Error.unknown(
+                                this.cause = ds.errors.cause.unknown(
                                   cause,
-                                  onTap: reseterr,
+                                  onTap: () => this.cause = ds.Cause.zero,
                                 );
                               });
                             })

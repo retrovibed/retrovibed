@@ -112,13 +112,13 @@ class _SocialsPublisherRow extends State<SocialsPublisherRow> {
         Expanded(
           child: ds.future(api.PluginPublisherFindResponse(), _pending, (snapshot) {
             final publisher = snapshot.data?.publisher ?? api.PluginPublisher();
-            return ds.ErrorScreen(
+            return ds.errors.Boundary(
               // until it resolves the publisher is blank, and typography falls
               // back to the id - which is the only thing the row knows anyway.
               PublisherTypography(
                 publisher.id.isEmpty ? (api.PluginPublisher()..id = widget.current.publisherId) : publisher,
               ),
-              cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+              cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
             );
           }),
         ),

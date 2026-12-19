@@ -31,7 +31,7 @@ class MetricsDashboard extends StatefulWidget {
   State<MetricsDashboard> createState() => _MetricsDashboardState();
 }
 
-class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingState {
+class _MetricsDashboardState extends State<MetricsDashboard> with ds.Stateful, ds.LoadingState {
   communityapi.CommunityMetricsResponse _metrics = communityapi.CommunityMetricsResponse();
   timex.Range _selected = _defaultSegments().first;
 
@@ -45,7 +45,7 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
   Future<void> _syncAndLoad() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final auth = [context.authz.meta.request];
@@ -55,12 +55,12 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
         .then((_) => _loadMetrics())
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {
@@ -89,12 +89,12 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.LoadingStat
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {

@@ -34,7 +34,7 @@ class DeepLink extends StatefulWidget {
   State<DeepLink> createState() => _DeepLinkState();
 }
 
-class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
+class _DeepLinkState extends State<DeepLink> with ds.Stateful, ds.LoadingState {
   StreamSubscription<Uri>? _sub;
   Widget _overlay = ds.Empty;
 
@@ -102,7 +102,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
         )
         .then((response) {
           if (response.items.isEmpty) {
-            setState(() => cause = ds.Error.text('community not found', onTap: reseterr));
+            setState(() => cause = ds.errors.cause.text('community not found', onTap: () => this.cause = ds.Cause.zero));
             return Future.sync(() {});
           }
 
@@ -118,7 +118,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
                   widget
                       .subscribe(context, c, '')
                       .catchError((e, s) {
-                        setState(() => cause = ds.Error.unknown(e, onTap: reseterr));
+                        setState(() => cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero));
                         return Future.error(e);
                       })
                       .whenComplete(_dismiss)
@@ -132,7 +132,7 @@ class _DeepLinkState extends State<DeepLink> with ds.LoadingState {
           return Future.sync(() {});
         })
         .catchError((e) {
-          setState(() => cause = ds.Error.unknown(e, onTap: reseterr));
+          setState(() => cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero));
         })
         .whenComplete(() => setState(() => loading = false));
   }

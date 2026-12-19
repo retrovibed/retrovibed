@@ -20,7 +20,7 @@ class PlayerControlVolume extends StatefulWidget {
   State<PlayerControlVolume> createState() => _State();
 }
 
-class _State extends State<PlayerControlVolume> with ds.LoadingState {
+class _State extends State<PlayerControlVolume> with ds.Stateful, ds.LoadingState {
   OverlayEntry? _entry;
 
   // overrides widget.current while a drag is in progress, since the popup's

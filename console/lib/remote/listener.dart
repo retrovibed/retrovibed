@@ -180,7 +180,7 @@ class _State extends State<RemoteControlListener> {
         .catchError((cause) {
           // reconnects every 2s, so only log when the failure differs from the
           // previous attempt to avoid spamming the same line forever.
-          final desc = ds.Error.diagnosticText(cause);
+          final desc = ds.Cause.diagnosticText(cause);
           debugPrint("remote control listen socket failed: ${desc}");
         })
         .whenComplete(() {

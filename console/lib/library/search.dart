@@ -34,7 +34,7 @@ class Search extends StatefulWidget {
   State<Search> createState() => _SearchState();
 }
 
-class _SearchState extends State<Search> with ds.LoadingState {
+class _SearchState extends State<Search> with ds.Stateful, ds.LoadingState {
   Widget _tuning = ds.Empty;
 
   @override

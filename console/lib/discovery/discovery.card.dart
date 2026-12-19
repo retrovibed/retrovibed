@@ -25,7 +25,7 @@ class DiscoveredCard extends StatefulWidget {
   State<DiscoveredCard> createState() => _DiscoveredCardState();
 }
 
-class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
+class _DiscoveredCardState extends State<DiscoveredCard> with ds.Stateful, ds.LoadingState {
   bool _queued = false;
   bool _resolved = false;
 
@@ -61,7 +61,7 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
   void _onTap() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final options = [context.authz.meta.request];
@@ -94,13 +94,13 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.LoadingState {
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(e, onTap: reseterr);
+            cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

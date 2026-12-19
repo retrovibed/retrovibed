@@ -294,7 +294,7 @@ class Playlist extends StatefulWidget {
   }
 }
 
-class _PlaylistState extends State<Playlist> with ds.LoadingState implements PlaylistControl {
+class _PlaylistState extends State<Playlist> with ds.Stateful, ds.LoadingState implements PlaylistControl {
   final playqueue.PlayQueue _queue = playqueue.PlayQueue();
   final Player player = Player(
     configuration: PlayerConfiguration(

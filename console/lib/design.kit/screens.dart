@@ -5,7 +5,6 @@ export 'screens/guarded.mask.dart';
 export 'screens/overlay.dart';
 export 'screens/hover.dart';
 export 'screens/masked.dart';
-export 'screens/error.dart';
 export 'screens/glow.dart';
 export 'screens/disclaimer.dart';
 export 'screens/disclaimer.intercept.dart';

@@ -17,7 +17,7 @@ class ListDisplay extends StatefulWidget {
   State<ListDisplay> createState() => _ListDisplayState();
 }
 
-class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
+class _ListDisplayState extends State<ListDisplay> with ds.Stateful, ds.LoadingState {
   CommunitySearchResponse _resp = CommunitySearchResponse(
     next: CommunitySearchRequest(
       offset: ds.Int64(0),
@@ -33,17 +33,17 @@ class _ListDisplayState extends State<ListDisplay> with ds.LoadingState {
         .then((response) {
           setState(() {
             _resp = response;
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
           });
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {

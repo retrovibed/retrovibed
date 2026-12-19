@@ -16,7 +16,7 @@ class CommunityPicker extends StatefulWidget {
   State<CommunityPicker> createState() => _CommunityPickerState();
 }
 
-class _CommunityPickerState extends State<CommunityPicker> with ds.LoadingState {
+class _CommunityPickerState extends State<CommunityPicker> with ds.Stateful, ds.LoadingState {
   bool _fetched = false;
   List<Community> _suggestions = [];
   final Set<String> _selected = {};
@@ -38,7 +38,7 @@ class _CommunityPickerState extends State<CommunityPicker> with ds.LoadingState 
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

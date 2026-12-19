@@ -35,7 +35,7 @@ class AvailableList extends StatefulWidget {
   State<StatefulWidget> createState() => _AvailableListDisplay();
 }
 
-class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
+class _AvailableListDisplay extends State<AvailableList> with ds.Stateful, ds.LoadingState {
   StreamSubscription<void>? subscription;
   String _focused = '';
   Widget _tuning = ds.Empty;
@@ -54,13 +54,13 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Errors.httpauto(e, onTap: () => refresh(_res.next));
+            cause = ds.errors.http.auto(e, onTap: () => refresh(_res.next));
             loading = false;
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -140,7 +140,7 @@ class _AvailableListDisplay extends State<AvailableList> with ds.LoadingState {
                 )
                 .then((v) => ds.NullWidget)
                 .catchError((cause) {
-                  return ds.Error.unknown(cause, onTap: reseterr);
+                  return ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                 })
                 .whenComplete(() => widget.events.add(media.Download()));
           });

@@ -28,15 +28,15 @@ api.Download _download() => api.Download(
 void main() {
   group('ErrorTests.socketclosed', () {
     test('identifies Reading from a closed socket', () {
-      expect(ds.ErrorTests.socketclosed(SocketException('Reading from a closed socket')), isTrue);
+      expect(ds.errors.network.socketclosed(SocketException('Reading from a closed socket')), isTrue);
     });
 
     test('does not match other SocketExceptions', () {
-      expect(ds.ErrorTests.socketclosed(SocketException('Connection refused')), isFalse);
+      expect(ds.errors.network.socketclosed(SocketException('Connection refused')), isFalse);
     });
 
     test('does not match WebSocketException', () {
-      expect(ds.ErrorTests.socketclosed(WebSocketException('abnormal')), isFalse);
+      expect(ds.errors.network.socketclosed(WebSocketException('abnormal')), isFalse);
     });
   });
 

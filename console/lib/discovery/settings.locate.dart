@@ -41,13 +41,13 @@ activities and for obeying the laws within your region.''';
     Future<api.DiscoverySettings> Function(api.DiscoverySettings) onChange = ds.fnAsyncPassthrough,
   }) {
     return ds.future(LocateSettings.zero, pending, (snapshot) {
-      return ds.ErrorScreen(
+      return ds.errors.Boundary(
         LocateSettings(
           snapshot.data ?? LocateSettings.zero,
           key: ValueKey(snapshot.data.hashCode),
           onChange: onChange,
         ),
-        cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+        cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
       );
     });
   }
@@ -56,7 +56,7 @@ activities and for obeying the laws within your region.''';
   State<LocateSettings> createState() => _LocateEditView();
 }
 
-class _LocateEditView extends State<LocateSettings> with LoadingState {
+class _LocateEditView extends State<LocateSettings> with Stateful, LoadingState {
   api.DiscoverySettings current = api.DiscoverySettings();
 
   @override
@@ -79,13 +79,13 @@ class _LocateEditView extends State<LocateSettings> with LoadingState {
         .catchError((error) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(error, onTap: reseterr);
+            cause = ds.errors.http.auto(error, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((error) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(error, onTap: reseterr);
+            cause = ds.errors.cause.unknown(error, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

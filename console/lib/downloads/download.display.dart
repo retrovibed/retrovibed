@@ -48,7 +48,7 @@ class DownloadDisplay extends StatefulWidget {
           builder: (BuildContext ctx, AsyncSnapshot<api.Download> snapshot) {
             return ds.loading.Guard(
               loading: !(snapshot.hasData || snapshot.hasError),
-              cause: ds.Error.maybeErr(snapshot.error),
+              cause: ds.errors.cause.maybe(snapshot.error),
               DownloadDisplay(
                 snapshot.data ?? api.Download(),
                 trailing: trailing,
@@ -67,7 +67,8 @@ class DownloadDisplay extends StatefulWidget {
   State<DownloadDisplay> createState() => _DownloadDisplayState();
 }
 
-class _DownloadDisplayState extends State<DownloadDisplay> with ds.LoadingState<DownloadDisplay> {
+class _DownloadDisplayState extends State<DownloadDisplay>
+    with ds.Stateful<DownloadDisplay>, ds.LoadingState<DownloadDisplay> {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
@@ -98,7 +99,7 @@ class _DownloadDisplayState extends State<DownloadDisplay> with ds.LoadingState<
                     ds.LoadingIconButton(
                       onPressed: () => widget.onVerify!(current).catchError((c) {
                         setState(() {
-                          cause = ds.Error.unknown(c, onTap: reseterr);
+                          cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero);
                         });
                       }),
                       tooltip: "verify data",
@@ -108,7 +109,7 @@ class _DownloadDisplayState extends State<DownloadDisplay> with ds.LoadingState<
                     ds.LoadingIconButton.refresh(
                       onPressed: () => widget.onReset!().catchError((c) {
                         setState(() {
-                          cause = ds.Error.unknown(c, onTap: reseterr);
+                          cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero);
                         });
                       }),
                       tooltip: "clear data from disk keeps metadata",
@@ -118,7 +119,7 @@ class _DownloadDisplayState extends State<DownloadDisplay> with ds.LoadingState<
                       color: defaults.danger,
                       onPressed: () => widget.onDelete!().catchError((c) {
                         setState(() {
-                          cause = ds.Error.unknown(c, onTap: reseterr);
+                          cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero);
                         });
                       }),
                       tooltip: "permanently delete this media",

@@ -20,7 +20,7 @@ class Recent extends StatefulWidget {
   State<Recent> createState() => _RecentState();
 }
 
-class _RecentState extends State<Recent> with ds.LoadingState {
+class _RecentState extends State<Recent> with ds.Stateful, ds.LoadingState {
   media.RecentSearchResponse _result = media.RecentSearchResponse();
 
   @override
@@ -59,13 +59,13 @@ class _RecentState extends State<Recent> with ds.LoadingState {
         }, test: httpx.ErrorsTest.notimplemented)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

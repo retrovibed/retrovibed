@@ -17,7 +17,7 @@ class DownloadingListDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _DownloadingListState();
 }
 
-class _DownloadingListState extends State<DownloadingListDisplay> with ds.LoadingState {
+class _DownloadingListState extends State<DownloadingListDisplay> with ds.Stateful, ds.LoadingState {
   Timer? period;
   StreamSubscription<void>? subscription;
   media.DownloadSearchResponse _res = media.discoveredsearch.response(
@@ -40,13 +40,13 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Errors.httpauto(e, onTap: reseterr);
+            cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -93,7 +93,7 @@ class _DownloadingListState extends State<DownloadingListDisplay> with ds.Loadin
           children: _res.items,
           collapsable: true,
           ds.Table.inline<media.Download>(
-            (v) => ds.ErrorBoundary(
+            (v) => ds.errors.Boundary(
               key: ValueKey(v.media.id),
               RefreshingDownload(
                 current: v,

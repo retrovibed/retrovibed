@@ -40,7 +40,7 @@ class AuthzCache<K> extends StatefulWidget {
   @override
   State<AuthzCache<K>> createState() {
     final loading = ValueNotifier<bool>(gate);
-    final cause = ValueNotifier<Widget>(ds.Error.zero);
+    final cause = ValueNotifier<Widget>(ds.Cause.zero);
     // the refresh runs once the state is mounted, so it reads the state's context when it fetches.
     _AuthzCache<K>? state;
     final cached = authz.Cached(
@@ -55,7 +55,7 @@ class AuthzCache<K> extends StatefulWidget {
               .catchError(
                 (e) {
                   loading.value = false;
-                  cause.value = ds.Errors.httpauto(e, onTap: () => cause.value = ds.Error.zero);
+                  cause.value = ds.errors.http.auto(e, onTap: () => cause.value = ds.Cause.zero);
                   // rethrow instead of caching an empty bearer: leave
                   // `meta.current` untouched so the next fetch retries rather
                   // than handing callers a token that's guaranteed to fail.
@@ -129,7 +129,7 @@ class _AuthzCache<K> extends State<AuthzCache<K>> {
   // rebuilds so the AuthzTokenData is republished with the new token for its dependents.
   void _resolved() {
     loading.value = false;
-    cause.value = ds.Error.zero;
+    cause.value = ds.Cause.zero;
     setState(() {});
   }
 

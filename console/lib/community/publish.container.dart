@@ -81,7 +81,7 @@ class PublishContainer extends StatefulWidget {
   State<PublishContainer> createState() => _PublishContainerState();
 }
 
-class _PublishContainerState extends State<PublishContainer> with ds.LoadingState {
+class _PublishContainerState extends State<PublishContainer> with ds.Stateful, ds.LoadingState {
   int _step = 0;
   Download? _download;
   Known? _known;
@@ -170,7 +170,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.LoadingStat
           SizedBox(height: defaults.spacing * 2),
           Expanded(
             child: SingleChildScrollView(
-              child: ds.ErrorScreen(content, cause: cause),
+              child: ds.errors.Boundary(content, cause: cause),
             ),
           ),
         ],

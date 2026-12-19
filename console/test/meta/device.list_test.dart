@@ -177,15 +177,15 @@ void main() {
       await tester.tap(find.byIcon(Icons.downloading_rounded));
       await tester.pumpAndSettle();
 
-      final row = find.ancestor(of: find.text('Bob Server'), matching: find.byType(ds.ErrorScreen)).at(1);
-      final cause = find.descendant(of: row, matching: find.byType(ds.Error));
+      final row = find.ancestor(of: find.text('Bob Server'), matching: find.byType(ds.Boundary)).at(1);
+      final cause = find.descendant(of: row, matching: find.byType(ds.Cause));
       expect(cause, findsOneWidget);
       expect(tester.getSize(cause), tester.getSize(row));
 
       await tester.tap(cause);
       await tester.pumpAndSettle();
 
-      expect(find.descendant(of: row, matching: find.byType(ds.Error)), findsNothing);
+      expect(find.descendant(of: row, matching: find.byType(ds.Cause)), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

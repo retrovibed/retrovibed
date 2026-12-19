@@ -18,7 +18,7 @@ class PendingListDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _PendingListDisplay();
 }
 
-class _PendingListDisplay extends State<PendingListDisplay> with ds.LoadingState {
+class _PendingListDisplay extends State<PendingListDisplay> with ds.Stateful, ds.LoadingState {
   meta.ProfileSearchResponse _res = meta.profiles.pending();
 
   Future<void> refresh(meta.ProfileSearchRequest req) {
@@ -32,7 +32,7 @@ class _PendingListDisplay extends State<PendingListDisplay> with ds.LoadingState
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

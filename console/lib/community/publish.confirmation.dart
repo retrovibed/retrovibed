@@ -29,7 +29,7 @@ class PublishConfirmation extends StatefulWidget {
   State<PublishConfirmation> createState() => _PublishConfirmationState();
 }
 
-class _PublishConfirmationState extends State<PublishConfirmation> with ds.LoadingState {
+class _PublishConfirmationState extends State<PublishConfirmation> with ds.Stateful, ds.LoadingState {
   late PublishContentRequest _request;
   String _oauthGoogleId = '';
 
@@ -55,7 +55,7 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
           })
           .catchError((e) {
             setState(() {
-              cause = ds.Errors.httpauto(e, onTap: reseterr);
+              cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero);
             });
           }, test: httpx.ErrorsTest.httpauto);
     });
@@ -64,7 +64,7 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
   void _publish() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     _request.publishedContent
@@ -83,12 +83,12 @@ class _PublishConfirmationState extends State<PublishConfirmation> with ds.Loadi
         .then((_) => widget.onPublished())
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {

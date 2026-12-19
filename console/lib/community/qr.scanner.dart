@@ -22,12 +22,12 @@ class QRScannerModal extends StatefulWidget {
 }
 
 class _QRScannerModalState extends State<QRScannerModal> {
-  Widget _cause = ds.Error.zero;
+  Widget _cause = ds.Cause.zero;
   bool _processing = false;
 
   void _reseterr() {
     setState(() {
-      _cause = ds.Error.zero;
+      _cause = ds.Cause.zero;
       _processing = false;
     });
   }
@@ -42,14 +42,14 @@ class _QRScannerModalState extends State<QRScannerModal> {
     if (_processing) return;
     setState(() {
       _processing = true;
-      _cause = ds.Error.zero;
+      _cause = ds.Cause.zero;
     });
 
     final (community, attribution) = decodeQRPayload(data);
     if (community == null) {
       return setState(() {
         _processing = false;
-        _cause = ds.Error.unknown('invalid QR', onTap: _reseterr);
+        _cause = ds.errors.cause.unknown('invalid QR', onTap: _reseterr);
       });
     }
 
@@ -66,7 +66,7 @@ class _QRScannerModalState extends State<QRScannerModal> {
           ),
           onConfirm: (_) {
             widget.onScanned(community, attribution).catchError((e, s) {
-              setState(() => _cause = ds.Error.unknown(e, onTap: _reseterr));
+              setState(() => _cause = ds.errors.cause.unknown(e, onTap: _reseterr));
               return Future.error(e);
             }).ignore();
           },
@@ -104,7 +104,7 @@ class _QRScannerModalState extends State<QRScannerModal> {
             ],
           ),
           Expanded(
-            child: ds.ErrorScreen(
+            child: ds.errors.Boundary(
               cause: _cause,
               ClipRRect(
                 borderRadius: defaults.borderRadius,
@@ -113,7 +113,7 @@ class _QRScannerModalState extends State<QRScannerModal> {
                   (Object e, StackTrace s) {
                     setState(() {
                       _processing = false;
-                      _cause = ds.Error.unknown(e, onTap: _reseterr);
+                      _cause = ds.errors.cause.unknown(e, onTap: _reseterr);
                     });
                   },
                 ),

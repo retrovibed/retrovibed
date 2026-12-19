@@ -158,7 +158,7 @@ class _AutoImportListing extends StatefulWidget {
   State<_AutoImportListing> createState() => _AutoImportListingState();
 }
 
-class _AutoImportListingState extends State<_AutoImportListing> with ds.LoadingState {
+class _AutoImportListingState extends State<_AutoImportListing> with ds.Stateful, ds.LoadingState {
   Future<void> refresh() {
     final next = widget.current.next;
     setState(() => loading = true);
@@ -170,7 +170,7 @@ class _AutoImportListingState extends State<_AutoImportListing> with ds.LoadingS
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {
@@ -207,7 +207,7 @@ class _AutoImportListingState extends State<_AutoImportListing> with ds.LoadingS
         .then((_) => ds.NullWidget)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
           });
           return ds.NullWidget;
         });
@@ -276,7 +276,7 @@ class _AutoImportCreate extends StatefulWidget {
   State<_AutoImportCreate> createState() => _AutoImportCreateState();
 }
 
-class _AutoImportCreateState extends State<_AutoImportCreate> with ds.LoadingState {
+class _AutoImportCreateState extends State<_AutoImportCreate> with ds.Stateful, ds.LoadingState {
   late api.AutoimportDirectory _current = widget.current;
 
   Future<void> submit() {
@@ -288,7 +288,7 @@ class _AutoImportCreateState extends State<_AutoImportCreate> with ds.LoadingSta
         .then((v) => widget.onCreated(v.directory))
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -304,7 +304,7 @@ class _AutoImportCreateState extends State<_AutoImportCreate> with ds.LoadingSta
           spacing: defaults.spacing,
           mainAxisSize: MainAxisSize.min,
           children: [
-            ds.ErrorScreen(
+            ds.errors.Boundary(
               cause: cause,
               AutoImportEdit(current: _current, onChange: (v) => setState(() => _current = v), pathEditable: true),
             ),

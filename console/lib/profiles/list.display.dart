@@ -21,7 +21,7 @@ class ListDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _ListDisplay();
 }
 
-class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
+class _ListDisplay extends State<ListDisplay> with ds.Stateful, ds.LoadingState {
   Widget _create = ds.Empty;
   meta.ProfileSearchResponse _res = meta.profiles.response(
     next: meta.profiles.request(limit: 32),
@@ -35,12 +35,12 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
           setState(() {
             _res = v;
             loading = false;
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
           });
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

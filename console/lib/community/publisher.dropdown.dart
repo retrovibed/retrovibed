@@ -33,7 +33,7 @@ class PublisherDropdown extends StatefulWidget {
   State<PublisherDropdown> createState() => _PublisherDropdownState();
 }
 
-class _PublisherDropdownState extends State<PublisherDropdown> with ds.LoadingState {
+class _PublisherDropdownState extends State<PublisherDropdown> with ds.Stateful, ds.LoadingState {
   final TextEditingController _search = TextEditingController();
   // canRequestFocus is false so this button never leaves the FocusScope with
   // a focused descendant.

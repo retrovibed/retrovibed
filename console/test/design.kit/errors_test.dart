@@ -19,7 +19,7 @@ void main() {
         'Connection refused',
         osError: OSError('Connection refused', 111),
       );
-      expect(ds.ErrorTests.offline(obj), isTrue);
+      expect(ds.errors.network.offline(obj), isTrue);
     });
 
     test('detects no route to host (endpoint does not exist)', () {
@@ -27,7 +27,7 @@ void main() {
         'No route to host',
         osError: OSError('No route to host', 113),
       );
-      expect(ds.ErrorTests.offline(obj), isTrue);
+      expect(ds.errors.network.offline(obj), isTrue);
     });
 
     test('detects invalid argument (daemon socket unreachable)', () {
@@ -39,7 +39,7 @@ void main() {
         address: InternetAddress('eg', type: InternetAddressType.unix),
         port: 9998,
       );
-      expect(ds.ErrorTests.offline(obj), isTrue);
+      expect(ds.errors.network.offline(obj), isTrue);
     });
 
     test('does not match unrelated os errors', () {
@@ -47,25 +47,25 @@ void main() {
         'Something else',
         osError: OSError('Something else', 1),
       );
-      expect(ds.ErrorTests.offline(obj), isFalse);
+      expect(ds.errors.network.offline(obj), isFalse);
     });
 
     test('does not match SocketException without osError', () {
-      expect(ds.ErrorTests.offline(SocketException('no os error')), isFalse);
+      expect(ds.errors.network.offline(SocketException('no os error')), isFalse);
     });
 
     test('does not match non-SocketException errors', () {
-      expect(ds.ErrorTests.offline(Exception('unrelated')), isFalse);
+      expect(ds.errors.network.offline(Exception('unrelated')), isFalse);
     });
   });
 
   group('ErrorTests.connectivity', () {
     test('detects HandshakeException', () {
-      expect(ds.ErrorTests.connectivity(HandshakeException('tls failure')), isTrue);
+      expect(ds.errors.network.connectivity(HandshakeException('tls failure')), isTrue);
     });
 
     test('does not match unrelated errors', () {
-      expect(ds.ErrorTests.connectivity(Exception('unrelated')), isFalse);
+      expect(ds.errors.network.connectivity(Exception('unrelated')), isFalse);
     });
   });
 
@@ -75,7 +75,7 @@ void main() {
         'Failed host lookup',
         osError: OSError('nodename nor servname provided, or not known', -2),
       );
-      expect(ds.ErrorTests.dnsresolution(obj), isTrue);
+      expect(ds.errors.network.dnsresolution(obj), isTrue);
     });
 
     test('does not match connection refused', () {
@@ -83,17 +83,17 @@ void main() {
         'Connection refused',
         osError: OSError('Connection refused', 111),
       );
-      expect(ds.ErrorTests.dnsresolution(obj), isFalse);
+      expect(ds.errors.network.dnsresolution(obj), isFalse);
     });
   });
 
   group('ErrorTests.timeout', () {
     test('detects TimeoutException', () {
-      expect(ds.ErrorTests.timeout(TimeoutException('timed out')), isTrue);
+      expect(ds.errors.network.timeout(TimeoutException('timed out')), isTrue);
     });
 
     test('does not match unrelated errors', () {
-      expect(ds.ErrorTests.timeout(Exception('unrelated')), isFalse);
+      expect(ds.errors.network.timeout(Exception('unrelated')), isFalse);
     });
   });
 
@@ -102,7 +102,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        Container(width: 200, height: 100, child: ds.Error.zero),
+        Container(width: 200, height: 100, child: ds.Cause.zero),
       );
       await tester.pumpAndSettle();
 
@@ -117,7 +117,7 @@ void main() {
         Container(
           width: 200,
           height: 100,
-          child: ds.Error.text('test error'),
+          child: ds.errors.cause.text('test error'),
         ),
       );
       await tester.pumpAndSettle();
@@ -137,12 +137,12 @@ void main() {
         SizedBox(
           width: width,
           height: height,
-          child: ds.Error.text('test error'),
+          child: ds.errors.cause.text('test error'),
         ),
       );
       await tester.pumpAndSettle();
 
-      final size = tester.getSize(find.byType(ds.Error));
+      final size = tester.getSize(find.byType(ds.Cause));
       expect(size.width, width);
       expect(size.height, height);
       expect(find.text('test error'), findsOneWidget);
@@ -156,12 +156,12 @@ void main() {
       final physicalSize = entry.value;
 
       await tester.pumpApp(
-        ds.Error.text('test error'),
+        ds.errors.cause.text('test error'),
         physicalSize: physicalSize,
       );
       await tester.pumpAndSettle();
 
-      final size = tester.getSize(find.byType(ds.Error));
+      final size = tester.getSize(find.byType(ds.Cause));
       expect(size.width, physicalSize.width);
       expect(size.height, physicalSize.height);
       expect(tester.takeException(), isNull);
@@ -175,9 +175,9 @@ void main() {
       await tester.pumpApp(
         ListView(
           children: [
-            ds.Error.text('error 1'),
-            ds.Error.text('error 2'),
-            ds.Error.zero,
+            ds.errors.cause.text('error 1'),
+            ds.errors.cause.text('error 2'),
+            ds.Cause.zero,
           ],
         ),
       );
@@ -194,7 +194,7 @@ void main() {
       await tester.pumpApp(
         SingleChildScrollView(
           child: Column(
-            children: [ds.Error.text('error in column'), ds.Error.zero],
+            children: [ds.errors.cause.text('error in column'), ds.Cause.zero],
           ),
         ),
       );
@@ -211,7 +211,7 @@ void main() {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: [ds.Error.text('horizontal error'), ds.Error.zero],
+            children: [ds.errors.cause.text('horizontal error'), ds.Cause.zero],
           ),
         ),
       );
@@ -230,7 +230,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.text('factory text'),
+          child: ds.errors.cause.text('factory text'),
         ),
       );
       await tester.pumpAndSettle();
@@ -246,7 +246,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.unknown(Exception('test exception')),
+          child: ds.errors.cause.unknown(Exception('test exception')),
         ),
       );
       await tester.pumpAndSettle();
@@ -262,7 +262,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.unauthorized(Exception('auth error')),
+          child: ds.errors.cause.unauthorized(Exception('auth error')),
         ),
       );
       await tester.pumpAndSettle();
@@ -274,25 +274,25 @@ void main() {
     testWidgets('Error.maybeErr returns Error.zero for null', (
       WidgetTester tester,
     ) async {
-      final result = ds.Error.maybeErr(null);
-      expect(result, equals(ds.Error.zero));
+      final result = ds.errors.cause.maybe(null);
+      expect(result, equals(ds.Cause.zero));
     });
 
     testWidgets('Error.maybeErr returns Error for exceptions', (
       WidgetTester tester,
     ) async {
-      final result = ds.Error.maybeErr(Exception('test'));
-      expect(result, isA<ds.Error>());
-      expect(result, isNot(equals(ds.Error.zero)));
+      final result = ds.errors.cause.maybe(Exception('test'));
+      expect(result, isA<ds.Cause>());
+      expect(result, isNot(equals(ds.Cause.zero)));
     });
   });
 
-  group('Error widget with ErrorBoundary', () {
-    testWidgets('ErrorBoundary displays error when onError called', (
+  group('Error widget with Boundary', () {
+    testWidgets('Boundary displays error when cause is set', (
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        ds.ErrorBoundary(
+        ds.errors.Boundary(
           Container(width: 200, height: 100, child: Text('normal content')),
         ),
       );
@@ -300,10 +300,10 @@ void main() {
 
       expect(find.text('normal content'), findsOneWidget);
 
-      final boundary = tester.state<ds.ErrorBoundaryState>(
-        find.byType(ds.ErrorBoundary),
+      final boundary = tester.state<ds.BoundaryState>(
+        find.byType(ds.Boundary).last,
       );
-      boundary.onError(ds.Error.text('boundary error'));
+      boundary.cause = ds.errors.cause.text('boundary error');
 
       await tester.pumpAndSettle();
 
@@ -322,7 +322,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.text('tap me', onTap: () => tapped = true),
+          child: ds.errors.cause.text('tap me', onTap: () => tapped = true),
         ),
       );
       await tester.pumpAndSettle();
@@ -340,7 +340,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.text('select me', onTap: () {}),
+          child: ds.errors.cause.text('select me', onTap: () {}),
         ),
       );
       await tester.pumpAndSettle();
@@ -371,7 +371,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.unknown(cause),
+          child: ds.errors.cause.unknown(cause),
         ),
       );
       await tester.pumpAndSettle();
@@ -392,7 +392,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.unknown(Exception('dismiss me')),
+          child: ds.errors.cause.unknown(Exception('dismiss me')),
         ),
       );
       await tester.pumpAndSettle();
@@ -435,7 +435,7 @@ void main() {
           body: SizedBox(
             width: 200,
             height: 100,
-            child: ds.Error.unknown(cause),
+            child: ds.errors.cause.unknown(cause),
           ),
         ),
       );
@@ -459,7 +459,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.text('no cause here'),
+          child: ds.errors.cause.text('no cause here'),
         ),
       );
       await tester.pumpAndSettle();
@@ -480,7 +480,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error(
+          child: ds.Cause(
             cause: cause,
             child: const Text('user friendly message'),
             trace: StackTrace.current,
@@ -503,7 +503,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.text('colored error', color: Colors.blue),
+          child: ds.errors.cause.text('colored error', color: Colors.blue),
         ),
       );
       await tester.pumpAndSettle();
@@ -529,7 +529,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 100,
-          child: ds.Error.text('selectable error'),
+          child: ds.errors.cause.text('selectable error'),
         ),
       );
       await tester.pumpAndSettle();
@@ -544,8 +544,8 @@ void main() {
       testWidgets('$code renders soft service unavailable', (
         WidgetTester tester,
       ) async {
-        final err = ds.Errors.httpauto(http.Response('', code));
-        expect(err.decoration.color, ds.ErrorDecorations.info.color);
+        final err = ds.errors.http.auto(http.Response('', code));
+        expect(err.decoration.color, ds.errors.decorations.info.color);
 
         await tester.pumpApp(SizedBox(width: 300, height: 100, child: err));
         await tester.pumpAndSettle();
@@ -563,8 +563,8 @@ void main() {
         final resp = http.Response('', code);
         expect(httpx.ErrorsTest.httpauto(resp), isTrue);
 
-        final err = ds.Errors.httpauto(resp);
-        expect(err.decoration.color, ds.ErrorDecorations.info.color);
+        final err = ds.errors.http.auto(resp);
+        expect(err.decoration.color, ds.errors.decorations.info.color);
 
         await tester.pumpApp(SizedBox(width: 300, height: 100, child: err));
         await tester.pumpAndSettle();

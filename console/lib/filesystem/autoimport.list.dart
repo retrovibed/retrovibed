@@ -45,7 +45,7 @@ class AutoImportItem extends StatefulWidget {
   State<AutoImportItem> createState() => _AutoImportItemState();
 }
 
-class _AutoImportItemState extends State<AutoImportItem> with ds.LoadingState {
+class _AutoImportItemState extends State<AutoImportItem> with ds.Stateful, ds.LoadingState {
   // edits are applied to a copy so an abandoned edit never leaks into the listing.
   late api.AutoimportDirectory _edited = widget.current.deepCopy();
 
@@ -67,7 +67,7 @@ class _AutoImportItemState extends State<AutoImportItem> with ds.LoadingState {
         .then((resp) => widget.onChange(resp.directory))
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -89,7 +89,7 @@ class _AutoImportItemState extends State<AutoImportItem> with ds.LoadingState {
         )
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -102,7 +102,7 @@ class _AutoImportItemState extends State<AutoImportItem> with ds.LoadingState {
       AutoImportRow(current: widget.current),
       expanded: ds.Container(
         padding: defaults.padding,
-        ds.ErrorScreen(
+        ds.errors.Boundary(
           AutoImportEdit(
             current: _edited,
             onChange: (v) => setState(() => _edited = v),

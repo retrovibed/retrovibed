@@ -43,7 +43,7 @@ class _VideoState extends State<VideoScreen> {
   late final StreamSubscription<Tracks> subtracks;
   late final StreamSubscription<String> suberrors;
   late final StreamSubscription<bool> subplaying;
-  final ValueNotifier<Widget> errors = ValueNotifier<Widget>(ds.Error.zero);
+  final ValueNotifier<Widget> errors = ValueNotifier<Widget>(ds.Cause.zero);
   // Stable list so MaterialDesktopVideoControlsThemeData identity doesn't
   // change on every setState, which would cause VideoControlsThemeDataInjector
   // to deactivate mid-frame and abort Impeller on macOS.
@@ -83,15 +83,15 @@ class _VideoState extends State<VideoScreen> {
     }
 
     suberrors = widget.player.stream.error.listen((err) {
-      errors.value = ds.Error.unknown(
+      errors.value = ds.errors.cause.unknown(
         err,
-        onTap: () => errors.value = ds.Error.zero,
-        decoration: ds.ErrorDecorations.info,
+        onTap: () => errors.value = ds.Cause.zero,
+        decoration: ds.errors.decorations.info,
       );
     });
 
     subplaying = widget.player.stream.playing.listen((playing) {
-      if (playing) errors.value = ds.Error.zero;
+      if (playing) errors.value = ds.Cause.zero;
     });
   }
 

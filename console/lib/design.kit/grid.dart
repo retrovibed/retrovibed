@@ -31,7 +31,7 @@ class Grid<T> extends StatelessWidget {
     this.children = const [],
     this.loading = false,
     this.shrink = true,
-    this.cause = errors.Error.zero,
+    this.cause = errors.Cause.zero,
     this.empty = const SizedBox(),
     this.overlay = const SizedBox(),
     this.maxCrossAxisExtent = 512,

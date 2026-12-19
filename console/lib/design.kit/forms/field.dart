@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../errors.dart' show Error;
+import '../errors.dart' show Cause;
 import '../help.dart';
 
 class Field extends StatelessWidget {
@@ -19,7 +19,7 @@ class Field extends StatelessWidget {
     this.trailing = const [],
     this.margin = EdgeInsets.zero,
     this.padding = EdgeInsets.zero,
-    this.cause = Error.zero,
+    this.cause = Cause.zero,
   });
 
   @override
@@ -38,7 +38,7 @@ class Field extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: cause == Error.zero ? input : SizedBox(height: kMinInteractiveDimension, child: cause),
+                    child: cause == Cause.zero ? input : SizedBox(height: kMinInteractiveDimension, child: cause),
                   ),
                   ...trailing,
                 ],

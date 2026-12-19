@@ -25,7 +25,7 @@ class Registered extends StatefulWidget {
   State<StatefulWidget> createState() => RegisteredState();
 }
 
-class RegisteredState extends State<Registered> with ds.LoadingState {
+class RegisteredState extends State<Registered> with ds.Stateful, ds.LoadingState {
   final ValueNotifier<api.Billing> refresh = ValueNotifier(api.Billing());
   api.Billing current = api.Billing(subscriptionEndedAt: timex.inf.toIso8601String());
   api.Plan plan = PlanSummary.plan(free());
@@ -77,7 +77,7 @@ class RegisteredState extends State<Registered> with ds.LoadingState {
         }, test: httpx.ErrorsTest.err404)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {
@@ -94,7 +94,7 @@ class RegisteredState extends State<Registered> with ds.LoadingState {
       child: ds.loading.Boundary(
         loading: loading,
         origin: 'RegisteredState',
-        ds.ErrorScreen(
+        ds.errors.Boundary(
           cause: cause,
           widget.child,
         ),

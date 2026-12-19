@@ -34,7 +34,7 @@ class AvailableListDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _AvailableListDisplay();
 }
 
-class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingState {
+class _AvailableListDisplay extends State<AvailableListDisplay> with ds.Stateful, ds.LoadingState {
   media.MediaSearchResponse _res = media.media.response(
     next: media.media.request(limit: 32),
   );
@@ -53,13 +53,13 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unauthorized(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -108,14 +108,14 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.LoadingS
                         .catchError((_) {}, test: httpx.ErrorsTest.aborted)
                         .catchError((cause) {
                           setState(() {
-                            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                           });
                         });
                   }),
                 )
                 .then((v) => ds.NullWidget)
                 .catchError((cause) {
-                  return ds.Error.unknown(cause, onTap: reseterr);
+                  return ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                 })
                 .whenComplete(
                   () => setState(() {

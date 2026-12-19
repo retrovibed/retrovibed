@@ -78,7 +78,7 @@ class SearchDropdown extends StatefulWidget {
   State<SearchDropdown> createState() => _SearchDropdownState(controller: controller ?? TextEditingController());
 }
 
-class _SearchDropdownState extends State<SearchDropdown> with LoadingState {
+class _SearchDropdownState extends State<SearchDropdown> with Stateful, LoadingState {
   Widget _results = Empty;
   final TextEditingController controller;
   final FocusNode _focus = FocusNode(debugLabel: 'SearchDropdown');

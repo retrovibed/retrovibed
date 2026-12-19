@@ -27,7 +27,7 @@ class Grid extends StatefulWidget {
   State<Grid> createState() => _GridState();
 }
 
-class _GridState extends State<Grid> with ds.LoadingState {
+class _GridState extends State<Grid> with ds.Stateful, ds.LoadingState {
   List<media.Media> _items = [];
   media.MediaSearchRequest? _lastFetchedNext;
 
@@ -53,13 +53,13 @@ class _GridState extends State<Grid> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -107,7 +107,7 @@ class _GridState extends State<Grid> with ds.LoadingState {
                         })
                         .catchError((cause) {
                           setState(() {
-                            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                           });
                         });
                   },

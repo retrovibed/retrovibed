@@ -98,7 +98,7 @@ class Login extends StatefulWidget {
   State<Login> createState() => _LoginState();
 }
 
-class _LoginState extends State<Login> with ds.LoadingState {
+class _LoginState extends State<Login> with ds.Stateful, ds.LoadingState {
   bool _isObscured = true;
   bool _acceptedTos = false;
   String _username = '';
@@ -121,7 +121,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -141,14 +141,14 @@ class _LoginState extends State<Login> with ds.LoadingState {
           _logout().then((_) {
             setState(() {
               loading = false;
-              cause = ds.Error.unknown(e, onTap: reseterr);
+              cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             });
           });
         });
   }
 
   Future<void> _seed() async {
-    reseterr();
+    cause = ds.Cause.zero;
 
     // prevent resubmissions while running
     if (loading) return;
@@ -165,7 +165,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
         .catchError((e) {
           print(e);
           setState(() {
-            cause = ds.Error.text("login failed", onTap: reseterr);
+            cause = ds.errors.cause.text("login failed", onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .then((_) => _checkKey())
@@ -177,7 +177,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
   }
 
   Future<void> _guestLogin() async {
-    reseterr();
+    cause = ds.Cause.zero;
     return widget
         .guest()
         .then((_) {
@@ -186,7 +186,7 @@ class _LoginState extends State<Login> with ds.LoadingState {
         .catchError((e) {
           print(e);
           setState(() {
-            cause = ds.Error.text("guest login failed", onTap: reseterr);
+            cause = ds.errors.cause.text("guest login failed", onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

@@ -15,9 +15,9 @@ class Typography extends StatelessWidget {
     api.Quota? defaults,
   }) {
     return ds.future(defaults ?? Typography.zero, pending, (snapshot) {
-      return ds.ErrorScreen(
+      return ds.errors.Boundary(
         Typography(snapshot.data ?? Typography.zero, key: ValueKey(snapshot.data?.updatedAt), onChange: onChange),
-        cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+        cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
       );
     });
   }

@@ -22,7 +22,7 @@ class EnvironmentEditor extends StatefulWidget {
     List<Widget> actions = const [],
   }) {
     return ds.future(zero, pending, (snapshot) {
-      return ds.ErrorScreen(
+      return ds.errors.Boundary(
         EnvironmentEditor(
           pluginId,
           snapshot.data ?? zero,
@@ -30,7 +30,7 @@ class EnvironmentEditor extends StatefulWidget {
           onChange: onChange,
           actions: actions,
         ),
-        cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+        cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
       );
     });
   }

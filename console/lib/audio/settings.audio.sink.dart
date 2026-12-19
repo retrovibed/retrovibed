@@ -16,14 +16,14 @@ class SettingsAudioSink extends StatefulWidget {
   State<SettingsAudioSink> createState() => _SettingsAudioSinkState();
 }
 
-class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState {
-  Widget unsupported(Object cause) => ds.Error.unavailable(
+class _SettingsAudioSinkState extends State<SettingsAudioSink> with Stateful, LoadingState {
+  Widget unsupported(Object cause) => ds.errors.cause.unavailable(
     cause,
     message: Text(
       "output only available on linux devices",
       style: TextStyle(color: Theme.of(context).disabledColor),
     ),
-    decoration: ds.ErrorDecorations.info,
+    decoration: ds.errors.decorations.info,
     color: Colors.transparent,
   );
   List<api.AudioSink> _sinks = [];
@@ -45,7 +45,7 @@ class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState
             },
             onError: (cause) {
               setState(() {
-                this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
               });
             },
           );
@@ -57,7 +57,7 @@ class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState
         }, test: httpx.ErrorsTest.unavailable)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
 
@@ -77,7 +77,7 @@ class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState
         .catchError((cause) {
           setState(() {
             loading = false;
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -96,7 +96,7 @@ class _SettingsAudioSinkState extends State<SettingsAudioSink> with LoadingState
         .catchError((cause) {
           setState(() {
             loading = false;
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

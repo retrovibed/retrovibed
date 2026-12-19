@@ -16,7 +16,7 @@ class DownloadRowDisplay extends StatelessWidget {
   const DownloadRowDisplay({
     super.key,
     required this.current,
-    this.cause = ds.Error.zero,
+    this.cause = ds.Cause.zero,
     this.rate = 0,
     this.trailing,
     this.help = ds.HelpScope.None,

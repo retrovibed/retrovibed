@@ -23,7 +23,7 @@ class Carousel extends StatefulWidget {
     required this.title,
     required this.items,
     this.loading = false,
-    this.cause = Error.zero,
+    this.cause = Cause.zero,
     this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,
     this.background = const SizedBox(),

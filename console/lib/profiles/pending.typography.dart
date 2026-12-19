@@ -47,7 +47,7 @@ class Typography extends StatelessWidget {
           builder: (BuildContext ctx, AsyncSnapshot<meta.Profile> snapshot) {
             return ds.loading.Guard(
               loading: !(snapshot.hasData || snapshot.hasError),
-              cause: ds.Error.maybeErr(snapshot.error),
+              cause: ds.errors.cause.maybe(snapshot.error),
               snapshot.data == null
                   ? SizedBox()
                   : Typography(

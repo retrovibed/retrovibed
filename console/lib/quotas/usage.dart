@@ -19,9 +19,9 @@ class Usage extends StatelessWidget {
         return api.Quota();
       }, test: httpx.ErrorsTest.err404),
       (snapshot) {
-        return ds.ErrorScreen(
+        return ds.errors.Boundary(
           Usage(snapshot.data ?? Usage.zero, key: ValueKey(snapshot.data?.updatedAt)),
-          cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+          cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
         );
       },
     );

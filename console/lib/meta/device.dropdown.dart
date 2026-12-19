@@ -49,7 +49,7 @@ class DaemonDropdown extends StatefulWidget {
   State<DaemonDropdown> createState() => _DaemonDropdownState();
 }
 
-class _DaemonDropdownState extends State<DaemonDropdown> with ds.LoadingState<DaemonDropdown> {
+class _DaemonDropdownState extends State<DaemonDropdown> with ds.Stateful<DaemonDropdown>, ds.LoadingState<DaemonDropdown> {
   final TextEditingController _search = TextEditingController();
   // canRequestFocus is false so this button never leaves the FocusScope with
   // a focused descendant, which would otherwise block ManualConfiguration's

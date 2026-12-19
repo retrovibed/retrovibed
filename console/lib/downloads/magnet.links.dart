@@ -36,7 +36,7 @@ class MagnetDownloads extends StatelessWidget {
               _focus.requestFocus();
             },
           ),
-          ds.ErrorBoundary(
+          ds.errors.Boundary(
             ds.build((context) {
               return forms.ItemListManager<String>(
                 stream: stream.stream,
@@ -44,9 +44,10 @@ class MagnetDownloads extends StatelessWidget {
                   onSubmitted([
                     if (controller.text.isNotEmpty) controller.text,
                     ...l,
-                  ]).catchError(
-                    ds.Error.boundary(context, null, ds.Error.unknown),
-                  );
+                  ]).catchError((e) {
+                    final boundary = context.errors;
+                    boundary.cause = ds.errors.cause.unknown(e, onTap: boundary.reset);
+                  });
                 },
                 builder: (item) {
                   return SelectionArea(

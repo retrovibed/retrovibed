@@ -179,7 +179,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('hello world'), findsOneWidget);
-      expect(find.byType(ds.Error), findsNothing);
+      expect(find.byType(ds.Container), findsNothing);
     });
 
     testWidgets('non-zero cause shows the error overlay while the child remains mounted underneath', (
@@ -188,7 +188,7 @@ void main() {
       await tester.pumpApp(
         ds.loading.Boundary(
           const _TrackedWidget(tag: 'leaf'),
-          cause: ds.Error.text('boom'),
+          cause: ds.errors.cause.text('boom'),
         ),
       );
       await tester.pump();
@@ -208,7 +208,7 @@ void main() {
             toggle = t;
             return ds.loading.Boundary(
               const _TrackedWidget(tag: 'leaf'),
-              cause: noError ? ds.Error.zero : ds.Error.text('boom'),
+              cause: noError ? ds.Cause.zero : ds.errors.cause.text('boom'),
             );
           },
         ),
@@ -241,7 +241,7 @@ void main() {
               return ds.loading.Boundary(
                 const Text('hello world'),
                 loading: loading,
-                cause: ds.Error.text('boom'),
+                cause: ds.errors.cause.text('boom'),
               );
             },
           ),
@@ -269,9 +269,9 @@ void main() {
         ds.loading.Boundary(
           ds.loading.Boundary(
             const Text('leaf'),
-            cause: ds.Error.text('inner boom'),
+            cause: ds.errors.cause.text('inner boom'),
           ),
-          cause: ds.Error.text('outer boom'),
+          cause: ds.errors.cause.text('outer boom'),
         ),
       );
       await tester.pump();

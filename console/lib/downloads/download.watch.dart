@@ -31,7 +31,7 @@ class RefreshingDownload extends StatefulWidget {
   State<RefreshingDownload> createState() => _DownloadingState();
 }
 
-class _DownloadingState extends State<RefreshingDownload> with ds.LoadingState {
+class _DownloadingState extends State<RefreshingDownload> with ds.Stateful, ds.LoadingState {
   api.Download current = api.Download();
   StreamSubscription<api.Download> _subscription = const Stream<api.Download>.empty().listen(null);
   Timer _debounce = Timer(Duration.zero, () {});
@@ -108,14 +108,14 @@ class _DownloadingState extends State<RefreshingDownload> with ds.LoadingState {
         .catchError((e) {
           debugPrint('download watch socket closed by server, reconnecting: $e');
           _reconnect();
-        }, test: ds.ErrorTests.socketclosed)
+        }, test: ds.errors.network.socketclosed)
         .catchError((e) {
           debugPrint('download watch websocket closed abnormally, reconnecting: $e');
           _reconnect();
-        }, test: ds.ErrorTests.websocketclosed)
+        }, test: ds.errors.network.websocketclosed)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

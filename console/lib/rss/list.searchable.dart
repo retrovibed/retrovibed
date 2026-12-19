@@ -14,7 +14,7 @@ class ListSearchable extends StatefulWidget {
   State<ListSearchable> createState() => SearchableView();
 }
 
-class SearchableView extends State<ListSearchable> with ds.LoadingState {
+class SearchableView extends State<ListSearchable> with ds.Stateful, ds.LoadingState {
   Widget _overlay = ds.Empty;
   api.Feed _created = api.Feed();
   api.FeedSearchResponse _res = api.FeedSearchResponse(
@@ -48,7 +48,7 @@ class SearchableView extends State<ListSearchable> with ds.LoadingState {
     ds.postframe(() {
       refresh(_res.next).catchError((e) {
         setState(() {
-          cause = ds.Error.unknown(e, onTap: reseterr);
+          cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
         });
         return _res;
       });
@@ -85,7 +85,7 @@ class SearchableView extends State<ListSearchable> with ds.LoadingState {
         .then((v) => resetleading())
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

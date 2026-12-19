@@ -30,7 +30,7 @@ class SocialHome extends StatefulWidget {
   State<SocialHome> createState() => _SocialHomeState();
 }
 
-class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
+class _SocialHomeState extends State<SocialHome> with ds.Stateful, ds.LoadingState {
   CommunitySearchResponse _resp = CommunitySearchResponse(
     next: CommunitySearchRequest(
       offset: ds.Int64(0),
@@ -46,14 +46,14 @@ class _SocialHomeState extends State<SocialHome> with ds.LoadingState {
         .then((response) {
           setState(() {
             _resp = response;
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
           });
         })
         .catchError((cause) {
-          setState(() => this.cause = ds.Errors.httpauto(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero));
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unknown(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero));
         })
         .whenComplete(() => setState(() => loading = false));
   }

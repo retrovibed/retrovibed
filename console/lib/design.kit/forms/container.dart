@@ -9,7 +9,7 @@ class Container extends ds.Container {
     super.padding,
     super.margin,
     super.alignment,
-    Widget cause = ds.Error.zero,
+    Widget cause = ds.Cause.zero,
     bool loading = false,
   }) : super(
          ds.loading.Guard(

@@ -29,7 +29,7 @@ class TableRow extends StatefulWidget {
   const TableRow(
     this.children, {
     super.key,
-    this.cause = errors.Error.zero,
+    this.cause = errors.Cause.zero,
     this.onTap,
     this.padding = kPadding,
     this.margin = EdgeInsets.zero,
@@ -43,7 +43,7 @@ class TableRow extends StatefulWidget {
   factory TableRow.single(
     Widget child, {
     Key? key,
-    Widget cause = errors.Error.zero,
+    Widget cause = errors.Cause.zero,
     FutureOr<void> Function()? onTap,
     EdgeInsets padding = kPadding,
     EdgeInsets margin = EdgeInsets.zero,
@@ -72,7 +72,7 @@ class TableRow extends StatefulWidget {
   State<TableRow> createState() => _TableRowState();
 }
 
-class _TableRowState extends State<TableRow> with LoadingState {
+class _TableRowState extends State<TableRow> with Stateful, LoadingState {
   bool _expanded = false;
 
   void _toggle() {
@@ -80,13 +80,13 @@ class _TableRowState extends State<TableRow> with LoadingState {
   }
 
   Future<void> _handleTap(FutureOr<void> Function() fn) {
-    reseterr();
+    cause = errors.Cause.zero;
     return Future.sync(fn)
         .catchError((e) {
-          setState(() => cause = e as errors.Error);
-        }, test: (e) => e is errors.Error)
+          setState(() => cause = e as errors.Cause);
+        }, test: (e) => e is errors.Cause)
         .catchError((e, s) {
-          setState(() => cause = errors.Error.unknown(e, trace: s, onTap: reseterr));
+          setState(() => cause = errors.errors.cause.unknown(e, trace: s, onTap: () => this.cause = errors.Cause.zero));
         });
   }
 
@@ -130,7 +130,7 @@ class _TableRowState extends State<TableRow> with LoadingState {
       ),
     );
 
-    return screens.ErrorScreen(
+    return errors.errors.Boundary(
       Column(
         mainAxisSize: MainAxisSize.min,
         verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
@@ -144,7 +144,7 @@ class _TableRowState extends State<TableRow> with LoadingState {
           ),
         ],
       ),
-      cause: cause != errors.Error.zero ? cause : widget.cause,
+      cause: cause != errors.Cause.zero ? cause : widget.cause,
     );
   }
 }
@@ -239,7 +239,7 @@ class Table<T> extends StatelessWidget {
     this.overlay = const SizedBox(),
     this.children = const [],
     this.loading = false,
-    this.cause = errors.Error.zero,
+    this.cause = errors.Cause.zero,
     this.help = HelpScope.None,
     this.padding = EdgeInsets.zero,
     this.margin = EdgeInsets.zero,

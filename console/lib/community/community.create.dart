@@ -27,14 +27,14 @@ class CommunityCreate extends StatefulWidget {
   _CommunityCreateState createState() => _CommunityCreateState();
 }
 
-class _CommunityCreateState extends State<CommunityCreate> with ds.LoadingState {
+class _CommunityCreateState extends State<CommunityCreate> with ds.Stateful, ds.LoadingState {
   Community _community = Community(mimetype: mimex.binary);
   bool _creating = false;
 
   void _createCommunity() {
     setState(() {
       _creating = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     widget
@@ -42,21 +42,21 @@ class _CommunityCreateState extends State<CommunityCreate> with ds.LoadingState 
         .then((response) => widget.onCreate(response.community))
         .catchError((c) {
           setState(() {
-            cause = ds.Error.conflict(
+            cause = ds.errors.cause.conflict(
               c,
-              onTap: reseterr,
+              onTap: () => this.cause = ds.Cause.zero,
               message: Text("a community with this url already exists"),
             );
           });
         }, test: httpx.ErrorsTest.conflict)
         .catchError((c) {
           setState(() {
-            cause = ds.Errors.httpauto(c, onTap: reseterr);
+            cause = ds.errors.http.auto(c, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((c) {
           setState(() {
-            cause = ds.Error.unknown(c, onTap: reseterr);
+            cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {

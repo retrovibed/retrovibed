@@ -162,7 +162,7 @@ class KnownMediaDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _KnownMediaDisplayState();
 }
 
-class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.LoadingState {
+class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.Stateful, ds.LoadingState {
   final hovered = ValueNotifier(false);
 
   api.Known current = api.Known(
@@ -191,7 +191,7 @@ class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.LoadingSt
         }, test: httpx.ErrorsTest.err404)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -205,7 +205,7 @@ class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.LoadingSt
 
   @override
   Widget build(BuildContext context) {
-    return ds.ErrorScreen(
+    return ds.errors.Boundary(
       cause: cause,
       KnownMediaCard(
         current,

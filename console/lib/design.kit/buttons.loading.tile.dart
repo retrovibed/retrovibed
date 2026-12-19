@@ -26,7 +26,7 @@ class LoadingListTile extends StatefulWidget {
   State<LoadingListTile> createState() => _LoadingListTileState();
 }
 
-class _LoadingListTileState extends State<LoadingListTile> with LoadingState {
+class _LoadingListTileState extends State<LoadingListTile> with Stateful, LoadingState {
   @override
   void initState() {
     super.initState();

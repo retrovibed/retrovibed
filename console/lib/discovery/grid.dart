@@ -22,7 +22,7 @@ class Grid extends StatefulWidget {
   State<Grid> createState() => _GridState();
 }
 
-class _GridState extends State<Grid> with ds.LoadingState {
+class _GridState extends State<Grid> with ds.Stateful, ds.LoadingState {
   List<ddisc.Discovery> _items = [];
   media.MediaSearchRequest? _lastFetchedNext;
   StreamSubscription<ddisc.Discovery>? _subscription;
@@ -51,7 +51,7 @@ class _GridState extends State<Grid> with ds.LoadingState {
 
     setState(() {
       _items = [];
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
       loading = widget.search.value.next.query.isNotEmpty;
     });
 
@@ -81,7 +81,7 @@ class _GridState extends State<Grid> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {

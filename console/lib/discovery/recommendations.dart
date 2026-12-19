@@ -20,7 +20,7 @@ class Recommendations extends StatefulWidget {
   State<Recommendations> createState() => _RecommendationsState();
 }
 
-class _RecommendationsState extends State<Recommendations> with ds.LoadingState {
+class _RecommendationsState extends State<Recommendations> with ds.Stateful, ds.LoadingState {
   List<known.Known> _items = [];
 
   @override
@@ -64,13 +64,13 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
         }, test: httpx.ErrorsTest.notimplemented)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
-            this.cause = ds.Error.unknown(e, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -104,7 +104,7 @@ class _RecommendationsState extends State<Recommendations> with ds.LoadingState 
                     .then((_) => _load())
                     .catchError((cause) {
                       setState(() {
-                        this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+                        this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
                       });
                     }, test: httpx.ErrorsTest.httpauto);
               },

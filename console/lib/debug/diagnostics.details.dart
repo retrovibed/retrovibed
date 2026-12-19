@@ -17,7 +17,7 @@ class DiagnosticsDetails extends StatefulWidget {
   State<DiagnosticsDetails> createState() => _DiagnosticsDetailsState();
 }
 
-class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.LoadingState {
+class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Stateful, ds.LoadingState {
   torrentx.TorrentMetricsResponse _torrent = torrentx.TorrentMetricsResponse();
   dhtx.DHTMetricsResponse _dht = dhtx.DHTMetricsResponse();
   ddisc.DiscoveryMetricsResponse _discovery = ddisc.DiscoveryMetricsResponse();
@@ -31,7 +31,7 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Loading
   void _fetch() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final auth = [context.authz.meta.request];
@@ -51,13 +51,13 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Loading
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(e, onTap: _fetch);
+            cause = ds.errors.http.auto(e, onTap: _fetch);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(e, onTap: _fetch);
+            cause = ds.errors.cause.unknown(e, onTap: _fetch);
           });
         });
   }
@@ -99,7 +99,7 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Loading
                   onPressed: () async {
                     await Future<void>(() => throw Exception("synthetic diagnostics error")).catchError((e) {
                       setState(() {
-                        cause = ds.Error.unknown(e, onTap: _fetch);
+                        cause = ds.errors.cause.unknown(e, onTap: _fetch);
                       });
                     });
                   },
@@ -114,7 +114,7 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Loading
                       }
                     }).catchError((e) {
                       setState(() {
-                        cause = ds.Error.unknown(e, onTap: _fetch);
+                        cause = ds.errors.cause.unknown(e, onTap: _fetch);
                       });
                     });
                   },

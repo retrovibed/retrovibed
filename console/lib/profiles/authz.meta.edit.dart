@@ -19,9 +19,9 @@ class AuthzMetaEdit extends StatelessWidget {
   }) {
     return ds.build((context) {
       return ds.future(_zerotoken, pending(), (snapshot) {
-        return ds.ErrorScreen(
+        return ds.errors.Boundary(
           AuthzMetaEdit(snapshot.data ?? meta.Token(), onChange: onChange),
-          cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+          cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
         );
       });
     });

@@ -13,7 +13,7 @@ class Authenticated extends StatefulWidget {
   State<Authenticated> createState() => _AuthenticatedState();
 }
 
-class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
+class _AuthenticatedState extends State<Authenticated> with ds.Stateful, ds.LoadingState {
   DateTime _expires = DateTime.timestamp();
   api.Session current = api.sessions.zero();
 
@@ -69,7 +69,7 @@ class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
         .catchError((cause) {
           setState(() {
             loading = false;
-            this.cause = ds.Errors.httpauto(cause, onTap: _reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: _reseterr);
           });
         });
   }
@@ -77,7 +77,7 @@ class _AuthenticatedState extends State<Authenticated> with ds.LoadingState {
   void _reseterr() {
     _refresh();
     setState(() {
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
   }
 

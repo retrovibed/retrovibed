@@ -21,7 +21,7 @@ class SocialsPublishers extends StatefulWidget {
   State<StatefulWidget> createState() => _ListDisplay();
 }
 
-class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
+class _ListDisplay extends State<SocialsPublishers> with ds.Stateful, ds.LoadingState {
   final ValueNotifier<api.PluginPublisher> _dropdown = ValueNotifier<api.PluginPublisher>(api.PluginPublisher());
   List<api.CommunityPublisher> _attached = [];
   Widget _overlay = ds.Empty;
@@ -44,15 +44,15 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
             // one community was asked for, so at most one social comes back;
             // none at all means it has attached nothing.
             _attached = v.items.isEmpty ? [] : v.items.first.publishers;
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
           });
         })
         .catchError((cause) {}, test: httpx.ErrorsTest.err404)
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unauthorized(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero));
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unknown(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero));
         })
         .whenComplete(() => setState(() => loading = false));
   }
@@ -71,11 +71,11 @@ class _ListDisplay extends State<SocialsPublishers> with ds.LoadingState {
           setState(() {
             _overlay = ds.Empty;
             _attached.add(v.compub);
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
           });
         })
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unknown(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero));
         })
         .whenComplete(() => setState(() => loading = false));
   }

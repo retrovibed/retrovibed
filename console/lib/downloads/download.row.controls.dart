@@ -33,8 +33,8 @@ class _ControlState extends State<DownloadRowControls> {
           .catchError((cause) {
             setState(() {
               disabled = false;
-              final boundary = ds.ErrorBoundary.of(context);
-              boundary?.onError(ds.Error.unknown(cause, onTap: boundary.reset));
+              final boundary = context.errors;
+              boundary.cause = ds.errors.cause.unknown(cause, onTap: boundary.reset);
             });
           });
     };
@@ -43,15 +43,16 @@ class _ControlState extends State<DownloadRowControls> {
     };
     final tune = () {
       setState(() => disabled = true);
-      context.downloading.autopeer(widget.current.media.id, options: [context.authz.meta.request])
+      context.downloading
+          .autopeer(widget.current.media.id, options: [context.authz.meta.request])
           .then((v) {
             setState(() => disabled = false);
           })
           .catchError((cause) {
             setState(() {
               disabled = false;
-              final boundary = ds.ErrorBoundary.of(context);
-              boundary?.onError(ds.Error.unknown(cause, onTap: boundary.reset));
+              final boundary = context.errors;
+              boundary.cause = ds.errors.cause.unknown(cause, onTap: boundary.reset);
             });
           });
     };

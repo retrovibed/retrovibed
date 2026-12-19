@@ -37,7 +37,7 @@ class _QRCameraViewState extends State<QRCameraView> {
       },
       onDetectError: widget.onError,
       errorBuilder: (context, error) {
-        return ds.Error.unknown(error, onTap: () => widget.onError(error, StackTrace.current));
+        return ds.errors.cause.unknown(error, onTap: () => widget.onError(error, StackTrace.current));
       },
     );
   }

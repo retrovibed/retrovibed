@@ -12,13 +12,13 @@ class Current extends StatefulWidget {
   }
 }
 
-class _CurrentState extends State<Current> with ds.LoadingState {
+class _CurrentState extends State<Current> with ds.Stateful, ds.LoadingState {
   authn.Session current = authn.sessions.zero();
 
   void refresh() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     context.session.auto
@@ -30,17 +30,17 @@ class _CurrentState extends State<Current> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.offline(cause, onTap: refresh);
+            this.cause = ds.errors.cause.offline(cause, onTap: refresh);
           });
-        }, test: ds.ErrorTests.offline)
+        }, test: ds.errors.network.offline)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.connectivity(cause, onTap: refresh);
+            this.cause = ds.errors.cause.connectivity(cause, onTap: refresh);
           });
-        }, test: ds.ErrorTests.connectivity)
+        }, test: ds.errors.network.connectivity)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: refresh);
+            this.cause = ds.errors.cause.unknown(cause, onTap: refresh);
           });
         })
         .whenComplete(() {
@@ -88,7 +88,7 @@ class _CurrentState extends State<Current> with ds.LoadingState {
                         })
                         .catchError((cause) {
                           setState(() {
-                            this.cause = ds.Error.unknown(cause, onTap: refresh);
+                            this.cause = ds.errors.cause.unknown(cause, onTap: refresh);
                           });
                         });
                   },

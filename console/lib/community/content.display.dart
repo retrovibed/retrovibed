@@ -24,7 +24,7 @@ class CommunityContentDisplay extends StatefulWidget {
   State<CommunityContentDisplay> createState() => _CommunityContentDisplayState();
 }
 
-class _CommunityContentDisplayState extends State<CommunityContentDisplay> with ds.LoadingState {
+class _CommunityContentDisplayState extends State<CommunityContentDisplay> with ds.Stateful, ds.LoadingState {
   api.PublishedContentSearchResponse _resp = api.PublishedContentSearchResponse(
     next: api.PublishedContentSearchRequest(
       offset: ds.Int64(0),
@@ -42,7 +42,7 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
   Future<void> _load(Future<api.PublishedContentSearchResponse> Function() fn) {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     return httpx
@@ -54,12 +54,12 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {
@@ -202,7 +202,7 @@ class _ContentRow extends StatelessWidget {
                 context.downloading.autopeer(r.download.media.id, options: [context.authz.meta.request]);
               })
               .catchError((e, s) {
-                throw ds.Errors.httpauto(e, trace: s);
+                throw ds.errors.http.auto(e, trace: s);
               }, test: httpx.ErrorsTest.httpauto),
         ),
         if (onDelete != null)

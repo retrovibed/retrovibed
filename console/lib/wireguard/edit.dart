@@ -25,7 +25,7 @@ class Edit extends StatefulWidget {
   State<Edit> createState() => _EditState(current: current);
 }
 
-class _EditState extends State<Edit> with LoadingState {
+class _EditState extends State<Edit> with Stateful, LoadingState {
   api.Wireguard _current;
 
   _EditState({
@@ -59,13 +59,13 @@ class _EditState extends State<Edit> with LoadingState {
         .catchError((error) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(error, onTap: reseterr);
+            cause = ds.errors.http.auto(error, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((error) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(error, onTap: reseterr);
+            cause = ds.errors.cause.unknown(error, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -123,13 +123,13 @@ class _EditState extends State<Edit> with LoadingState {
                       .catchError((error) {
                         setState(() {
                           loading = false;
-                          cause = ds.Errors.httpauto(error, onTap: reseterr);
+                          cause = ds.errors.http.auto(error, onTap: () => this.cause = ds.Cause.zero);
                         });
                       }, test: httpx.ErrorsTest.httpauto)
                       .catchError((error) {
                         setState(() {
                           loading = false;
-                          cause = ds.Error.unknown(error, onTap: reseterr);
+                          cause = ds.errors.cause.unknown(error, onTap: () => this.cause = ds.Cause.zero);
                         });
                       });
                 },

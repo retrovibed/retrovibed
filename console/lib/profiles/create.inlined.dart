@@ -15,7 +15,7 @@ class CreateInlined extends StatefulWidget {
   State<CreateInlined> createState() => _CreateInlinedState();
 }
 
-class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
+class _CreateInlinedState extends State<CreateInlined> with ds.Stateful, ds.LoadingState {
   meta.Profile _profile = meta.Profile();
   meta.Token _token = meta.Token()..libraryRead = true;
   String _publicKey = '';
@@ -29,9 +29,9 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
   Future<void> _submit() {
     if (_publicKey.isEmpty) {
       setState(
-        () => cause = ds.Error.text(
+        () => cause = ds.errors.cause.text(
           "Public key is required",
-          onTap: reseterr,
+          onTap: () => this.cause = ds.Cause.zero,
         ),
       );
       return Future.value();
@@ -39,7 +39,7 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
 
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final request = meta.ProfileCreateRequest()
@@ -67,7 +67,7 @@ class _CreateInlinedState extends State<CreateInlined> with ds.LoadingState {
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

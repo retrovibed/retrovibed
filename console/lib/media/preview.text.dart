@@ -23,7 +23,7 @@ class PreviewText extends StatefulWidget {
   State<StatefulWidget> createState() => _PreviewText();
 }
 
-class _PreviewText extends State<PreviewText> with ds.LoadingState {
+class _PreviewText extends State<PreviewText> with ds.Stateful, ds.LoadingState {
   bool _truncated = false;
   String _content = "";
 
@@ -56,13 +56,13 @@ class _PreviewText extends State<PreviewText> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unauthorized(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

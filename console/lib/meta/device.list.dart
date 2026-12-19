@@ -32,7 +32,7 @@ class DaemonList extends StatefulWidget {
   State<StatefulWidget> createState() => _DaemonList();
 }
 
-class _DaemonList extends State<DaemonList> with ds.LoadingState {
+class _DaemonList extends State<DaemonList> with ds.Stateful, ds.LoadingState {
   Widget? _optional = null;
   api.DaemonSearchResponse _res = api.daemons.response();
 
@@ -47,7 +47,7 @@ class _DaemonList extends State<DaemonList> with ds.LoadingState {
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -185,7 +185,7 @@ class _RowDisplay extends StatefulWidget {
   State<_RowDisplay> createState() => _RowDisplayState();
 }
 
-class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
+class _RowDisplayState extends State<_RowDisplay> with ds.Stateful, ds.LoadingState {
   Future<void> remove() {
     // resolved here, the confirmation modal sits outside of any scope above context.
     final delete = context.apimeta.daemons.delete;
@@ -199,7 +199,7 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
             .catchError((_) => widget.onChange(null), test: httpx.ErrorsTest.err404)
             .catchError((cause) {
               setState(() {
-                this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
               });
             }),
       ),
@@ -215,7 +215,7 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
           return upd;
         });
@@ -225,19 +225,19 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
     widget.onSelect!()
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.offline(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.offline(cause, onTap: () => this.cause = ds.Cause.zero);
           });
           return widget.current;
-        }, test: ds.ErrorTests.offline)
+        }, test: ds.errors.network.offline)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.connectivity(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.connectivity(cause, onTap: () => this.cause = ds.Cause.zero);
           });
           return widget.current;
-        }, test: ds.ErrorTests.connectivity)
+        }, test: ds.errors.network.connectivity)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
           return widget.current;
         });
@@ -250,7 +250,7 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
         .then((v) => widget.replace(v.daemon))
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -259,7 +259,7 @@ class _RowDisplayState extends State<_RowDisplay> with ds.LoadingState {
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
     final current = widget.current;
-    return ds.ErrorScreen(
+    return ds.errors.Boundary(
       cause: cause,
       tint: defaults.dangerTint,
       borderRadius: defaults.borderRadius,

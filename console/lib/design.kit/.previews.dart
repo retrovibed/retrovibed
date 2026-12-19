@@ -29,7 +29,7 @@ Widget carousel() {
 // tap an item to fail it, tap the error to dismiss.
 @Preview(name: 'Carousel - tap error')
 Widget carouselTapError() {
-  Widget cause = ds.Error.zero;
+  Widget cause = ds.Cause.zero;
 
   return Material(
     child: StatefulBuilder(
@@ -42,9 +42,9 @@ Widget carouselTapError() {
             12,
             (i) => GestureDetector(
               onTap: () => setState(
-                () => cause = ds.Error.text(
+                () => cause = ds.errors.cause.text(
                   'failed to open item $i',
-                  onTap: () => setState(() => cause = ds.Error.zero),
+                  onTap: () => setState(() => cause = ds.Cause.zero),
                 ),
               ),
               child: _card(i),
@@ -63,7 +63,7 @@ Widget carouselPermission() {
     child: ds.Carousel(
       title: const Text('Continue'),
       constraints: BoxConstraints.tightForFinite(height: 256),
-      cause: ds.Error.unauthorized('forbidden'),
+      cause: ds.errors.cause.unauthorized('forbidden'),
       items: List.generate(12, _card),
     ),
   );

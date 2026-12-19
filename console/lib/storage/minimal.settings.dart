@@ -26,13 +26,13 @@ class MinimalSettings extends StatelessWidget {
     Future<api.StorageSettingsResponse> Function(api.StorageSettingsResponse)? onChange,
   }) {
     return ds.future(MinimalSettings.zero, pending, (snapshot) {
-      return ds.ErrorScreen(
+      return ds.errors.Boundary(
         MinimalSettings(
           snapshot.data ?? MinimalSettings.zero,
           key: ValueKey(snapshot.data.hashCode),
           onChange: onChange,
         ),
-        cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+        cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
       );
     });
   }

@@ -26,7 +26,7 @@ class DirectoryCreate extends StatefulWidget {
   State<StatefulWidget> createState() => _DirectoryCreate();
 }
 
-class _DirectoryCreate extends State<DirectoryCreate> with ds.LoadingState {
+class _DirectoryCreate extends State<DirectoryCreate> with ds.Stateful, ds.LoadingState {
   final _name = TextEditingController();
 
   @override
@@ -49,12 +49,12 @@ class _DirectoryCreate extends State<DirectoryCreate> with ds.LoadingState {
         .then((v) => widget.onCreated(v.media))
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unauthorized(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

@@ -65,7 +65,7 @@ class Routes extends StatelessWidget {
                   )
                 : null,
             bottomNavigationBar: (compact && !nochrome) ? tabs : null,
-            body: ds.ErrorBoundary(
+            body: ds.errors.Boundary(
               TabBarView(
                 // disable scrolling so that people dont accidently scroll
                 // through the tabs

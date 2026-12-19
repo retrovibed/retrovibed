@@ -14,7 +14,7 @@ class ListDisplay extends StatefulWidget {
   State<StatefulWidget> createState() => _ListDisplay();
 }
 
-class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
+class _ListDisplay extends State<ListDisplay> with ds.Stateful, ds.LoadingState {
   api.PluginSearchResponse _res = api.plugins.response(
     next: api.plugins.request(limit: 32),
   );
@@ -35,13 +35,13 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
         }, test: httpx.ErrorsTest.err404)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unauthorized(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((e) {
           setState(() {
-            this.cause = ds.Error.unknown(e, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -89,7 +89,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                           })
                           .catchError((cause) {
                             setState(() {
-                              this.cause = ds.Error.unknown(cause, onTap: reseterr);
+                              this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                             });
                           });
                     });
@@ -97,7 +97,7 @@ class _ListDisplay extends State<ListDisplay> with ds.LoadingState {
                 )
                 .then((v) => ds.NullWidget)
                 .catchError((cause) {
-                  return ds.Error.unknown(cause, onTap: reseterr);
+                  return ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
                 })
                 .whenComplete(
                   () => setState(() {

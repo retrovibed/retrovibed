@@ -38,7 +38,7 @@ class SocialUpdate extends StatefulWidget {
   _SocialUpdateState createState() => _SocialUpdateState();
 }
 
-class _SocialUpdateState extends State<SocialUpdate> with ds.LoadingState {
+class _SocialUpdateState extends State<SocialUpdate> with ds.Stateful, ds.LoadingState {
   CommunityPublisher _compub = CommunityPublisher();
   Timer _debounce = Timer(Duration.zero, () {});
 
@@ -64,7 +64,7 @@ class _SocialUpdateState extends State<SocialUpdate> with ds.LoadingState {
   Future<void> _save() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     return widget
@@ -73,13 +73,13 @@ class _SocialUpdateState extends State<SocialUpdate> with ds.LoadingState {
         .catchError((err) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(err, onTap: reseterr);
+            cause = ds.errors.http.auto(err, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((err) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(err, onTap: reseterr);
+            cause = ds.errors.cause.unknown(err, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

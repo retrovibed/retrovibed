@@ -25,7 +25,7 @@ class Startup extends StatefulWidget {
   State<Startup> createState() => _StartupState();
 }
 
-class _StartupState extends State<Startup> with ds.LoadingState {
+class _StartupState extends State<Startup> with ds.Stateful, ds.LoadingState {
   bool _ready = false;
 
   @override
@@ -37,7 +37,7 @@ class _StartupState extends State<Startup> with ds.LoadingState {
   void _retry() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
     _start();
   }
@@ -59,7 +59,7 @@ class _StartupState extends State<Startup> with ds.LoadingState {
     } catch (e) {
       setState(() {
         loading = false;
-        cause = ds.Error.unknown(e, onTap: _retry);
+        cause = ds.errors.cause.unknown(e, onTap: _retry);
       });
     }
   }

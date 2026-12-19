@@ -21,13 +21,13 @@ class Settings extends StatefulWidget {
     Future<api.Wireguard> Function(api.Wireguard)? onChange,
   }) {
     return ds.future(Settings.zero, pending, (snapshot) {
-      return ds.ErrorScreen(
+      return ds.errors.Boundary(
         Settings(
           snapshot.data ?? Settings.zero,
           key: ValueKey(snapshot.data?.id ?? uuidx.min()),
           onChange: onChange,
         ),
-        cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+        cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
       );
     });
   }

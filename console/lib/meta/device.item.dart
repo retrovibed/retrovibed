@@ -22,11 +22,11 @@ class DaemonDropdownItem extends StatefulWidget {
   State<DaemonDropdownItem> createState() => _DaemonDropdownItemState();
 }
 
-class _DaemonDropdownItemState extends State<DaemonDropdownItem> with ds.LoadingState {
+class _DaemonDropdownItemState extends State<DaemonDropdownItem> with ds.Stateful, ds.LoadingState {
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
-    return ds.ErrorScreen(
+    return ds.errors.Boundary(
       cause: cause,
       tint: defaults.dangerTint,
       ds.TableRow.single(
@@ -39,20 +39,20 @@ class _DaemonDropdownItemState extends State<DaemonDropdownItem> with ds.Loading
               .then((v) => widget.onTap(v))
               .catchError((cause) {
                 setState(() {
-                  this.cause = ds.Errors.httpauto(cause, onTap: reseterr);
+                  this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
                 });
               }, test: httpx.ErrorsTest.httpauto)
               .catchError((cause) {
                 setState(() {
-                  this.cause = ds.Error.offline(
+                  this.cause = ds.errors.cause.offline(
                     cause,
-                    onTap: reseterr,
+                    onTap: () => this.cause = ds.Cause.zero,
                   );
                 });
-              }, test: ds.ErrorTests.offline)
+              }, test: ds.errors.network.offline)
               .catchError((e) {
                 setState(() {
-                  cause = ds.Error.unknown(e, onTap: reseterr);
+                  cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
                 });
               });
         },

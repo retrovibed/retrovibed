@@ -33,7 +33,7 @@ class PublisherDetails extends StatefulWidget {
   State<PublisherDetails> createState() => _PublisherDetails();
 }
 
-class _PublisherDetails extends State<PublisherDetails> with ds.LoadingState {
+class _PublisherDetails extends State<PublisherDetails> with ds.Stateful, ds.LoadingState {
   api.PluginPublisher _pending = api.PluginPublisher();
 
   Future<void> save() {
@@ -47,15 +47,15 @@ class _PublisherDetails extends State<PublisherDetails> with ds.LoadingState {
         .then((v) {
           setState(() {
             _pending = v.publisher.deepCopy();
-            cause = ds.Error.zero;
+            cause = ds.Cause.zero;
           });
           widget.onChange(v.publisher);
         })
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unauthorized(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero));
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((cause) {
-          setState(() => this.cause = ds.Error.unknown(cause, onTap: reseterr));
+          setState(() => this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero));
         })
         .whenComplete(() => setState(() => loading = false));
   }

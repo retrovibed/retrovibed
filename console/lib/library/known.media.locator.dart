@@ -49,7 +49,7 @@ class KnownMediaLocator extends StatefulWidget {
       builder: (context, snapshot) {
         return ds.loading.Guard(
           loading: !(snapshot.hasData || snapshot.hasError),
-          cause: snapshot.hasError ? ds.Errors.httpauto(snapshot.error!) : ds.Error.zero,
+          cause: snapshot.hasError ? ds.errors.http.auto(snapshot.error!) : ds.Cause.zero,
           snapshot.data == null
               ? const SizedBox()
               : KnownMediaLocator(
@@ -73,7 +73,7 @@ class KnownMediaLocator extends StatefulWidget {
   State<StatefulWidget> createState() => _KnownMediaLocator();
 }
 
-class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
+class _KnownMediaLocator extends State<KnownMediaLocator> with ds.Stateful, ds.LoadingState {
   bool _queued = false;
 
   @override
@@ -85,7 +85,7 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
   void _onTap() async {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final options = [context.authz.meta.request];
@@ -121,13 +121,13 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
             .catchError((e) {
               setState(() {
                 loading = false;
-                cause = ds.Errors.httpauto(e, onTap: reseterr);
+                cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero);
               });
             }, test: httpx.ErrorsTest.httpauto)
             .catchError((e) {
               setState(() {
                 loading = false;
-                cause = ds.Error.unknown(e, onTap: reseterr);
+                cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
               });
             });
         break;
@@ -144,13 +144,13 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
             .catchError((e) {
               setState(() {
                 loading = false;
-                cause = ds.Errors.httpauto(e, onTap: reseterr);
+                cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero);
               });
             }, test: httpx.ErrorsTest.httpauto)
             .catchError((e) {
               setState(() {
                 loading = false;
-                cause = ds.Error.unknown(e, onTap: reseterr);
+                cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
               });
             });
     }
@@ -159,7 +159,7 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
   void _onPress() async {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final options = [context.authz.meta.request];
@@ -186,13 +186,13 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.LoadingState {
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Errors.httpauto(e, onTap: reseterr);
+            cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

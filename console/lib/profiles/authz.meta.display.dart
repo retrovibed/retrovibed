@@ -20,9 +20,9 @@ class AuthzMetaDisplay extends StatelessWidget {
 
   static FutureBuilder<meta.Token> future(Future<meta.Token> pending) {
     return ds.future(meta.Token(), pending, (snapshot) {
-      return ds.ErrorScreen(
+      return ds.errors.Boundary(
         AuthzMetaDisplay(snapshot.data ?? meta.Token()),
-        cause: snapshot.hasError ? ds.Error.unknown(snapshot.error!) : ds.Error.zero,
+        cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
       );
     });
   }

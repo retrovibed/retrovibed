@@ -27,7 +27,7 @@ class PublishMetadata extends StatefulWidget {
   State<PublishMetadata> createState() => _PublishMetadataState();
 }
 
-class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState {
+class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.LoadingState {
   Known _formData = Known(
     released: DateTime.now().toIso8601String().split('T').first,
     adult: false,
@@ -59,7 +59,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
 
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     ds.postframe(() {
@@ -110,7 +110,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
 
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final authOptions = [context.authz.meta.request];
@@ -127,7 +127,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
         .then((_) => widget.onConfirm(known))
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {
@@ -140,7 +140,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
   void _submit() {
     if (_formData.description.isEmpty) {
       setState(() {
-        cause = ds.Error.unknown('Title is required', onTap: reseterr);
+        cause = ds.errors.cause.unknown('Title is required', onTap: () => this.cause = ds.Cause.zero);
       });
       return;
     }
@@ -152,7 +152,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
 
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final authOptions = [context.authz.meta.request];
@@ -166,7 +166,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.LoadingState 
         .then((response) => _sync(response.known))
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         })
         .whenComplete(() {

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import '../flutterx.dart' show postframe;
 import '../errors.dart' as errors;
 import '../empty.dart';
-import 'error.dart';
 import 'overlay.dart' as s;
 
 const Widget _icon = const Center(
@@ -34,7 +33,7 @@ class _Namespace {
     bool maintainState = true,
     bool maintainSize = true,
     bool maintainAnimation = true,
-    Widget cause = errors.Error.zero,
+    Widget cause = errors.Cause.zero,
     BorderRadius borderRadius = BorderRadius.zero,
   }) {
     return Loading(
@@ -56,7 +55,7 @@ class _Namespace {
     Widget overlay = _icon,
     bool loading = false,
     bool maintainState = true,
-    Widget cause = errors.Error.zero,
+    Widget cause = errors.Cause.zero,
     BorderRadius borderRadius = BorderRadius.zero,
   }) {
     return Loading(
@@ -76,7 +75,7 @@ class _Namespace {
     Widget child, {
     Key? key,
     bool loading = true,
-    Widget cause = errors.Error.zero,
+    Widget cause = errors.Cause.zero,
     String origin = 'unknown',
   }) {
     return _LoadingBoundary(
@@ -137,7 +136,7 @@ class LoadingGuardState extends State<Loading> {
   Widget build(BuildContext context) {
     final Widget _overlay = loading ? widget.overlay : Empty;
 
-    return ErrorScreen(
+    return errors.errors.Boundary(
       cause: widget.cause,
       s.Overlay(
         Visibility(
@@ -195,5 +194,5 @@ class _LoadingBoundaryState extends State<_LoadingBoundary> {
   }
 
   @override
-  Widget build(BuildContext context) => ErrorScreen(widget.child, cause: widget.cause);
+  Widget build(BuildContext context) => errors.errors.Boundary(widget.child, cause: widget.cause);
 }

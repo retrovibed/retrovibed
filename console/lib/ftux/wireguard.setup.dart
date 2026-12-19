@@ -17,7 +17,7 @@ class WireguardSetup extends StatefulWidget {
   State<WireguardSetup> createState() => _WireguardSetupState();
 }
 
-class _WireguardSetupState extends State<WireguardSetup> with ds.LoadingState {
+class _WireguardSetupState extends State<WireguardSetup> with ds.Stateful, ds.LoadingState {
   @override
   void initState() {
     super.initState();
@@ -35,7 +35,7 @@ class _WireguardSetupState extends State<WireguardSetup> with ds.LoadingState {
         .then((_) => widget.onDone())
         .then((_) => ds.NullWidget)
         .catchError((c) {
-          setState(() => cause = ds.Error.unknown(c, onTap: reseterr));
+          setState(() => cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero));
           return ds.NullWidget;
         });
   }

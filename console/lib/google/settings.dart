@@ -15,7 +15,7 @@ class Settings extends StatefulWidget {
   State<Settings> createState() => _SettingsState();
 }
 
-class _SettingsState extends State<Settings> with ds.LoadingState {
+class _SettingsState extends State<Settings> with ds.Stateful, ds.LoadingState {
   Timer? _poll;
   api.YouTubeStatus _youtube = api.YouTubeStatus();
 
@@ -34,7 +34,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
   void _fetch() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final auth = [context.authz.meta.request];
@@ -50,7 +50,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(e, onTap: _fetch);
+            cause = ds.errors.cause.unknown(e, onTap: _fetch);
           });
         });
   }
@@ -88,7 +88,7 @@ class _SettingsState extends State<Settings> with ds.LoadingState {
                             .then((_) => _fetch())
                             .catchError((e) {
                               setState(() {
-                                cause = ds.Error.unknown(e, onTap: _fetch);
+                                cause = ds.errors.cause.unknown(e, onTap: _fetch);
                               });
                             });
                       },

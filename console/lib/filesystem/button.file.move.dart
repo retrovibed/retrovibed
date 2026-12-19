@@ -77,7 +77,7 @@ class _FileMovePicker extends StatefulWidget {
   State<StatefulWidget> createState() => _FileMovePickerState();
 }
 
-class _FileMovePickerState extends State<_FileMovePicker> with ds.LoadingState {
+class _FileMovePickerState extends State<_FileMovePicker> with ds.Stateful, ds.LoadingState {
   Future<void> move(String directory) {
     return httpx
         .withRetry(
@@ -90,12 +90,12 @@ class _FileMovePickerState extends State<_FileMovePicker> with ds.LoadingState {
         .then((v) => widget.completion.complete(v.media))
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unauthorized(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unauthorized(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

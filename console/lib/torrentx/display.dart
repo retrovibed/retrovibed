@@ -37,7 +37,7 @@ class TorrentDisplay extends StatelessWidget {
           builder: (BuildContext ctx, AsyncSnapshot<api.TorrentInfoResponse> snapshot) {
             return ds.loading.Guard(
               loading: !(snapshot.hasData || snapshot.hasError),
-              cause: ds.Error.maybeErr(snapshot.error),
+              cause: ds.errors.cause.maybe(snapshot.error),
               TorrentDisplay(snapshot.data ?? api.TorrentInfoResponse()),
             );
           },

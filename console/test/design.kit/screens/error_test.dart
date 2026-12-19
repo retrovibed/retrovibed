@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/design.kit/errors.dart' as errors;
-import 'package:retrovibed/design.kit/screens/error.dart';
+import 'package:retrovibed/design.kit/errors.dart' show Boundary;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 void main() {
-  group('ErrorScreen constrained parent', () {
+  group('Boundary constrained parent', () {
     testWidgets('renders within fixed SizedBox constraints', (
       WidgetTester tester,
     ) async {
@@ -13,7 +13,7 @@ void main() {
         SizedBox(
           width: 200,
           height: 150,
-          child: ErrorScreen(
+          child: Boundary(
             Container(color: Colors.blue, child: const Text('Child')),
           ),
         ),
@@ -23,7 +23,7 @@ void main() {
       expect(find.text('Child'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      final size = tester.getSize(find.byType(ErrorScreen).last);
+      final size = tester.getSize(find.byType(Boundary).last);
       expect(size.width, equals(200));
       expect(size.height, equals(150));
     });
@@ -36,7 +36,7 @@ void main() {
           children: [
             SizedBox(
               height: 100,
-              child: ErrorScreen(
+              child: Boundary(
                 const Text('In column'),
               ),
             ),
@@ -49,7 +49,7 @@ void main() {
       expect(find.text('In column'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      final size = tester.getSize(find.byType(ErrorScreen).last);
+      final size = tester.getSize(find.byType(Boundary).last);
       expect(size.height, equals(100));
     });
 
@@ -61,7 +61,7 @@ void main() {
           children: [
             SizedBox(
               width: 150,
-              child: ErrorScreen(
+              child: Boundary(
                 const Text('In row'),
               ),
             ),
@@ -74,7 +74,7 @@ void main() {
       expect(find.text('In row'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      final size = tester.getSize(find.byType(ErrorScreen).last);
+      final size = tester.getSize(find.byType(Boundary).last);
       expect(size.width, equals(150));
     });
 
@@ -86,7 +86,7 @@ void main() {
           child: SizedBox(
             width: 50,
             height: 50,
-            child: ErrorScreen(
+            child: Boundary(
               Container(color: Colors.blue),
             ),
           ),
@@ -96,7 +96,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
 
-      final size = tester.getSize(find.byType(ErrorScreen).last);
+      final size = tester.getSize(find.byType(Boundary).last);
       expect(size.width, equals(50));
       expect(size.height, equals(50));
     });
@@ -109,7 +109,7 @@ void main() {
           child: SizedBox(
             width: 0,
             height: 100,
-            child: ErrorScreen(
+            child: Boundary(
               Container(color: Colors.blue),
             ),
           ),
@@ -128,7 +128,7 @@ void main() {
           child: SizedBox(
             width: 100,
             height: 0,
-            child: ErrorScreen(
+            child: Boundary(
               Container(color: Colors.blue),
             ),
           ),
@@ -140,7 +140,7 @@ void main() {
     });
   });
 
-  group('ErrorScreen unconstrained parent', () {
+  group('Boundary unconstrained parent', () {
     testWidgets('renders in ListView with fixed height child', (
       WidgetTester tester,
     ) async {
@@ -149,7 +149,7 @@ void main() {
           children: [
             SizedBox(
               height: 200,
-              child: ErrorScreen(
+              child: Boundary(
                 const Text('In ListView'),
               ),
             ),
@@ -169,7 +169,7 @@ void main() {
         SingleChildScrollView(
           child: SizedBox(
             height: 300,
-            child: ErrorScreen(
+            child: Boundary(
               const Text('In scroll'),
             ),
           ),
@@ -192,7 +192,7 @@ void main() {
             children: [
               SizedBox(
                 width: 200,
-                child: ErrorScreen(
+                child: Boundary(
                   const Text('Horizontal'),
                 ),
               ),
@@ -207,11 +207,11 @@ void main() {
     });
   });
 
-  group('ErrorScreen size stability with errors', () {
+  group('Boundary size stability with errors', () {
     testWidgets('size unchanged in fixed SizedBox when error occurs', (
       WidgetTester tester,
     ) async {
-      Widget cause = errors.Error.zero;
+      Widget cause = errors.Cause.zero;
 
       await tester.pumpApp(
         StatefulBuilder(
@@ -219,12 +219,12 @@ void main() {
             return SizedBox(
               width: 200,
               height: 150,
-              child: ErrorScreen(
+              child: Boundary(
                 cause: cause,
                 TextButton(
                   onPressed: () {
                     setState(() {
-                      cause = errors.Error.text('something went wrong');
+                      cause = errors.errors.cause.text('something went wrong');
                     });
                   },
                   child: const Text('Child'),
@@ -236,14 +236,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final sizeBefore = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeBefore = tester.getSize(find.byType(Boundary).last);
       expect(sizeBefore.width, equals(200));
       expect(sizeBefore.height, equals(150));
 
       await tester.tap(find.text('Child'));
       await tester.pumpAndSettle();
 
-      final sizeAfter = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeAfter = tester.getSize(find.byType(Boundary).last);
       expect(sizeAfter.width, equals(sizeBefore.width));
       expect(sizeAfter.height, equals(sizeBefore.height));
       expect(tester.takeException(), isNull);
@@ -252,20 +252,20 @@ void main() {
     testWidgets('size unchanged in Column when error occurs', (
       WidgetTester tester,
     ) async {
-      Widget cause = errors.Error.zero;
+      Widget cause = errors.Cause.zero;
 
       await tester.pumpApp(
         StatefulBuilder(
           builder: (context, setState) {
             return Column(
               children: [
-                ErrorScreen(
+                Boundary(
                   SizedBox(
                     height: 100,
                     child: TextButton(
                       onPressed: () {
                         setState(() {
-                          cause = errors.Error.text('something went wrong');
+                          cause = errors.errors.cause.text('something went wrong');
                         });
                       },
                       child: const Text('Child'),
@@ -281,12 +281,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final sizeBefore = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeBefore = tester.getSize(find.byType(Boundary).last);
 
       await tester.tap(find.text('Child'));
       await tester.pumpAndSettle();
 
-      final sizeAfter = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeAfter = tester.getSize(find.byType(Boundary).last);
       expect(sizeAfter.width, equals(sizeBefore.width));
       expect(sizeAfter.height, equals(sizeBefore.height));
       expect(tester.takeException(), isNull);
@@ -295,20 +295,20 @@ void main() {
     testWidgets('size unchanged in Row when error occurs', (
       WidgetTester tester,
     ) async {
-      Widget cause = errors.Error.zero;
+      Widget cause = errors.Cause.zero;
 
       await tester.pumpApp(
         StatefulBuilder(
           builder: (context, setState) {
             return Row(
               children: [
-                ErrorScreen(
+                Boundary(
                   SizedBox(
                     width: 150,
                     child: TextButton(
                       onPressed: () {
                         setState(() {
-                          cause = errors.Error.text('something went wrong');
+                          cause = errors.errors.cause.text('something went wrong');
                         });
                       },
                       child: const Text('Child'),
@@ -324,12 +324,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final sizeBefore = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeBefore = tester.getSize(find.byType(Boundary).last);
 
       await tester.tap(find.text('Child'));
       await tester.pumpAndSettle();
 
-      final sizeAfter = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeAfter = tester.getSize(find.byType(Boundary).last);
       expect(sizeAfter.width, equals(sizeBefore.width));
       expect(sizeAfter.height, equals(sizeBefore.height));
       expect(tester.takeException(), isNull);
@@ -338,20 +338,20 @@ void main() {
     testWidgets('size unchanged in ListView when error occurs', (
       WidgetTester tester,
     ) async {
-      Widget cause = errors.Error.zero;
+      Widget cause = errors.Cause.zero;
 
       await tester.pumpApp(
         StatefulBuilder(
           builder: (context, setState) {
             return ListView(
               children: [
-                ErrorScreen(
+                Boundary(
                   SizedBox(
                     height: 200,
                     child: TextButton(
                       onPressed: () {
                         setState(() {
-                          cause = errors.Error.text('something went wrong');
+                          cause = errors.errors.cause.text('something went wrong');
                         });
                       },
                       child: const Text('Child'),
@@ -366,12 +366,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final sizeBefore = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeBefore = tester.getSize(find.byType(Boundary).last);
 
       await tester.tap(find.text('Child'));
       await tester.pumpAndSettle();
 
-      final sizeAfter = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeAfter = tester.getSize(find.byType(Boundary).last);
       expect(sizeAfter.width, equals(sizeBefore.width));
       expect(sizeAfter.height, equals(sizeBefore.height));
       expect(tester.takeException(), isNull);
@@ -380,7 +380,7 @@ void main() {
     testWidgets('size unchanged with tint when error occurs', (
       WidgetTester tester,
     ) async {
-      Widget cause = errors.Error.zero;
+      Widget cause = errors.Cause.zero;
       final tint = [
         BoxShadow(
           color: const Color(0x666A0101),
@@ -395,11 +395,11 @@ void main() {
             return SizedBox(
               width: 200,
               height: 150,
-              child: ErrorScreen(
+              child: Boundary(
                 TextButton(
                   onPressed: () {
                     setState(() {
-                      cause = errors.Error.text('something went wrong');
+                      cause = errors.errors.cause.text('something went wrong');
                     });
                   },
                   child: const Text('Child'),
@@ -413,14 +413,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final sizeBefore = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeBefore = tester.getSize(find.byType(Boundary).last);
       expect(sizeBefore.width, equals(200));
       expect(sizeBefore.height, equals(150));
 
       await tester.tap(find.text('Child'));
       await tester.pumpAndSettle();
 
-      final sizeAfter = tester.getSize(find.byType(ErrorScreen).last);
+      final sizeAfter = tester.getSize(find.byType(Boundary).last);
       expect(sizeAfter.width, equals(sizeBefore.width));
       expect(sizeAfter.height, equals(sizeBefore.height));
       expect(tester.takeException(), isNull);
@@ -434,7 +434,7 @@ void main() {
           shrinkWrap: true,
           padding: EdgeInsets.zero,
           children: [
-            ErrorScreen(
+            Boundary(
               const Text("derp"),
             ),
           ],

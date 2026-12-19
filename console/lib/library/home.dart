@@ -29,7 +29,7 @@ class Home extends StatefulWidget {
   State<StatefulWidget> createState() => _HomeState();
 }
 
-class _HomeState extends State<Home> with ds.LoadingState {
+class _HomeState extends State<Home> with ds.Stateful, ds.LoadingState {
   final ValueNotifier<media.SearchMode> _mode = ValueNotifier(media.SearchMode.library);
 
   void _switchToMode(media.SearchMode m) {

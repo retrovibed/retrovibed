@@ -42,7 +42,7 @@ class Browser extends StatefulWidget {
   State<StatefulWidget> createState() => _FilesystemBrowser();
 }
 
-class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
+class _FilesystemBrowser extends State<Browser> with ds.Stateful, ds.LoadingState {
   // the entry whose details are open; only the info button sets it.
   String _focused = "";
   // a view covering the browser completely (e.g. monitored directories), the browser stays
@@ -80,13 +80,13 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
         })
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unauthorized(e, onTap: reseterr);
+            cause = ds.errors.cause.unauthorized(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -149,7 +149,7 @@ class _FilesystemBrowser extends State<Browser> with ds.LoadingState {
             )
             .then((_) => refresh(_res.next))
             .then((_) => ds.NullWidget)
-            .catchError((e) => ds.Error.unknown(e, onTap: reseterr));
+            .catchError((e) => ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero));
       });
     };
 

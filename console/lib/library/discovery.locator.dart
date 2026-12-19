@@ -40,7 +40,7 @@ class DiscoveryLocator extends StatefulWidget {
 
 enum _LocateState { idle, loading, pending, found }
 
-class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
+class _DiscoveryLocator extends State<DiscoveryLocator> with ds.Stateful, ds.LoadingState {
   _LocateState _state = _LocateState.idle;
   String _locateId = '';
   Duration _interval = Duration.zero;
@@ -55,7 +55,7 @@ class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
   void _onTap() async {
     setState(() {
       _state = _LocateState.loading;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final options = [context.authz.meta.request];
@@ -79,7 +79,7 @@ class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
         .catchError((e) {
           setState(() {
             _state = _LocateState.idle;
-            cause = ds.Error.unknown(e, onTap: reseterr);
+            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }
@@ -140,7 +140,7 @@ class _DiscoveryLocator extends State<DiscoveryLocator> with ds.LoadingState {
                   return ds.loading.Guard(
                     snapshot.data ?? idle,
                     loading: !(snapshot.hasData || snapshot.hasError),
-                    cause: snapshot.hasError ? ds.Errors.httpauto(snapshot.error!, onTap: _onTap) : ds.Error.zero,
+                    cause: snapshot.hasError ? ds.errors.http.auto(snapshot.error!, onTap: _onTap) : ds.Cause.zero,
                   );
                 },
               ),

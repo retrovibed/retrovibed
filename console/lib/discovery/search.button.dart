@@ -30,7 +30,7 @@ class SearchButton extends StatefulWidget {
   State<SearchButton> createState() => _SearchButtonState();
 }
 
-class _SearchButtonState extends State<SearchButton> with ds.LoadingState {
+class _SearchButtonState extends State<SearchButton> with ds.Stateful, ds.LoadingState {
   bool _queued = false;
 
   @override
@@ -41,7 +41,7 @@ class _SearchButtonState extends State<SearchButton> with ds.LoadingState {
 
   Future<void> _onPressed() async {
     setState(() {
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     final query = widget.search.next.query.trim();
@@ -64,7 +64,7 @@ class _SearchButtonState extends State<SearchButton> with ds.LoadingState {
         })
         .catchError((cause) {
           setState(() {
-            this.cause = ds.Error.unknown(cause, onTap: reseterr);
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
           });
         });
   }

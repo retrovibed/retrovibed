@@ -96,7 +96,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('child'), findsOneWidget);
-      expect(find.byType(ds.Error), findsNothing);
+      expect(find.byType(ds.Cause), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

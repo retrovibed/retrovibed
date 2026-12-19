@@ -42,7 +42,7 @@ class EndpointAuto extends StatefulWidget {
   State<StatefulWidget> createState() => _EndpointAuto();
 }
 
-class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.LoadingState {
+class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.Stateful, ds.LoadingState {
   final ValueNotifier<api.Daemon> changed = ValueNotifier<api.Daemon>(
     api.Daemon(),
   );
@@ -83,9 +83,9 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
             var c = Completer<api.Daemon>();
             setState(() {
               loading = false;
-              cause = ds.Error.unauthorized(
+              cause = ds.errors.cause.unauthorized(
                 e,
-                onTap: reseterr,
+                onTap: () => this.cause = ds.Cause.zero,
                 color: Color.fromRGBO(0, 0, 0, 0.80),
                 message: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -97,7 +97,7 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextButton(onPressed: reseterr, child: Text('No')),
+                        TextButton(onPressed: () => this.cause = ds.Cause.zero, child: Text('No')),
                         ds.LoadingButton(
                           Text("Yes"),
                           onPressed: () {
@@ -155,9 +155,9 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
         }, test: httpx.ErrorsTest.err404)
         .catchError((e) {
           setState(() {
-            cause = ds.Error.unauthorized(
+            cause = ds.errors.cause.unauthorized(
               e,
-              onTap: reseterr,
+              onTap: () => this.cause = ds.Cause.zero,
               message: Text(
                 "you've attempted to access a service you havent been granted access to yet.",
               ),
@@ -167,9 +167,9 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
         .catchError((e) {
           // profile is pending approval.
           setState(() {
-            cause = ds.Error.unauthorized(
+            cause = ds.errors.cause.unauthorized(
               e,
-              onTap: reseterr,
+              onTap: () => this.cause = ds.Cause.zero,
               color: Color.fromRGBO(0, 0, 0, 0.80),
               message: Text(
                 "you've not yet been approved to access this library",
@@ -179,10 +179,10 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
         }, test: httpx.ErrorsTest.conflict)
         .catchError((e) {
           _defaultLocal();
-        }, test: ds.ErrorTests.offline)
+        }, test: ds.errors.network.offline)
         .catchError((e) {
           _defaultLocal();
-        }, test: ds.ErrorTests.dnsresolution)
+        }, test: ds.errors.network.dnsresolution)
         .catchError((e) {
           _defaultLocal();
         })

@@ -25,7 +25,7 @@ class Card extends StatefulWidget {
   State<Card> createState() => _CardState();
 }
 
-class _CardState extends State<Card> with ds.LoadingState {
+class _CardState extends State<Card> with ds.Stateful, ds.LoadingState {
   String _fallbackUsername = retro.username();
   authn.Session _session = authn.sessions.zero();
   meta.Authn _authn = meta.Authn();
@@ -39,7 +39,7 @@ class _CardState extends State<Card> with ds.LoadingState {
   void _fetch() {
     setState(() {
       loading = true;
-      cause = ds.Error.zero;
+      cause = ds.Cause.zero;
     });
 
     Future.wait([
@@ -56,7 +56,7 @@ class _CardState extends State<Card> with ds.LoadingState {
         .catchError((e) {
           setState(() {
             loading = false;
-            cause = ds.Error.unknown(e, onTap: _fetch);
+            cause = ds.errors.cause.unknown(e, onTap: _fetch);
           });
         });
   }
@@ -78,7 +78,7 @@ class _CardState extends State<Card> with ds.LoadingState {
           })
           .catchError((e) {
             setState(() {
-              cause = ds.Error.unknown(e, onTap: _fetch);
+              cause = ds.errors.cause.unknown(e, onTap: _fetch);
             });
           });
     };
