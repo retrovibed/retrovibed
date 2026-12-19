@@ -37,7 +37,7 @@ func main() {
 			"eg compute upload --no-follow --ttl=3h --arch=arm64 --cores=2 --memory=3.5g release/linux",
 			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g release/linux",
 			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g release/debian",
-			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=2 --memory=3g release/retrokiosk",
+			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=2 --memory=6g release/retrokiosk",
 			"eg compute upload --no-follow --ttl=1h --arch=amd64 --cores=8 --memory=12g release/android",
 		)),
 		eg.Sequential(
