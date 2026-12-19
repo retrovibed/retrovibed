@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/design.kit/inputs/temporal.dart' as _temporal;
 import 'package:retrovibed/design.kit/modals.dart' as _modals;
 import 'design.kit/flutterx.dart';
 
@@ -51,6 +52,10 @@ export 'design.kit/typography.dart';
 export 'design.kit/stateful.dart';
 export 'design.kit/transfers.dart';
 export 'design.kit/flutterx.dart' show postframe;
+
+abstract class inputs {
+  static const temporal = _temporal.temporal;
+}
 
 abstract class modals {
   static _modals.NodeState? of(BuildContext context) {

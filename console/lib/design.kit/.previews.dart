@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/design.kit/inputs/temporal.dart' as temporal;
 import 'package:retrovibed/timex.dart' as timex;
 
 Widget _card(int i) {
@@ -130,49 +129,49 @@ Widget temporalInstance() {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            temporal.Instance(
+            ds.inputs.temporal.Instance(
               value: value,
               onChanged: (v) => setState(() => value = v),
               onFocus: (v) => print("temporal instance focus: $v"),
             ),
-            temporal.Instance(
+            ds.inputs.temporal.Instance(
               value: value,
               onChanged: (v) => setState(() => value = v),
               onFocus: (v) => print("temporal instance focus: $v"),
             ),
-            temporal.Instance(
-              value: value,
-              onChanged: (v) => setState(() => value = v),
-              onFocus: (v) => print("temporal instance focus: $v"),
-              layout: '05:04:15 02/01/2006',
-            ),
-            temporal.Instance(
+            ds.inputs.temporal.Instance(
               value: value,
               onChanged: (v) => setState(() => value = v),
               onFocus: (v) => print("temporal instance focus: $v"),
               layout: '05:04:15 02/01/2006',
             ),
-            temporal.Instance(
+            ds.inputs.temporal.Instance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              onFocus: (v) => print("temporal instance focus: $v"),
+              layout: '05:04:15 02/01/2006',
+            ),
+            ds.inputs.temporal.Instance(
               value: value,
               onChanged: (v) => setState(() => value = v),
               onFocus: (v) => print("temporal instance focus: $v"),
             ),
-            temporal.Instance(
+            ds.inputs.temporal.Instance(
               value: value,
               onChanged: (v) => setState(() => value = v),
               layout: '2006',
             ),
-            temporal.Instance(
+            ds.inputs.temporal.Instance(
               value: value,
               onChanged: (v) => setState(() => value = v),
               layout: '2006/01',
             ),
-            temporal.Instance(
+            ds.inputs.temporal.Instance(
               value: timex.iso8601("2027-03-20T08:00:00Z"),
               onChanged: (v) => print("iso8601 changed: $v"),
             ),
-            temporal.Instance(value: timex.iso8601(""), onChanged: (v) => print("neginf changed: $v")),
-            temporal.Instance(value: timex.iso8601("garbage")),
+            ds.inputs.temporal.Instance(value: timex.iso8601(""), onChanged: (v) => print("neginf changed: $v")),
+            ds.inputs.temporal.Instance(value: timex.iso8601("garbage")),
           ],
         );
       },
@@ -190,28 +189,32 @@ Widget temporalDuration() {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            temporal.Duration(value: value, onChanged: (v) => setState(() => value = v)),
-            temporal.Duration(
+            ds.inputs.temporal.Duration(value: value, onChanged: (v) => setState(() => value = v)),
+            ds.inputs.temporal.Duration(
               value: value,
               layout: '±15:04:05.000',
               onChanged: (v) => setState(() => value = v),
             ),
-            temporal.Duration(
+            ds.inputs.temporal.Duration(
               value: value,
               layout: '±15:04:05.000',
               onChanged: (v) => setState(() => value = v),
             ),
-            temporal.Duration(
+            ds.inputs.temporal.Duration(
               value: value,
               layout: '02d 15h 04m 05s',
               onChanged: (v) => setState(() => value = v),
             ),
-            temporal.Duration(
+            ds.inputs.temporal.Duration(
               value: value,
               layout: '02d 15h 04m 05s',
               onChanged: (v) => setState(() => value = v),
             ),
-            temporal.Duration(value: -value, layout: '±15:04:05', onChanged: (v) => setState(() => value = v)),
+            ds.inputs.temporal.Duration(
+              value: -value,
+              layout: '±15:04:05',
+              onChanged: (v) => setState(() => value = v),
+            ),
           ],
         );
       },
@@ -228,13 +231,13 @@ Widget temporalCalendar() {
       builder: (context, setState) {
         return Column(
           children: [
-            temporal.Calendar(value: value, onChanged: (v) => setState(() => value = v)),
-            temporal.Calendar(
+            ds.inputs.temporal.Calendar(value: value, onChanged: (v) => setState(() => value = v)),
+            ds.inputs.temporal.Calendar(
               value: value,
               layout: '2006/01/02 15:04:05',
               onChanged: (v) => setState(() => value = v),
             ),
-            temporal.Calendar(value: timex.neginf, onChanged: (v) => print("calendar changed: $v")),
+            ds.inputs.temporal.Calendar(value: timex.neginf, onChanged: (v) => print("calendar changed: $v")),
           ],
         );
       },
@@ -249,7 +252,7 @@ Widget temporalRangeCalendar() {
   return Material(
     child: StatefulBuilder(
       builder: (context, setState) {
-        return temporal.RangeCalendar(value: value, onChanged: (v) => setState(() => value = v));
+        return ds.inputs.temporal.RangeCalendar(value: value, onChanged: (v) => setState(() => value = v));
       },
     ),
   );
@@ -264,8 +267,8 @@ Widget temporalRange() {
       builder: (context, setState) {
         return Column(
           children: [
-            temporal.Range(value: value, onChanged: (v) => setState(() => value = v)),
-            temporal.Range(value: value, layout: '2006/01/02', onChanged: (v) => setState(() => value = v)),
+            ds.inputs.temporal.Range(value: value, onChanged: (v) => setState(() => value = v)),
+            ds.inputs.temporal.Range(value: value, layout: '2006/01/02', onChanged: (v) => setState(() => value = v)),
           ],
         );
       },
