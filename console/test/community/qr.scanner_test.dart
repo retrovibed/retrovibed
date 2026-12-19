@@ -43,7 +43,7 @@ void main() {
             onCancel: () {},
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
@@ -66,7 +66,7 @@ void main() {
             onCancel: () {},
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
@@ -92,7 +92,7 @@ void main() {
             onCancel: () {},
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
@@ -118,7 +118,7 @@ void main() {
             onCancel: () {},
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
@@ -145,7 +145,7 @@ void main() {
             onCancel: () {},
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
@@ -167,7 +167,7 @@ void main() {
             onCancel: () {},
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
@@ -193,7 +193,7 @@ void main() {
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
               capturedOnError = onError;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
@@ -227,7 +227,7 @@ void main() {
             onCancel: () {},
             camera: (onDetect, onError) {
               capturedOnDetect = onDetect;
-              return const SizedBox();
+              return const SizedBox.expand();
             },
           ),
         );
