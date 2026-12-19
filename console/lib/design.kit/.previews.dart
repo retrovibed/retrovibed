@@ -221,7 +221,38 @@ Widget temporalDuration() {
 
 @Preview(name: 'Temporal Calendar')
 Widget temporalCalendar() {
-  return const Material(child: temporal.Calendar());
+  DateTime value = DateTime.utc(2027, 1, 15, 13, 30, 45);
+
+  return Material(
+    child: StatefulBuilder(
+      builder: (context, setState) {
+        return Column(
+          children: [
+            temporal.Calendar(value: value, onChanged: (v) => setState(() => value = v)),
+            temporal.Calendar(
+              value: value,
+              layout: '2006/01/02 15:04:05',
+              onChanged: (v) => setState(() => value = v),
+            ),
+            temporal.Calendar(value: timex.neginf, onChanged: (v) => print("calendar changed: $v")),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+@Preview(name: 'Temporal Range Calendar')
+Widget temporalRangeCalendar() {
+  timex.Range value = timex.Range(DateTime.utc(2027, 1, 15, 8), DateTime.utc(2027, 3, 20, 17, 30));
+
+  return Material(
+    child: StatefulBuilder(
+      builder: (context, setState) {
+        return temporal.RangeCalendar(value: value, onChanged: (v) => setState(() => value = v));
+      },
+    ),
+  );
 }
 
 @Preview(name: 'Temporal Range')
