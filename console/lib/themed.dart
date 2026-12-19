@@ -34,6 +34,9 @@ class Themed extends StatelessWidget {
         WidgetState.focused: ds.Defaults.kHighlight,
         WidgetState.any: null,
       }),
+      shape: const WidgetStatePropertyAll(
+        RoundedRectangleBorder(borderRadius: ds.Defaults.kBorderRadius),
+      ),
     );
 
     final query = MediaQuery.of(context);

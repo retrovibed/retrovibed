@@ -8,7 +8,7 @@ class Defaults extends ThemeExtension<Defaults> {
 
   static final kDesktop = Platform.isLinux || Platform.isWindows || Platform.isMacOS;
   static final kMobile = Platform.isAndroid || Platform.isIOS;
-  static const kBorderRadius = const BorderRadius.all(Radius.circular(10));
+  static const kBorderRadius = const BorderRadius.all(Radius.circular(4));
   static const kSpacing = 10.0;
   static const kPaddingDouble = 16.0;
   static const kPadding = EdgeInsets.all(kPaddingDouble);
