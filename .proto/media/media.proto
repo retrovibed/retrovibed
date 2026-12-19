@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package media;
 
+import "meta/meta.search.proto";
+
 message Media {
   string id = 1 [ json_name = "id" ];
   string description = 2 [ json_name = "description" ];
@@ -23,7 +25,9 @@ message MediaSearchRequest {
   bool adult = 3 [ json_name = "adult" ];
   bool hidden = 4 [ json_name = "hidden" ];
   repeated string excluded = 5 [ json_name = "excluded" ];
-  reserved 6 to 899;
+  meta.DateRange created = 6 [ json_name = "created" ];
+  meta.DateRange updated = 7 [ json_name = "updated" ];
+  reserved 8 to 899;
   uint64 offset = 900 [ json_name = "offset" ];
   uint64 limit = 901 [ json_name = "limit" ];
   reserved 902 to 999;
