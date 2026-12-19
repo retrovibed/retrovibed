@@ -13,6 +13,7 @@ import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/debug.dart' as debug;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/library.dart' as libmedia;
+import 'package:retrovibed/lucene/queryer.controller.dart' show QueryController;
 import 'api.dart' as api;
 import 'play.queue.dart' as playqueue;
 
@@ -310,7 +311,7 @@ class _PlaylistState extends State<Playlist> with ds.Stateful, ds.LoadingState i
   @override
   final ValueNotifier<bool> playing = ValueNotifier(false);
   playqueue.RangeFn autoqueue = playqueue.search;
-  final TextEditingController controller = TextEditingController();
+  final TextEditingController controller = QueryController();
   final FocusNode playerfocus = FocusNode(
     debugLabel: 'playlist.player.focus',
     onKeyEvent: (node, event) {

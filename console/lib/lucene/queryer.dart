@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'field.dart';
+import 'queryer.controller.dart';
 import 'suggestion.list.dart';
 import 'parser.results.dart';
 import 'parser.states.dart';
@@ -78,9 +79,22 @@ class _QueryerState extends State<Queryer> {
   @override
   void initState() {
     super.initState();
-    _ctrl = widget.controller ?? TextEditingController();
+    _ctrl = widget.controller ?? QueryController();
     _ctrl.addListener(_onText);
     _resetParser();
+    _hints();
+  }
+
+  @override
+  void didUpdateWidget(Queryer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _hints();
+  }
+
+  // a QueryController shows the hint of the field whose name was just typed.
+  void _hints() {
+    final ctrl = _ctrl;
+    if (ctrl is QueryController) ctrl.fields = widget.fields;
   }
 
   @override

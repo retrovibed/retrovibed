@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/profiles.dart' as profiles;
+import 'package:retrovibed/lucene/queryer.controller.dart' show QueryController;
 
 class Display extends StatefulWidget {
   final AlignmentGeometry alignment;
@@ -18,7 +19,7 @@ class Display extends StatefulWidget {
 }
 
 class _DisplayState extends State<Display> {
-  final TextEditingController controller = TextEditingController();
+  final TextEditingController controller = QueryController();
   final ValueNotifier<int> events = ValueNotifier(0);
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/media.dart' as media;
+import 'package:retrovibed/lucene/queryer.controller.dart' show QueryController;
 import 'downloading.list.dart';
 import 'available.list.dart';
 
@@ -19,7 +20,7 @@ class Display extends StatefulWidget {
 }
 
 class _DisplayState extends State<Display> {
-  final TextEditingController controller = TextEditingController();
+  final TextEditingController controller = QueryController();
   final StreamController<media.Download> refresh = StreamController<media.Download>.broadcast();
 
   @override
