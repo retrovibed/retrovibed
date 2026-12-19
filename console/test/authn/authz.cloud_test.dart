@@ -345,8 +345,16 @@ void main() {
           // the guard holds back the cloud until the session has followed the meta token.
           builder: (context, child) => SessionData(
             view: SessionView(
-              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
-              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              () => api.Session(
+                token: 'session-token',
+                profile: meta.Profile(id: 'profile-1'),
+              ),
+              () => Future.value(
+                api.Session(
+                  token: 'session-token',
+                  profile: meta.Profile(id: 'profile-1'),
+                ),
+              ),
               (next) {},
             ),
             child: child!,
@@ -377,8 +385,16 @@ void main() {
           // the guard holds back the cloud until the session has followed the meta token.
           builder: (context, child) => SessionData(
             view: SessionView(
-              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
-              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              () => api.Session(
+                token: 'session-token',
+                profile: meta.Profile(id: 'profile-1'),
+              ),
+              () => Future.value(
+                api.Session(
+                  token: 'session-token',
+                  profile: meta.Profile(id: 'profile-1'),
+                ),
+              ),
               (next) {},
             ),
             child: child!,
@@ -413,8 +429,16 @@ void main() {
           // the guard holds back the cloud until the session has followed the meta token.
           builder: (context, child) => SessionData(
             view: SessionView(
-              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
-              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              () => api.Session(
+                token: 'session-token',
+                profile: meta.Profile(id: 'profile-1'),
+              ),
+              () => Future.value(
+                api.Session(
+                  token: 'session-token',
+                  profile: meta.Profile(id: 'profile-1'),
+                ),
+              ),
               (next) {},
             ),
             child: child!,
@@ -459,8 +483,16 @@ void main() {
           // the guard holds back the cloud until the session has followed the meta token.
           builder: (context, child) => SessionData(
             view: SessionView(
-              () => api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1')),
-              () => Future.value(api.Session(token: 'session-token', profile: meta.Profile(id: 'profile-1'))),
+              () => api.Session(
+                token: 'session-token',
+                profile: meta.Profile(id: 'profile-1'),
+              ),
+              () => Future.value(
+                api.Session(
+                  token: 'session-token',
+                  profile: meta.Profile(id: 'profile-1'),
+                ),
+              ),
               (next) {},
             ),
             child: child!,
