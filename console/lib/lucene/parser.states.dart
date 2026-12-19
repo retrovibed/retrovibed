@@ -354,13 +354,20 @@ class Value extends ParserState {
     return colon == -1 ? ctx.partial : ctx.partial.substring(colon + 1);
   }
 
-  void _commit(dynamic v) {
-    ctx.replacement(
-      ctx,
-      TextRange(start: ctx.offset, end: ctx.offset + ctx.partial.length),
-      "",
-      completed: field.of(v) as ParserResult?,
-    );
+  // commits the value of v, a failure is not committed. returns whether it was.
+  bool _commit(ds.Maybe<dynamic> v) {
+    switch (v) {
+      case ds.Ok(:final value):
+        ctx.replacement(
+          ctx,
+          TextRange(start: ctx.offset, end: ctx.offset + ctx.partial.length),
+          "",
+          completed: field.of(value) as ParserResult?,
+        );
+        return true;
+      case ds.Failed():
+        return false;
+    }
   }
 
   @override
@@ -368,7 +375,13 @@ class Value extends ParserState {
     final valuePartial = _valuePartial;
     final suggestions = field.suggestions(valuePartial);
     final theme = Theme.of(context);
-    final renderWidget = field.render(field.parse(valuePartial), _commit);
+    // the value, or the best guess of it while it is being typed.
+    final shown = switch (field.parse(valuePartial)) {
+      ds.Ok(:final value) => value,
+      ds.Failed(error: Invalid(:final partial)) => partial ?? field.defaultValue,
+      ds.Failed() => field.defaultValue,
+    };
+    final renderWidget = field.render(shown, (v) => _commit(ds.Ok(v)));
     final hasSuggestions = suggestions.isNotEmpty;
     final hasRender = renderWidget != ds.Empty;
 

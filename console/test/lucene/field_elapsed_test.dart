@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/design.kit/errors.dart' as errors;
 import 'package:retrovibed/lucene.dart' as lucene;
 
 void main() {
@@ -8,15 +9,21 @@ void main() {
     group('parse', () {
       test(
         'minutes',
-        () => expect(field.parse('PT90M'), Duration(minutes: 90)),
+        () => expect(field.parse('PT90M'), isA<errors.Ok>().having((o) => o.value, 'value', Duration(minutes: 90))),
       );
-      test('hours', () => expect(field.parse('PT2H'), Duration(hours: 2)));
+      test(
+        'hours',
+        () => expect(field.parse('PT2H'), isA<errors.Ok>().having((o) => o.value, 'value', Duration(hours: 2))),
+      );
       test(
         'hours and minutes',
-        () => expect(field.parse('PT1H30M'), Duration(hours: 1, minutes: 30)),
+        () => expect(
+          field.parse('PT1H30M'),
+          isA<errors.Ok>().having((o) => o.value, 'value', Duration(hours: 1, minutes: 30)),
+        ),
       );
-      test('empty returns defaultValue', () => expect(field.parse(''), Duration.zero));
-      test('invalid returns defaultValue', () => expect(field.parse('abc'), Duration.zero));
+      test('empty is a failure', () => expect(field.parse(''), isA<errors.Failed>()));
+      test('invalid is a failure', () => expect(field.parse('abc'), isA<errors.Failed>()));
     });
 
     group('suggestions', () {
@@ -46,7 +53,7 @@ void main() {
           final raw = s.completion.substring(s.completion.indexOf(':') + 1);
           expect(
             field.parse(raw),
-            isNot(Duration.zero),
+            isA<errors.Ok>().having((o) => o.value, 'value', isNot(Duration.zero)),
             reason: '${s.label} completion "$raw" did not parse to a non-zero Duration',
           );
         }

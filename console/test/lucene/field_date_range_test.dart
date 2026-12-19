@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/design.kit/errors.dart' as errors;
 import 'package:retrovibed/lucene.dart' as lucene;
 import 'package:retrovibed/timex.dart' as timex;
 
@@ -19,7 +20,7 @@ void main() {
       test('parse round-trips a suggestion completion into its range', () {
         final s = field.suggestions('last 7').first;
         final afterColon = s.completion.substring(s.completion.indexOf(':') + 1);
-        final parsed = field.parse(afterColon);
+        final parsed = (field.parse(afterColon) as errors.Ok<({DateTime max, DateTime min})>).value;
         final age = parsed.max.difference(parsed.min);
         expect(age, equals(const Duration(days: 7)));
       });

@@ -1,11 +1,21 @@
 import 'package:flutter/widgets.dart';
 import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/design.kit/inputs.dart' as inputs;
 import 'package:retrovibed/design.kit/typography/timerange.dart' as tr;
 import 'ast.dart';
 import 'parser.dart' as lucene_parser;
 import 'parser.results.dart';
+
+// why a raw value could not be read as a T, the failure of Field.parse.
+class Invalid<T> {
+  final String message;
+  // how much of the raw value, from the front, was fine. the rest is shown as an error, see QueryController.
+  final int valid;
+  // a best-effort value of what was fine, shown while it is being typed.
+  final T? partial;
+
+  const Invalid(this.message, {this.valid = 0, this.partial});
+}
 
 // A typed field definition.
 //
@@ -22,6 +32,10 @@ abstract class Field<T> {
 
   bool get available => current == defaultValue;
 
+  // an example value, shown as ghost text after the field's name until a value is typed, empty for none.
+  // see QueryController.
+  String get hint => '';
+
   Field<T> withCurrent(T value);
 
   /// Returns a Field<T> with the
@@ -31,8 +45,8 @@ abstract class Field<T> {
   Node from(T value);
 
   // Parse a raw term value string (the part after the colon) into T.
-  // Never fails — returns defaultValue when the raw string is unrecognised.
-  T parse(String raw);
+  // Failed with an Invalid when the raw string is unrecognised.
+  ds.Maybe<T> parse(String raw);
 
   // Autocomplete suggestions for the partial string typed after the colon.
   List<Suggestion> suggestions(String partial);
@@ -55,7 +69,7 @@ abstract class Field<T> {
   }
 
   bool _applyTerm(String raw) {
-    setter(parse(raw));
+    setter(parse(raw).or(defaultValue));
     return true;
   }
 }
@@ -98,15 +112,15 @@ class RangeField<T> extends Field<({T min, T max})> {
   );
 
   @override
-  ({T min, T max}) parse(String raw) {
+  ds.Maybe<({T min, T max})> parse(String raw) {
     final q = lucene_parser.parse('f:$raw');
-    if (q.clauses.isEmpty) return defaultValue;
+    if (q.clauses.isEmpty) return ds.Failed(Invalid<({T min, T max})>('not a range'));
     final node = q.clauses.first.node;
-    if (node is! Range) return defaultValue;
-    return (
-      min: node.min != null ? minField.parse(node.min!) : current.min,
-      max: node.max != null ? maxField.parse(node.max!) : current.max,
-    );
+    if (node is! Range) return ds.Failed(Invalid<({T min, T max})>('not a range'));
+    return ds.Ok((
+      min: node.min != null ? minField.parse(node.min!).or(minField.defaultValue) : current.min,
+      max: node.max != null ? maxField.parse(node.max!).or(maxField.defaultValue) : current.max,
+    ));
   }
 
   @override
@@ -118,8 +132,8 @@ class RangeField<T> extends Field<({T min, T max})> {
   @override
   bool apply(Node node) {
     if (node case Range r when r.field == name) {
-      final min = r.min != null ? minField.parse(r.min!) : current.min;
-      final max = r.max != null ? maxField.parse(r.max!) : current.max;
+      final min = r.min != null ? minField.parse(r.min!).or(minField.defaultValue) : current.min;
+      final max = r.max != null ? maxField.parse(r.max!).or(maxField.defaultValue) : current.max;
       setter((min: min, max: max));
       return true;
     }
@@ -205,10 +219,10 @@ class Mode extends Field<bool> {
   Node from(bool value) => Term(name, value.toString());
 
   @override
-  bool parse(String raw) => switch (raw.toLowerCase()) {
-    'true' || '1' || 'yes' => true,
-    'false' || '0' || 'no' => false,
-    _ => defaultValue,
+  ds.Maybe<bool> parse(String raw) => switch (raw.toLowerCase()) {
+    'true' || '1' || 'yes' => const ds.Ok(true),
+    'false' || '0' || 'no' => const ds.Ok(false),
+    _ => ds.Failed(Invalid<bool>('not a boolean')),
   };
 
   @override
@@ -251,10 +265,10 @@ class Boolean extends Field<bool> {
   Node from(bool value) => Term(name, value.toString());
 
   @override
-  bool parse(String raw) => switch (raw.toLowerCase()) {
-    'true' || '1' || 'yes' => true,
-    'false' || '0' || 'no' => false,
-    _ => defaultValue,
+  ds.Maybe<bool> parse(String raw) => switch (raw.toLowerCase()) {
+    'true' || '1' || 'yes' => const ds.Ok(true),
+    'false' || '0' || 'no' => const ds.Ok(false),
+    _ => ds.Failed(Invalid<bool>('not a boolean')),
   };
 
   @override
@@ -288,20 +302,51 @@ class Timestamp extends Field<DateTime> {
   }
 
   @override
+  // the current value, today at midnight when there is none (neginf or inf), without a zone so it is read,
+  // and shown by the Instance, in the local timezone. to the millisecond so its length is fixed.
+  String get hint {
+    final unset = current == timex.neginf || current == timex.inf;
+    final ts = unset
+        ? timex.now(utc: false).copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0)
+        : current.toLocal();
+    return ts.toIso8601String();
+  }
+
+  @override
   Timestamp withCurrent(DateTime value) => Timestamp(name, value, defaultValue, setter, help: help);
 
   @override
   Node from(DateTime value) => Term(name, value.toIso8601String());
 
   @override
-  DateTime parse(String raw) => timex.iso8601(raw, empty: defaultValue);
+  ds.Maybe<DateTime> parse(String raw) {
+    // a complete value is read as it is.
+    final exact = DateTime.tryParse(raw);
+    if (exact != null) return ds.Ok(exact.toUtc());
+
+    // what is typed replaces the hint from the front, the same as the ghost text,
+    // so a partial value like 2026-01 already reads as 2026-01-15T08:00:00.000Z.
+    // when that is not a valid value, e.g. a stray separator, the longest typed prefix that is wins.
+    final example = hint;
+    for (var n = raw.length; n > 0; n--) {
+      final filled = n < example.length ? raw.substring(0, n) + example.substring(n) : raw.substring(0, n);
+      final parsed = DateTime.tryParse(filled);
+      if (parsed == null) continue;
+
+      if (n == raw.length) return ds.Ok(parsed.toUtc());
+
+      return ds.Failed(Invalid<DateTime>('not a time', valid: n, partial: parsed.toUtc()));
+    }
+
+    return ds.Failed(Invalid<DateTime>('not a time'));
+  }
 
   @override
   List<Suggestion> suggestions(String partial) => const [];
 
   @override
   Widget render(DateTime value, void Function(DateTime) onChanged) =>
-      inputs.DateInput(value: value, onChanged: onChanged);
+      ds.inputs.temporal.Instance(value: value, onChanged: onChanged);
 
   @override
   ParserResult of(DateTime value) => ParserResultTimestamp(withCurrent(value));
@@ -369,6 +414,9 @@ class DateRange extends RangeField<DateTime> {
   }
 
   @override
+  String get hint => '[2027-01-01T00:00:00.000Z TO 2027-12-31T23:59:59.999Z]';
+
+  @override
   DateRange withCurrent(({DateTime min, DateTime max}) value) => DateRange(
     name,
     timex.Range(value.min, value.max),
@@ -400,9 +448,10 @@ class DateRange extends RangeField<DateTime> {
     ({DateTime min, DateTime max}) value,
     void Function(({DateTime min, DateTime max})) onChanged,
   ) {
-    return inputs.DateRangeInput(
+    return ds.inputs.temporal.RangeCalendar(
       value: timex.Range(value.min, value.max),
       onChanged: (r) => onChanged((min: r.begin, max: r.end)),
+      layout: timex.Layout.datetime,
     );
   }
 }
@@ -426,13 +475,19 @@ class Number extends Field<num> {
   }
 
   @override
+  String get hint => '10';
+
+  @override
   Number withCurrent(num value) => Number(name, value, defaultValue, setter, help: help);
 
   @override
   Node from(num value) => Term(name, value.toString());
 
   @override
-  num parse(String raw) => num.tryParse(raw.replaceFirst(RegExp(r'^[><=]+'), '')) ?? defaultValue;
+  ds.Maybe<num> parse(String raw) {
+    final parsed = num.tryParse(raw.replaceFirst(RegExp(r'^[><=]+'), ''));
+    return parsed == null ? ds.Failed(Invalid<num>('not a number')) : ds.Ok(parsed);
+  }
 
   @override
   List<Suggestion> suggestions(String partial) => const [];
@@ -469,6 +524,9 @@ class Elapsed extends Field<Duration> {
   }
 
   @override
+  String get hint => 'PT192H30M15.123456S';
+
+  @override
   Elapsed withCurrent(Duration value) => Elapsed(name, value, defaultValue, setter, help: help);
 
   @override
@@ -477,7 +535,10 @@ class Elapsed extends Field<Duration> {
   }
 
   @override
-  Duration parse(String raw) => timex.durations.tryParse(raw) ?? defaultValue;
+  ds.Maybe<Duration> parse(String raw) {
+    final parsed = timex.durations.tryParse(raw, fallback: null);
+    return parsed == null ? ds.Failed(Invalid<Duration>('not a duration')) : ds.Ok(parsed);
+  }
 
   @override
   List<Suggestion> suggestions(String partial) => [

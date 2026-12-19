@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/design.kit/errors.dart' as errors;
 import 'package:retrovibed/lucene.dart' as lucene;
 
 void main() {
@@ -6,15 +7,21 @@ void main() {
     final field = lucene.Mode.auto('hd', false, (_) {});
 
     group('parse', () {
-      test('true', () => expect(field.parse('true'), isTrue));
-      test('1', () => expect(field.parse('1'), isTrue));
-      test('yes', () => expect(field.parse('yes'), isTrue));
-      test('false', () => expect(field.parse('false'), isFalse));
-      test('0', () => expect(field.parse('0'), isFalse));
-      test('no', () => expect(field.parse('no'), isFalse));
-      test('case insensitive YES', () => expect(field.parse('YES'), isTrue));
-      test('case insensitive NO', () => expect(field.parse('NO'), isFalse));
-      test('unknown returns defaultValue', () => expect(field.parse('maybe'), isFalse));
+      test('true', () => expect(field.parse('true'), isA<errors.Ok>().having((o) => o.value, 'value', isTrue)));
+      test('1', () => expect(field.parse('1'), isA<errors.Ok>().having((o) => o.value, 'value', isTrue)));
+      test('yes', () => expect(field.parse('yes'), isA<errors.Ok>().having((o) => o.value, 'value', isTrue)));
+      test('false', () => expect(field.parse('false'), isA<errors.Ok>().having((o) => o.value, 'value', isFalse)));
+      test('0', () => expect(field.parse('0'), isA<errors.Ok>().having((o) => o.value, 'value', isFalse)));
+      test('no', () => expect(field.parse('no'), isA<errors.Ok>().having((o) => o.value, 'value', isFalse)));
+      test(
+        'case insensitive YES',
+        () => expect(field.parse('YES'), isA<errors.Ok>().having((o) => o.value, 'value', isTrue)),
+      );
+      test(
+        'case insensitive NO',
+        () => expect(field.parse('NO'), isA<errors.Ok>().having((o) => o.value, 'value', isFalse)),
+      );
+      test('unknown is a failure', () => expect(field.parse('maybe'), isA<errors.Failed>()));
     });
 
     group('apply', () {
