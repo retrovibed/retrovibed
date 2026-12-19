@@ -170,7 +170,9 @@ class Token {
     };
 
     final n = DateTime(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
-    if (value(n, chunk: chunk) != v)
+    // every field must survive, a unit that does not fit moves the others (Feb 29 of a non leap year is Mar 1).
+    final g = [n.year, n.month, n.day, n.hour, n.minute, n.second, n.millisecond, n.microsecond];
+    if (g.indexed.any((e) => e.$2 != f[e.$1]))
       throw FormatException('$v is not a valid ${unit.name} for ${d.year}/${d.month}/${d.day}');
     return n;
   }

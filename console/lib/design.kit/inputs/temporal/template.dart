@@ -12,6 +12,8 @@ abstract interface class Part<V> {
   // the boxes a numeric part has, and the digits each one is wide for v.
   int get boxes;
   int width(V v);
+  // the most digits a box accepts, a part that is not capped takes more than it shows.
+  int limit(V v);
   // the digits a box shows at least, zero padded, a part wider than that has room to grow.
   int get pad;
   String format(V v);
@@ -71,6 +73,9 @@ class InstantPart implements Part<DateTime> {
 
   @override
   int width(DateTime v) => _width;
+
+  @override
+  int limit(DateTime v) => _width;
 
   @override
   int get pad => _width;
@@ -181,6 +186,10 @@ class SpanPart implements Part<core.Duration> {
     return digits < 2 ? 2 : digits;
   }
 
+  // the largest part is not capped, the box grows as digits are typed.
+  @override
+  int limit(core.Duration v) => token.unit != timex.Unit.fraction && above.$1 == null ? 9 : width(v);
+
   @override
   int get pad => token.unit == timex.Unit.fraction ? 3 : 2;
 
@@ -260,7 +269,11 @@ class Span implements Template<core.Duration> {
           Piece.literal(s.literal)
         else
           Piece.part(
-            SpanPart(s.token!, (larger(SpanPart._size(s.token!.unit, 0)), larger(SpanPart._size(s.token!.unit, 1)))),
+            SpanPart(s.token!, (
+              larger(SpanPart._size(s.token!.unit, 0)),
+              // only a fraction of microseconds has a second box.
+              SpanPart(s.token!, (null, null)).boxes > 1 ? larger(SpanPart._size(s.token!.unit, 1)) : null,
+            )),
           ),
     ];
   }

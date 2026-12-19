@@ -315,6 +315,7 @@ class _EditorState<V> extends State<_Editor<V>> with Stateful<_Editor<V>>, Loadi
               key: ValueKey((part, c)),
               part.value(_draft, chunk: c),
               part.width(_draft),
+              limit: part.limit(_draft),
               pad: part.pad,
               onChanged: (v) => _apply(part.set(_draft, v, chunk: c)),
               focusNode: i == start && c == 0 ? _target : null,
@@ -357,8 +358,10 @@ class _EditorState<V> extends State<_Editor<V>> with Stateful<_Editor<V>>, Loadi
 // a digits only box for one part.
 class _Part extends StatelessWidget {
   final int value;
-  // the most digits the box accepts.
+  // the digits the box is wide for.
   final int max;
+  // the most digits the box accepts.
+  final int limit;
   // the digits shown at least, the rest of the box is empty.
   final int pad;
   final ValueChanged<int> onChanged;
@@ -369,6 +372,7 @@ class _Part extends StatelessWidget {
     this.value,
     this.max, {
     super.key,
+    required this.limit,
     required this.pad,
     required this.onChanged,
     this.focusNode,
@@ -394,7 +398,7 @@ class _Part extends StatelessWidget {
           initialValue: value.toString().padLeft(pad, '0'),
           cursorWidth: 1,
           maxLines: 1,
-          maxLength: max,
+          maxLength: limit,
           textAlign: TextAlign.center,
           style: style,
           focusNode: focusNode,
