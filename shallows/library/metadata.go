@@ -10,6 +10,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/internal/ducktype"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/runesx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
@@ -157,8 +158,12 @@ func MetadataQueryMimetypes(mimes ...string) squirrel.Sqlizer {
 	return squirrelx.In("library_metadata.mimetype", mimes...)
 }
 
+func MetadataQueryCreatedBetween(r timex.Range) squirrel.Sqlizer {
+	return squirrelx.Between("library_metadata.created_at", ducktype.NewNullTime(r.Start), ducktype.NewNullTime(r.End))
+}
+
 func MetadataQueryUpdatedBetween(r timex.Range) squirrel.Sqlizer {
-	return squirrelx.Between("library_metadata.updated_at", r.Start, r.End)
+	return squirrelx.Between("library_metadata.updated_at", ducktype.NewNullTime(r.Start), ducktype.NewNullTime(r.End))
 }
 
 func MetadataQueryNotTombstoned() squirrel.Sqlizer {

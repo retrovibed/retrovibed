@@ -38,6 +38,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/meta"
 )
 
 type HTTPLibraryOption func(*HTTPLibrary)
@@ -378,7 +379,9 @@ func (t *HTTPLibrary) search(w http.ResponseWriter, r *http.Request) {
 		err error
 		msg = MediaSearchResponse{
 			Next: &MediaSearchRequest{
-				Limit: 100,
+				Limit:   100,
+				Created: meta.NewDateRange(timex.NewRangeEverything()),
+				Updated: meta.NewDateRange(timex.NewRangeEverything()),
 			},
 		}
 	)
@@ -399,6 +402,8 @@ func (t *HTTPLibrary) search(w http.ResponseWriter, r *http.Request) {
 		library.MetadataQueryNotTombstoned(),
 		library.MetadataQueryHidden(msg.Next.Hidden),
 		library.MetadataQueryMimetypes(msg.Next.Mimetypes...),
+		library.MetadataQueryCreatedBetween(meta.TimexRange(msg.Next.Created, timex.NewRangeEverything())),
+		library.MetadataQueryUpdatedBetween(meta.TimexRange(msg.Next.Updated, timex.NewRangeEverything())),
 		lucenex.Query(t.fts, msg.Next.Query, lucenex.WithDefaultField("auto_description")),
 	}).OrderBy(ordering).Offset(msg.Next.Offset * msg.Next.Limit).Limit(msg.Next.Limit)
 
