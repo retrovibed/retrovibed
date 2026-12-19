@@ -53,11 +53,27 @@ const MediaSearchRequest$json = {
     {'1': 'adult', '3': 3, '4': 1, '5': 8, '10': 'adult'},
     {'1': 'hidden', '3': 4, '4': 1, '5': 8, '10': 'hidden'},
     {'1': 'excluded', '3': 5, '4': 3, '5': 9, '10': 'excluded'},
+    {
+      '1': 'created',
+      '3': 6,
+      '4': 1,
+      '5': 11,
+      '6': '.meta.DateRange',
+      '10': 'created'
+    },
+    {
+      '1': 'updated',
+      '3': 7,
+      '4': 1,
+      '5': 11,
+      '6': '.meta.DateRange',
+      '10': 'updated'
+    },
     {'1': 'offset', '3': 900, '4': 1, '5': 4, '10': 'offset'},
     {'1': 'limit', '3': 901, '4': 1, '5': 4, '10': 'limit'},
   ],
   '9': [
-    {'1': 6, '2': 900},
+    {'1': 8, '2': 900},
     {'1': 902, '2': 1000},
   ],
 };
@@ -66,8 +82,10 @@ const MediaSearchRequest$json = {
 final $typed_data.Uint8List mediaSearchRequestDescriptor = $convert.base64Decode(
     'ChJNZWRpYVNlYXJjaFJlcXVlc3QSFAoFcXVlcnkYASABKAlSBXF1ZXJ5EhwKCW1pbWV0eXBlcx'
     'gCIAMoCVIJbWltZXR5cGVzEhQKBWFkdWx0GAMgASgIUgVhZHVsdBIWCgZoaWRkZW4YBCABKAhS'
-    'BmhpZGRlbhIaCghleGNsdWRlZBgFIAMoCVIIZXhjbHVkZWQSFwoGb2Zmc2V0GIQHIAEoBFIGb2'
-    'Zmc2V0EhUKBWxpbWl0GIUHIAEoBFIFbGltaXRKBQgGEIQHSgYIhgcQ6Ac=');
+    'BmhpZGRlbhIaCghleGNsdWRlZBgFIAMoCVIIZXhjbHVkZWQSKQoHY3JlYXRlZBgGIAEoCzIPLm'
+    '1ldGEuRGF0ZVJhbmdlUgdjcmVhdGVkEikKB3VwZGF0ZWQYByABKAsyDy5tZXRhLkRhdGVSYW5n'
+    'ZVIHdXBkYXRlZBIXCgZvZmZzZXQYhAcgASgEUgZvZmZzZXQSFQoFbGltaXQYhQcgASgEUgVsaW'
+    '1pdEoFCAgQhAdKBgiGBxDoBw==');
 
 @$core.Deprecated('Use mediaSearchResponseDescriptor instead')
 const MediaSearchResponse$json = {

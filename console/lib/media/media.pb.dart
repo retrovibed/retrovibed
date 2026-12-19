@@ -15,6 +15,8 @@ import 'dart:core' as $core;
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
+import '../meta/meta.search.pb.dart' as $0;
+
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
 class Media extends $pb.GeneratedMessage {
@@ -211,6 +213,8 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
     $core.bool? adult,
     $core.bool? hidden,
     $core.Iterable<$core.String>? excluded,
+    $0.DateRange? created,
+    $0.DateRange? updated,
     $fixnum.Int64? offset,
     $fixnum.Int64? limit,
   }) {
@@ -220,6 +224,8 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
     if (adult != null) result.adult = adult;
     if (hidden != null) result.hidden = hidden;
     if (excluded != null) result.excluded.addAll(excluded);
+    if (created != null) result.created = created;
+    if (updated != null) result.updated = updated;
     if (offset != null) result.offset = offset;
     if (limit != null) result.limit = limit;
     return result;
@@ -243,6 +249,10 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
     ..aOB(3, _omitFieldNames ? '' : 'adult')
     ..aOB(4, _omitFieldNames ? '' : 'hidden')
     ..pPS(5, _omitFieldNames ? '' : 'excluded')
+    ..aOM<$0.DateRange>(6, _omitFieldNames ? '' : 'created',
+        subBuilder: $0.DateRange.$_createMessage)
+    ..aOM<$0.DateRange>(7, _omitFieldNames ? '' : 'updated',
+        subBuilder: $0.DateRange.$_createMessage)
     ..a<$fixnum.Int64>(
         900, _omitFieldNames ? '' : 'offset', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -305,21 +315,43 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   $pb.PbList<$core.String> get excluded => $_getList(4);
 
+  @$pb.TagNumber(6)
+  $0.DateRange get created => $_getN(5);
+  @$pb.TagNumber(6)
+  set created($0.DateRange value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasCreated() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearCreated() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $0.DateRange ensureCreated() => $_ensure(5);
+
+  @$pb.TagNumber(7)
+  $0.DateRange get updated => $_getN(6);
+  @$pb.TagNumber(7)
+  set updated($0.DateRange value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUpdated() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUpdated() => $_clearField(7);
+  @$pb.TagNumber(7)
+  $0.DateRange ensureUpdated() => $_ensure(6);
+
   @$pb.TagNumber(900)
-  $fixnum.Int64 get offset => $_getI64(5);
+  $fixnum.Int64 get offset => $_getI64(7);
   @$pb.TagNumber(900)
-  set offset($fixnum.Int64 value) => $_setInt64(5, value);
+  set offset($fixnum.Int64 value) => $_setInt64(7, value);
   @$pb.TagNumber(900)
-  $core.bool hasOffset() => $_has(5);
+  $core.bool hasOffset() => $_has(7);
   @$pb.TagNumber(900)
   void clearOffset() => $_clearField(900);
 
   @$pb.TagNumber(901)
-  $fixnum.Int64 get limit => $_getI64(6);
+  $fixnum.Int64 get limit => $_getI64(8);
   @$pb.TagNumber(901)
-  set limit($fixnum.Int64 value) => $_setInt64(6, value);
+  set limit($fixnum.Int64 value) => $_setInt64(8, value);
   @$pb.TagNumber(901)
-  $core.bool hasLimit() => $_has(6);
+  $core.bool hasLimit() => $_has(8);
   @$pb.TagNumber(901)
   void clearLimit() => $_clearField(901);
 }
