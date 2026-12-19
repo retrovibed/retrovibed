@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:retrovibed/timex.dart' as timex;
 
 class Timestamp extends StatelessWidget {

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/design.kit/inputs.dart' as inputs;
+import 'package:retrovibed/design.kit/inputs/temporal.dart' as temporal;
 
 Widget _card(int i) {
   return Container(
@@ -129,14 +129,36 @@ Widget temporalInstance() {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            inputs.TemporalInstance(
+            temporal.Instance(
               value: value,
               onChanged: (v) => setState(() => value = v),
               onFocus: (v) => print("temporal instance focus: $v"),
             ),
-            inputs.TemporalInstance.iso8601("2027-03-20T08:00:00Z", onChanged: (v) => print("iso8601 changed: $v")),
-            inputs.TemporalInstance.iso8601("", onChanged: (v) => print("neginf changed: $v")),
-            inputs.TemporalInstance.iso8601("garbage"),
+            temporal.Instance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              onFocus: (v) => print("temporal instance focus: $v"),
+            ),
+            temporal.Instance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              onFocus: (v) => print("temporal instance focus: $v"),
+              layout: '05:04:15 02/01/2006',
+            ),
+            temporal.Instance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              onFocus: (v) => print("temporal instance focus: $v"),
+              layout: '05:04:15 02/01/2006',
+            ),
+            temporal.Instance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              onFocus: (v) => print("temporal instance focus: $v"),
+            ),
+            temporal.Instance.iso8601("2027-03-20T08:00:00Z", onChanged: (v) => print("iso8601 changed: $v")),
+            temporal.Instance.iso8601("", onChanged: (v) => print("neginf changed: $v")),
+            temporal.Instance.iso8601("garbage"),
           ],
         );
       },
@@ -146,30 +168,30 @@ Widget temporalInstance() {
 
 @Preview(name: 'Temporal Duration')
 Widget temporalDuration() {
-  return const Material(child: inputs.TemporalDuration());
+  return const Material(child: temporal.Duration());
 }
 
 @Preview(name: 'Temporal Year')
 Widget temporalYear() {
-  return const Material(child: inputs.TemporalYear());
+  return const Material(child: temporal.Year());
 }
 
 @Preview(name: 'Temporal Month')
 Widget temporalMonth() {
-  return const Material(child: inputs.TemporalMonth());
+  return const Material(child: temporal.Month());
 }
 
 @Preview(name: 'Temporal Calendar')
 Widget temporalCalendar() {
-  return const Material(child: inputs.TemporalCalendar());
+  return const Material(child: temporal.Calendar());
 }
 
 @Preview(name: 'Temporal Time')
 Widget temporalTime() {
-  return const Material(child: inputs.TemporalTime());
+  return const Material(child: temporal.Time());
 }
 
 @Preview(name: 'Temporal Range')
 Widget temporalRange() {
-  return const Material(child: inputs.TemporalRange());
+  return const Material(child: temporal.Range());
 }
