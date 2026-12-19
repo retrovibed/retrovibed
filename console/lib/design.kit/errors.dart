@@ -11,6 +11,7 @@ export 'errors/causes.dart';
 export 'errors/decorations.dart' show Decorations;
 export 'errors/cause.dart';
 export 'errors/http.dart';
+export 'errors/maybe.dart';
 export 'errors/network.dart';
 export 'errors/stateful.dart';
 
