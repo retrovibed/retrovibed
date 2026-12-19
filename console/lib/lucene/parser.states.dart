@@ -463,6 +463,12 @@ class Parser {
     };
   }
 
+  // commits the value being typed when it is a value, returns whether it did.
+  bool accept() => switch (current) {
+    Value v => v._commit(v.field.parse(v._valuePartial)),
+    _ => false,
+  };
+
   ParserState consume(TextEditingController ctrl) {
     if (ctrl.selection.baseOffset < 0) return current;
     var next = current;

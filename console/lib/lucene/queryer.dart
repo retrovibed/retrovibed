@@ -300,9 +300,14 @@ class _QueryerState extends State<Queryer> {
               _suggestionKey.currentState?.select();
               return KeyEventResult.handled;
             }
+            if (_searchFieldMarker.hasFocus && _parser.accept()) return KeyEventResult.handled;
             print("queryer: enter -> no suggestion");
             return KeyEventResult.ignored;
           },
+        ),
+        const SingleActivator(LogicalKeyboardKey.tab): (
+          const Text('accept value'),
+          () => _searchFieldMarker.hasFocus && _parser.accept() ? KeyEventResult.handled : KeyEventResult.ignored,
         ),
         const SingleActivator(LogicalKeyboardKey.backspace): (
           const Text('highlight, then remove search mode'),
