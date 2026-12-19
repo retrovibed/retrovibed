@@ -24,7 +24,10 @@ class Themed extends StatelessWidget {
       WidgetState.any: WidgetStateMouseCursor.clickable,
     });
 
-    const stylebuttons = ButtonStyle(
+    final stylebuttons = ButtonStyle(
+      // the label is a whole style, it replaces the theme's, so a button reads like the text fields
+      // and not like the bold labelLarge.
+      textStyle: WidgetStatePropertyAll(Typography.englishLike2021.bodyMedium),
       mouseCursor: cursor,
       foregroundColor: disabledForeground,
       iconColor: disabledForeground,
@@ -60,13 +63,11 @@ class Themed extends StatelessWidget {
               disabledColor: ds.Defaults.kDisabled,
               extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
               iconTheme: IconThemeData(size: defaultIconSize),
-              // merged over the defaults, so the sizes stay. the buttons take their label from this.
-              textTheme: const TextTheme(labelLarge: TextStyle(fontWeight: FontWeight.normal)),
-              iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
-              textButtonTheme: const TextButtonThemeData(style: stylebuttons),
-              outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),
-              elevatedButtonTheme: const ElevatedButtonThemeData(style: stylebuttons),
-              filledButtonTheme: const FilledButtonThemeData(style: stylebuttons),
+              iconButtonTheme: IconButtonThemeData(style: stylebuttons),
+              textButtonTheme: TextButtonThemeData(style: stylebuttons),
+              outlinedButtonTheme: OutlinedButtonThemeData(style: stylebuttons),
+              elevatedButtonTheme: ElevatedButtonThemeData(style: stylebuttons),
+              filledButtonTheme: FilledButtonThemeData(style: stylebuttons),
               segmentedButtonTheme: SegmentedButtonThemeData(
                 style: stylebuttons.copyWith(
                   shape: const WidgetStatePropertyAll(
