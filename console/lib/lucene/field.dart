@@ -284,12 +284,18 @@ class Boolean extends Field<bool> {
 }
 
 class Timestamp extends Field<DateTime> {
+  // shown by the editor in place of the parts for timex.inf and timex.neginf.
+  final Widget inf;
+  final Widget ninf;
+
   const Timestamp(
     String name,
     DateTime current,
     DateTime defaultValue,
     void Function(DateTime) setter, {
     Widget help = ds.HelpScope.None,
+    this.inf = ds.Empty,
+    this.ninf = ds.Empty,
   }) : super(name, current, defaultValue, setter, help: help);
 
   factory Timestamp.auto(
@@ -297,8 +303,10 @@ class Timestamp extends Field<DateTime> {
     DateTime defaultValue,
     void Function(DateTime) setter, {
     Widget help = ds.HelpScope.None,
+    Widget inf = ds.Empty,
+    Widget ninf = ds.Empty,
   }) {
-    return Timestamp(name, defaultValue, defaultValue, setter, help: help);
+    return Timestamp(name, defaultValue, defaultValue, setter, help: help, inf: inf, ninf: ninf);
   }
 
   @override
@@ -313,7 +321,7 @@ class Timestamp extends Field<DateTime> {
   }
 
   @override
-  Timestamp withCurrent(DateTime value) => Timestamp(name, value, defaultValue, setter, help: help);
+  Timestamp withCurrent(DateTime value) => Timestamp(name, value, defaultValue, setter, help: help, inf: inf, ninf: ninf);
 
   @override
   Node from(DateTime value) => Term(name, value.toIso8601String());
@@ -346,7 +354,7 @@ class Timestamp extends Field<DateTime> {
 
   @override
   Widget render(DateTime value, void Function(DateTime) onChanged) =>
-      ds.inputs.temporal.Instance(value: value, onChanged: onChanged);
+      ds.inputs.temporal.Instance(value: value, onChanged: onChanged, inf: inf, ninf: ninf);
 
   @override
   ParserResult of(DateTime value) => ParserResultTimestamp(withCurrent(value));
@@ -371,12 +379,18 @@ class DateRange extends RangeField<DateTime> {
     ];
   }
 
+  // shown by the editor in place of the parts for timex.inf and timex.neginf, by both the begin and the end.
+  final Widget inf;
+  final Widget ninf;
+
   DateRange(
     String name,
     timex.Range v,
     timex.Range defaultValue,
     void Function(timex.Range) setter, {
     Widget help = ds.HelpScope.None,
+    this.inf = ds.Empty,
+    this.ninf = ds.Empty,
   }) : super(
          name,
          (min: v.begin, max: v.end),
@@ -387,12 +401,16 @@ class DateRange extends RangeField<DateTime> {
            v.begin,
            defaultValue.begin,
            (d) => setter(timex.Range(d, v.end)),
+           inf: inf,
+           ninf: ninf,
          ),
          Timestamp(
            name,
            v.end,
            defaultValue.end,
            (d) => setter(timex.Range(v.begin, d)),
+           inf: inf,
+           ninf: ninf,
          ),
          display: (v) => Row(
            mainAxisSize: MainAxisSize.min,
@@ -409,8 +427,10 @@ class DateRange extends RangeField<DateTime> {
     timex.Range defaultValue,
     void Function(timex.Range) setter, {
     Widget help = ds.HelpScope.None,
+    Widget inf = ds.Empty,
+    Widget ninf = ds.Empty,
   }) {
-    return DateRange(name, defaultValue, defaultValue, setter, help: help);
+    return DateRange(name, defaultValue, defaultValue, setter, help: help, inf: inf, ninf: ninf);
   }
 
   @override
@@ -423,6 +443,8 @@ class DateRange extends RangeField<DateTime> {
     timex.Range(defaultValue.min, defaultValue.max),
     (r) => setter((min: r.begin, max: r.end)),
     help: help,
+    inf: inf,
+    ninf: ninf,
   );
 
   @override
@@ -452,6 +474,8 @@ class DateRange extends RangeField<DateTime> {
       value: timex.Range(value.min, value.max),
       onChanged: (r) => onChanged((min: r.begin, max: r.end)),
       layout: timex.Layout.datetime,
+      inf: inf,
+      ninf: ninf,
     );
   }
 }
