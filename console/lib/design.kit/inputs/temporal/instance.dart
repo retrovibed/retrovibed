@@ -3,8 +3,9 @@ import 'package:retrovibed/design.kit/noop.dart' as noop;
 import 'package:retrovibed/design.kit/inputs/temporal/typography.dart' as typography;
 import 'package:retrovibed/timex.dart' as timex;
 
-// a timestamp displayed in a button, pressing it swaps the button in place for hinted boxes to edit it
-// in local time, Return accepts and Escape cancels, onChanged receives UTC. see typography.Timestamp.
+// a timestamp displayed in a button, pressing it swaps the button in place for a box per part to edit it
+// in local time, Return accepts and Escape or leaving cancels, onChanged receives UTC. never and always
+// are edited from the epoch. see typography.Instant.
 class Instance extends StatelessWidget {
   final DateTime value;
   final ValueChanged<DateTime> onChanged;
@@ -12,8 +13,9 @@ class Instance extends StatelessWidget {
   final ValueChanged<DateTime> onFocus;
 
   // a golang time layout (2006/01/02 15:04:05.000) of the parts displayed and edited, see timex.Layout.
-  // parts outside the layout keep the current value, the sub-second ones become zero.
+  // parts outside the layout keep the current value, a part that does not exist (Feb 30) is refused.
   // editing supports the numeric tokens: 2006 01 1 02 2 _2 15 03 3 04 4 05 5 PM pm .000 .000000
+  // names (Jan, Monday) and the 2 digit year (06) can only be displayed.
   final String layout;
 
   const Instance({
