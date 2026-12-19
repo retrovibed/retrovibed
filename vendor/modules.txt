@@ -492,7 +492,7 @@ github.com/egdaemon/duckproxy/usqlx/rline
 github.com/egdaemon/duckproxy/usqlx/stmt
 github.com/egdaemon/duckproxy/usqlx/styles
 github.com/egdaemon/duckproxy/usqlx/text
-# github.com/egdaemon/eg v0.0.0-20261218160625-56a761008608
+# github.com/egdaemon/eg v0.0.0-20261219220802-5167244983f7
 ## explicit; go 1.27.2
 github.com/egdaemon/eg
 github.com/egdaemon/eg/astcodec
@@ -564,6 +564,7 @@ github.com/egdaemon/eg/runtime/x/wasi/egdmg
 github.com/egdaemon/eg/runtime/x/wasi/egerrors
 github.com/egdaemon/eg/runtime/x/wasi/egflatpak
 github.com/egdaemon/eg/runtime/x/wasi/egfs
+github.com/egdaemon/eg/runtime/x/wasi/eggcp
 github.com/egdaemon/eg/runtime/x/wasi/eggithub
 github.com/egdaemon/eg/runtime/x/wasi/eggolang
 github.com/egdaemon/eg/runtime/x/wasi/eggpg

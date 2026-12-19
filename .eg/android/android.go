@@ -7,23 +7,17 @@ import (
 	"io"
 	"io/fs"
 	"log"
-	"net"
-	"net/http"
 	"os"
 	"path/filepath"
-	"time"
 
-	_eg "github.com/egdaemon/eg"
 	"github.com/egdaemon/eg/runtime/wasi/eg"
 	"github.com/egdaemon/eg/runtime/wasi/egenv"
 	"github.com/egdaemon/eg/runtime/wasi/shell"
+	"github.com/egdaemon/eg/runtime/x/wasi/eggcp"
 	"github.com/egdaemon/eg/runtime/x/wasi/egsecrets"
-	"github.com/egdaemon/wasinet/wasinet"
-	"golang.org/x/net/http2"
 	"google.golang.org/api/androidpublisher/v3"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/option"
-	htransport "google.golang.org/api/transport/http"
 )
 
 const (
@@ -129,33 +123,12 @@ func Deploy(id, bundlePath, trackName string) eg.OpFn {
 
 func release(id, bundlePath, trackName, status string) eg.OpFn {
 	return func(ctx context.Context, _ eg.Op) (err error) {
-		gcpcreds := option.WithCredentialsJSON(egenv.Base64URL([]byte("{}"), _eg.EnvUnsafeGcloudADCB64))
-		scopes := option.WithScopes(androidpublisher.AndroidpublisherScope)
-
-		bt := &http.Transport{
-			DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-				return wasinet.DialContext(ctx, network, addr)
-			},
-		}
-
-		// Configure HTTP/2 on the base transport to control ReadIdleTimeout.
-		// cloud.google.com/go/auth/httptransport.defaultBaseTransport sets
-		// ReadIdleTimeout=31s, but that function is only called when no
-		// BaseRoundTripper is provided. By supplying bt directly, we bypass it.
-		// http2.ConfigureTransports is required to get a handle to the embedded
-		// *http2.Transport so ReadIdleTimeout can be set at all.
-		h2t, err := http2.ConfigureTransports(bt)
-		if err != nil {
-			return err
-		}
-		h2t.ReadIdleTimeout = 15 * time.Second
-
-		rt, err := htransport.NewTransport(ctx, bt, gcpcreds, scopes)
+		client, err := eggcp.Client(ctx, androidpublisher.AndroidpublisherScope)
 		if err != nil {
 			return err
 		}
 
-		service, err := androidpublisher.NewService(ctx, option.WithHTTPClient(&http.Client{Transport: rt}))
+		service, err := androidpublisher.NewService(ctx, option.WithHTTPClient(client))
 		if err != nil {
 			return fmt.Errorf("play store init failed: %w", err)
 		}
