@@ -58,8 +58,11 @@ class Calendar extends StatelessWidget {
     final first = (firstDate ?? timex.epoch).toLocal();
     final last = (lastDate ?? timex.inf).toLocal();
     final current = value.toLocal();
-    // never and always are outside of the days the calendar offers.
-    final initial = current.isBefore(first) ? first : (current.isAfter(last) ? last : current);
+    // never and always are outside of the days the calendar offers, open on today instead of the edge
+    // which only has the one selectable day.
+    final inside = !current.isBefore(first) && !current.isAfter(last);
+    final now = DateTime.now();
+    final initial = inside ? current : (now.isBefore(first) ? first : (now.isAfter(last) ? last : now));
 
     return SplitButton(
       current: Instance(value: value, onChanged: onChanged, onFocus: onFocus, layout: layout, inf: inf, ninf: ninf),

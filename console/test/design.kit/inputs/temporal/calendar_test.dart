@@ -66,8 +66,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(CalendarDatePicker), findsOneWidget);
       final picker = tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker));
-      // the picker keeps the day.
-      expect(picker.initialDate, DateUtils.dateOnly(timex.epoch.toLocal()));
+      // never opens on today, the edge only has the one selectable day.
+      expect(DateUtils.dateOnly(picker.initialDate!), DateUtils.dateOnly(DateTime.now()));
     });
 
     testWidgets('the days the calendar offers are limited', (tester) async {
