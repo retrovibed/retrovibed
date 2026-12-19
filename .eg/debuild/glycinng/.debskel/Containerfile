@@ -19,3 +19,6 @@ RUN arch="$(dpkg --print-architecture)"; \
     curl -fsSL -o /tmp/libgcrypt20.deb "${mirror}/pool/main/libg/libgcrypt20/libgcrypt20_1.12.2-1ubuntu2_${arch}.deb"; \
     dpkg -i /tmp/libgcrypt20.deb; \
     rm -f /tmp/libgcrypt20.deb
+
+ARG EG_COMMIT="unknown"
+RUN apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=8 -o Acquire::https::Timeout=8 update && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=8 -o Acquire::https::Timeout=8 -y upgrade

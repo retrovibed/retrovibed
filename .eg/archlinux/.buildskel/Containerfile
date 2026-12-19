@@ -28,6 +28,7 @@ RUN cd /home/egd/bindfs && sudo -H -u egd makepkg -si --noconfirm && rm -rf /hom
 
 # the release also contains egd-debug-* so anchor on the version ("egd-v"). download first, pacman -U on a url
 # also tries to fetch a .sig which isn't published.
+ARG EG_COMMIT="unknown"
 RUN url="$(curl -fsSL https://api.github.com/repos/egdaemon/eg/releases/latest | grep -o "https://[^\"]*/egd-v[^\"/]*-$(uname -m)\.pkg\.tar\.zst" | head -n1)" \
     && test -n "${url}" \
     && curl -fsSL -o /tmp/egd.pkg.tar.zst "${url}" \

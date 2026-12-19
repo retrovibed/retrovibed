@@ -14,4 +14,7 @@ RUN apt-get update
 RUN apt-get -y install golang-1.27 egworkload retrovibed
 RUN ln -s /usr/lib/go-1.27/bin/go /usr/local/bin/go
 
+ARG EG_COMMIT="unknown"
+RUN apt-get update && apt-get -y upgrade
+
 CMD /usr/sbin/init

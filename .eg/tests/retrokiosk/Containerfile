@@ -7,4 +7,7 @@ RUN add-apt-repository -n ppa:egdaemon/eg
 RUN apt-get update
 RUN apt-get install -y --no-install-recommends egworkload
 
+ARG EG_COMMIT="unknown"
+RUN apt-get update && apt-get -y upgrade
+
 RUN systemd-tmpfiles --create
