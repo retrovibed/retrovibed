@@ -72,7 +72,8 @@ class _StartupState extends State<Startup> with ds.Stateful, ds.LoadingState {
       loading: loading,
       cause: cause,
       origin: 'Startup',
-      const SizedBox.shrink(),
+      // the loading and error overlays cover the child's size, so it must fill the space.
+      const SizedBox.expand(),
     );
   }
 }
