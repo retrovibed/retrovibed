@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/design.kit/empty.dart' show Empty;
 import 'package:retrovibed/design.kit/inputs/temporal/calendar.dart';
 import 'package:retrovibed/design.kit/noop.dart' as noop;
 import 'package:retrovibed/design.kit/theme.defaults.dart';
@@ -17,6 +18,9 @@ class RangeCalendar extends StatelessWidget {
   final String layout;
   // between the begin and the end.
   final double spacing;
+  // see Instance.inf and Instance.ninf, shown by both the begin and the end.
+  final Widget inf;
+  final Widget ninf;
 
   const RangeCalendar({
     super.key,
@@ -27,6 +31,8 @@ class RangeCalendar extends StatelessWidget {
     this.lastDate,
     this.layout = timex.Layout.date,
     this.spacing = Defaults.kSpacing,
+    this.inf = Empty,
+    this.ninf = Empty,
   });
 
   @override
@@ -42,6 +48,8 @@ class RangeCalendar extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             layout: layout,
+            inf: inf,
+            ninf: ninf,
           ),
         ),
         Expanded(
@@ -52,6 +60,8 @@ class RangeCalendar extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             layout: layout,
+            inf: inf,
+            ninf: ninf,
           ),
         ),
       ],

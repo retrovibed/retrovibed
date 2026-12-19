@@ -3,6 +3,7 @@ import 'dart:core' as core show Duration;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/design.kit/empty.dart' show Empty;
 import 'package:retrovibed/design.kit/errors.dart' as errors;
 import 'package:retrovibed/design.kit/flutterx.dart';
 import 'package:retrovibed/design.kit/inputs/temporal/template.dart' hide Instant, Span;
@@ -20,6 +21,9 @@ class Instant extends StatelessWidget {
   final ValueChanged<DateTime> onChanged;
   // called with the current value when the display is pressed or gains focus.
   final ValueChanged<DateTime> onFocus;
+  // shown in place of the parts for timex.inf and timex.neginf.
+  final Widget inf;
+  final Widget ninf;
 
   const Instant(
     this.value, {
@@ -28,14 +32,21 @@ class Instant extends StatelessWidget {
     this.readonly = false,
     this.onChanged = noop.fnNoop,
     this.onFocus = noop.fnNoop,
+    this.inf = Empty,
+    this.ninf = Empty,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = template.Instant(timex.Layout(layout));
+    final placeholder = value.isAtSameMomentAs(timex.inf)
+        ? inf
+        : value.isAtSameMomentAs(timex.neginf)
+        ? ninf
+        : null;
     return readonly
-        ? ReadOnly<DateTime>(value, template: t)
-        : Editable<DateTime>(value, template: t, onChanged: onChanged, onFocus: onFocus);
+        ? ReadOnly<DateTime>(value, template: t, placeholder: placeholder)
+        : Editable<DateTime>(value, template: t, placeholder: placeholder, onChanged: onChanged, onFocus: onFocus);
   }
 }
 
@@ -87,13 +98,14 @@ class ReadOnly<V> extends StatelessWidget {
   final Template<V> template;
   // called with the index of the piece pressed, the text between inputs counts as the next input.
   final ValueChanged<int?> onPress;
+  // shown in place of the parts, null shows them.
+  final Widget? placeholder;
 
-  const ReadOnly(this.value, {super.key, required this.template, this.onPress = noop.fnNoop});
+  const ReadOnly(this.value, {super.key, required this.template, this.onPress = noop.fnNoop, this.placeholder});
 
   @override
   Widget build(BuildContext context) {
-    final unbounded = template.unbounded(value);
-    if (unbounded != null) return Text(unbounded, overflow: TextOverflow.ellipsis);
+    if (placeholder != null) return placeholder!;
 
     final shown = template.edit(value);
     final pieces = template.pieces;
@@ -150,6 +162,8 @@ class Editable<V> extends StatefulWidget {
   final ValueChanged<V> onChanged;
   // called with the current value when the display is pressed or gains focus.
   final ValueChanged<V> onFocus;
+  // shown in place of the parts, null shows them.
+  final Widget? placeholder;
 
   const Editable(
     this.value, {
@@ -157,6 +171,7 @@ class Editable<V> extends StatefulWidget {
     required this.template,
     required this.onChanged,
     required this.onFocus,
+    this.placeholder,
   });
 
   @override
@@ -199,7 +214,12 @@ class _EditableState<V> extends State<Editable<V>> {
                 start: _pressed,
                 onClose: _close,
               )
-            : ReadOnly<V>(widget.value, template: widget.template, onPress: (i) => _pressed = i),
+            : ReadOnly<V>(
+                widget.value,
+                template: widget.template,
+                placeholder: widget.placeholder,
+                onPress: (i) => _pressed = i,
+              ),
       ),
     );
   }

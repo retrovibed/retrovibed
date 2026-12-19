@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/design.kit/buttons/split.dart';
+import 'package:retrovibed/design.kit/empty.dart' show Empty;
 import 'package:retrovibed/design.kit/inputs/temporal/instance.dart';
 import 'package:retrovibed/design.kit/noop.dart' as noop;
 import 'package:retrovibed/timex.dart' as timex;
@@ -19,6 +20,9 @@ class Calendar extends StatelessWidget {
   final DateTime? lastDate;
   // see Instance.layout.
   final String layout;
+  // see Instance.inf and Instance.ninf.
+  final Widget inf;
+  final Widget ninf;
 
   const Calendar({
     super.key,
@@ -28,6 +32,8 @@ class Calendar extends StatelessWidget {
     this.firstDate,
     this.lastDate,
     this.layout = timex.Layout.date,
+    this.inf = Empty,
+    this.ninf = Empty,
   });
 
   // the picked day with the time of day of the current value.
@@ -56,7 +62,7 @@ class Calendar extends StatelessWidget {
     final initial = current.isBefore(first) ? first : (current.isAfter(last) ? last : current);
 
     return SplitButton(
-      current: Instance(value: value, onChanged: onChanged, onFocus: onFocus, layout: layout),
+      current: Instance(value: value, onChanged: onChanged, onFocus: onFocus, layout: layout, inf: inf, ninf: ninf),
       toggle: const Icon(Icons.calendar_today),
       children: [
         // the menu is as wide as the split, the calendar sits under the toggle.

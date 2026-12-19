@@ -38,8 +38,6 @@ abstract interface class Template<V> {
   List<Piece<V>> get pieces;
   // every part can be edited.
   bool get editable;
-  // what to show in place of the pieces, null to show them. never and always have no parts.
-  String? unbounded(V v);
   // the separator at pieces[i] is not written for v.
   bool hidden(int i, V v);
   // v as edit mode starts from it, and the edited v as it is reported.
@@ -116,13 +114,6 @@ class Instant implements Template<DateTime> {
   @override
   bool get editable => layout.editable;
 
-  @override
-  String? unbounded(DateTime v) {
-    if (timex.inf.difference(v).inMilliseconds == 0) return 'never';
-    if (timex.neginf.difference(v).inMilliseconds == 0) return 'always';
-    return null;
-  }
-
   // a separator in front of a fraction that shows nothing is not written either.
   @override
   bool hidden(int i, DateTime v) {
@@ -131,9 +122,10 @@ class Instant implements Template<DateTime> {
     return segments[i].token?.unit == timex.Unit.separator && next != null && next.format(v).isEmpty;
   }
 
-  // never and always start from the epoch.
+  // inf and neginf start from the epoch.
   @override
-  DateTime edit(DateTime v) => unbounded(v) == null ? v.toLocal() : DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime edit(DateTime v) =>
+      v.isAtSameMomentAs(timex.inf) || v.isAtSameMomentAs(timex.neginf) ? DateTime.fromMillisecondsSinceEpoch(0) : v.toLocal();
 
   @override
   DateTime commit(DateTime v) => v.toUtc();
@@ -291,9 +283,6 @@ class Span implements Template<core.Duration> {
       _ => false,
     },
   );
-
-  @override
-  String? unbounded(core.Duration v) => null;
 
   // a separator in front of a fraction that shows nothing is not written either.
   @override

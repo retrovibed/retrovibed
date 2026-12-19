@@ -20,7 +20,7 @@ void main() {
       expect(find.byType(TextFormField), findsNothing);
     });
 
-    testWidgets('shows never and always', (tester) async {
+    testWidgets('shows nothing for inf and neginf', (tester) async {
       await tester.pumpApp(
         Scaffold(
           body: Column(
@@ -33,8 +33,25 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('never'), findsOneWidget);
-      expect(find.text('always'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.byType(OutlinedButton), findsNWidgets(2));
+    });
+
+    testWidgets('shows the inf and ninf widgets given inside the button', (tester) async {
+      await tester.pumpApp(
+        Scaffold(
+          body: Column(
+            children: [
+              temporal.Instance(value: timex.inf, inf: const Text('end'), ninf: const Text('start')),
+              temporal.Instance(value: timex.neginf, inf: const Text('end'), ninf: const Text('start')),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.descendant(of: find.byType(OutlinedButton), matching: find.text('end')), findsOneWidget);
+      expect(find.descendant(of: find.byType(OutlinedButton), matching: find.text('start')), findsOneWidget);
     });
 
     testWidgets('pressing it swaps the display for a box per part', (tester) async {

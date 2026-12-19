@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/design.kit/empty.dart' show Empty;
 import 'package:retrovibed/design.kit/noop.dart' as noop;
 import 'package:retrovibed/design.kit/inputs/temporal/typography.dart' as typography;
 import 'package:retrovibed/timex.dart' as timex;
@@ -18,12 +19,18 @@ class Instance extends StatelessWidget {
   // names (Jan, Monday) and the 2 digit year (06) can only be displayed.
   final String layout;
 
+  // shown in place of the parts for timex.inf and timex.neginf.
+  final Widget inf;
+  final Widget ninf;
+
   const Instance({
     super.key,
     required this.value,
     this.onChanged = noop.fnNoop,
     this.onFocus = noop.fnNoop,
     this.layout = timex.Layout.datetime,
+    this.inf = Empty,
+    this.ninf = Empty,
   });
 
   // only the year, the rest of the value is kept.
@@ -44,6 +51,6 @@ class Instance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return typography.Instant(value, layout: layout, onChanged: onChanged, onFocus: onFocus);
+    return typography.Instant(value, layout: layout, onChanged: onChanged, onFocus: onFocus, inf: inf, ninf: ninf);
   }
 }
