@@ -211,11 +211,11 @@ func PrintEnv(envs ...string) string {
 	sort.Strings(cpy)
 
 	var s strings.Builder
-	fmt.Fprintln(&s, "DEBUG ENVIRONMENT INITIATED")
+	_, _ = fmt.Fprintln(&s, "DEBUG ENVIRONMENT INITIATED")
 	for _, e := range cpy {
-		fmt.Fprintln(&s, e)
+		_, _ = fmt.Fprintln(&s, e)
 	}
-	fmt.Fprintln(&s, "DEBUG ENVIRONMENT COMPLETED")
+	_, _ = fmt.Fprintln(&s, "DEBUG ENVIRONMENT COMPLETED")
 	return s.String()
 }
 

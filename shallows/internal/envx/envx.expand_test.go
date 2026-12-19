@@ -174,7 +174,7 @@ Another line without variables.
 			for {
 				n, err := expandedReader.Read(buf)
 				if n > 0 {
-					outputBuffer.Write(buf[:n])
+					_, _ = outputBuffer.Write(buf[:n])
 					totalRead += n
 				}
 				if err == io.EOF {
@@ -206,7 +206,7 @@ Another line without variables.
 			for {
 				n, err := expandedReader.Read(buf)
 				if n > 0 {
-					outputBuffer.Write(buf[:n])
+					_, _ = outputBuffer.Write(buf[:n])
 				}
 				if err == io.EOF {
 					break
