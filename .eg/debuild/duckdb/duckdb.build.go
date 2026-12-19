@@ -44,8 +44,10 @@ func Download(ctx context.Context, op eg.Op) error {
 	sruntime := shell.Runtime().Directory(egenv.DirectoryCache())
 	return shell.Run(
 		ctx,
+		// check for the header instead of the directory: an empty or partial directory left by an interrupted clone
+		// would otherwise be treated as a finished checkout and fail the md5sum below on every later run.
 		// 3 attempts to deal with racey behavior around cloning the repo multiple times in parallel.
-		sruntime.Newf("test -d duckdb || git clone -b v%s --depth 1 https://github.com/duckdb/duckdb.git duckdb", version).Attempts(3),
+		sruntime.Newf("test -f duckdb/src/include/duckdb.h || (rm -rf duckdb && git clone -b v%s --depth 1 https://github.com/duckdb/duckdb.git duckdb)", version).Attempts(3),
 		sruntime.New("md5sum duckdb/src/include/duckdb.h"),
 		sruntime.New("echo \"c937c8e9f1c86fa8ad10442bd79e006d  duckdb/src/include/duckdb.h\" > duckdb.md5"),
 		sruntime.New("md5sum -c duckdb.md5"),
