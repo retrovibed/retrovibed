@@ -6,7 +6,8 @@
 // Jamendo's API is free for non-commercial use and needs a personal client id,
 // created at https://devportal.jamendo.com/ and supplied as RETROVIBED_JAMENDO_CLIENT_ID.
 // Do not share a client id or build one into a published module, the API terms
-// require it be kept private.
+// require it be kept private. Without a client id the plugin is a quiet no-op
+// (a hint is written to stderr), so it is safe to auto-install before it is configured.
 //
 // build it for the registry with:
 //
@@ -19,7 +20,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -64,7 +64,7 @@ func (cmd *envCmd) Run(ctx context.Context) error {
 	return err
 }
 
-var errNoClientID = errors.New("RETROVIBED_JAMENDO_CLIENT_ID is not set, create a client id at https://devportal.jamendo.com/ and configure the plugin with it")
+const noClientIDHint = "RETROVIBED_JAMENDO_CLIENT_ID is not set, create a client id at https://devportal.jamendo.com/ and configure the plugin with it"
 
 // emit fetches u and writes each downloadable track to stdout as jsonl.
 func emit(ctx context.Context, u, source string) error {
@@ -107,7 +107,8 @@ func (cmd *searchCmd) Run(ctx context.Context) error {
 	}
 
 	if cmd.ClientID == "" {
-		return errNoClientID
+		fmt.Fprintln(os.Stderr, noClientIDHint)
+		return nil
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
@@ -133,7 +134,8 @@ func (cmd *recommendationsCmd) Run(ctx context.Context) error {
 	}
 
 	if cmd.ClientID == "" {
-		return errNoClientID
+		fmt.Fprintln(os.Stderr, noClientIDHint)
+		return nil
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)

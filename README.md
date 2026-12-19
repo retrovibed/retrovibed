@@ -156,22 +156,11 @@ retrovibed torrent import directory --peer="localhost:9998" {directory} | retrov
 
 retrovibed's plugins are significantly safer than other systems. they are fully sandboxed and can only access the public network from your device.
 
-there are some default content plugins available for testing purposes, you are responsible for following the laws of your region with their use.
+the bundled plugins for the internet archive and jamendo are installed from a checkout of this repository. jamendo needs a personal client id from <https://devportal.jamendo.com/>; until one is configured the plugin returns nothing.
 
 ```bash
-retrovibed ddisc search plugin install git@git.sr.ht:~jatone/retroscaped --package ./piratebay --name piratebay
-retrovibed ddisc search plugin install git@git.sr.ht:~jatone/retroscaped --package ./leetx --name leetx
-retrovibed ddisc search plugin install git@git.sr.ht:~jatone/retroscaped --package ./unit3d --name {name} \
- -b main.categoryMovies=1 \
- -b main.categoryTV=2 \
- -b main.categoryGames=7 \
- -b main.categoryMusic=8 \
- -b main.categorySoftware=9 \
- -b main.categoryMusicVideo=10 \
- -b main.categorySport=11 \
- -b main.categoryBooks=12 \
- -b main.categoryAudiobook=13 \
- -b "main.apiKey=..."
+retrovibed ddisc search plugin install ./retroapi --package ./searchplugin-archiveorg --name archiveorg
+retrovibed ddisc search plugin install ./retroapi --package ./searchplugin-jamendo --name jamendo -e RETROVIBED_JAMENDO_CLIENT_ID=...
 ```
 
 #### generating a search plugin with an llm
