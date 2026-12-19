@@ -24,20 +24,21 @@ class Instance extends StatelessWidget {
     this.layout = timex.Layout.datetime,
   });
 
-  // unparsable input falls back to neginf.
-  factory Instance.iso8601(
-    String ts, {
+  // only the year, the rest of the value is kept.
+  factory Instance.year({
     Key? key,
+    required DateTime value,
     ValueChanged<DateTime> onChanged = noop.fnNoop,
     ValueChanged<DateTime> onFocus = noop.fnNoop,
-    String layout = timex.Layout.datetime,
-  }) => Instance(
-    key: key,
-    value: ts.isEmpty ? timex.neginf : DateTime.tryParse(ts)?.toUtc() ?? timex.neginf,
-    onChanged: onChanged,
-    onFocus: onFocus,
-    layout: layout,
-  );
+  }) => Instance(key: key, value: value, onChanged: onChanged, onFocus: onFocus, layout: '2006');
+
+  // only the month, the rest of the value is kept. a month the day does not fit (Feb 30) is refused.
+  factory Instance.month({
+    Key? key,
+    required DateTime value,
+    ValueChanged<DateTime> onChanged = noop.fnNoop,
+    ValueChanged<DateTime> onFocus = noop.fnNoop,
+  }) => Instance(key: key, value: value, onChanged: onChanged, onFocus: onFocus, layout: '01');
 
   @override
   Widget build(BuildContext context) {

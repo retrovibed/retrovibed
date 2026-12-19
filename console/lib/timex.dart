@@ -464,8 +464,9 @@ class Range {
   int get hashCode => Object.hash(begin, end);
 }
 
+// ts that is empty or can't be parsed is empty, neginf when that is not given.
 DateTime iso8601(String ts, {DateTime? empty}) {
-  return ts.isEmpty ? empty ?? neginf : DateTime.parse(ts).toUtc();
+  return DateTime.tryParse(ts)?.toUtc() ?? empty ?? neginf;
 }
 
 String formatISO8601(DateTime ts) {

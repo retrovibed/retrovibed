@@ -5,6 +5,7 @@ import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/inputs/temporal.dart' as temporal;
+import 'package:retrovibed/timex.dart' as timex;
 
 Widget _card(int i) {
   return Container(
@@ -156,9 +157,22 @@ Widget temporalInstance() {
               onChanged: (v) => setState(() => value = v),
               onFocus: (v) => print("temporal instance focus: $v"),
             ),
-            temporal.Instance.iso8601("2027-03-20T08:00:00Z", onChanged: (v) => print("iso8601 changed: $v")),
-            temporal.Instance.iso8601("", onChanged: (v) => print("neginf changed: $v")),
-            temporal.Instance.iso8601("garbage"),
+            temporal.Instance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              layout: '2006',
+            ),
+            temporal.Instance(
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+              layout: '2006/01',
+            ),
+            temporal.Instance(
+              value: timex.iso8601("2027-03-20T08:00:00Z"),
+              onChanged: (v) => print("iso8601 changed: $v"),
+            ),
+            temporal.Instance(value: timex.iso8601(""), onChanged: (v) => print("neginf changed: $v")),
+            temporal.Instance(value: timex.iso8601("garbage")),
           ],
         );
       },
@@ -205,27 +219,25 @@ Widget temporalDuration() {
   );
 }
 
-@Preview(name: 'Temporal Year')
-Widget temporalYear() {
-  return const Material(child: temporal.Year());
-}
-
-@Preview(name: 'Temporal Month')
-Widget temporalMonth() {
-  return const Material(child: temporal.Month());
-}
-
 @Preview(name: 'Temporal Calendar')
 Widget temporalCalendar() {
   return const Material(child: temporal.Calendar());
 }
 
-@Preview(name: 'Temporal Time')
-Widget temporalTime() {
-  return const Material(child: temporal.Time());
-}
-
 @Preview(name: 'Temporal Range')
 Widget temporalRange() {
-  return const Material(child: temporal.Range());
+  timex.Range value = timex.Range(DateTime.utc(2027, 1, 15, 8), DateTime.utc(2027, 3, 20, 17, 30));
+
+  return Material(
+    child: StatefulBuilder(
+      builder: (context, setState) {
+        return Column(
+          children: [
+            temporal.Range(value: value, onChanged: (v) => setState(() => value = v)),
+            temporal.Range(value: value, layout: '2006/01/02', onChanged: (v) => setState(() => value = v)),
+          ],
+        );
+      },
+    ),
+  );
 }
