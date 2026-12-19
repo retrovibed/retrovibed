@@ -34,6 +34,11 @@ class Themed extends StatelessWidget {
         WidgetState.focused: ds.Defaults.kHighlight,
         WidgetState.any: null,
       }),
+      // only the border takes the focused color, the rest of the button is unchanged.
+      side: const WidgetStateProperty<BorderSide?>.fromMap(<WidgetStatesConstraint, BorderSide?>{
+        WidgetState.focused: BorderSide(color: ds.Defaults.kHighlight, width: 2),
+        WidgetState.any: null,
+      }),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: ds.Defaults.kBorderRadius),
       ),
@@ -55,6 +60,8 @@ class Themed extends StatelessWidget {
               disabledColor: ds.Defaults.kDisabled,
               extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
               iconTheme: IconThemeData(size: defaultIconSize),
+              // merged over the defaults, so the sizes stay. the buttons take their label from this.
+              textTheme: const TextTheme(labelLarge: TextStyle(fontWeight: FontWeight.normal)),
               iconButtonTheme: const IconButtonThemeData(style: stylebuttons),
               textButtonTheme: const TextButtonThemeData(style: stylebuttons),
               outlinedButtonTheme: const OutlinedButtonThemeData(style: stylebuttons),
