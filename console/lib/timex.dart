@@ -456,7 +456,7 @@ class Range {
   }
 
   factory Range.everything() {
-    return Range(neginf, now());
+    return Range(neginf, inf);
   }
 
   @override
