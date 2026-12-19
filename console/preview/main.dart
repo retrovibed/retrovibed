@@ -15,7 +15,7 @@ import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/themed.dart';
 
-import 'preview.registry.gen.dart';
+import 'preview.registry.stub.dart' if (PREVIEW_REGISTRY == 'true') 'preview.registry.gen.dart';
 import 'scopes.dart';
 
 // the daemon every preview widget targets, context.endpoint reads it.
