@@ -32,6 +32,8 @@ class Queryer extends StatefulWidget {
   final bool autofocus;
   final bool disabled;
   final EdgeInsets padding;
+  // drawn around the search row, the filter chips sit below it, outside of it.
+  final Decoration decoration;
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final List<Widget> leading;
@@ -44,6 +46,7 @@ class Queryer extends StatefulWidget {
     super.key,
     this.input = kInput,
     this.padding = Queryer.kPadding,
+    this.decoration = const BoxDecoration(),
     this.autofocus = false,
     this.disabled = false,
     this.controller,
@@ -330,58 +333,63 @@ class _QueryerState extends State<Queryer> {
         child: FocusTraversalOrder(
           order: const NumericFocusOrder(0),
           child: ds.Container(
-            padding: widget.padding,
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ds.CompactingMenu([
-                  if (_mode != ParserResult.close)
-                    ds.CompactingMenu.pinned(
-                      GestureDetector(
-                        onLongPress: _resetMode,
-                        child: QueryerMode(mode: _mode, focus: _modeFocusNode),
-                      ),
-                    ),
-                  ...widget.leading,
-                  ds.CompactingMenu.expanded(
-                    ds.Help(
-                      Focus(
-                        focusNode: _searchFieldMarker,
-                        canRequestFocus: false,
-                        skipTraversal: true,
-                        child: TextField(
-                          controller: _ctrl,
-                          enabled: !widget.disabled,
-                          autofocus: widget.autofocus,
-                          focusNode: widget.focusNode,
-                          decoration: widget.input,
-                          onSubmitted: (v) {
-                            if (_partialParse()) return;
-                            widget.onQuery(v);
-                            widget.focusNode?.requestFocus();
-                            ds.textediting.refocus(_ctrl);
-                          },
+                Container(
+                  padding: widget.padding,
+                  decoration: widget.decoration,
+                  child: ds.CompactingMenu([
+                    if (_mode != ParserResult.close)
+                      ds.CompactingMenu.pinned(
+                        GestureDetector(
+                          onLongPress: _resetMode,
+                          child: QueryerMode(mode: _mode, focus: _modeFocusNode),
                         ),
                       ),
-                      widget.help,
+                    ...widget.leading,
+                    ds.CompactingMenu.expanded(
+                      ds.Help(
+                        Focus(
+                          focusNode: _searchFieldMarker,
+                          canRequestFocus: false,
+                          skipTraversal: true,
+                          child: TextField(
+                            controller: _ctrl,
+                            enabled: !widget.disabled,
+                            autofocus: widget.autofocus,
+                            focusNode: widget.focusNode,
+                            decoration: widget.input,
+                            onSubmitted: (v) {
+                              if (_partialParse()) return;
+                              widget.onQuery(v);
+                              widget.focusNode?.requestFocus();
+                              ds.textediting.refocus(_ctrl);
+                            },
+                          ),
+                        ),
+                        widget.help,
+                      ),
                     ),
-                  ),
-                  ...widget.trailing.map(
-                    (w) => FocusTraversalOrder(
-                      order: const NumericFocusOrder(1),
-                      child: w,
+                    ...widget.trailing.map(
+                      (w) => FocusTraversalOrder(
+                        order: const NumericFocusOrder(1),
+                        child: w,
+                      ),
                     ),
-                  ),
-                ]),
-                TextFieldTapRegion(
-                  child: _updating ?? _parser.current,
+                  ]),
                 ),
+                // the suggestions and the field's input, under the search box.
+                if ((_updating ?? _parser.current) != ds.Empty) TextFieldTapRegion(child: _updating ?? _parser.current),
                 TextFieldTapRegion(
-                  child: Wrap(
-                    spacing: defaults.spacing,
-                    runSpacing: defaults.spacing / 2,
-                    children: chips,
+                  child: Container(
+                    margin: const EdgeInsets.only(top: ds.Defaults.kMarginDouble),
+                    child: Wrap(
+                      spacing: defaults.spacing / 2,
+                      runSpacing: defaults.spacing / 2,
+                      children: chips,
+                    ),
                   ),
                 ),
               ],

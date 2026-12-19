@@ -91,7 +91,7 @@ class SearchTray extends StatefulWidget {
 }
 
 class _SearchTrayState extends State<SearchTray> {
-  final TextEditingController _defaultController = TextEditingController();
+  final TextEditingController _defaultController = lucene.QueryController();
   final FocusNode _focusNode = FocusNode();
 
   @override
@@ -155,11 +155,11 @@ class _SearchTrayState extends State<SearchTray> {
     ];
 
     return Container(
-      decoration: widget.decoration,
       margin: widget.margin,
       child: lucene.Queryer(
         (v) => widget.onSubmitted(v),
         widget.filters,
+        decoration: widget.decoration,
         input: decoration,
         autofocus: widget.autofocus,
         disabled: widget.disabled,
