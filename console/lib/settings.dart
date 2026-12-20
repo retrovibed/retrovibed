@@ -43,7 +43,7 @@ class Display extends StatefulWidget {
 
 class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.LoadingState<Display> {
   Widget _overlay = ds.Empty;
-  ValueNotifier<meta.Daemon> _library = ValueNotifier(meta.Daemon());
+  ValueNotifier<meta.Daemon> _library = ValueNotifier(meta.daemons.zero());
 
   final _konamiActivator = ds.SequenceActivator([
     LogicalKeyboardKey.arrowUp,

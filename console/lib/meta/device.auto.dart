@@ -67,7 +67,7 @@ class _EndpointAuto extends State<EndpointAuto>
     implements EndpointControl {
   @override
   final ValueNotifier<api.Daemon> changed = ValueNotifier<api.Daemon>(
-    api.Daemon(),
+    api.daemons.zero(),
   );
 
   @override
@@ -84,7 +84,7 @@ class _EndpointAuto extends State<EndpointAuto>
             .withRetry(
               () => context.apimeta.daemons.create(
                 api.DaemonCreateRequest(
-                  daemon: api.Daemon(hostname: httpx.localhost()),
+                  daemon: api.daemons.zero(),
                 ),
               ),
               backoff: widget.backoff,
@@ -162,7 +162,7 @@ class _EndpointAuto extends State<EndpointAuto>
   // rather than presenting a discovery/setup flow; the daemon picker lets
   // the user override this afterwards.
   void _defaultLocal() {
-    final v = api.Daemon(hostname: httpx.localhost());
+    final v = api.daemons.zero();
     setState(() {
       httpx.set(v.hostname);
       changed.value = v;

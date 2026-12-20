@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta/api.dart' as api;
 import 'package:retrovibed/meta/api.scope.dart';
 import 'package:retrovibed/meta/device.auto.dart';
+import 'package:retrovibed/meta/device.typography.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
@@ -677,6 +679,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    // regression: DaemonDropdown asserts its description is non-empty. before the daemon
+    // resolves, EndpointAuto published a bare Daemon() (no hostname/description/id), which
+    // renders as an empty label and fails that assert.
+    testWidgets('changed is never blank while the daemon is still resolving', (WidgetTester tester) async {
+      final pending = Completer<api.DaemonLookupResponse>();
+
+      await tester.pumpApp(
+        ScopeMeta.fake(
+          MaterialApp(
+            home: EndpointAuto(const SizedBox(key: ValueKey('child'))),
+          ),
+          // latest never completes, so refresh() never replaces the initial value.
+          daemons: APIDaemons.fake(latest: () => pending.future),
+        ),
+      );
+      await tester.pump();
+
+      final context = tester.element(find.byKey(const ValueKey('child')));
+      final current = EndpointAuto.of(context).changed.value;
+
+      expect(
+        DaemonTypography.description(current, isLocalDevice: (_) => false),
+        isNotEmpty,
+        reason: 'initial EndpointAuto.changed must have a description, hostname or id to display',
+      );
     });
   });
 }
