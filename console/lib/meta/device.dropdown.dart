@@ -49,7 +49,8 @@ class DaemonDropdown extends StatefulWidget {
   State<DaemonDropdown> createState() => _DaemonDropdownState();
 }
 
-class _DaemonDropdownState extends State<DaemonDropdown> with ds.Stateful<DaemonDropdown>, ds.LoadingState<DaemonDropdown> {
+class _DaemonDropdownState extends State<DaemonDropdown>
+    with ds.Stateful<DaemonDropdown>, ds.LoadingState<DaemonDropdown> {
   final TextEditingController _search = TextEditingController();
   // canRequestFocus is false so this button never leaves the FocusScope with
   // a focused descendant, which would otherwise block ManualConfiguration's
@@ -96,12 +97,17 @@ class _DaemonDropdownState extends State<DaemonDropdown> with ds.Stateful<Daemon
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
+    final description = DaemonTypography.description(
+      widget.library.value,
+      isLocalDevice: context.ffiretro.isLocalDevice,
+    );
+    assert(description.isNotEmpty, "'${description}' cannot be empty");
     return Column(
       mainAxisSize: MainAxisSize.min,
       spacing: defaults.spacing / 2,
       children: [
         ds.SearchDropdown.text(
-          DaemonTypography.description(widget.library.value, isLocalDevice: context.ffiretro.isLocalDevice),
+          description,
           color: widget.color,
           padding: widget.padding,
           key: ValueKey(widget.library.value.id),
