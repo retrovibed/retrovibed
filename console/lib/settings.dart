@@ -70,7 +70,7 @@ class _DisplayState extends State<Display> {
   @override
   void initState() {
     super.initState();
-    _library = meta.EndpointAuto.of(context)?.changed ?? _library;
+    _library = context.endpoint.watch;
     _library.addListener(refresh);
   }
 

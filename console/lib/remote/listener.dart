@@ -302,7 +302,7 @@ class _State extends State<RemoteControlListener> {
     _queue.current.addListener(_echoSync);
     _queue.revision.addListener(_echoSync);
 
-    _library = meta.EndpointAuto.of(context)?.changed ?? _library;
+    _library = context.endpoint.watch;
     _library.addListener(_echoSync);
 
     _authz = context.authz.meta.changed;
