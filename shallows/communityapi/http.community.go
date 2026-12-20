@@ -76,7 +76,7 @@ func (t *HTTP) Bind(r *mux.Router) {
 		httpx.ContextBufferPool512(),
 		httpx.ParseForm,
 		httpauth.AuthenticateWithToken(t.jwtsecret),
-		httpx.Timeout2s(),
+		httpx.Timeout10s(),
 	).ThenFunc(t.search))
 
 	r.Path("/{id}/subscribe").Methods(http.MethodPost).Handler(alice.New(
