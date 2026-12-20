@@ -16,7 +16,9 @@ class DaemonTypography extends StatelessWidget {
   });
 
   static String description(api.Daemon current, {required bool Function(api.Daemon) isLocalDevice}) {
-    return isLocalDevice(current) ? "local library" : current.description;
+    if (isLocalDevice(current)) return "local library";
+    // blank descriptions can occur for legacy rows or client-built daemons; fall back to hostname, then id.
+    return [current.description, current.hostname].where((s) => s.trim().isNotEmpty).firstOrNull ?? current.id;
   }
 
   @override
