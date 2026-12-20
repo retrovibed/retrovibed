@@ -168,6 +168,13 @@ class _AvailableListDisplay extends State<AvailableList> with ds.Stateful, ds.Lo
                 setState(() => _res.next.hidden = v);
                 refresh(_res.next);
               }),
+              lucene.Mimetype.auto('mimetype', (v) {
+                setState(() {
+                  _res.next.mimetypes.clear();
+                  if (v.isNotEmpty) _res.next.mimetypes.add(v);
+                });
+                refresh(_res.next);
+              }),
             ],
             onSubmitted: (v) {
               setState(() {

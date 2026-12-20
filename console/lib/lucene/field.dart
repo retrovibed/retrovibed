@@ -1,8 +1,11 @@
+import 'package:collection/collection.dart' show mergeSort;
 import 'package:flutter/widgets.dart';
+import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/typography/timerange.dart' as tr;
 import 'ast.dart';
+import 'distance.dart';
 import 'parser.dart' as lucene_parser;
 import 'parser.results.dart';
 
@@ -321,7 +324,8 @@ class Timestamp extends Field<DateTime> {
   }
 
   @override
-  Timestamp withCurrent(DateTime value) => Timestamp(name, value, defaultValue, setter, help: help, inf: inf, ninf: ninf);
+  Timestamp withCurrent(DateTime value) =>
+      Timestamp(name, value, defaultValue, setter, help: help, inf: inf, ninf: ninf);
 
   @override
   Node from(DateTime value) => Term(name, value.toIso8601String());
@@ -579,4 +583,61 @@ class Elapsed extends Field<Duration> {
   ParserResult of(Duration value) {
     return ParserResultDuration(Elapsed(name, value, defaultValue, setter, help: help));
   }
+}
+
+// A media type, i.e. video/webm. a bare type like video is also accepted, it matches every subtype.
+class Mimetype extends Field<String> {
+  static final _valid = RegExp(r"^[a-z0-9][a-z0-9!#$&^_.+-]*(/[a-z0-9!#$&^_.+-]*)?$", caseSensitive: false);
+
+  const Mimetype(
+    String name,
+    String v,
+    String defaultValue,
+    void Function(String) setter, {
+    Widget help = ds.HelpScope.None,
+  }) : super(name, v, defaultValue, setter, help: help);
+
+  factory Mimetype.auto(
+    String name,
+    void Function(String) setter, {
+    Widget help = ds.HelpScope.None,
+  }) {
+    return Mimetype(name, '', '', setter, help: help);
+  }
+
+  @override
+  String get hint => 'video/webm';
+
+  @override
+  Mimetype withCurrent(String value) => Mimetype(name, value, defaultValue, setter, help: help);
+
+  @override
+  Node from(String value) => Term(name, value);
+
+  @override
+  ds.Maybe<String> parse(String raw) {
+    return _valid.hasMatch(raw) ? ds.Ok(raw.toLowerCase()) : ds.Failed(Invalid<String>('not a mimetype'));
+  }
+
+  @override
+  List<Suggestion> suggestions(String partial) {
+    final List<String> candidates = [
+      mimex.video,
+      mimex.audio,
+      mimex.image,
+      ...mimex.videos,
+      ...mimex.audios,
+      ...mimex.images,
+    ];
+
+    // a stable sort, candidates that are equally close keep their order.
+    mergeSort(candidates, compare: distance(partial.toLowerCase()));
+
+    return [
+      for (final m in candidates) Suggestion(field: this, label: m, completion: '$name:$m'),
+    ];
+  }
+
+  @override
+  ParserResult of(String value) => ParserResultMimetype(withCurrent(value));
 }

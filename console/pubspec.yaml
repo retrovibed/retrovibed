@@ -67,6 +67,7 @@ dependencies:
   downloadsfolder: ^2.0.0
   connectivity_plus: ^7.1.1
   material_ui: ^1.11.1
+  rapidfuzz: ^0.1.1
 
 dev_dependencies:
   flutter_test:

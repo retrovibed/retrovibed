@@ -991,6 +991,7 @@ func (t *HTTPDiscovered) search(w http.ResponseWriter, r *http.Request) {
 		tracking.MetadataQueryCompleted(msg.Next.Completed),
 		tracking.MetadataQueryNotTombstoned(),
 		tracking.MetadataQueryHidden(msg.Next.Hidden),
+		tracking.MetadataQueryMimetypes(msg.Next.Mimetypes...),
 		lucenex.Query(t.fts, msg.Next.Query, lucenex.WithDefaultField("auto_description")),
 	}).OrderBy("created_at DESC").Offset(msg.Next.Offset * msg.Next.Limit).Limit(msg.Next.Limit)
 

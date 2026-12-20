@@ -220,3 +220,33 @@ class ParserResultDuration extends ParserResult {
     parser.replace(field.withCurrent(field.current));
   }
 }
+
+class ParserResultMimetype extends ParserResult {
+  final Field<String> field;
+  const ParserResultMimetype(this.field, {super.key});
+
+  @override
+  Widget get help => field.help;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text('${field.name}: ${field.current}');
+  }
+
+  @override
+  Widget? edit(void Function(ParserResult) onChanged) {
+    return null; // cannot be edited, only removed.
+  }
+
+  @override
+  void reset(Parser parser) {
+    field.apply(field.from(field.defaultValue));
+    parser.replace(field.withCurrent(field.defaultValue));
+  }
+
+  @override
+  void apply(Parser parser) {
+    field.apply(field.from(field.current));
+    parser.replace(field.withCurrent(field.current));
+  }
+}

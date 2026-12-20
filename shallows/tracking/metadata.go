@@ -291,6 +291,10 @@ func MetadataQueryHidden(b bool) squirrel.Sqlizer {
 	return squirrel.Expr("torrents_metadata.hidden_at = 'infinity'")
 }
 
+func MetadataQueryMimetypes(mimes ...string) squirrel.Sqlizer {
+	return squirrelx.In("torrents_metadata.mimetype", mimes...)
+}
+
 func MetadataQueryNotTombstoned() squirrel.Sqlizer {
 	return squirrel.Expr("torrents_metadata.tombstoned_at = 'infinity'")
 }
