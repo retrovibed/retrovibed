@@ -58,7 +58,7 @@ class _AuthedEndpoint extends State<AuthedEndpoint> {
   @override
   void initState() {
     super.initState();
-    _daemon.value = widget.initial ?? _meta.EndpointAuto.of(context)?.changed.value ?? _daemon.value;
+    _daemon.value = widget.initial ?? context.endpoint.current;
     _daemon.addListener(_onDaemonChanged);
   }
 
@@ -82,13 +82,5 @@ class _AuthedEndpoint extends State<AuthedEndpoint> {
         widget.child,
       ),
     );
-  }
-}
-
-extension EndpointContext on BuildContext {
-  Endpoint get endpoint {
-    final scope = getInheritedWidgetOfExactType<Endpoint>();
-    assert(scope != null, 'context.endpoint called with no AuthedEndpoint ancestor');
-    return scope!;
   }
 }

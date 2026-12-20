@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:retrovibed/authn/authed.endpoint.dart' show EndpointContext;
+import 'package:retrovibed/authn/endpoint.dart' show EndpointContext;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta/api.dart' as api;
 import 'package:retrovibed/meta/api.scope.dart';

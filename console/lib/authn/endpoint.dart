@@ -17,6 +17,16 @@ class Endpoint extends InheritedWidget {
   }) : _endpoint = endpoint,
        super(key: key, child: child);
 
+  // the local daemon with no child, returned when there is no Endpoint ancestor.
+  Endpoint.zero({Key? key})
+    : _endpoint = ValueNotifier<meta.Daemon>(meta.daemons.zero()),
+      super(key: key, child: const SizedBox.shrink());
+
   @override
   bool updateShouldNotify(Endpoint old) => _endpoint.value != old._endpoint.value;
+}
+
+extension EndpointContext on BuildContext {
+  // the nearest Endpoint, or a zero Endpoint holding the local daemon when there is none.
+  Endpoint get endpoint => getInheritedWidgetOfExactType<Endpoint>() ?? Endpoint.zero();
 }
