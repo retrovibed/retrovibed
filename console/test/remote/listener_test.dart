@@ -385,7 +385,7 @@ void main() {
       final (fakeSocket, capturedContext) = await mount(tester);
 
       final otherDaemon = meta.Daemon(hostname: "otherhost:1234");
-      meta.EndpointAuto.of(capturedContext)!.changed.value = otherDaemon;
+      meta.EndpointAuto.of(capturedContext).changed.value = otherDaemon;
       await tester.pump();
 
       expectFullyPopulatedSync(fakeSocket.sent.last, library: otherDaemon);
@@ -421,7 +421,7 @@ void main() {
       await _settle(tester);
 
       expect(fakeSocket.sent.last.sync.library.hostname, "tv:9998");
-      expect(meta.EndpointAuto.of(capturedContext)!.changed.value.hostname, "localhost:9998");
+      expect(meta.EndpointAuto.of(capturedContext).changed.value.hostname, "localhost:9998");
     });
 
     testWidgets('refreshing the auth token sends a fully populated sync', (tester) async {

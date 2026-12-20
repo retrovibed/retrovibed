@@ -36,7 +36,7 @@ class DaemonDropdown extends StatefulWidget {
 
   // validates via EndpointAuto and mutates the app-wide active host (httpx.set + EndpointAuto.changed).
   static Future<api.Daemon> global(BuildContext context, api.Daemon daemon) {
-    return (EndpointAuto.of(context)?.refreshNoErrHandling(Future.value(daemon)) ?? Future.value()).then((_) => daemon);
+    return EndpointAuto.of(context).refreshNoErrHandling(Future.value(daemon)).then((_) => daemon);
   }
 
   // validates connectability of an already-known daemon and touches its
@@ -128,7 +128,7 @@ class _DaemonDropdownState extends State<DaemonDropdown> with ds.Stateful<Daemon
                                 });
                                 EndpointAuto.of(
                                   context,
-                                )?.setdaemon(daemon).ignore();
+                                ).setdaemon(daemon).ignore();
                               },
                             ),
                           );

@@ -34,19 +34,43 @@ class EndpointAuto extends StatefulWidget {
     this.backoff,
   });
 
-  static _EndpointAuto? of(BuildContext context) {
-    return context.findAncestorStateOfType<_EndpointAuto>();
+  // the nearest EndpointAuto, or a zero control that holds the local daemon and
+  // never resolves anything when there is no EndpointAuto ancestor.
+  static EndpointControl of(BuildContext context) {
+    return context.findAncestorStateOfType<_EndpointAuto>() ?? _EndpointZero();
   }
 
   @override
   State<StatefulWidget> createState() => _EndpointAuto();
 }
 
-class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.Stateful, ds.LoadingState {
+// the surface of an EndpointAuto that descendants can use.
+abstract class EndpointControl {
+  ValueNotifier<api.Daemon> get changed;
+  Future<void> setdaemon(api.Daemon? d);
+  Future<void> refreshNoErrHandling(Future<api.Daemon> pending);
+}
+
+class _EndpointZero implements EndpointControl {
+  @override
+  final ValueNotifier<api.Daemon> changed = ValueNotifier<api.Daemon>(api.daemons.zero());
+
+  @override
+  Future<void> setdaemon(api.Daemon? d) => Future.value();
+
+  @override
+  Future<void> refreshNoErrHandling(Future<api.Daemon> pending) => Future.value();
+}
+
+class _EndpointAuto extends State<EndpointAuto>
+    with WidgetsBindingObserver, ds.Stateful, ds.LoadingState
+    implements EndpointControl {
+  @override
   final ValueNotifier<api.Daemon> changed = ValueNotifier<api.Daemon>(
     api.Daemon(),
   );
 
+  @override
   Future<void> setdaemon(api.Daemon? d) {
     if (d == null) return Future.value(null);
     return refresh(Future.value(d));
@@ -76,6 +100,7 @@ class _EndpointAuto extends State<EndpointAuto> with WidgetsBindingObserver, ds.
     );
   }
 
+  @override
   Future<void> refreshNoErrHandling(Future<api.Daemon> pending) {
     return pending
         .then((v) {
