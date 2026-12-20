@@ -4,8 +4,10 @@ import 'package:retrovibed/designkit.dart' as ds;
 
 class SuggestionList extends StatefulWidget {
   final List<(Widget label, VoidCallback onSelect)> items;
+  // the most items shown, the first of items.
+  final int limit;
 
-  const SuggestionList(this.items, {super.key});
+  const SuggestionList(this.items, {this.limit = 8, super.key});
 
   @override
   State<SuggestionList> createState() => SuggestionListState();
@@ -14,17 +16,21 @@ class SuggestionList extends StatefulWidget {
 class SuggestionListState extends State<SuggestionList> {
   int _selected = 0;
 
+  List<(Widget label, VoidCallback onSelect)> get _items => widget.items.take(widget.limit).toList();
+
   void cycle([int delta = 1]) {
-    if (widget.items.isEmpty) return;
-    final n = widget.items.length;
+    final items = _items;
+    if (items.isEmpty) return;
+    final n = items.length;
     setState(() => _selected = (_selected + delta % n + n) % n);
   }
 
   bool get hasItems => widget.items.isNotEmpty;
 
   void select() {
-    if (widget.items.isEmpty) return;
-    widget.items[_selected.clamp(0, widget.items.length - 1)].$2();
+    final items = _items;
+    if (items.isEmpty) return;
+    items[_selected.clamp(0, items.length - 1)].$2();
   }
 
   @override
@@ -66,7 +72,7 @@ class SuggestionListState extends State<SuggestionList> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: widget.items.indexed.map(
+            children: _items.indexed.map(
               (entry) {
                 final (i, item) = entry;
                 return ListTile(

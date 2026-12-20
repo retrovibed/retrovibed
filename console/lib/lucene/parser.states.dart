@@ -22,6 +22,8 @@ class Context {
   replacement;
   final List<Field<dynamic>> fields;
   final GlobalKey<SuggestionListState> suggestionKey;
+  // the most suggestions shown.
+  final int limit;
   const Context(
     this.fields,
     this.offset,
@@ -29,6 +31,7 @@ class Context {
     this.replacement,
     this.suggestionKey, {
     this.lastOffset = 0,
+    this.limit = 8,
   });
 
   num remaining(TextEditingController ctrl) => ctrl.selection.baseOffset - lastOffset;
@@ -49,6 +52,7 @@ class Query extends ParserState {
         '',
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: resetTo,
       );
       return (Query(next), next.remaining(ctrl));
@@ -67,6 +71,7 @@ class Query extends ParserState {
         '',
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: startPos,
       );
       return (Query(next), cursor - startPos);
@@ -82,6 +87,7 @@ class Query extends ParserState {
         '',
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: nextLastOffset,
       );
       return (Input(next), cursor - nextLastOffset);
@@ -93,6 +99,7 @@ class Query extends ParserState {
       ctx.partial + char,
       ctx.replacement,
       ctx.suggestionKey,
+      limit: ctx.limit,
       lastOffset: nextLastOffset,
     );
     return (Query(next), cursor - nextLastOffset);
@@ -116,6 +123,7 @@ class Input extends ParserState {
         '',
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: ctx.offset,
       );
       return (Query(next), next.remaining(ctrl));
@@ -134,6 +142,7 @@ class Input extends ParserState {
           substring,
           ctx.replacement,
           ctx.suggestionKey,
+          limit: ctx.limit,
           lastOffset: nextLastOffset,
         );
         return (UnknownFieldError(next), cursor - nextLastOffset);
@@ -161,6 +170,7 @@ class Input extends ParserState {
           '',
           ctx.replacement,
           ctx.suggestionKey,
+          limit: ctx.limit,
           lastOffset: nextLastOffset,
         );
         return (Query(next), 0);
@@ -172,6 +182,7 @@ class Input extends ParserState {
         "@${substring}:",
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: nextLastOffset,
       );
       return (Value(next, field), cursor - nextLastOffset);
@@ -183,6 +194,7 @@ class Input extends ParserState {
       ctx.partial + char,
       ctx.replacement,
       ctx.suggestionKey,
+      limit: ctx.limit,
       lastOffset: nextLastOffset,
     );
     return (Input(next), cursor - nextLastOffset);
@@ -194,20 +206,24 @@ class Input extends ParserState {
     if (matches.isEmpty) return ds.Empty;
 
     final key = ctx.suggestionKey;
-    return SuggestionList([
-      for (final m in matches)
-        (
-          Text(m.name),
-          () => ctx.replacement(
-            ctx,
-            TextRange(
-              start: ctx.offset,
-              end: ctx.offset + ctx.partial.length + 1,
+    return SuggestionList(
+      [
+        for (final m in matches)
+          (
+            Text(m.name),
+            () => ctx.replacement(
+              ctx,
+              TextRange(
+                start: ctx.offset,
+                end: ctx.offset + ctx.partial.length + 1,
+              ),
+              '@${m.name}:',
             ),
-            '@${m.name}:',
           ),
-        ),
-    ], key: key);
+      ],
+      limit: ctx.limit,
+      key: key,
+    );
   }
 }
 
@@ -225,6 +241,7 @@ class UnknownFieldError extends ParserState {
         '',
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: cursor,
       );
       return (Query(next), next.remaining(ctrl));
@@ -240,6 +257,7 @@ class UnknownFieldError extends ParserState {
         '',
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: cursor,
       );
       return (Query(next), next.remaining(ctrl));
@@ -259,6 +277,7 @@ class UnknownFieldError extends ParserState {
         segment,
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: cursor,
       );
       return (Input(next), next.remaining(ctrl));
@@ -273,6 +292,7 @@ class UnknownFieldError extends ParserState {
         partial,
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: cursor,
       );
       return (UnknownFieldError(next), next.remaining(ctrl));
@@ -284,6 +304,7 @@ class UnknownFieldError extends ParserState {
       segment.substring(colonIdx + 1),
       ctx.replacement,
       ctx.suggestionKey,
+      limit: ctx.limit,
       lastOffset: cursor,
     );
     return (Value(next, field), next.remaining(ctrl));
@@ -313,6 +334,7 @@ class Value extends ParserState {
         '',
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: cursor < 0 ? 0 : cursor,
       );
       return (Query(next), next.remaining(ctrl));
@@ -333,6 +355,7 @@ class Value extends ParserState {
         fieldPartial,
         ctx.replacement,
         ctx.suggestionKey,
+        limit: ctx.limit,
         lastOffset: cursor,
       );
       return (Input(next), next.remaining(ctrl));
@@ -344,6 +367,7 @@ class Value extends ParserState {
       segment,
       ctx.replacement,
       ctx.suggestionKey,
+      limit: ctx.limit,
       lastOffset: cursor,
     );
     return (Value(next, field), next.remaining(ctrl));
@@ -402,7 +426,7 @@ class Value extends ParserState {
     final key = ctx.suggestionKey;
 
     if (!hasRender) {
-      return SuggestionList(suggestionItems, key: key);
+      return SuggestionList(suggestionItems, limit: ctx.limit, key: key);
     }
 
     return Material(
@@ -414,7 +438,7 @@ class Value extends ParserState {
         mainAxisSize: MainAxisSize.min,
         children: [
           renderWidget,
-          SuggestionList(suggestionItems, key: key),
+          SuggestionList(suggestionItems, limit: ctx.limit, key: key),
         ],
       ),
     );
@@ -433,8 +457,9 @@ class Parser {
       ParserResult? completed,
     })
     replacement,
-    GlobalKey<SuggestionListState> suggestionKey,
-  ) : current = Query(Context(fields, -1, '', replacement, suggestionKey));
+    GlobalKey<SuggestionListState> suggestionKey, {
+    int limit = 8,
+  }) : current = Query(Context(fields, -1, '', replacement, suggestionKey, limit: limit));
 
   /// Restores a single field in the current parser context, making it
   /// available in suggestions again (e.g. after its chip is deleted).
@@ -453,6 +478,7 @@ class Parser {
       ctx.partial,
       ctx.replacement,
       ctx.suggestionKey,
+      limit: ctx.limit,
       lastOffset: ctx.lastOffset,
     );
     current = switch (current) {

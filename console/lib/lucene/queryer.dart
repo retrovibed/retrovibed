@@ -39,6 +39,8 @@ class Queryer extends StatefulWidget {
   final List<Widget> leading;
   final List<Widget> trailing;
   final Widget help;
+  // the most suggestions shown in the dropdown.
+  final int maxSuggestions;
 
   const Queryer(
     this.onQuery,
@@ -54,6 +56,7 @@ class Queryer extends StatefulWidget {
     this.leading = const [],
     this.trailing = const [],
     this.help = ds.HelpScope.None,
+    this.maxSuggestions = 8,
   });
 
   @override
@@ -77,7 +80,7 @@ class _QueryerState extends State<Queryer> {
   bool _editing = false;
   Parser _parser = Parser([], (ctx, range, content, {completed}) {}, GlobalKey());
 
-  void _resetParser() => _parser = Parser(widget.fields, _replace, _suggestionKey);
+  void _resetParser() => _parser = Parser(widget.fields, _replace, _suggestionKey, limit: widget.maxSuggestions);
 
   @override
   void initState() {

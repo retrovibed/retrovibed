@@ -65,6 +65,8 @@ class SearchTray extends StatefulWidget {
   final InputDecoration input;
   final Decoration decoration;
   final EdgeInsets margin;
+  // the most suggestions shown in the dropdown.
+  final int maxSuggestions;
   const SearchTray({
     super.key,
     required this.onSubmitted,
@@ -84,6 +86,7 @@ class SearchTray extends StatefulWidget {
     this.margin = kMargin,
     this.decoration = kDecoration,
     this.controller,
+    this.maxSuggestions = 8,
   });
 
   @override
@@ -168,6 +171,7 @@ class _SearchTrayState extends State<SearchTray> {
         leading: widget.leading,
         trailing: trailing,
         help: widget.help,
+        maxSuggestions: widget.maxSuggestions,
       ),
     );
   }
