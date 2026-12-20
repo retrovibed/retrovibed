@@ -41,7 +41,7 @@ class Display extends StatefulWidget {
   State<Display> createState() => _DisplayState();
 }
 
-class _DisplayState extends State<Display> {
+class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.LoadingState<Display> {
   Widget _overlay = ds.Empty;
   ValueNotifier<meta.Daemon> _library = ValueNotifier(meta.Daemon());
 
@@ -58,11 +58,6 @@ class _DisplayState extends State<Display> {
     LogicalKeyboardKey.keyA,
   ]);
 
-  void setState(VoidCallback fn) {
-    if (!mounted) return;
-    super.setState(fn);
-  }
-
   void refresh() {
     setState(() {}); // force rebuild
   }
@@ -70,6 +65,7 @@ class _DisplayState extends State<Display> {
   @override
   void initState() {
     super.initState();
+    loading = false;
     _library = context.endpoint.watch;
     _library.addListener(refresh);
   }
