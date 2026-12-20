@@ -82,20 +82,6 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
     });
   }
 
-  void masked(Widget w) {
-    overlay(
-      ds.build((context) {
-        final defaults = ds.Defaults.of(context);
-        return ds.Masked(
-          alignment: defaults.isCompact ? Alignment.bottomCenter : Alignment.topCenter,
-          reset: () => overlay(ds.Empty),
-          borderRadius: defaults.borderRadius,
-          w,
-        );
-      }),
-    );
-  }
-
   void full(Widget w) {
     overlay(
       ds.build((context) {
@@ -143,7 +129,7 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
         _konamiActivator: (
           ds.HelpScope.None,
           () {
-            masked(debug.DeveloperSettings());
+            full(debug.DeveloperSettings());
             return KeyEventResult.handled;
           },
         ),
@@ -245,7 +231,7 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
                             google.Card(onPressed: full),
                             ds.LongHold(
                               onHold: () {
-                                masked(
+                                full(
                                   debug.DeveloperSettings(),
                                 );
                               },
