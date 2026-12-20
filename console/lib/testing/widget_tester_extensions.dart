@@ -52,7 +52,7 @@ extension WidgetTesterExtensions on WidgetTester {
     await runAsync(_loadRoboto);
     await idle();
     await pump();
-    final endpoint = ValueNotifier(meta.Daemon());
+    final endpoint = ValueNotifier(meta.daemons.zero());
     addTearDown(endpoint.dispose);
     final base = theme ?? ThemeData();
     final defaultTextButtonStyle = TextButton.styleFrom(

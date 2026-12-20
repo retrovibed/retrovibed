@@ -90,7 +90,7 @@ Future<(_FakeRemoteControlSocket, List<lib.RecentRecordRequest>, String)> _mount
   Duration recentRecordThrottle = const Duration(seconds: 3),
 }) async {
   final socket = _FakeRemoteControlSocket();
-  final daemon = ValueNotifier(meta.Daemon());
+  final daemon = ValueNotifier(meta.daemons.zero());
   final recorded = <lib.RecentRecordRequest>[];
 
   // autoqueueTarget defaults to 5 - a single search result gets exhausted
@@ -253,7 +253,7 @@ void main() {
   testWidgets('autoqueue toggle starts on and uses a distinct icon from search', (tester) async {
     final socket = _FakeRemoteControlSocket();
 
-    final daemon = ValueNotifier(meta.Daemon());
+    final daemon = ValueNotifier(meta.daemons.zero());
 
     await tester.pumpApp(
       authn.Endpoint(
@@ -297,7 +297,7 @@ void main() {
 
   testWidgets('tapping the autoqueue button toggles its state', (tester) async {
     final socket = _FakeRemoteControlSocket();
-    final daemon = ValueNotifier(meta.Daemon());
+    final daemon = ValueNotifier(meta.daemons.zero());
 
     await tester.pumpApp(
       authn.Endpoint(
@@ -346,7 +346,7 @@ void main() {
 
   testWidgets('unmounting while autoqueue is enabled does not throw', (tester) async {
     final socket = _FakeRemoteControlSocket();
-    final daemon = ValueNotifier(meta.Daemon());
+    final daemon = ValueNotifier(meta.daemons.zero());
     bool visible = true;
     late StateSetter setLocalState;
 
@@ -426,7 +426,7 @@ void main() {
       );
     }
 
-    final daemon = ValueNotifier(meta.Daemon());
+    final daemon = ValueNotifier(meta.daemons.zero());
 
     await tester.pumpApp(
       authn.Endpoint(
@@ -508,7 +508,7 @@ void main() {
       );
     }
 
-    final daemon = ValueNotifier(meta.Daemon());
+    final daemon = ValueNotifier(meta.daemons.zero());
 
     await tester.pumpApp(
       authn.Endpoint(
@@ -595,7 +595,7 @@ void main() {
 
   testWidgets('seeds search mimetypes from the first sync\'s current media', (tester) async {
     final socket = _FakeRemoteControlSocket();
-    final daemon = ValueNotifier(meta.Daemon());
+    final daemon = ValueNotifier(meta.daemons.zero());
     final search = ValueNotifier(
       media.MediaSearchState(next: media.MediaSearchRequest(mimetypes: mimex.of(mimex.icoaudio))),
     );
@@ -659,7 +659,7 @@ void main() {
 
   testWidgets('leaves search mimetypes alone when the first sync has no current media', (tester) async {
     final socket = _FakeRemoteControlSocket();
-    final daemon = ValueNotifier(meta.Daemon());
+    final daemon = ValueNotifier(meta.daemons.zero());
     final search = ValueNotifier(
       media.MediaSearchState(next: media.MediaSearchRequest(mimetypes: mimex.of(mimex.icoaudio))),
     );
@@ -755,7 +755,7 @@ void main() {
         }
 
         final socket = _FakeRemoteControlSocket();
-        final daemon = ValueNotifier(meta.Daemon());
+        final daemon = ValueNotifier(meta.daemons.zero());
         final recorded = <lib.RecentRecordRequest>[];
 
         await tester.pumpApp(
