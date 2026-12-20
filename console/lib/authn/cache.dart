@@ -4,6 +4,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/meta.dart' as _meta;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authz.dart' as authz;
+import 'endpoint.dart' show EndpointContext;
 import 'authz.context.dart';
 
 // the context is the cache's own, so a fetch can authenticate through whatever is above the cache.
@@ -139,7 +140,7 @@ class _AuthzCache<K> extends State<AuthzCache<K>> {
     assert(K != dynamic, 'AuthzCache needs an explicit marker, e.g. AuthzCache<AuthzMeta>');
     view.changed.addListener(_resolved);
     if (!widget.gate) return;
-    _meta.EndpointAuto.of(context)?.changed.addListener(refresh);
+    context.endpoint.watch.addListener(refresh);
     // fire-and-forget kickoff, routed through auto() so it shares the same
     // lock as every other caller instead of invoking the fetch directly:
     // success/failure are both already reported through loading and cause by
@@ -153,7 +154,7 @@ class _AuthzCache<K> extends State<AuthzCache<K>> {
 
   @override
   void deactivate() {
-    _meta.EndpointAuto.of(context)?.changed.removeListener(refresh);
+    context.endpoint.watch.removeListener(refresh);
     super.deactivate();
   }
 
