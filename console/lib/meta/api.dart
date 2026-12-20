@@ -112,6 +112,9 @@ abstract class daemons {
   static DaemonSearchResponse response({DaemonSearchRequest? next}) =>
       DaemonSearchResponse(next: next ?? request(limit: 128), items: []);
 
+  // the local daemon, used as a placeholder until a real one is resolved.
+  static Daemon zero() => Daemon(hostname: httpx.localhost());
+
   static bool isLocalDevice(Daemon library) {
     final host = Uri.parse('https://${library.hostname}').host;
     final local = Uri.parse('https://${retro.local_device().hostname}').host;
