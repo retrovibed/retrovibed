@@ -130,6 +130,10 @@ class _DownloadDisplayState extends State<DownloadDisplay>
                 label: Text("description"),
                 input: Text(current.media.description),
               ),
+              forms.Field(
+                label: Text("mimetype"),
+                input: Text(current.media.mimetype),
+              ),
               forms.Field(label: Text("path"), input: Text(current.path)),
               forms.Field(label: Text("bytes"), input: ds.Bytes(current.bytes)),
               forms.Field(
