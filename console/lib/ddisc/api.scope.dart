@@ -4,16 +4,19 @@ import 'api.dev.dart' as apifake;
 
 class APIDiscoveryNet {
   final apid.FnDDiscDownload download;
+  final apid.FnDDiscWatch watch;
   final apid.FnDDiscLocate locate;
 
   const APIDiscoveryNet({
     this.download = apid.api.download,
+    this.watch = apid.api.watch,
     this.locate = apid.api.locate,
   });
 
   // every function defaults to its fake, so a test overrides only what it cares about.
   const APIDiscoveryNet.fake({
     this.download = apifake.discoverynet.download,
+    this.watch = apifake.discoverynet.watch,
     this.locate = apifake.discoverynet.locate,
   });
 }
