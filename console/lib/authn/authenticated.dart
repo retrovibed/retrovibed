@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'api.dart' as api;
 import 'authz.context.dart';
 import 'api.scope.dart';
@@ -45,7 +46,12 @@ class _AuthenticatedState extends State<Authenticated> with ds.Stateful, ds.Load
                 );
             }
           })
-          .then(replace);
+          .then(replace)
+          // no deeppool token (e.g. the identity service is unreachable), continue without a session.
+          .catchError(
+            (Object _) => api.sessions.zero(),
+            test: (Object e) => e is httpx.MissingTokenError,
+          );
     });
   }
 
