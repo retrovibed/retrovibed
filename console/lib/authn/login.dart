@@ -12,6 +12,10 @@ import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/design.kit/modals.dart' as modals;
 
 class Login extends StatefulWidget {
+  // used to mark that this device has been registered/logged in at least once.
+  // to a non-guest account. used to switch between login/registered in the nav menu.
+  static const String gatedregistered = "registered";
+
   final String Function() publicKey;
   final Future<void> Function(String, String) seed;
   final Future<void> Function() authenticated;
@@ -169,6 +173,9 @@ class _LoginState extends State<Login> with ds.Stateful, ds.LoadingState {
           });
         })
         .then((_) => _checkKey())
+        .then((_) {
+          context.gated.set(Login.gatedregistered, true);
+        })
         .whenComplete(() {
           setState(() {
             loading = false;

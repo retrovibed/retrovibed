@@ -25,12 +25,18 @@ class LoginRegister extends StatelessWidget {
     final guest = token.localOnly;
 
     final Widget btnregister = OutlinedButton(
-      // a menu item closes the menu when pressed.
-      onPressed: () => login.Login.modal(opener, confirmation: true),
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, kMinInteractiveDimension)),
+      ),
+      onPressed: () {
+        // the button is not a menu item, so it does not close the menu itself.
+        MenuController.maybeOf(context)?.close();
+        login.Login.modal(opener, confirmation: true);
+      },
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: gap,
-        children: [Icon(Icons.person_add),Text("Register")],
+        children: [Icon(Icons.person_add), Text("Register")],
       ),
     );
 
@@ -38,7 +44,7 @@ class LoginRegister extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: gap,
-        children: [const Icon(Icons.login),Text("Login")],
+        children: [const Icon(Icons.login), Text("Login")],
       ),
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(0, kMinInteractiveDimension)),
@@ -54,7 +60,7 @@ class LoginRegister extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: gap,
-        children: [Icon(Icons.logout),Text("Logout")],
+        children: [Icon(Icons.logout), Text("Logout")],
       ),
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(0, kMinInteractiveDimension)),
@@ -67,12 +73,22 @@ class LoginRegister extends StatelessWidget {
     );
 
     // the split is restyled to read as menu rows, flat and square, with the hamburger menu's outline on its own menu.
-    return ds.buttons.Split(
-      constraints: constraints,
-      current: guest ? btnlogin : btnlogout,
-      children: [
-        btnregister,
-      ],
+    // an account is offered logout, with register behind the toggle. a guest is offered register until this device
+    // has registered, then login, each with the other behind the toggle.
+    return StreamBuilder<bool>(
+      initialData: opener.gated.get(login.Login.gatedregistered),
+      stream: opener.gated.watch(login.Login.gatedregistered),
+      builder: (_, registered) {
+        if (!guest) {
+          return ds.buttons.Split(constraints: constraints, current: btnlogout, children: [btnregister]);
+        }
+
+        if (registered.data!) {
+          return ds.buttons.Split(constraints: constraints, current: btnlogin, children: [btnregister]);
+        }
+
+        return ds.buttons.Split(constraints: constraints, current: btnregister, children: [btnlogin]);
+      },
     );
   }
 }

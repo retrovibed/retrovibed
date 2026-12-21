@@ -87,7 +87,7 @@ class _DiagnosticsDetailsState extends State<DiagnosticsDetails> with ds.Statefu
                   icon: const Icon(Icons.flag_circle_outlined),
                   tooltip: "clear flag cache",
                   onPressed: () async {
-                    print("clearing ${ds.Storage.defaultdir().dir.path}");
+                    print("clearing ${ds.gated.defaultdir().dir.path}");
                     context.gated.clear();
                     print("clearing ${ds.HelpAuto.cache().dir.path}");
                     ds.HelpAuto.cache().clear();
