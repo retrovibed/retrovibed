@@ -148,9 +148,9 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
     final content = builder(this);
 
     return ds.Container(
-      padding: defaults.padding,
+      padding: defaults.padding / 2,
+      decoration: BoxDecoration(color: theme.colorScheme.surface),
       constraints: BoxConstraints(maxWidth: 700, maxHeight: 600),
-      margin: defaults.padding / 2,
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
