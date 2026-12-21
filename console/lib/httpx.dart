@@ -30,8 +30,13 @@ String localhost() {
   return normalizeuri(Platform.environment["RETROVIBED_DAEMON_SOCKET"]) ?? "localhost:9998";
 }
 
-String metaendpoint() {
-  return normalizeuri(Platform.environment["RETROVIBED_META_ENDPOINT"]) ?? "api.retrovibe.space";
+// the default autoendpoint, the native library's deeppool endpoint. reassignable for
+// environments that don't want to consult the native library (e.g. preview).
+String Function() defaultmetaendpoint = retro.deeppool_endpoint;
+
+// autoendpoint resolves the endpoint when RETROVIBED_META_ENDPOINT is unset.
+String metaendpoint({String Function()? autoendpoint}) {
+  return normalizeuri(Platform.environment["RETROVIBED_META_ENDPOINT"]) ?? (autoendpoint ?? defaultmetaendpoint)();
 }
 
 String consoleendpoint() {

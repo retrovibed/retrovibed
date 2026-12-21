@@ -63,6 +63,10 @@ String build_version() {
   return _convertstring(bridge.build_version());
 }
 
+String deeppool_endpoint() {
+  return _convertstring(bridge.deeppool_endpoint());
+}
+
 String deeppool_oauth2_bearer() {
   return _convertstring(bridge.deeppool_oauth2_bearer());
 }

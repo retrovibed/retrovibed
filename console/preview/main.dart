@@ -11,6 +11,7 @@ import 'package:retrovibed/community/api.dev.dart' as communityfake;
 import 'package:retrovibed/meta/api.dev.dart' as apifake;
 import 'package:retrovibed/deeplink.dart';
 import 'package:retrovibed/ftux.dart' as ftux;
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/routes.dart' as routes;
 import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:retrovibed/themed.dart';
@@ -22,6 +23,8 @@ import 'scopes.dart';
 final _endpoint = ValueNotifier(meta.Daemon(hostname: "preview.local"));
 
 void main() {
+  // previews never reach the network, and must not depend on the native library's build flavour.
+  httpx.defaultmetaendpoint = () => "preview.local";
   print("previews discovered: ${discovered.length}");
   runApp(const PreviewNativeApp());
 }

@@ -13,6 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/retrovibed/retrovibed/retroapi/authn"
+	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/envfile"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/netmonx"
@@ -55,6 +56,13 @@ func build_version() *C.char {
 		log.Println(err)
 	}
 	return C.CString(version)
+}
+
+// the deeppool host this build talks to, the same one deeppool_oauth2_bearer mints tokens against.
+//
+//export deeppool_endpoint
+func deeppool_endpoint() *C.char {
+	return C.CString(env.Deeppool())
 }
 
 //export deeppool_oauth2_bearer

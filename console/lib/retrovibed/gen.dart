@@ -79,6 +79,13 @@ class DaemonBridge {
   late final _checkpointdbPtr = _lookup<ffi.NativeFunction<ffi.Void Function()>>('checkpointdb');
   late final _checkpointdb = _checkpointdbPtr.asFunction<void Function()>();
 
+  ffi.Pointer<ffi.Char> deeppool_endpoint() {
+    return _deeppool_endpoint();
+  }
+
+  late final _deeppool_endpointPtr = _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function()>>('deeppool_endpoint');
+  late final _deeppool_endpoint = _deeppool_endpointPtr.asFunction<ffi.Pointer<ffi.Char> Function()>();
+
   ffi.Pointer<ffi.Char> deeppool_oauth2_bearer() {
     return _deeppool_oauth2_bearer();
   }
