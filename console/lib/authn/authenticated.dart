@@ -32,20 +32,21 @@ class _AuthenticatedState extends State<Authenticated> with ds.Stateful, ds.Load
     return meta.auto.then<api.Session>((bearer) {
       if (bearer.token.localOnly) return api.sessions.zero();
 
-      return calls
-          .login()
-          .then<api.Session>((v) {
-            switch (v.profiles.length) {
-              case 0:
-                return calls.signup();
-              case 1:
-                return calls.current(v.profiles.first.token);
-              default:
-                return Future.error(
-                  new Exception("multiple profiles not currently supported"),
-                );
-            }
-          })
+      return httpx
+          .withRetry<api.Session>(
+            () => calls.login().then<api.Session>((v) {
+              switch (v.profiles.length) {
+                case 0:
+                  return calls.signup();
+                case 1:
+                  return calls.current(v.profiles.first.token);
+                default:
+                  return Future.error(
+                    new Exception("multiple profiles not currently supported"),
+                  );
+              }
+            }),
+          )
           .then(replace)
           // no deeppool token (e.g. the identity service is unreachable), continue without a session.
           .catchError(
