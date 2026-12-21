@@ -2,9 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media/api.dart' as api;
-import 'package:retrovibed/media/api.scope.dart' as api;
+import 'downloading.scope.dart';
 import 'download.row.controls.dart';
 import 'download.row.display.dart';
 
@@ -75,11 +74,8 @@ class _DownloadingState extends State<RefreshingDownload> with ds.Stateful, ds.L
 
   void _connect() {
     _subscription.cancel();
-    context.apimedia.discovered
-        .watch(
-          current.media.id,
-          options: [context.authz.meta.request],
-        )
+    context.downloading
+        .watch(current.media.id, current.media.mimetype)
         .then((socket) {
           // disposed while the socket was opening, dispose already ran so a listener attached now would never be cancelled.
           if (!mounted) return null;

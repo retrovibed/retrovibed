@@ -6,6 +6,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media/api.dart' as api;
 import 'package:retrovibed/media/api.scope.dart' as api;
 import 'download.watch.dart';
+import 'downloading.scope.dart';
 
 class DownloadQueue extends StatefulWidget {
   final ValueNotifier<Future<List<api.Download>>> queue;
@@ -26,11 +27,13 @@ class _DownloadQueue extends State<DownloadQueue> with ds.Stateful, ds.LoadingSt
   List<api.Download> _pending = [];
   final StreamController<api.Download> _updates = StreamController<api.Download>.broadcast();
   StreamSubscription<api.Download> _subscription = const Stream<api.Download>.empty().listen(null);
+  StreamSubscription<api.Download> _initiated = const Stream<api.Download>.empty().listen(null);
 
   @override
   void dispose() {
     widget.queue.removeListener(_load);
     _subscription.cancel();
+    _initiated.cancel();
     _updates.close();
     super.dispose();
   }
@@ -75,6 +78,11 @@ class _DownloadQueue extends State<DownloadQueue> with ds.Stateful, ds.LoadingSt
   void initState() {
     super.initState();
     widget.queue.addListener(_load);
+    _initiated = context.downloading.initiated.stream.listen((v) {
+      setState(() {
+        _pending = ds.fnOnChangeOrInsert(_pending, v, (d) => d.media.id == v.media.id);
+      });
+    });
     _subscription = _updates.stream.listen((v) {
       // completion is handled by onCompleted, replacing the item here would change the completed display hold.
       if (api.download.completed(v)) return;

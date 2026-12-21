@@ -16,7 +16,7 @@ class KnownMediaCard extends StatelessWidget {
   final Widget? overlay;
   final List<Widget> leading;
   final List<Widget> trailing;
-  final IconData? icon;
+  final Widget icon;
   final bool highlighted;
   final BoxConstraints? constraints;
 
@@ -43,7 +43,7 @@ class KnownMediaCard extends StatelessWidget {
     List<Widget> leading = const [],
     List<Widget> trailing = const [],
     bool highlighted = false,
-    IconData? icon = Icons.play_circle_filled,
+    Widget icon = const Icon(Icons.play_circle_filled),
     Widget help = ds.HelpScope.None,
     Widget? overlay,
     BoxConstraints? constraints,
@@ -81,7 +81,7 @@ class KnownMediaCard extends StatelessWidget {
     List<Widget> leading = const [],
     List<Widget> trailing = const [],
     bool highlighted = false,
-    IconData? icon = Icons.play_circle_filled,
+    Widget icon = const Icon(Icons.play_circle_filled),
     Widget help = ds.HelpScope.None,
     Widget? overlay,
     BoxConstraints? constraints,
@@ -114,7 +114,7 @@ class KnownMediaCard extends StatelessWidget {
     this.leading = const [],
     this.trailing = const [],
     this.highlighted = false,
-    this.icon = Icons.play_circle_filled,
+    this.icon = const Icon(Icons.play_circle_filled),
     this.help = ds.HelpScope.None,
     this.overlay,
     this.constraints,

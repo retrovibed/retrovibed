@@ -218,7 +218,7 @@ class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.Stateful,
         onLongPress: () {
           setState(() => hovered.value = !hovered.value);
         },
-        icon: mimex.icon(widget.media.mimetype),
+        icon: Icon(mimex.icon(widget.media.mimetype)),
         trailing: [
           Flexible(
             child: ds.layout(

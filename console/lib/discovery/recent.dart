@@ -77,7 +77,7 @@ class _RecentState extends State<Recent> with ds.Stateful, ds.LoadingState {
       margin: widget.margin,
       title: const Text('Continue'),
       constraints: BoxConstraints.tightForFinite(height: 256),
-      background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: null)),
+      background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: ds.Empty)),
       empty: Text(
         'Media you watch will appear here',
         style: TextStyle(color: Colors.grey),

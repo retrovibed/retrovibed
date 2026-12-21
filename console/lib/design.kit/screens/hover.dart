@@ -8,7 +8,7 @@ class _Overlays {
   material.Widget icon(
     material.BuildContext context, {
     required material.Widget content,
-    material.IconData? icon = material.Icons.play_circle_filled,
+    material.Widget icon = const material.Icon(material.Icons.play_circle_filled),
   }) {
     final defaults = Defaults.of(context);
     return material.Container(
@@ -16,12 +16,14 @@ class _Overlays {
         children: [
           content,
           material.Center(
-            child: material.Icon(
-              icon,
-              size: 64,
-              color: (material.Theme.of(context).iconTheme.color ?? material.Colors.white).withValues(
-                alpha: defaults.highlight.a,
+            child: material.IconTheme(
+              data: material.IconThemeData(
+                size: 64,
+                color: (material.Theme.of(context).iconTheme.color ?? material.Colors.white).withValues(
+                  alpha: defaults.highlight.a,
+                ),
               ),
+              child: icon,
             ),
           ),
         ],

@@ -259,7 +259,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
           (context, v) {
             return KnownMediaCard(
               v,
-              icon: Icons.search,
+              icon: const Icon(Icons.search),
               onTap: () {
                 setState(() {
                   current = v;

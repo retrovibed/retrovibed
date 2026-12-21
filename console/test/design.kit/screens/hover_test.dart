@@ -770,7 +770,7 @@ void main() {
               overlay: Hover.overlays.icon(
                 context,
                 content: const Text('Content'),
-                icon: Icons.pause_circle_filled,
+                icon: const Icon(Icons.pause_circle_filled),
               ),
             ),
           ),

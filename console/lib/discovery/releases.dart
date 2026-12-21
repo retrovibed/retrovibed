@@ -77,7 +77,7 @@ class _NewReleasesState extends State<NewReleases> with ds.Stateful, ds.LoadingS
     return ds.Carousel(
       title: const Text('New Releases'),
       constraints: BoxConstraints.tightForFinite(height: 256),
-      background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: null)),
+      background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: ds.Empty)),
       empty: Text(
         'media library is initializing...',
         textAlign: TextAlign.center,

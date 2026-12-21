@@ -4,6 +4,9 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/ddisc.dart' as ddisc;
 import 'package:retrovibed/discovery.dart' as disc;
+import 'package:retrovibed/downloads/downloading.scope.dart';
+import 'package:retrovibed/media/api.dart' as media;
+import 'package:retrovibed/timex.dart' as timex;
 import 'api.dart' as api;
 import 'known.media.card.dart';
 
@@ -110,9 +113,29 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.Stateful, ds.L
     switch (widget.current.source) {
       case ddisc.sources.discovered:
       case ddisc.sources.searchplugin:
+        final downloading = context.downloading;
+        var started = media.download.empty();
         widget
             .ensureP2P(context, options: options)
-            .then((_) => complete(() => context.apiddisc.download(widget.current.uid, options: options)))
+            .then(
+              (_) => complete(
+                () => context.apiddisc.download(widget.current.uid, options: options).then((v) {
+                  started = media.Download(
+                    media: media.Media(
+                      id: v.discovery.id,
+                      description: v.discovery.description,
+                      mimetype: v.discovery.mimetype,
+                    ),
+                    bytes: v.discovery.bytes,
+                    initiatedAt: timex.formatISO8601(timex.now()),
+                  );
+                }),
+              ),
+            )
+            // announce the download so the queue displays it even if it finishes before the queue reloads.
+            .then((_) {
+              downloading.initiated.add(started);
+            })
             .catchError((e) {
               setState(() {
                 loading = false;
@@ -204,7 +227,15 @@ class _KnownMediaLocator extends State<KnownMediaLocator> with ds.Stateful, ds.L
       cause: cause,
       KnownMediaCard(
         widget.current,
-        icon: _queued ? Icons.query_builder_rounded : widget.icon,
+        icon: _queued
+            ? ds.transfers.Icon.watch(
+                context.downloading.current,
+                // only the download of this card's own media counts, anything else in current is not its progress.
+                (d) => d.media.id == widget.current.uid
+                    ? ds.transfers.percentage(d.downloaded.toDouble(), d.bytes.toDouble())
+                    : 0.0,
+              )
+            : Icon(widget.icon),
         help: widget.help,
         onTap: loading || _queued ? null : _onTap,
         onLongPress: loading ? null : _onPress,

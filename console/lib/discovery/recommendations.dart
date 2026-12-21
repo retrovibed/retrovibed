@@ -112,7 +112,7 @@ class _RecommendationsState extends State<Recommendations> with ds.Stateful, ds.
           ],
         ),
         constraints: BoxConstraints.tightForFinite(height: 256),
-        background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: null)),
+        background: ds.Repeat(() => lib.KnownMediaCard(lib.Known(), icon: ds.Empty)),
         empty: Text(
           'check back later',
           style: TextStyle(color: Colors.grey),

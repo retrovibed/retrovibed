@@ -113,7 +113,7 @@ class _DiscoveredCardState extends State<DiscoveredCard> with ds.Stateful, ds.Lo
       lib.KnownMediaCard(
         _known,
         overlay: DiscoveryDetails(widget.current, _known),
-        icon: _queued ? Icons.query_builder_rounded : Icons.download_rounded,
+        icon: Icon(_queued ? Icons.query_builder_rounded : Icons.download_rounded),
         help: widget.help,
         onTap: _queued || loading ? null : _onTap,
         trailing: [

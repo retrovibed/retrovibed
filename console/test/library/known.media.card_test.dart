@@ -177,7 +177,7 @@ void main() {
         physicalSize: entry.value,
         KnownMediaCard(
           api.Known(description: 'Test Known', summary: 'Test summary'),
-          icon: Icons.download,
+          icon: const Icon(Icons.download),
         ),
       );
       await tester.pumpAndSettle();
