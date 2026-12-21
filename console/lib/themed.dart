@@ -10,7 +10,10 @@ class Themed extends StatelessWidget {
 
   final Widget child;
 
-  const Themed(this.child, {super.key});
+  // builds the gated storage, defaults to the filesystem backed storage.
+  final ds.Storage Function() gated;
+
+  const Themed(this.child, {super.key, this.gated = ds.Storage.fs});
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +55,7 @@ class Themed extends StatelessWidget {
 
     return authn.DevelopmentScope(
       ds.GatedScope(
+        create: gated,
         meta.UploadScope(
           MediaQuery(
             data: query.copyWith(textScaler: Themed.autoscaling(context)),

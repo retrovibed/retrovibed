@@ -32,6 +32,8 @@ class PreviewNativeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Themed(
+      // the preview app never sets the cache root, so a filesystem storage would write into the working directory.
+      gated: ds.Storage.memory,
       authn.SessionAPI(
         login: () async => authn.Authed(profiles: [authn.Authn(token: 'profile-token')]),
         signup: () async => authn.Session(),
