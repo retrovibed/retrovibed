@@ -35,7 +35,7 @@ class VideoScreen extends StatefulWidget {
   State<VideoScreen> createState() => _VideoState(player);
 }
 
-class _VideoState extends State<VideoScreen> {
+class _VideoState extends State<VideoScreen> with ds.Stateful<VideoScreen>, ds.LoadingState<VideoScreen> {
   FocusScopeNode _selffocus = FocusScopeNode(
     debugLabel: "focus.video.player.scope",
   );
@@ -58,11 +58,6 @@ class _VideoState extends State<VideoScreen> {
           enableHardwareAcceleration: env.boolean(env.vars.PlaybackHardwareAcceleration, fallback: true),
         ),
       );
-
-  void setState(VoidCallback fn) {
-    if (!mounted) return;
-    super.setState(fn);
-  }
 
   void add(Media m) {
     widget.player.add(m).then((v) {
