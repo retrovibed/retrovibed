@@ -78,7 +78,7 @@ func TestWebsocket(t *testing.T) {
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, md).Scan(&md))
 
 		vfs := fsx.DirVirtual(t.TempDir())
-		storageClient := storage.NewFile(vfs.Path(), storage.FileOptionPathMakerInfohash)
+		storageClient := blockcache.NewTorrentFromVirtualFS(fsx.DirVirtual(vfs.Path(rootenv.TorrentDirName)))
 		routes := mux.NewRouter()
 
 		media.NewHTTPDiscovered(
