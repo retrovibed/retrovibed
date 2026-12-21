@@ -37,6 +37,7 @@ const Locate$json = {
     {'1': 'adult', '3': 10, '4': 1, '5': 8, '10': 'adult'},
     {'1': 'attempts', '3': 11, '4': 1, '5': 13, '10': 'attempts'},
     {'1': 'next_check_at', '3': 12, '4': 1, '5': 9, '10': 'next_check_at'},
+    {'1': 'genres', '3': 13, '4': 3, '5': 9, '10': 'genres'},
   ],
 };
 
@@ -48,8 +49,8 @@ final $typed_data.Uint8List locateDescriptor = $convert.base64Decode(
     'RvcnJlbnRfaWQSFAoFcXVlcnkYBiABKAlSBXF1ZXJ5EhoKCG1pbWV0eXBlGAcgASgJUghtaW1l'
     'dHlwZRIkCg10b21ic3RvbmVkX2F0GAggASgJUg10b21ic3RvbmVkX2F0EiIKDGF1dG9kb3dubG'
     '9hZBgJIAEoCFIMYXV0b2Rvd25sb2FkEhQKBWFkdWx0GAogASgIUgVhZHVsdBIaCghhdHRlbXB0'
-    'cxgLIAEoDVIIYXR0ZW1wdHMSJAoNbmV4dF9jaGVja19hdBgMIAEoCVINbmV4dF9jaGVja19hdA'
-    '==');
+    'cxgLIAEoDVIIYXR0ZW1wdHMSJAoNbmV4dF9jaGVja19hdBgMIAEoCVINbmV4dF9jaGVja19hdB'
+    'IWCgZnZW5yZXMYDSADKAlSBmdlbnJlcw==');
 
 @$core.Deprecated('Use locateSearchRequestDescriptor instead')
 const LocateSearchRequest$json = {

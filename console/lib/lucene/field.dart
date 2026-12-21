@@ -585,6 +585,74 @@ class Elapsed extends Field<Duration> {
   }
 }
 
+// A genre, the value is the genre's uuid (see genres.dart), the name of it may also be typed.
+// which genres apply is decided by the options, i.e. music genres for audio, tv/movie genres for video.
+class Genre extends Field<String> {
+  // genre slug to uuid.
+  final Map<String, String> options;
+
+  // called with the genre uuid when its chip is removed. the setter alone only sees the default value
+  // on removal, which can't say which of several genres went away.
+  final void Function(String)? remove;
+
+  const Genre(
+    String name,
+    String v,
+    String defaultValue,
+    void Function(String) setter, {
+    required this.options,
+    this.remove,
+    Widget help = ds.HelpScope.None,
+  }) : super(name, v, defaultValue, setter, help: help);
+
+  factory Genre.auto(
+    String name,
+    void Function(String) setter, {
+    required Map<String, String> options,
+    void Function(String)? remove,
+    Widget help = ds.HelpScope.None,
+  }) {
+    return Genre(name, '', '', setter, options: options, remove: remove, help: help);
+  }
+
+  // the name of the current genre, falls back to the raw value.
+  String get slug => options.entries.where((e) => e.value == current).map((e) => e.key).firstOrNull ?? current;
+
+  @override
+  String get hint => options.keys.firstOrNull ?? '';
+
+  @override
+  Genre withCurrent(String value) =>
+      Genre(name, value, defaultValue, setter, options: options, remove: remove, help: help);
+
+  @override
+  Node from(String value) => Term(name, value);
+
+  @override
+  ds.Maybe<String> parse(String raw) {
+    final v = raw.toLowerCase();
+    if (options.containsValue(v)) return ds.Ok(v);
+    final byname = options[v];
+    if (byname != null) return ds.Ok(byname);
+    return ds.Failed(Invalid<String>('not a genre'));
+  }
+
+  @override
+  List<Suggestion> suggestions(String partial) {
+    final List<String> candidates = options.keys.toList();
+
+    // a stable sort, candidates that are equally close keep their order.
+    mergeSort(candidates, compare: distance(partial.toLowerCase()));
+
+    return [
+      for (final slug in candidates) Suggestion(field: this, label: slug, completion: '$name:${options[slug]}'),
+    ];
+  }
+
+  @override
+  ParserResult of(String value) => ParserResultGenre(withCurrent(value));
+}
+
 // A media type, i.e. video/webm. a bare type like video is also accepted, it matches every subtype.
 class Mimetype extends Field<String> {
   static final _valid = RegExp(r"^[a-z0-9][a-z0-9!#$&^_.+-]*(/[a-z0-9!#$&^_.+-]*)?$", caseSensitive: false);

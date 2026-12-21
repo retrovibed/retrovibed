@@ -32,6 +32,7 @@ import (
 
 	"github.com/alecthomas/kong"
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
+	"github.com/retrovibed/retrovibed/retroapi/kongx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 
 	// wires net/http at wasinet's virtual sockets when built for wasip1.
@@ -94,6 +95,7 @@ type searchCmd struct {
 	ClientID string   `flag:"" name:"client-id" help:"jamendo api client id" env:"RETROVIBED_JAMENDO_CLIENT_ID"`
 	Source   string   `flag:"" name:"source" help:"provenance tag for every result" default:"${source}" env:"JAMENDO_SOURCE"`
 	Rows     uint     `flag:"" name:"rows" help:"maximum number of results" default:"50"`
+	Genre    []string `flag:"" name:"genre" help:"genre uuid to restrict results to (repeatable), see ddiscapi.GenresMusic"`
 	// jamendo is a public source with no adult flag, so these are accepted
 	// (Registry passes them) but don't change the search.
 	Adult  bool `flag:"" name:"adult" help:"accepted for compatibility; jamendo has no adult filter"`
@@ -114,7 +116,7 @@ func (cmd *searchCmd) Run(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
-	return emit(ctx, searchURL(cmd.ClientID, cmd.Query, "", cmd.Rows), cmd.Source)
+	return emit(ctx, searchURL(cmd.ClientID, cmd.Query, "", cmd.Rows, genretags(cmd.Genre)...), cmd.Source)
 }
 
 type recommendationsCmd struct {
@@ -216,7 +218,7 @@ func fetch(ctx context.Context, u string) ([]track, error) {
 // searchURL builds the /v3.0/tracks request for query. order is a Jamendo
 // order value (e.g. "relevance", "popularity_week"); a blank query omits the
 // search parameter, which is how recommendations browse the catalogue.
-func searchURL(clientID, query, order string, rows uint) string {
+func searchURL(clientID, query, order string, rows uint, tags ...string) string {
 	v := url.Values{}
 	v.Set("client_id", clientID)
 	v.Set("format", "json")
@@ -229,6 +231,10 @@ func searchURL(clientID, query, order string, rows uint) string {
 	}
 	if order != "" {
 		v.Set("order", order)
+	}
+	if len(tags) > 0 {
+		// fuzzytags ranks tracks by how many of the '+' joined tags they carry, rather than requiring all.
+		v.Set("fuzzytags", strings.Join(tags, "+"))
 	}
 
 	return "https://api.jamendo.com/v3.0/tracks/?" + v.Encode()
@@ -299,6 +305,6 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	kctx := kong.Parse(&cli, kong.BindTo(ctx, (*context.Context)(nil)), kong.Vars{"source": source})
+	kctx := kongx.Parse(&cli, kong.BindTo(ctx, (*context.Context)(nil)), kong.Vars{"source": source})
 	kctx.FatalIfErrorf(kctx.Run())
 }

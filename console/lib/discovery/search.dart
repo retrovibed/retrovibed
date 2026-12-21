@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/lucene.dart' as lucene;
 import 'package:retrovibed/media.dart' as media;
+import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/downloads.dart' as downloads;
 import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/meta.dart' as meta;
@@ -48,6 +50,19 @@ class _SearchState extends State<Search> {
               autofocus: defaults.desktop,
               input: ds.SearchTray.kInput.copyWith(hintText: "discover content across the network"),
               controller: widget.controller,
+              // the category picks the genre list (music for audio, tv/movies for video), a category
+              // without genres has no genre filter at all.
+              filters: [
+                if (lucene.genresFor(mimex.category(state.next.mimetypes)).isNotEmpty)
+                  lucene.Genre.auto(
+                    'genre',
+                    (v) {
+                      if (v.isNotEmpty && !state.next.genres.contains(v)) state.next.genres.add(v);
+                    },
+                    remove: state.next.genres.remove,
+                    options: lucene.genresFor(mimex.category(state.next.mimetypes)),
+                  ),
+              ],
               trailing: [
                 SearchButton(search: state, label: ds.Empty),
               ],

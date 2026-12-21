@@ -201,7 +201,7 @@ func (t *HTTPDiscovery) websocket(w http.ResponseWriter, r *http.Request) {
 		Query:        req.Query,
 		Mimetype:     req.Mimetype,
 		Adult:        req.Adult,
-	})
+	}, ddisc.DiscoverRequestOptionGenres(ddisc.FilterGenres(req.Genres, ddisc.Category(req.Mimetype)...)...))
 
 	strategies := ddisc.SyncStrategies(t.q, t.plugins, t.peertube, discreq.KnownMediaID)
 	seq := ddisc.Discover(

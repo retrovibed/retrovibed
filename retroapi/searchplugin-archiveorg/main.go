@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/alecthomas/kong"
+	"github.com/retrovibed/retrovibed/retroapi/kongx"
 
 	// wires net/http at wasinet's virtual sockets when built for wasip1.
 	_ "github.com/egdaemon/wasinet/wasinet/autohijack"
@@ -61,6 +62,7 @@ type searchCmd struct {
 	Source     string   `flag:"" name:"source" help:"provenance tag for every result" default:"${source}" env:"ARCHIVEORG_SOURCE"`
 	Collection string   `flag:"" name:"collection" help:"restrict the search to a single archive.org collection" env:"ARCHIVEORG_COLLECTION"`
 	Rows       uint     `flag:"" name:"rows" help:"maximum number of results" default:"50"`
+	Genre      []string `flag:"" name:"genre" help:"accepted for compatibility; archive.org results are not filtered by genre"`
 	// archive.org is a public source with no adult flag, so these are accepted
 	// (Registry passes them) but don't change the search.
 	Adult  bool `flag:"" name:"adult" help:"accepted for compatibility; archive.org has no adult filter"`
@@ -108,6 +110,6 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	kctx := kong.Parse(&cli, kong.BindTo(ctx, (*context.Context)(nil)), kong.Vars{"source": source})
+	kctx := kongx.Parse(&cli, kong.BindTo(ctx, (*context.Context)(nil)), kong.Vars{"source": source})
 	kctx.FatalIfErrorf(kctx.Run())
 }

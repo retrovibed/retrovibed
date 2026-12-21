@@ -27,7 +27,9 @@ message MediaSearchRequest {
   repeated string excluded = 5 [ json_name = "excluded" ];
   meta.DateRange created = 6 [ json_name = "created" ];
   meta.DateRange updated = 7 [ json_name = "updated" ];
-  reserved 8 to 899;
+  // genre uuids (see ddiscapi.Genre) forwarded to the discovery search plugins.
+  repeated string genres = 8 [ json_name = "genres" ];
+  reserved 9 to 899;
   uint64 offset = 900 [ json_name = "offset" ];
   uint64 limit = 901 [ json_name = "limit" ];
   reserved 902 to 999;

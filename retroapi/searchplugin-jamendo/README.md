@@ -63,4 +63,5 @@ RETROVIBED_JAMENDO_CLIENT_ID=your-client-id go run ./searchplugin-jamendo search
 
 - Tracks whose artist has disabled downloads are skipped.
 - `recommendations` emits what is currently popular on Jamendo (`popularity_week`).
+- `--genre <uuid>` (repeatable, the music genres in `ddiscapi.GenresMusic`) restricts a search through jamendo's `fuzzytags`; uuids without a jamendo tag (e.g. tv/movie genres) are ignored.
 - `--adult` and `--public` are accepted but have no effect; Jamendo has no adult filter and every result is public.

@@ -30,6 +30,7 @@ import (
 
 	"github.com/alecthomas/kong"
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
+	"github.com/retrovibed/retrovibed/retroapi/kongx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 
 	// autohijack points net.DefaultResolver and http.DefaultTransport at
@@ -69,11 +70,17 @@ var source = ""
 // cli is parsed straight from argv[1:] by kong.Parse. Registry.Search
 // always invokes a loaded plugin as exactly:
 //
-//	<binary> search --mimetype <m> [--mimetype <m> ...] --query <query> [--adult] [--public]
+//	<binary> search --mimetype <m> [--mimetype <m> ...] --query <query> [--adult] [--public] [--genre <uuid> ...]
 //
 // and Registry.Recommend as:
 //
 //	<binary> recommendations --mimetype <m> [--mimetype <m> ...] [--limit <n>] [--lang <lang>] [--adult] [--public]
+//
+// A plugin must ignore flags it doesn't recognise: Registry only appends an
+// optional flag (--genre, like --adult/--public) when it applies, and new ones
+// may be added later, so an older plugin has to keep working when it is given
+// one it predates. kong rejects unknown flags by default, so main parses with
+// kongx.Parse, which drops flags the CLI doesn't declare wherever they sit in argv.
 //
 // (see retroapi/searchplugin/search.go's runSearchJob) - argv[1] is
 // literally the subcommand name ("search" or "recommendations"), which kong
@@ -121,6 +128,7 @@ type searchCmd struct {
 	Source   string   `flag:"" name:"source" help:"provenance tag for every result (bakeable via -ldflags -X main.source=...)" default:"${source}" env:"NOOP_SOURCE"`
 	Adult    bool     `flag:"" name:"adult" help:"allow adult content in results (Registry passes this whenever the caller allows it)"`
 	Public   bool     `flag:"" name:"public" help:"only return results a public source could produce (Registry passes this when the caller wants public-only results)"`
+	Genre    []string `flag:"" name:"genre" help:"genre uuid (see ddiscapi.GenresMusic/GenresVideo) to restrict results to, repeatable (Registry only passes this when the search is filtered by genre); a plugin which can't filter by genre must still ignore it, see the note on flags above"`
 }
 
 // Run reports the mounted directories on stderr - proof, when reading
@@ -235,6 +243,7 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	kctx := kong.Parse(&cli, kong.BindTo(ctx, (*context.Context)(nil)), kong.Vars{"source": source})
+	// kongx.Parse is kong.Parse that ignores flags this plugin doesn't declare.
+	kctx := kongx.Parse(&cli, kong.BindTo(ctx, (*context.Context)(nil)), kong.Vars{"source": source})
 	kctx.FatalIfErrorf(kctx.Run())
 }

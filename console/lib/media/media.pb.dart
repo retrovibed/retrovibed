@@ -215,6 +215,7 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
     $core.Iterable<$core.String>? excluded,
     $0.DateRange? created,
     $0.DateRange? updated,
+    $core.Iterable<$core.String>? genres,
     $fixnum.Int64? offset,
     $fixnum.Int64? limit,
   }) {
@@ -226,6 +227,7 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
     if (excluded != null) result.excluded.addAll(excluded);
     if (created != null) result.created = created;
     if (updated != null) result.updated = updated;
+    if (genres != null) result.genres.addAll(genres);
     if (offset != null) result.offset = offset;
     if (limit != null) result.limit = limit;
     return result;
@@ -253,6 +255,7 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
         subBuilder: $0.DateRange.$_createMessage)
     ..aOM<$0.DateRange>(7, _omitFieldNames ? '' : 'updated',
         subBuilder: $0.DateRange.$_createMessage)
+    ..pPS(8, _omitFieldNames ? '' : 'genres')
     ..a<$fixnum.Int64>(
         900, _omitFieldNames ? '' : 'offset', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -337,21 +340,25 @@ class MediaSearchRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(7)
   $0.DateRange ensureUpdated() => $_ensure(6);
 
+  /// genre uuids (see ddiscapi.Genre) forwarded to the discovery search plugins.
+  @$pb.TagNumber(8)
+  $pb.PbList<$core.String> get genres => $_getList(7);
+
   @$pb.TagNumber(900)
-  $fixnum.Int64 get offset => $_getI64(7);
+  $fixnum.Int64 get offset => $_getI64(8);
   @$pb.TagNumber(900)
-  set offset($fixnum.Int64 value) => $_setInt64(7, value);
+  set offset($fixnum.Int64 value) => $_setInt64(8, value);
   @$pb.TagNumber(900)
-  $core.bool hasOffset() => $_has(7);
+  $core.bool hasOffset() => $_has(8);
   @$pb.TagNumber(900)
   void clearOffset() => $_clearField(900);
 
   @$pb.TagNumber(901)
-  $fixnum.Int64 get limit => $_getI64(8);
+  $fixnum.Int64 get limit => $_getI64(9);
   @$pb.TagNumber(901)
-  set limit($fixnum.Int64 value) => $_setInt64(8, value);
+  set limit($fixnum.Int64 value) => $_setInt64(9, value);
   @$pb.TagNumber(901)
-  $core.bool hasLimit() => $_has(8);
+  $core.bool hasLimit() => $_has(9);
   @$pb.TagNumber(901)
   void clearLimit() => $_clearField(901);
 }

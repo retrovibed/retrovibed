@@ -12,6 +12,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/iterx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
+	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -35,7 +36,7 @@ type fakeSearchPlugins struct {
 	public *bool
 }
 
-func (t fakeSearchPlugins) Search(ctx context.Context, mimetypes []string, query string, adult, public bool) iterx.Seq[*ddiscapi.Import] {
+func (t fakeSearchPlugins) Search(ctx context.Context, mimetypes []string, query string, adult, public bool, options ...searchplugin.SearchOption) iterx.Seq[*ddiscapi.Import] {
 	if t.public != nil {
 		*t.public = public
 	}

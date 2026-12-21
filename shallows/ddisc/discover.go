@@ -5,8 +5,12 @@ import (
 	"database/sql"
 	"errors"
 	"iter"
+	"log"
 	"runtime/trace"
+	"slices"
+	"strings"
 
+	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/iterx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
@@ -23,10 +27,11 @@ import (
 // match for a known-media-id.
 type DiscoverRequest struct {
 	KnownMediaID string
-	Query        string   // optional; needed by the plugin strategy, empty means "skip it"
-	Mimetypes    []string // optional; discovery mimetypes, needed by the plugin strategy
-	Adult        bool     // optional; enable adult content.
-	Public       bool     // optional; only return results a public source could produce.
+	Query        string           // optional; needed by the plugin strategy, empty means "skip it"
+	Mimetypes    []string         // optional; discovery mimetypes, needed by the plugin strategy
+	Adult        bool             // optional; enable adult content.
+	Public       bool             // optional; only return results a public source could produce.
+	Genres       []ddiscapi.Genre // optional; restrict the plugin strategy to these genres.
 }
 
 // DiscoverRequestFromKnown builds a DiscoverRequest from a library.Known
@@ -53,6 +58,26 @@ func DiscoverRequestFromLocate(loc Locate, options ...DiscoverRequestOption) Dis
 		Mimetypes:    Category(loc.Mimetype),
 		Adult:        loc.Adult,
 	}, options...)
+}
+
+// FilterGenres converts the genre uuids of a request, dropping duplicates and any genre which does not
+// belong to one of the mimetypes (a music genre for a video search). genres are not stored anywhere
+// searchable, they are only passed along to search plugins.
+func FilterGenres(values []string, mimetypes ...string) []ddiscapi.Genre {
+	var genres []ddiscapi.Genre
+	for _, v := range values {
+		g := ddiscapi.Genre(strings.ToLower(v))
+		if !slices.ContainsFunc(mimetypes, func(m string) bool { return slices.Contains(ddiscapi.GenresFor(m), g) }) {
+			log.Println("ignoring genre which does not apply", v, mimetypes)
+			continue
+		}
+
+		if !slices.Contains(genres, g) {
+			genres = append(genres, g)
+		}
+	}
+
+	return genres
 }
 
 // DiscoverRequestOption customizes a DiscoverRequest after a builder has
@@ -85,6 +110,13 @@ func DiscoverRequestOptionQuery(query string) DiscoverRequestOption {
 func DiscoverRequestOptionMimetypes(mimetypes ...string) DiscoverRequestOption {
 	return func(t *DiscoverRequest) {
 		t.Mimetypes = mimetypes
+	}
+}
+
+// DiscoverRequestOptionGenres restricts the discovery to the genres.
+func DiscoverRequestOptionGenres(genres ...ddiscapi.Genre) DiscoverRequestOption {
+	return func(t *DiscoverRequest) {
+		t.Genres = genres
 	}
 }
 

@@ -40,7 +40,7 @@ func (t *pluginSeq) Each(ctx context.Context) iter.Seq[Discovered] {
 			return
 		}
 
-		seq := t.cfg.plugins.Search(ctx, t.req.Mimetypes, t.req.Query, t.req.Adult, t.req.Public)
+		seq := t.cfg.plugins.Search(ctx, t.req.Mimetypes, t.req.Query, t.req.Adult, t.req.Public, searchplugin.WithGenres(t.req.Genres...))
 		for imp := range seq.Each(ctx) {
 			if imp.Uri == "" {
 				continue

@@ -35,8 +35,11 @@ type Locate struct {
 	Adult            bool                   `protobuf:"varint,10,opt,name=adult,proto3" json:"adult,omitempty"`
 	Attempts         uint32                 `protobuf:"varint,11,opt,name=attempts,proto3" json:"attempts,omitempty"`
 	NextCheckAt      string                 `protobuf:"bytes,12,opt,name=next_check_at,proto3" json:"next_check_at,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// genre uuids (see ddiscapi.Genre) forwarded to the search plugins. only honoured by the live
+	// locate socket, a queued locate does not persist them.
+	Genres        []string `protobuf:"bytes,13,rep,name=genres,proto3" json:"genres,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Locate) Reset() {
@@ -151,6 +154,13 @@ func (x *Locate) GetNextCheckAt() string {
 		return x.NextCheckAt
 	}
 	return ""
+}
+
+func (x *Locate) GetGenres() []string {
+	if x != nil {
+		return x.Genres
+	}
+	return nil
 }
 
 type LocateSearchRequest struct {
@@ -609,7 +619,7 @@ var File_media_ddisc_locate_proto protoreflect.FileDescriptor
 
 const file_media_ddisc_locate_proto_rawDesc = "" +
 	"\n" +
-	"\x18media/ddisc.locate.proto\x12\x05ddisc\"\x84\x03\n" +
+	"\x18media/ddisc.locate.proto\x12\x05ddisc\"\x9c\x03\n" +
 	"\x06Locate\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\n" +
@@ -627,7 +637,8 @@ const file_media_ddisc_locate_proto_rawDesc = "" +
 	"\x05adult\x18\n" +
 	" \x01(\bR\x05adult\x12\x1a\n" +
 	"\battempts\x18\v \x01(\rR\battempts\x12$\n" +
-	"\rnext_check_at\x18\f \x01(\tR\rnext_check_at\"\xfa\x01\n" +
+	"\rnext_check_at\x18\f \x01(\tR\rnext_check_at\x12\x16\n" +
+	"\x06genres\x18\r \x03(\tR\x06genres\"\xfa\x01\n" +
 	"\x13LocateSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x0e\n" +
 	"\x02id\x18\x02 \x03(\tR\x02id\x12\"\n" +

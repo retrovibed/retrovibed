@@ -69,11 +69,12 @@ const MediaSearchRequest$json = {
       '6': '.meta.DateRange',
       '10': 'updated'
     },
+    {'1': 'genres', '3': 8, '4': 3, '5': 9, '10': 'genres'},
     {'1': 'offset', '3': 900, '4': 1, '5': 4, '10': 'offset'},
     {'1': 'limit', '3': 901, '4': 1, '5': 4, '10': 'limit'},
   ],
   '9': [
-    {'1': 8, '2': 900},
+    {'1': 9, '2': 900},
     {'1': 902, '2': 1000},
   ],
 };
@@ -84,8 +85,8 @@ final $typed_data.Uint8List mediaSearchRequestDescriptor = $convert.base64Decode
     'gCIAMoCVIJbWltZXR5cGVzEhQKBWFkdWx0GAMgASgIUgVhZHVsdBIWCgZoaWRkZW4YBCABKAhS'
     'BmhpZGRlbhIaCghleGNsdWRlZBgFIAMoCVIIZXhjbHVkZWQSKQoHY3JlYXRlZBgGIAEoCzIPLm'
     '1ldGEuRGF0ZVJhbmdlUgdjcmVhdGVkEikKB3VwZGF0ZWQYByABKAsyDy5tZXRhLkRhdGVSYW5n'
-    'ZVIHdXBkYXRlZBIXCgZvZmZzZXQYhAcgASgEUgZvZmZzZXQSFQoFbGltaXQYhQcgASgEUgVsaW'
-    '1pdEoFCAgQhAdKBgiGBxDoBw==');
+    'ZVIHdXBkYXRlZBIWCgZnZW5yZXMYCCADKAlSBmdlbnJlcxIXCgZvZmZzZXQYhAcgASgEUgZvZm'
+    'ZzZXQSFQoFbGltaXQYhQcgASgEUgVsaW1pdEoFCAkQhAdKBgiGBxDoBw==');
 
 @$core.Deprecated('Use mediaSearchResponseDescriptor instead')
 const MediaSearchResponse$json = {

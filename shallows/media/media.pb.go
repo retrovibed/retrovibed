@@ -155,16 +155,18 @@ func (x *Media) GetDirectoryId() string {
 }
 
 type MediaSearchRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
-	Mimetypes     []string               `protobuf:"bytes,2,rep,name=mimetypes,proto3" json:"mimetypes,omitempty"`
-	Adult         bool                   `protobuf:"varint,3,opt,name=adult,proto3" json:"adult,omitempty"`
-	Hidden        bool                   `protobuf:"varint,4,opt,name=hidden,proto3" json:"hidden,omitempty"`
-	Excluded      []string               `protobuf:"bytes,5,rep,name=excluded,proto3" json:"excluded,omitempty"`
-	Created       *meta.DateRange        `protobuf:"bytes,6,opt,name=created,proto3" json:"created,omitempty"`
-	Updated       *meta.DateRange        `protobuf:"bytes,7,opt,name=updated,proto3" json:"updated,omitempty"`
-	Offset        uint64                 `protobuf:"varint,900,opt,name=offset,proto3" json:"offset,omitempty"`
-	Limit         uint64                 `protobuf:"varint,901,opt,name=limit,proto3" json:"limit,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Query     string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Mimetypes []string               `protobuf:"bytes,2,rep,name=mimetypes,proto3" json:"mimetypes,omitempty"`
+	Adult     bool                   `protobuf:"varint,3,opt,name=adult,proto3" json:"adult,omitempty"`
+	Hidden    bool                   `protobuf:"varint,4,opt,name=hidden,proto3" json:"hidden,omitempty"`
+	Excluded  []string               `protobuf:"bytes,5,rep,name=excluded,proto3" json:"excluded,omitempty"`
+	Created   *meta.DateRange        `protobuf:"bytes,6,opt,name=created,proto3" json:"created,omitempty"`
+	Updated   *meta.DateRange        `protobuf:"bytes,7,opt,name=updated,proto3" json:"updated,omitempty"`
+	// genre uuids (see ddiscapi.Genre) forwarded to the discovery search plugins.
+	Genres        []string `protobuf:"bytes,8,rep,name=genres,proto3" json:"genres,omitempty"`
+	Offset        uint64   `protobuf:"varint,900,opt,name=offset,proto3" json:"offset,omitempty"`
+	Limit         uint64   `protobuf:"varint,901,opt,name=limit,proto3" json:"limit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -244,6 +246,13 @@ func (x *MediaSearchRequest) GetCreated() *meta.DateRange {
 func (x *MediaSearchRequest) GetUpdated() *meta.DateRange {
 	if x != nil {
 		return x.Updated
+	}
+	return nil
+}
+
+func (x *MediaSearchRequest) GetGenres() []string {
+	if x != nil {
+		return x.Genres
 	}
 	return nil
 }
@@ -1820,7 +1829,7 @@ const file_media_media_proto_rawDesc = "" +
 	"\x0fencryption_seed\x18\n" +
 	" \x01(\tR\x0fencryption_seed\x12\x10\n" +
 	"\x03uri\x18\v \x01(\tR\x03uri\x12\"\n" +
-	"\fdirectory_id\x18\f \x01(\tR\fdirectory_id\"\xa7\x02\n" +
+	"\fdirectory_id\x18\f \x01(\tR\fdirectory_id\"\xbf\x02\n" +
 	"\x12MediaSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1c\n" +
 	"\tmimetypes\x18\x02 \x03(\tR\tmimetypes\x12\x14\n" +
@@ -1828,9 +1837,10 @@ const file_media_media_proto_rawDesc = "" +
 	"\x06hidden\x18\x04 \x01(\bR\x06hidden\x12\x1a\n" +
 	"\bexcluded\x18\x05 \x03(\tR\bexcluded\x12)\n" +
 	"\acreated\x18\x06 \x01(\v2\x0f.meta.DateRangeR\acreated\x12)\n" +
-	"\aupdated\x18\a \x01(\v2\x0f.meta.DateRangeR\aupdated\x12\x17\n" +
+	"\aupdated\x18\a \x01(\v2\x0f.meta.DateRangeR\aupdated\x12\x16\n" +
+	"\x06genres\x18\b \x03(\tR\x06genres\x12\x17\n" +
 	"\x06offset\x18\x84\a \x01(\x04R\x06offset\x12\x15\n" +
-	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\b\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"h\n" +
+	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\t\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"h\n" +
 	"\x13MediaSearchResponse\x12-\n" +
 	"\x04next\x18\x01 \x01(\v2\x19.media.MediaSearchRequestR\x04next\x12\"\n" +
 	"\x05items\x18\x02 \x03(\v2\f.media.MediaR\x05items\"7\n" +

@@ -27,7 +27,7 @@ import (
 // consumer of a search-plugin registry should depend on instead of the
 // concrete type, so tests can substitute a fake.
 type T interface {
-	Search(ctx context.Context, mimetypes []string, query string, adult, public bool) iterx.Seq[*ddiscapi.Import]
+	Search(ctx context.Context, mimetypes []string, query string, adult, public bool, options ...SearchOption) iterx.Seq[*ddiscapi.Import]
 }
 
 // R is the interface *Registry satisfies for Recommend — kept separate from
@@ -58,7 +58,7 @@ func (Unimplemented) Environment(ctx context.Context, path string) ([]byte, erro
 // longer) loaded into the registry.
 const ErrNotLoaded = errorsx.String("search plugin not loaded")
 
-func (Unimplemented) Search(ctx context.Context, mimetypes []string, query string, adult, public bool) iterx.Seq[*ddiscapi.Import] {
+func (Unimplemented) Search(ctx context.Context, mimetypes []string, query string, adult, public bool, options ...SearchOption) iterx.Seq[*ddiscapi.Import] {
 	return unimplementedSeq{}
 }
 

@@ -6,6 +6,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/lucene.dart' as lucene;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/ddisc.dart' as ddisc;
 import 'discovery.card.dart';
@@ -58,7 +59,13 @@ class _GridState extends State<Grid> with ds.Stateful, ds.LoadingState {
     return httpx
         .withRetry(
           () => context.apiddisc.locate(
-            media.Locate(query: req.query, mimetype: category, adult: req.adult),
+            media.Locate(
+              query: req.query,
+              mimetype: category,
+              adult: req.adult,
+              // genres picked under another category no longer apply.
+              genres: req.genres.where(lucene.genresFor(category).containsValue),
+            ),
             options: [context.authz.meta.request],
           ),
         )

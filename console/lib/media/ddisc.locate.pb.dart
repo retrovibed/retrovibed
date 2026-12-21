@@ -31,6 +31,7 @@ class Locate extends $pb.GeneratedMessage {
     $core.bool? adult,
     $core.int? attempts,
     $core.String? nextCheckAt,
+    $core.Iterable<$core.String>? genres,
   }) {
     final result = Locate._();
     if (id != null) result.id = id;
@@ -45,6 +46,7 @@ class Locate extends $pb.GeneratedMessage {
     if (adult != null) result.adult = adult;
     if (attempts != null) result.attempts = attempts;
     if (nextCheckAt != null) result.nextCheckAt = nextCheckAt;
+    if (genres != null) result.genres.addAll(genres);
     return result;
   }
 
@@ -73,6 +75,7 @@ class Locate extends $pb.GeneratedMessage {
     ..aOB(10, _omitFieldNames ? '' : 'adult')
     ..aI(11, _omitFieldNames ? '' : 'attempts', fieldType: $pb.PbFieldType.OU3)
     ..aOS(12, _omitFieldNames ? '' : 'next_check_at')
+    ..pPS(13, _omitFieldNames ? '' : 'genres')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -202,6 +205,11 @@ class Locate extends $pb.GeneratedMessage {
   $core.bool hasNextCheckAt() => $_has(11);
   @$pb.TagNumber(12)
   void clearNextCheckAt() => $_clearField(12);
+
+  /// genre uuids (see ddiscapi.Genre) forwarded to the search plugins. only honoured by the live
+  /// locate socket, a queued locate does not persist them.
+  @$pb.TagNumber(13)
+  $pb.PbList<$core.String> get genres => $_getList(12);
 }
 
 class LocateSearchRequest extends $pb.GeneratedMessage {

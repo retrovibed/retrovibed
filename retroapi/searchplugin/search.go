@@ -66,8 +66,22 @@ const guestPluginCacheDir = "/plugin/cache.d"
 // One plugin's failure is logged and skipped, not fatal to the whole
 // sequence. ctx alone governs how long this may run — wrap it with
 // context.WithTimeout for a deadline.
-func (r *Registry) Search(ctx context.Context, mimetypes []string, query string, adult, public bool) iterx.Seq[*ddiscapi.Import] {
-	return &pluginSeq{r: r, mode: modeSearch, mimetypes: mimetypes, query: query, adult: adult, public: public}
+//
+// WithGenres appends a repeatable [--genre uuid] per genre, again only when
+// there are any, so a plugin predating the flag still works for an unfiltered search.
+func (r *Registry) Search(ctx context.Context, mimetypes []string, query string, adult, public bool, options ...SearchOption) iterx.Seq[*ddiscapi.Import] {
+	seq := langx.Clone(pluginSeq{r: r, mode: modeSearch, mimetypes: mimetypes, query: query, adult: adult, public: public}, options...)
+	return &seq
+}
+
+// SearchOption customizes a Search.
+type SearchOption func(*pluginSeq)
+
+// WithGenres restricts a search to the genres, passed to each plugin as --genre.
+func WithGenres(genres ...ddiscapi.Genre) SearchOption {
+	return func(t *pluginSeq) {
+		t.genres = append(t.genres, genres...)
+	}
 }
 
 // Recommend runs every loaded plugin as a WASI command with
@@ -96,6 +110,7 @@ type pluginSeq struct {
 	lang      string
 	adult     bool
 	public    bool
+	genres    []ddiscapi.Genre
 	err       error
 }
 
@@ -113,6 +128,7 @@ type workload struct {
 	lang      string
 	adult     bool
 	public    bool
+	genres    []ddiscapi.Genre
 	results   chan<- *ddiscapi.Import
 	wg        *sync.WaitGroup
 }
@@ -153,6 +169,10 @@ func (r *Registry) runSearchJob(ctx context.Context, j workload) error {
 	}
 	if j.public {
 		args = append(args, "--public")
+	}
+	// plugins must ignore flags they don't recognise, see retroapi/examples/searchplugin-noop.
+	for _, g := range j.genres {
+		args = append(args, "--genre", string(g))
 	}
 
 	cfg, err := r.sandbox(j.path, args...)
@@ -305,6 +325,7 @@ func (t *pluginSeq) Each(ctx context.Context) iter.Seq[*ddiscapi.Import] {
 					lang:      t.lang,
 					adult:     t.adult,
 					public:    t.public,
+					genres:    t.genres,
 					results:   results,
 					wg:        &wg,
 				}

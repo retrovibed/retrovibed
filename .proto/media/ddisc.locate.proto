@@ -15,6 +15,9 @@ message Locate {
   bool adult = 10 [ json_name = "adult" ];
   uint32 attempts = 11 [ json_name = "attempts" ];
   string next_check_at = 12 [ json_name = "next_check_at" ];
+  // genre uuids (see ddiscapi.Genre) forwarded to the search plugins. only honoured by the live
+  // locate socket, a queued locate does not persist them.
+  repeated string genres = 13 [ json_name = "genres" ];
 }
 
 message LocateSearchRequest {
