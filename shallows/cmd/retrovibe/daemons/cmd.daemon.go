@@ -25,6 +25,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/netmonx"
 	"github.com/retrovibed/retrovibed/retroapi/publishplugin"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
+	"github.com/retrovibed/retrovibed/retroapi/searchplugin-openverse"
 	"github.com/retrovibed/retrovibed/retroapi/tlsx"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
@@ -70,6 +71,9 @@ type Command struct {
 	AutoBootstrap            bool             `flag:"" name:"auto-bootstrap" help:"bootstrap from a predefined set of peers" env:"${env_auto_bootstrap}" default:"true" negatable:""`
 	AutoDiscovery            bool             `flag:"" name:"auto-discovery" help:"enable automatic discovery of content from peers" env:"${env_auto_discovery}" default:"true" negatable:""`
 	AutoPeerTube             bool             `flag:"" name:"auto-peertube" help:"enable the built-in PeerTube/SepiaSearch discovery strategy" env:"${env_auto_peertube}" default:"false" negatable:""`
+	AutoOpenverse            bool             `flag:"" name:"auto-openverse" help:"enable the built-in Openverse creative commons audio recommendations" env:"${env_auto_openverse}" default:"true" negatable:""`
+	OpenverseClientID        string           `flag:"" name:"openverse-client-id" help:"optional client id of a registered Openverse application, raises the rate limits" env:"${env_openverse_client_id}"`
+	OpenverseClientSecret    string           `flag:"" name:"openverse-client-secret" help:"client secret of the registered Openverse application" env:"${env_openverse_client_secret}"`
 	AutoDefaultSubscriptions bool             `flag:"" name:"auto-subscriptions" help:"enables default subscriptions" env:"${env_auto_subscriptions}" default:"true" negatable:""`
 	PeerTubeDomain           string           `flag:"" name:"peertube-domain" help:"base url of the PeerTube/SepiaSearch instance to search" env:"${env_peertube_domain}" default:"https://sepiasearch.org"`
 	AutoIdentifyMedia        bool             `flag:"" name:"auto-identify-media" help:"enable automatically identifying media" env:"${env_auto_identify_media}" default:"true" negatable:""`
@@ -368,6 +372,22 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		}, t.PeerTubeDomain)
 	}
 
+	// openverse is trusted first-party code like peertube: it dials through the
+	// same tunnel-aware dialer, and sits beside the wasm plugins as a
+	// recommendation source. It does not search, anonymous access is limited to
+	// 10 searches a day.
+	recommenders := searchplugin.R(plugins)
+	if t.AutoOpenverse {
+		ov := openverse.New(
+			&http.Client{
+				Timeout:   30 * time.Second,
+				Transport: &http.Transport{DialContext: distributionringDialer.DialContext},
+			},
+			openverse.OptionCredentials(t.OpenverseClientID, t.OpenverseClientSecret),
+		)
+		recommenders = ddisc.ChainRecommenders(plugins, ov)
+	}
+
 	tpool := torrentx.TrackersURI(t.TorrentPublicTrackersURI...)
 
 	torrenting := newTorrenting(
@@ -488,7 +508,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	if t.AutoRecommendations {
-		errorsx.Log(media.RecommendationsBackground(gctx.Context, t.DiscoverySeed, db, mediarecs, plugins))
+		errorsx.Log(media.RecommendationsBackground(gctx.Context, t.DiscoverySeed, db, mediarecs, recommenders))
 	} else {
 		log.Println("auto recommendations is disabled")
 	}

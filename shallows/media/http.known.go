@@ -279,7 +279,7 @@ func (t *HTTPKnown) create(w http.ResponseWriter, r *http.Request) {
 		PosterPath:      known.Image,
 		Released:        released,
 		Adult:           known.Adult,
-		Source:          "retrovibed",
+		Source:          ddiscapi.SourceLocal,
 		AutoDescription: known.Description,
 		ParentUID:       uuidx.Nil().String(),
 		SyncID:          uuidx.Nil().String(),

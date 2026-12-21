@@ -16,6 +16,7 @@ const (
 	SourceMusicbrainz = "musicbrainz"
 	SourceDeeppool    = "deeppool"
 	SourceUnspecified = "unspecified"
+	SourceLocal       = "retrovibed"
 )
 
 // Well-known media-kind namespaces, passed as ImportedMediaUintID's

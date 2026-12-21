@@ -53,6 +53,9 @@ const (
 	RecommendationFrequency     = "RETROVIBED_MEDIA_RECOMMENDATION_FREQUENCY"   // how often random recommendations are regenerated. time.ParseDuration
 	AutoDiscovery               = "RETROVIBED_TORRENT_AUTO_DISCOVERY"           // enable/disable automatically discovering torrents from peers.
 	AutoPeerTube                = "RETROVIBED_AUTO_PEERTUBE"                    // enable/disable the built-in PeerTube/SepiaSearch discovery strategy.
+	AutoOpenverse               = "RETROVIBED_AUTO_OPENVERSE"                   // enable/disable the built-in Openverse (creative commons audio) recommendation source.
+	OpenverseClientID           = "RETROVIBED_OPENVERSE_CLIENT_ID"              // optional client id of a registered Openverse application, anonymous access is limited to 10 searches a day.
+	OpenverseClientSecret       = "RETROVIBED_OPENVERSE_CLIENT_SECRET"          // client secret of the registered Openverse application.
 	AutoSubscriptions           = "RETROVIBED_AUTO_SUBSCRIPTIONS"               // enable/disable auto subscription setup, primarily used for retrokiosk since they are low powered devices
 	PeerTubeDomain              = "PEERTUBE_DOMAIN"                             // base url of the PeerTube/SepiaSearch instance to search.
 	AutoBootstrap               = "RETROVIBED_TORRENT_AUTO_BOOTSTRAP"           // enable/disable the predefined set of public swarms to bootstrap from.

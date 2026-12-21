@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -42,5 +43,34 @@ func KnownMediaFromDiscovered(kid uuidx.UUID, d Discovered) library.Known {
 		SyncID:          uuidx.Nil().String(), // not sourced from the deeppool golden copy
 		Partition:       uuidx.Nil().String(), // not sourced from the deeppool golden copy
 		TombstonedAt:    time.Now().Add(knownMediaTOFUTTL),
+	}
+}
+
+// KnownMediaFromDownload maps a Discovered that is being downloaded, and was never matched
+// against the catalog, to a permanent local library.Known. Unlike KnownMediaFromDiscovered it
+// is not a discovery placeholder, the downloaded file is the media so it never expires. the md5
+// is derived from the title and description alone so downloading the same media again finds the
+// existing record instead of minting a second one.
+func KnownMediaFromDownload(d Discovered) library.Known {
+	contentmd5 := md5x.Digest(d.Title + d.Description)
+	uidmd5 := uuidx.FromBytesOrNil(contentmd5.Sum(nil))
+	localid := uuidx.NewV7()
+
+	return library.Known{
+		ID:              localid.String(),
+		UID:             ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, localid).String(),
+		Md5:             uidmd5.String(),
+		Md5Lower:        binary.LittleEndian.Uint64(uuidx.LowN(uidmd5, 64)),
+		Title:           d.Title,
+		Overview:        d.Description,
+		PosterPath:      d.PosterURI,
+		Source:          ddiscapi.SourceLocal,
+		Mimetype:        Generalize(d.Mimetype),
+		Adult:           d.Adult,
+		Released:        timex.Inf(),
+		AutoDescription: d.Title,
+		ParentUID:       uuidx.Nil().String(),
+		SyncID:          uuidx.Nil().String(),
+		Partition:       uuidx.Nil().String(),
 	}
 }

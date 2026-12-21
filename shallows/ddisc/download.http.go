@@ -48,6 +48,14 @@ func (t httpDownloader) resolve(ctx context.Context, db sqlx.Queryer, d Discover
 func (t httpDownloader) download(ctx context.Context, db sqlx.Queryer, d Discovered) error {
 	log.Println("http download started", d.ID, d.URI)
 	go func(ctx context.Context) {
+		// recommended media is not in any catalog, record it as local known media so the
+		// downloaded file keeps its title, poster and the rest of what was recommended.
+		known, err := library.KnownFromTemporary(ctx, db, d.KnownMediaID, KnownMediaFromDownload(d))
+		if err != nil {
+			log.Println(errorsx.Wrapf(err, "unable to record known media for %s", d.ID))
+			return
+		}
+
 		lmd, err := FetchHTTP(
 			ctx,
 			db,
@@ -56,13 +64,14 @@ func (t httpDownloader) download(ctx context.Context, db sqlx.Queryer, d Discove
 			d.URI,
 			library.MetadataOptionDescription(d.Title),
 			library.MetadataOptionAutoDescription(library.NormalizedDescription(d.Title)),
+			library.MetadataOptionKnownMediaID(known),
 		)
 		if err != nil {
 			log.Println(errorsx.Wrapf(err, "unable to download %s", d.ID))
 			return
 		}
 
-		completed := langx.Clone(d, DiscoveredOptionAcquisitionState(AcquisitionStateCompleted))
+		completed := langx.Clone(d, DiscoveredOptionAcquisitionState(AcquisitionStateCompleted), DiscoveredOptionKnownMedia(known))
 		if err := DiscoveredIndexed(ctx, db, completed).Scan(&completed); err != nil {
 			log.Println(errorsx.Wrapf(err, "unable to mark %s completed", d.ID))
 			return

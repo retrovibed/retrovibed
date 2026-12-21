@@ -48,6 +48,33 @@ func (NoopQueryCleaner) Clean(_ context.Context, text string) (string, error) {
 	return text, nil
 }
 
+// KnownFromTemporary resolves the id of the known media for media that is only described by a
+// temporary record k (e.g. a recommendation that was never in a catalog). media already identified
+// (current is a real id) keeps its known media. otherwise k is made permanent, a record with the same
+// md5 (same title and description) is reused so recording the same media twice converges on one record.
+// the unknown id (uuidx.Max) is returned when there is nothing to record (blank title), whatever
+// unresolved id current was, leaving the media to be identified later. failing to record is an error.
+func KnownFromTemporary(ctx context.Context, q sqlx.Queryer, current string, k Known) (string, error) {
+	if !uuidx.IsMinMax(uuidx.FromStringOrNil(current)) {
+		return current, nil
+	}
+
+	if stringsx.Blank(k.Title) {
+		return uuidx.Max().String(), nil
+	}
+
+	var existing Known
+	if err := KnownFindByMd5(ctx, q, k.Md5).Scan(&existing); err == nil {
+		return existing.UID, nil
+	}
+
+	if err := KnownInsertWithDefaults(ctx, q, k).Scan(&k); err != nil {
+		return "", err
+	}
+
+	return k.UID, nil
+}
+
 func KnownOptionRandomID(t *Known) {
 	t.ID = uuidx.NewV4().String()
 }
