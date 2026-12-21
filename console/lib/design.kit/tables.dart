@@ -103,46 +103,54 @@ class _TableRowState extends State<TableRow> with Stateful, LoadingState {
     final defaults = Defaults.of(context);
     final FutureOr<void> Function()? tap = widget.onTap ?? (widget.expanded != Empty ? _toggle : null);
     final VoidCallback? onTap = tap == null ? null : () => _handleTap(tap);
-    final row = Material(
-      // Ensure Material doesn't block underlying colors
-      color: Colors.transparent,
-      child: Container(
-        margin: widget.margin,
-        child: InkWell(
-          onTap: onTap,
-          hoverColor: onTap != null ? themex.hoverColor : Colors.transparent,
-          mouseCursor: onTap != null ? SystemMouseCursors.click : null,
-          borderRadius: defaults.borderRadius,
-          child: Container(
-            padding: widget.padding,
-            decoration: BoxDecoration(
-              boxShadow: widget.tint,
-              border: widget.border ?? defaults.border,
-              borderRadius: defaults.borderRadius,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.max,
-              spacing: defaults.spacing,
-              children: widget.children,
-            ),
-          ),
-        ),
-      ),
-    );
 
     return errors.errors.Boundary(
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-        spacing: defaults.spacing / 2,
-        children: [
-          row,
-          LazyVisible(
-            widget.expanded,
-            visible: _expanded,
-            maintainState: widget.maintainState,
-          ),
-        ],
+      Container(
+        margin: widget.margin,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+          spacing: defaults.spacing / 4,
+          children: [
+            Material(
+              // Ensure Material doesn't block underlying colors
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                hoverColor: onTap != null ? themex.hoverColor : Colors.transparent,
+                mouseCursor: onTap != null ? SystemMouseCursors.click : null,
+                borderRadius: defaults.borderRadius,
+                child: Ink(
+                  padding: widget.padding,
+                  decoration: BoxDecoration(
+                    color: themex.colorScheme.surface,
+                    boxShadow: widget.tint,
+                    border: widget.border ?? defaults.border,
+                    borderRadius: defaults.borderRadius,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    spacing: defaults.spacing,
+                    children: widget.children,
+                  ),
+                ),
+              ),
+            ),
+            LazyVisible(
+              Container(
+                decoration: BoxDecoration(
+                  color: themex.colorScheme.surface,
+                  boxShadow: widget.tint,
+                  border: widget.border ?? defaults.border,
+                  borderRadius: defaults.borderRadius,
+                ),
+                child: widget.expanded,
+              ),
+              visible: _expanded,
+              maintainState: widget.maintainState,
+            ),
+          ],
+        ),
       ),
       cause: cause != errors.Cause.zero ? cause : widget.cause,
     );
@@ -253,11 +261,10 @@ class Table<T> extends StatelessWidget {
     return Help(
       LayoutBuilder(
         builder: (context, constraints) {
-          final theme = Theme.of(context);
           final defaults = Defaults.of(context);
           final compact = defaults.isCompact;
           final bounded = constraints.hasTightHeight || (!collapsable && constraints.hasBoundedHeight);
-          final _decoration = decoration.copyWith(color: decoration.color ?? theme.colorScheme.surface);
+          final _decoration = decoration.copyWith(color: decoration.color ?? Colors.transparent);
           final content = c.Container(
             decoration: _decoration,
             screens.loading.Guard(
