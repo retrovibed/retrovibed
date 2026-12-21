@@ -388,20 +388,24 @@ abstract class discovered {
     List<httpx.Option> options = const [],
     String Function() endpoint = httpx.host,
   }) async {
-    return httpx
-        .get(
-          Uri.https(
-            endpoint(),
-            "/d/downloading",
-            httpx.params(req.toProto3Json()),
-          ),
-          options: [httpx.Content.urlencoded, httpx.Accept.json, ...options],
-        )
-        .then((v) {
-          return Future.value(
-            httpx.fromProto3JsonSafe(DownloadSearchResponse.create(), jsonDecode(v.body)),
-          );
-        });
+    // torrent downloads and http downloads (which have no torrent metadata) are served separately.
+    Future<DownloadSearchResponse> fetch(String path) {
+      return httpx
+          .get(
+            Uri.https(endpoint(), path, httpx.params(req.toProto3Json())),
+            options: [httpx.Content.urlencoded, httpx.Accept.json, ...options],
+          )
+          .then((v) {
+            return httpx.fromProto3JsonSafe(DownloadSearchResponse.create(), jsonDecode(v.body));
+          });
+    }
+
+    return Future.wait([
+      fetch("/d/downloading"),
+      fetch("/ddisc/discovery/downloading"),
+    ]).then((v) {
+      return v.first.deepCopy()..items.addAll(v.last.items);
+    });
   }
 
   static Future<MagnetCreateResponse> magnet(
