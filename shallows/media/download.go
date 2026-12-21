@@ -59,8 +59,22 @@ func DownloadOptionFromTorrentMetadata(cc tracking.Metadata) DownloadOption {
 	}
 }
 
+// DownloadOptionProgress sets how much of an http download has been transferred (see ddisc.Transfer).
+func DownloadOptionProgress(downloaded uint64) DownloadOption {
+	return func(c *Download) {
+		c.Downloaded = downloaded
+	}
+}
+
+// DownloadOptionCompleted marks the download as finished.
+func DownloadOptionCompleted(at time.Time) DownloadOption {
+	return func(c *Download) {
+		c.CompletedAt = grpcx.EncodeTime(at)
+	}
+}
+
 // DownloadOptionFromDiscovered describes an in-flight http download, which has no torrent metadata.
-// progress is unknown, so downloaded stays zero.
+// progress is unknown, so downloaded stays zero, see DownloadOptionProgress.
 func DownloadOptionFromDiscovered(d ddisc.Discovered) DownloadOption {
 	return func(c *Download) {
 		c.Media = &Media{

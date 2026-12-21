@@ -2,6 +2,7 @@ package ddisc_test
 
 import (
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -52,7 +53,7 @@ func servesTorrent(t *testing.T, private bool) string {
 	return srv.URL + "/x.torrent"
 }
 
-func TestDownloadDiscovered(t *testing.T) {
+func TestDownloadInto(t *testing.T) {
 	t.Run("clears the default-private flag once a public torrent is actually resolved", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
@@ -64,11 +65,11 @@ func TestDownloadDiscovered(t *testing.T) {
 		d := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{Uri: uri})
 		require.True(t, d.Private, "an unresolved candidate must default to private")
 
-		d, err := ddisc.DownloadDiscovered(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), d, ddisc.AcquisitionStateDownloading)
+		d, err := ddisc.DownloadInto(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), io.Discard, d, ddisc.AcquisitionStateDownloading)
 		require.NoError(t, err)
 		require.False(t, d.Private, "resolving a public torrent must clear the default")
 
-		// the struct returned by DownloadDiscovered is only as trustworthy
+		// the struct returned by DownloadInto is only as trustworthy
 		// as what actually landed in ddisc_media - peers are only ever
 		// filtered against that row, never against this in-memory value.
 		require.EqualValues(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE id = ? AND private = false", d.ID))
@@ -85,7 +86,7 @@ func TestDownloadDiscovered(t *testing.T) {
 		d := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{Uri: uri})
 		require.True(t, d.Private)
 
-		d, err := ddisc.DownloadDiscovered(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), d, ddisc.AcquisitionStateDownloading)
+		d, err := ddisc.DownloadInto(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), io.Discard, d, ddisc.AcquisitionStateDownloading)
 		require.NoError(t, err)
 		require.True(t, d.Private, "a BEP 27 private torrent must stay private after resolving")
 
@@ -135,7 +136,7 @@ func TestDownloadDiscovered(t *testing.T) {
 		importer := tracking.NewURIImport(q, http.DefaultClient, root)
 		disc := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{Uri: torrentSrv.URL + "/x.torrent"})
 
-		disc, err = ddisc.DownloadDiscovered(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), disc, ddisc.AcquisitionStateDownloading)
+		disc, err = ddisc.DownloadInto(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), io.Discard, disc, ddisc.AcquisitionStateDownloading)
 		require.NoError(t, err)
 		require.False(t, disc.Private)
 
@@ -185,7 +186,7 @@ func TestDownloadDiscovered(t *testing.T) {
 		})
 		placeholder := d.Infohash
 
-		d, err := ddisc.DownloadDiscovered(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, media), ddisc.DownloadTorrent(importer)), d, ddisc.AcquisitionStateDownloading)
+		d, err := ddisc.DownloadInto(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, media), ddisc.DownloadTorrent(importer)), io.Discard, d, ddisc.AcquisitionStateDownloading)
 		require.NoError(t, err)
 		require.Equal(t, placeholder, d.Infohash, "there is no torrent to resolve a real infohash from")
 		require.True(t, d.Private, "there is no torrent info dict to clear the default private flag")
@@ -220,7 +221,7 @@ func TestDownloadDiscovered(t *testing.T) {
 			Title:   "artist - track",
 		})
 
-		d, err := ddisc.DownloadDiscovered(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), d, ddisc.AcquisitionStateAvailable)
+		d, err := ddisc.DownloadInto(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), io.Discard, d, ddisc.AcquisitionStateAvailable)
 		require.NoError(t, err)
 
 		require.EqualValues(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE id = ? AND acquisition_state = ?", d.ID, int32(ddisc.AcquisitionStateAvailable)))
@@ -231,7 +232,7 @@ func TestDownloadDiscovered(t *testing.T) {
 		}, 500*time.Millisecond, 50*time.Millisecond, "nothing may be downloaded until the user asks for it")
 	})
 
-	t.Run("leaves an http candidate downloading when the fetch fails", func(t *testing.T) {
+	t.Run("returns the failure and stops reporting an http candidate as downloading when the fetch fails", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 
@@ -256,8 +257,8 @@ func TestDownloadDiscovered(t *testing.T) {
 			Title:   "artist - track",
 		})
 
-		d, err := ddisc.DownloadDiscovered(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), d, ddisc.AcquisitionStateDownloading)
-		require.NoError(t, err, "the download is started in the background, its failure is not the caller's")
+		d, err := ddisc.DownloadInto(ctx, q, ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(importer)), io.Discard, d, ddisc.AcquisitionStateDownloading)
+		require.Error(t, err, "the download runs before returning, its failure is the caller's")
 
 		select {
 		case <-hit:
@@ -269,6 +270,6 @@ func TestDownloadDiscovered(t *testing.T) {
 			return sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE id = ? AND acquisition_state = ?", d.ID, int32(ddisc.AcquisitionStateCompleted)) > 0 ||
 				sqltestx.Count(t, q, "SELECT COUNT(*) FROM library_metadata") > 0
 		}, 500*time.Millisecond, 50*time.Millisecond)
-		require.EqualValues(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE id = ? AND acquisition_state = ?", d.ID, int32(ddisc.AcquisitionStateDownloading)))
+		require.EqualValues(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE id = ? AND acquisition_state = ?", d.ID, int32(ddisc.AcquisitionStateAvailable)))
 	})
 }

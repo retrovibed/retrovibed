@@ -348,7 +348,7 @@ func NewDiscoveredFromKnown(md int160.T, known library.Known, options ...Discove
 // Its BEP 27 privacy is unknown until that same resolution happens - the
 // torrent's info dict, where the private flag actually lives, isn't
 // fetched for every candidate up front either. So every candidate starts
-// Private (see DiscoveredOptionPrivate below), and DownloadDiscovered
+// Private (see DiscoveredOptionPrivate below), and DownloadInto
 // corrects it once the real info dict is in hand. This is a deliberately
 // conservative default, not something a plugin can opt out of.
 func NewDiscoveredFromImport(imp *ddiscapi.Import, options ...DiscoveredOption) (m Discovered) {

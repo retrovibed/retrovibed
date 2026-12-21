@@ -58,7 +58,7 @@ func NewDiscoveryFromDiscovered(d ddisc.Discovered) *Discovery {
 // for candidates the caller streamed from an ephemeral (never persisted)
 // strategy (Known/Plugin/PeerTube) and is now asking to download; d.Id is
 // preserved as-is so the corrected-infohash insert in
-// ddisc.DownloadDiscovered lands on the identity the client already has.
+// ddisc.DownloadInto lands on the identity the client already has.
 func NewDiscoveredFromDiscovery(d *Discovery) ddisc.Discovered {
 	ih := int160.FromBytesOrZero(d.Infohash)
 	m := ddisc.NewDiscovered(

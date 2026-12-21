@@ -1,6 +1,7 @@
-package ddisc_test
+package ddisc
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,7 +11,6 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
-	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -33,7 +33,7 @@ func TestFetchHTTP(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 		storage := fsx.DirVirtual(t.TempDir())
 
-		lmd, err := ddisc.FetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/track.mp3", library.MetadataOptionDescription("artist - track"))
+		lmd, err := fetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/track.mp3", io.Discard, library.MetadataOptionDescription("artist - track"))
 		require.NoError(t, err)
 
 		require.Equal(t, md5x.FormatUUID(md5x.Digest(payload)), lmd.ID)
@@ -66,9 +66,9 @@ func TestFetchHTTP(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 		storage := fsx.DirVirtual(t.TempDir())
 
-		first, err := ddisc.FetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/a.mp3")
+		first, err := fetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/a.mp3", io.Discard)
 		require.NoError(t, err)
-		second, err := ddisc.FetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/b.mp3")
+		second, err := fetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/b.mp3", io.Discard)
 		require.NoError(t, err)
 
 		require.Equal(t, first.ID, second.ID)
@@ -85,7 +85,7 @@ func TestFetchHTTP(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		lmd, err := ddisc.FetchHTTP(t.Context(), q, http.DefaultClient, fsx.DirVirtual(t.TempDir()), srv.URL+"/track.mp3", library.MetadataOptionMimetype(mimex.Binary))
+		lmd, err := fetchHTTP(t.Context(), q, http.DefaultClient, fsx.DirVirtual(t.TempDir()), srv.URL+"/track.mp3", io.Discard, library.MetadataOptionMimetype(mimex.Binary))
 		require.NoError(t, err)
 		require.Equal(t, mimex.Binary, lmd.Mimetype)
 	})
@@ -101,7 +101,7 @@ func TestFetchHTTP(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 		storage := fsx.DirVirtual(t.TempDir())
 
-		_, err := ddisc.FetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/track.mp3")
+		_, err := fetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/track.mp3", io.Discard)
 		require.Error(t, err)
 		require.EqualValues(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM library_metadata"))
 
@@ -128,7 +128,7 @@ func TestFetchHTTP(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 		storage := fsx.DirVirtual(t.TempDir())
 
-		_, err := ddisc.FetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/track.mp3")
+		_, err := fetchHTTP(t.Context(), q, http.DefaultClient, storage, srv.URL+"/track.mp3", io.Discard)
 		require.Error(t, err)
 		require.EqualValues(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM library_metadata"))
 

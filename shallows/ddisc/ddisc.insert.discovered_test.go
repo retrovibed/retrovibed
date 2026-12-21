@@ -158,7 +158,7 @@ func TestDiscoveredInsertWithDefaults(t *testing.T) {
 	})
 
 	t.Run("on conflict private is whatever the most recent write says - not sticky", func(t *testing.T) {
-		// this is what lets ddisc.DownloadDiscovered clear the
+		// this is what lets ddisc.DownloadInto clear the
 		// default-private flag NewDiscoveredFromImport sets on every
 		// unresolved candidate, once the real torrent's info dict says
 		// it's actually public.

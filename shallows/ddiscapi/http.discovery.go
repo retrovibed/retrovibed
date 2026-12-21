@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"net/netip"
+	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/coder/websocket"
@@ -20,6 +21,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
@@ -50,6 +52,14 @@ func HTTPDiscoveryOptionQueryCleaner(mc library.QueryCleaner) HTTPDiscoveryOptio
 	}
 }
 
+// HTTPDiscoveryOptionTransfers watches the downloads running in x, it must be the registry
+// the downloader was given (see ddisc.DownloadHTTPOptionTransfers) to report their progress.
+func HTTPDiscoveryOptionTransfers(x *ddisc.Transfers) HTTPDiscoveryOption {
+	return func(t *HTTPDiscovery) {
+		t.transfers = x
+	}
+}
+
 func NewHTTPDiscovery(q sqlx.Queryer, plugins searchplugin.T, peertube ddisc.DiscoverStrategy, dl ddisc.Downloader, options ...HTTPDiscoveryOption) *HTTPDiscovery {
 	svc := langx.Clone(HTTPDiscovery{
 		q:         q,
@@ -59,6 +69,7 @@ func NewHTTPDiscovery(q sqlx.Queryer, plugins searchplugin.T, peertube ddisc.Dis
 		jwtsecret: env.JWTSecret,
 		decoder:   formx.NewDecoder(),
 		cleaner:   library.QueryCleanerNoop(),
+		transfers: ddisc.NewTransfers(),
 	}, options...)
 
 	return &svc
@@ -72,6 +83,8 @@ type HTTPDiscovery struct {
 	jwtsecret jwtx.SecretSource
 	decoder   *form.Decoder
 	cleaner   library.QueryCleaner
+	// owns the http downloads, they outlive the sockets that watch them.
+	transfers *ddisc.Transfers
 }
 
 func (t *HTTPDiscovery) Bind(r *mux.Router) {
@@ -113,6 +126,12 @@ func (t *HTTPDiscovery) Bind(r *mux.Router) {
 		httpx.Timeout2s(),
 	).ThenFunc(t.download))
 
+	r.Path("/websocket").Methods(http.MethodGet).Handler(alice.New(
+		httpx.ContextBufferPool1024(),
+		httpauth.AuthenticateWithToken(t.jwtsecret),
+		httpx.Timeout2s(),
+	).ThenFunc(t.downloadsocket))
+
 	r.Path("/{id}").Methods(http.MethodDelete).Handler(alice.New(
 		httpx.ContextBufferPool512(),
 		httpx.ParseForm,
@@ -121,6 +140,9 @@ func (t *HTTPDiscovery) Bind(r *mux.Router) {
 	).ThenFunc(t.delete))
 }
 
+// download starts downloading the discovery the client sends. it replies once the download is
+// underway: http downloads carry on in the background (see downloadsocket to follow them),
+// anything else is resolved before replying.
 func (t *HTTPDiscovery) download(w http.ResponseWriter, r *http.Request) {
 	var (
 		msg DiscoveryDownloadRequest
@@ -160,11 +182,36 @@ func (t *HTTPDiscovery) download(w http.ResponseWriter, r *http.Request) {
 		acquisition = ddisc.AcquisitionStateDownloading
 	}
 
-	disc, err := ddisc.DownloadDiscovered(r.Context(), t.q, t.dl, disc, acquisition)
-	if err != nil {
-		log.Println(errorsx.Wrap(err, "unable to download discovered"))
-		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
-		return
+	// an http download takes as long as the file does, the transfer is owned by t.transfers
+	// and outlives this request, so don't wait for it.
+	if disc.Contentmime == mimex.HTTP && acquisition == ddisc.AcquisitionStateDownloading {
+		finished := make(chan struct{})
+		go func() {
+			defer close(finished)
+			if _, err := ddisc.DownloadInto(context.WithoutCancel(r.Context()), t.q, t.dl, io.Discard, disc, acquisition); err != nil {
+				log.Println(errorsx.Wrap(err, "unable to download discovered"))
+			}
+		}()
+
+		// reply once the download is underway, that is what a client following it through
+		// downloadsocket needs to find: the row marked downloading and the transfer running.
+		for started := false; !started; {
+			select {
+			case <-finished:
+				started = true
+			case <-r.Context().Done():
+				started = true
+			case <-time.After(5 * time.Millisecond):
+				started = t.transfers.Get(ddisc.TransferKey(disc.URI)) != nil
+			}
+		}
+	} else {
+		var err error
+		if disc, err = ddisc.DownloadInto(r.Context(), t.q, t.dl, io.Discard, disc, acquisition); err != nil {
+			log.Println(errorsx.Wrap(err, "unable to download discovered"))
+			errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+			return
+		}
 	}
 
 	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), DiscoveryDownloadResponse{
@@ -172,6 +219,143 @@ func (t *HTTPDiscovery) download(w http.ResponseWriter, r *http.Request) {
 	}); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to find response"))
 		return
+	}
+}
+
+// downloadsocket downloads the discovery the client sends as the first message (a DiscoveryDownloadRequest)
+// and streams the progress back as media.Download messages, the last one is the completed download.
+// the transfer is owned by t.transfers, not by the socket: the client leaving does not stop it, and
+// asking again for a discovery that is still downloading follows the one in flight. asking again
+// after a transfer died (a restart, a dropped connection) continues from the partial download
+// when the server supports range requests.
+func (t *HTTPDiscovery) downloadsocket(w http.ResponseWriter, r *http.Request) {
+	c, err := websocket.Accept(w, r, nil)
+	if err != nil {
+		log.Println("failed to accept websocket", err)
+		return
+	}
+	defer func() {
+		errorsx.Log(c.Close(websocket.StatusNormalClosure, ""))
+	}()
+
+	rctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	_, raw, err := c.Read(rctx)
+	cancel()
+	if err != nil {
+		log.Println(errorsx.Wrap(err, "unable to read download request"))
+		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusBadRequest), "invalid request"), "failed to close websocket"))
+		return
+	}
+
+	var msg DiscoveryDownloadRequest
+	if err := jsonx.UnmarshalRead(bytes.NewReader(raw), &msg); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to decode request"))
+		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusBadRequest), "invalid request"), "failed to close websocket"))
+		return
+	}
+
+	ctx := c.CloseRead(context.Background())
+
+	// the socket never starts a download (see download), it follows one: the row, not the client,
+	// says whether there is anything to follow. so only the id is used.
+	if msg.Discovery == nil {
+		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusNotFound), "not found"), "failed to close websocket"))
+		return
+	}
+
+	log.Println("discovery download watched", msg.Discovery.Id)
+
+	var disc ddisc.Discovered
+	if err := ddisc.DiscoveredFindByID(ctx, t.q, msg.Discovery.Id).Scan(&disc); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to find discovered"))
+		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusNotFound), "not found"), "failed to close websocket"))
+		return
+	}
+
+	buf := bytes.NewBuffer(nil)
+	write := func(downloaded uint64, options ...media.DownloadOption) error {
+		buf.Reset()
+		options = append([]media.DownloadOption{media.DownloadOptionFromDiscovered(disc), media.DownloadOptionProgress(downloaded)}, options...)
+		if err := jsonx.MarshalWrite(buf, new(langx.Clone(media.Download{}, options...))); err != nil {
+			return errorsx.Wrap(err, "unable to encode download")
+		}
+
+		return c.Write(ctx, websocket.MessageBinary, buf.Bytes())
+	}
+
+	var (
+		key        = ddisc.TransferKey(disc.URI)
+		downloaded uint64
+	)
+
+	// follow the transfer that is running, or resume the one that stopped (the row still says it is
+	// downloading, e.g. the daemon restarted), otherwise there is nothing to follow, report the row.
+	resumable := disc.Contentmime == mimex.HTTP && ddisc.AcquisitionState(disc.AcquisitionState) == ddisc.AcquisitionStateDownloading
+	if t.transfers.Get(key) == nil && !resumable {
+		options := []media.DownloadOption{}
+		if ddisc.AcquisitionState(disc.AcquisitionState) == ddisc.AcquisitionStateCompleted {
+			options = append(options, media.DownloadOptionCompleted(disc.UpdatedAt))
+		}
+
+		if err := write(0, options...); err != nil {
+			log.Println(errorsx.Wrap(err, "unable to write download state"))
+		}
+		return
+	}
+
+	// the download blocks until the transfer ended, the client leaving cancels
+	// ctx which returns it early, the transfer carries on without the client.
+	result := make(chan error, 1)
+	go func() {
+		_, err := ddisc.DownloadInto(ctx, t.q, t.dl, io.Discard, disc, ddisc.AcquisitionStateDownloading)
+		result <- err
+	}()
+
+	// the end of the download, successful or not.
+	finished := func(err error) {
+		if err != nil {
+			log.Println(errorsx.Wrap(err, "unable to download discovered"))
+			errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusInternalServerError), "internal service error"), "failed to close websocket"))
+			return
+		}
+
+		if err := write(downloaded, media.DownloadOptionCompleted(time.Now())); err != nil {
+			log.Println(errorsx.Wrap(err, "unable to write download completion"))
+		}
+	}
+
+	for {
+		x := t.transfers.Get(key)
+		if x == nil {
+			// not started yet, or already ended (and not an http transfer at all for torrents).
+			select {
+			case err := <-result:
+				finished(err)
+				return
+			case <-ctx.Done():
+				return
+			case <-time.After(30 * time.Millisecond):
+				continue
+			}
+		}
+
+		downloaded = x.Wait(ctx, downloaded)
+		if ctx.Err() != nil {
+			return
+		}
+
+		if err := write(downloaded); err != nil {
+			// the client left, the transfer carries on without it.
+			log.Println(errorsx.Wrap(err, "unable to write download progress"))
+			return
+		}
+
+		select {
+		case err := <-result:
+			finished(err)
+			return
+		default:
+		}
 	}
 }
 
@@ -373,6 +557,10 @@ func (t *HTTPDiscovery) downloading(w http.ResponseWriter, r *http.Request) {
 	qq := sqlx.Scan(ddisc.DiscoveredSearch(r.Context(), t.q, q))
 	for d := range qq.Iter() {
 		tmp := langx.Clone(media.Download{}, media.DownloadOptionFromDiscovered(d))
+		// the progress lives with the transfer, it isn't persisted.
+		if x := t.transfers.Get(ddisc.TransferKey(d.URI)); x != nil {
+			media.DownloadOptionProgress(x.Downloaded())(&tmp)
+		}
 		msg.Items = append(msg.Items, &tmp)
 	}
 

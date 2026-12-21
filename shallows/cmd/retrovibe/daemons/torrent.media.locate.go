@@ -3,6 +3,7 @@ package daemons
 import (
 	"context"
 	"errors"
+	"io"
 	"log"
 	"runtime/trace"
 	"time"
@@ -92,7 +93,7 @@ func DiscoveredDownload(ctx context.Context, db sqlx.Queryer, dl ddisc.Downloade
 		acquisition = ddisc.AcquisitionStateDownloading
 	}
 
-	d, err = ddisc.DownloadDiscovered(ctx, db, dl, d, acquisition)
+	d, err = ddisc.DownloadInto(ctx, db, dl, io.Discard, d, acquisition)
 	if err != nil {
 		return err
 	}

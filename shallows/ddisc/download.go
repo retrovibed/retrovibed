@@ -2,6 +2,7 @@ package ddisc
 
 import (
 	"context"
+	"io"
 	"log"
 
 	"github.com/james-lawrence/torrent/dht/int160"
@@ -22,8 +23,11 @@ type Downloader interface {
 	// resolve creates any supplemental records needed to download d and
 	// returns d corrected by what it learned.
 	resolve(ctx context.Context, db sqlx.Queryer, d Discovered) (Discovered, error)
-	// download starts retrieving d's content.
-	download(ctx context.Context, db sqlx.Queryer, d Discovered) error
+	// download retrieves d's content, blocking until it has landed when the source
+	// is transferred by us (http), or marking it for the download machinery when
+	// something else transfers it (torrents). dst receives the bytes as they are
+	// transferred, it is how callers observe progress.
+	download(ctx context.Context, db sqlx.Queryer, d Discovered, dst io.Writer) error
 }
 
 // NewDownloader combines downloaders, a candidate is handled by the first
@@ -58,13 +62,13 @@ func (t downloaders) resolve(ctx context.Context, db sqlx.Queryer, d Discovered)
 	return impl.resolve(ctx, db, d)
 }
 
-func (t downloaders) download(ctx context.Context, db sqlx.Queryer, d Discovered) error {
+func (t downloaders) download(ctx context.Context, db sqlx.Queryer, d Discovered, dst io.Writer) error {
 	impl, err := t.pick(d)
 	if err != nil {
 		return err
 	}
 
-	return impl.download(ctx, db, d)
+	return impl.download(ctx, db, d, dst)
 }
 
 // DownloadTorrent downloads torrents (and magnets) resolved by importer.
@@ -110,7 +114,7 @@ func (t torrentDownloader) resolve(ctx context.Context, db sqlx.Queryer, d Disco
 // download marks the torrent for auto-download and leaves it to the normal
 // download/resume machinery (see daemons.ResumeDownloads) - same as every other
 // ingestion path (RSS, Locate, etc.).
-func (t torrentDownloader) download(ctx context.Context, db sqlx.Queryer, d Discovered) error {
+func (t torrentDownloader) download(ctx context.Context, db sqlx.Queryer, d Discovered, _ io.Writer) error {
 	var lmd tracking.Metadata
 	if err := tracking.MetadataAutoDownloadByID(ctx, db, torrentx.HashUID(new(int160.FromBytes(d.Infohash)))).Scan(&lmd); err != nil {
 		return errorsx.Wrapf(err, "unable to mark torrent for download from uri %s", d.ID)
@@ -120,11 +124,13 @@ func (t torrentDownloader) download(ctx context.Context, db sqlx.Queryer, d Disc
 	return nil
 }
 
-// DownloadDiscovered resolves d and persists it (correcting whatever
-// placeholder infohash it carried until now), then either starts the download
+// DownloadInto resolves d and persists it (correcting whatever
+// placeholder infohash it carried until now), then either downloads it
 // or records a Recommendation for later review. How it resolves and downloads
-// is up to dl.
-func DownloadDiscovered(ctx context.Context, db sqlx.Queryer, dl Downloader, d Discovered, acquisition AcquisitionState, options ...DiscoveredOption) (Discovered, error) {
+// is up to dl. Sources we transfer ourselves (http) are transferred before this
+// returns, with the bytes copied into dst as they arrive; callers that don't
+// observe progress pass io.Discard.
+func DownloadInto(ctx context.Context, db sqlx.Queryer, dl Downloader, dst io.Writer, d Discovered, acquisition AcquisitionState, options ...DiscoveredOption) (Discovered, error) {
 	d, err := dl.resolve(ctx, db, d)
 	if err != nil {
 		return d, err
@@ -141,7 +147,7 @@ func DownloadDiscovered(ctx context.Context, db sqlx.Queryer, dl Downloader, d D
 
 	switch acquisition {
 	case AcquisitionStateDownloading:
-		if err := dl.download(ctx, db, d); err != nil {
+		if err := dl.download(ctx, db, d, dst); err != nil {
 			return d, err
 		}
 	default:

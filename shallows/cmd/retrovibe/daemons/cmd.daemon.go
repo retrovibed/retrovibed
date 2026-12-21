@@ -528,8 +528,10 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	discoveryclient := httpx.BindRetryTransport(&http.Client{
 		Transport: &http.Transport{DialContext: distributionringDialer.DialContext},
 	}, http.StatusTooManyRequests, http.StatusBadGateway)
+	// the http downloads run in this registry, the api watches them through it.
+	discoverytransfers := ddisc.NewTransfers()
 	discoverydl := ddisc.NewDownloader(
-		ddisc.DownloadHTTP(discoveryclient, mediastore),
+		ddisc.DownloadHTTP(discoveryclient, mediastore, ddisc.DownloadHTTPOptionTransfers(discoverytransfers)),
 		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore)),
 	)
 
@@ -603,6 +605,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		peertube,
 		discoverydl,
 		ddiscapi.HTTPDiscoveryOptionQueryCleaner(mc),
+		ddiscapi.HTTPDiscoveryOptionTransfers(discoverytransfers),
 	).Bind(httpmux.PathPrefix("/ddisc/discovery").Subrouter())
 	ddiscapi.NewHTTPMedia(db).Bind(httpmux.PathPrefix("/ddisc/media").Subrouter())
 	ddiscapi.NewHTTPPluginEnvironment(plugins).Bind(httpmux.PathPrefix("/ddisc/plugin/environment").Subrouter())

@@ -102,7 +102,7 @@ func TestNewDiscoveredFromImport(t *testing.T) {
 		// covers both the http-uri (placeholder infohash) and magnet
 		// (real infohash, but content still unfetched) shapes - neither
 		// has actually seen the torrent's info dict yet, so neither can
-		// know its real privacy. Only ddisc.DownloadDiscovered, once it
+		// know its real privacy. Only ddisc.DownloadInto, once it
 		// resolves the candidate, is entitled to clear this.
 		httpCandidate := ddisc.NewDiscoveredFromImport(&ddiscapi.Import{Uri: "https://tracker.example/download/1.torrent"})
 		require.True(t, httpCandidate.Private)

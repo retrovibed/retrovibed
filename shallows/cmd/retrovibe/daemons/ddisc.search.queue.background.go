@@ -30,7 +30,7 @@ func SearchQueueBackgroundRun(ctx context.Context, q sqlx.Queryer, plugins searc
 	// ddisc.NewDiscoveredFromImport) with no network fetch of the candidate's
 	// .torrent: resolving the real infohash and BEP 27 privacy only happens
 	// once a candidate is actually selected for download (see
-	// ddisc.DownloadDiscovered), not for every candidate the plugins/peertube
+	// ddisc.DownloadInto), not for every candidate the plugins/peertube
 	// turn up on every drain. maxAge bounds how long a known-media-id stays
 	// queued for external discovery before it's given up on and purged.
 	const maxAge = 30 * 24 * time.Hour
