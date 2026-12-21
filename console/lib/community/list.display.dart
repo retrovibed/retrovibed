@@ -88,7 +88,6 @@ class _ListDisplayState extends State<ListDisplay> with ds.Stateful, ds.LoadingS
       reset: _resetoverlay,
     );
     return ds.Table(
-      padding: defaults.padding / 2,
       loading: loading,
       cause: cause,
       children: _resp.items,

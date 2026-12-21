@@ -89,8 +89,6 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
         final theme = Theme.of(context);
         return ds.Container(
           alignment: defaults.isCompact ? Alignment.bottomCenter : Alignment.topCenter,
-          margin: EdgeInsets.zero,
-          padding: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.zero)),
           ds.Container(
@@ -140,18 +138,16 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
         final compact = defaults.isCompact;
         final _billing = billing.Registered.of(context);
         final _displaybilling = (_billing.current.subscriptionId.isNotEmpty && context.developer.subscription);
-        final margin = defaults.margin / 2;
 
         return SelectionArea(
           child: ds.Container(
-            margin: margin,
             Column(
               verticalDirection: compact ? VerticalDirection.up : VerticalDirection.down,
               spacing: defaults.spacing / 2,
               children: [
                 meta.DaemonDropdown(
                   library: _library,
-                  padding: margin,
+                  padding: EdgeInsets.zero,
                   color: theme.colorScheme.surfaceContainerLow,
                   trailing: [
                     Visibility.maintain(

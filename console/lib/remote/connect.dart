@@ -528,7 +528,6 @@ class _State extends State<Connect> with Stateful, LoadingState {
         ),
       },
       ds.Container(
-        padding: defaults.padding / 4,
         Column(
           spacing: defaults.spacing / 2,
           verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,

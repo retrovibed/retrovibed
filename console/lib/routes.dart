@@ -22,6 +22,7 @@ class Routes extends StatelessWidget {
     return DefaultTabController(
       length: 4,
       child: ds.build((context) {
+        final theme = Theme.of(context);
         final defaults = ds.Defaults.of(context);
         final compact = defaults.isCompact;
         final nochrome = ds.Full.nochrome(context);
@@ -66,43 +67,48 @@ class Routes extends StatelessWidget {
                 : null,
             bottomNavigationBar: (compact && !nochrome) ? tabs : null,
             body: ds.errors.Boundary(
-              TabBarView(
-                // disable scrolling so that people dont accidently scroll
-                // through the tabs
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  modals.Node(
-                    media.AutoHelp(
-                      media.Playlist.wrap((ctx, s) {
-                        return media.VideoScreen(
-                          medialib.Home(
-                            key: ValueKey("library"),
-                            focus: defaults.mobile ? null : s.searchfocus,
-                            controller: s.controller,
-                            highlighted: s.known.id,
-                            search: s.search,
-                          ),
-                          s.player,
-                          s.playerfocus,
-                          s.overlay,
-                        );
-                      }),
-                    ),
-                  ),
-                  ds.loading.Pending(
+              ds.Container(
+                padding: defaults.padding / 4,
+                decoration: BoxDecoration(color: theme.colorScheme.surface),
+                TabBarView(
+                  // disable scrolling so that people dont accidently scroll
+                  // through the tabs
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
                     modals.Node(
-                      media.Playlist.wrap((ctx, s) {
-                        return remote.AutoConnect(search: s.search);
-                      }),
+                      media.AutoHelp(
+                        media.Playlist.wrap((ctx, s) {
+                          return media.VideoScreen(
+                            medialib.Home(
+                              margin: EdgeInsets.zero,
+                              key: ValueKey("library"),
+                              focus: defaults.mobile ? null : s.searchfocus,
+                              controller: s.controller,
+                              highlighted: s.known.id,
+                              search: s.search,
+                            ),
+                            s.player,
+                            s.playerfocus,
+                            s.overlay,
+                          );
+                        }),
+                      ),
                     ),
-                  ),
-                  modals.Node(community.AutoHelp(community.Management())),
-                  modals.Node(
-                    settings.AutoHelp(
-                      settings.Display(),
+                    ds.loading.Pending(
+                      modals.Node(
+                        media.Playlist.wrap((ctx, s) {
+                          return remote.AutoConnect(search: s.search);
+                        }),
+                      ),
                     ),
-                  ),
-                ],
+                    modals.Node(community.AutoHelp(community.Management())),
+                    modals.Node(
+                      settings.AutoHelp(
+                        settings.Display(),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
