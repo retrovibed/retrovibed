@@ -81,6 +81,8 @@ class _DownloadingState extends State<RefreshingDownload> with ds.Stateful, ds.L
           options: [context.authz.meta.request],
         )
         .then((socket) {
+          // disposed while the socket was opening, dispose already ran so a listener attached now would never be cancelled.
+          if (!mounted) return null;
           final c = Completer();
           _subscription = socket.listen(
             (v) {
