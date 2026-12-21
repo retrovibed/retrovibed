@@ -23,6 +23,8 @@ class data {
       subscribedAt: subscribed ? ts.toIso8601String() : null,
       createdAt: ts.toIso8601String(),
       updatedAt: ts.add(Duration(days: faker.randomGenerator.integer(10))).toIso8601String(),
+      // in the future so the content display searches instead of resyncing (the resync fake is empty).
+      nextSyncAt: DateTime.now().add(Duration(days: 1)).toIso8601String(),
       description: faker.internet.domainName(),
       mimetype: faker.randomGenerator.element([
         ...mimex.audios,
