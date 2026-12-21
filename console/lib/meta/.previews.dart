@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/httpx.dart' as httpx;
 import 'api.dev.dart' as apifake;
 
 Future<meta.Daemon> _select(BuildContext context, meta.Daemon daemon) => Future.value(daemon);
@@ -47,6 +48,8 @@ Widget available() {
     initial: [
       ("00000000-0000-0000-0000-000000000001", "example.1.txt", "3", 50, 100, () {}),
       ("00000000-0000-0000-0000-000000000002", "example.2.txt", "3", 98, 100, () {}),
+      ("00000000-0000-0000-0000-000000000003", "example.3.txt", "3", 100, 100, () {}),
+      ("00000000-0000-0000-0000-000000000004", "unknown.size.txt", "3", 10, httpx.unknownFileSize, () {}),
     ],
     meta.TransfersRow(),
   );
