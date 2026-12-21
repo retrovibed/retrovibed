@@ -298,6 +298,8 @@ func toImport(t track, source string) *ddiscapi.Import {
 		PosterPath: t.Image,
 		Source:     source,
 		Licensed:   licenseStatus(t.LicenseCCURL),
+		LicenseUrl: t.LicenseCCURL,
+		SourceUrl:  t.ShareURL,
 	}
 }
 

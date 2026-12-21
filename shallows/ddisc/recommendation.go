@@ -25,6 +25,8 @@ func RecommendationFromDiscovered(d Discovered, options ...library.Recommendatio
 		Title:        d.Title,
 		Overview:     d.Description,
 		Image:        d.PosterURI,
+		LicenseURL:   d.LicenseURL,
+		SourceURL:    d.SourceURL,
 		Released:     d.ReleasedAt,
 	}, options...)
 }

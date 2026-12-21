@@ -367,6 +367,8 @@ func NewDiscoveredFromImport(imp *ddiscapi.Import, options ...DiscoveredOption) 
 		Title:                  imp.Title,
 		Description:            imp.Overview,
 		PosterURI:              imp.PosterPath,
+		LicenseURL:             imp.LicenseUrl,
+		SourceURL:              imp.SourceUrl,
 		Health:                 imp.Health,
 		Bytes:                  imp.Bytes,
 		KnownMediaID:           uuidx.Max().String(),

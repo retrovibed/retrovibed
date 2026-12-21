@@ -160,6 +160,16 @@ class KnownMediaCard extends StatelessWidget {
             padding: defaults.padding / 2,
           ),
         ),
+        if (c.sourceUrl.isNotEmpty)
+          Padding(
+            padding: defaults.padding / 2,
+            child: ds.Hyperlink.fromString("Source", url: c.sourceUrl),
+          ),
+        if (c.licenseUrl.isNotEmpty)
+          Padding(
+            padding: defaults.padding / 2,
+            child: ds.Hyperlink.fromString("License", url: c.licenseUrl),
+          ),
       ],
     );
   }

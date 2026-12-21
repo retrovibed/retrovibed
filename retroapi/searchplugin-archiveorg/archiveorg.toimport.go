@@ -24,10 +24,12 @@ func toImport(d doc, source string) *ddiscapi.Import {
 		Mimetype: mimetypeOf(d.Mediatype),
 		// some items, observed on etree (Live Music Archive) uploads, have no
 		// title field at all.
-		Title:    langx.FirstNonZero(string(d.Title), d.Identifier),
-		Overview: string(d.Description),
-		Source:   source,
-		Bytes:    d.ItemSize,
-		Licensed: licenseStatus(string(d.LicenseURL)),
+		Title:      langx.FirstNonZero(string(d.Title), d.Identifier),
+		Overview:   string(d.Description),
+		Source:     source,
+		Bytes:      d.ItemSize,
+		Licensed:   licenseStatus(string(d.LicenseURL)),
+		LicenseUrl: string(d.LicenseURL),
+		SourceUrl:  "https://archive.org/details/" + d.Identifier,
 	}
 }

@@ -38,5 +38,7 @@ func KnownOptionFromRecommendation(cc library.Recommendation) KnownOption {
 		c.Released = grpcx.EncodeTime(cc.Released)
 		c.Mimetype = cc.Mimetype
 		c.Source = cc.Source
+		c.SourceUrl = cc.SourceURL
+		c.LicenseUrl = cc.LicenseURL
 	}
 }
