@@ -5,6 +5,8 @@ import (
 
 	"github.com/james-lawrence/torrent"
 	"github.com/james-lawrence/torrent/dht/int160"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
+	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
@@ -54,6 +56,22 @@ func DownloadOptionFromTorrentMetadata(cc tracking.Metadata) DownloadOption {
 		c.CompletedAt = grpcx.EncodeTime(cc.CompletedAt)
 		c.Distributing = cc.Seeding
 		c.Path = int160.FromBytes(cc.Infohash).String()
+	}
+}
+
+// DownloadOptionFromDiscovered describes an in-flight http download, which has no torrent metadata.
+// progress is unknown, so downloaded stays zero.
+func DownloadOptionFromDiscovered(d ddisc.Discovered) DownloadOption {
+	return func(c *Download) {
+		c.Media = &Media{
+			Id:          d.ID,
+			Description: d.Title,
+			Mimetype:    string(mimex.HTTP),
+			CreatedAt:   grpcx.EncodeTime(d.CreatedAt),
+			UpdatedAt:   grpcx.EncodeTime(d.UpdatedAt),
+		}
+		c.Bytes = d.Bytes
+		c.InitiatedAt = grpcx.EncodeTime(d.UpdatedAt)
 	}
 }
 

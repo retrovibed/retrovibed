@@ -46,6 +46,7 @@ func (t httpDownloader) resolve(ctx context.Context, db sqlx.Queryer, d Discover
 // failure is logged and leaves d marked downloading, there is no retry
 // machinery for http sources yet.
 func (t httpDownloader) download(ctx context.Context, db sqlx.Queryer, d Discovered) error {
+	log.Println("http download started", d.ID, d.URI)
 	go func(ctx context.Context) {
 		lmd, err := FetchHTTP(
 			ctx,

@@ -405,6 +405,15 @@ func DiscoveredQueryKnownMediaID(id string) squirrel.Sqlizer {
 	return squirrel.Eq{"ddisc_media.known_media_id": id}
 }
 
+// DiscoveredQueryHTTPDownloading matches http sources (see mimex.HTTP) whose download is in flight.
+// they have no torrents_metadata row to track them.
+func DiscoveredQueryHTTPDownloading() squirrel.Sqlizer {
+	return squirrel.Eq{
+		"ddisc_media.acquisition_state": int32(AcquisitionStateDownloading),
+		"ddisc_media.contentmime":       mimex.HTTP,
+	}
+}
+
 func DiscoveredQueryKnown() squirrel.Sqlizer {
 	return squirrel.Expr("ddisc_media.known_media_id NOT IN ('00000000-0000-0000-0000-000000000000', 'FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF')")
 }

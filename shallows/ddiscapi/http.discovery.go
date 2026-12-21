@@ -30,6 +30,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/internal/websocketx"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/media"
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/metaapi"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
@@ -85,6 +86,13 @@ func (t *HTTPDiscovery) Bind(r *mux.Router) {
 		httpx.Timeout2s(),
 	).ThenFunc(t.search))
 
+	r.Path("/downloading").Methods(http.MethodGet).Handler(alice.New(
+		httpx.ContextBufferPool512(),
+		httpx.ParseForm,
+		httpauth.AuthenticateWithToken(t.jwtsecret),
+		httpx.Timeout2s(),
+	).ThenFunc(t.downloading))
+
 	r.Path("/locate").Methods(http.MethodGet).Handler(alice.New(
 		httpx.ContextBufferPool512(),
 		httpx.ParseForm,
@@ -135,6 +143,8 @@ func (t *HTTPDiscovery) download(w http.ResponseWriter, r *http.Request) {
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusNotFound))
 		return
 	}
+
+	log.Println("discovery download requested", msg.Discovery.Id, "autodownload", msg.Autodownload)
 
 	disc := NewDiscoveredFromDiscovery(msg.Discovery)
 	if msg.Discovery.Uri == "" {
@@ -333,6 +343,46 @@ func (t *HTTPDiscovery) create(w http.ResponseWriter, r *http.Request) {
 	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &DiscoveryCreateResponse{
 		Discovery: NewDiscoveryFromTrackingUnknownHash(uh),
 	}); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to write response"))
+		return
+	}
+}
+
+// downloading lists in-flight http downloads. they have no torrent metadata, they're
+// tracked by their discovered record. the torrent downloads are listed by media's /d/downloading.
+func (t *HTTPDiscovery) downloading(w http.ResponseWriter, r *http.Request) {
+	var (
+		msg = media.DownloadSearchResponse{
+			Next: &media.DownloadSearchRequest{
+				Limit: 100,
+			},
+		}
+	)
+
+	if err := t.decoder.Decode(msg.Next, r.Form); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to decode request"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
+		return
+	}
+	msg.Next.Limit = numericx.Min(msg.Next.Limit, 100)
+
+	q := ddisc.DiscoveredSearchBuilder().Where(
+		ddisc.DiscoveredQueryHTTPDownloading(),
+	).OrderBy("ddisc_media.updated_at DESC").Offset(msg.Next.Offset * msg.Next.Limit).Limit(msg.Next.Limit)
+
+	qq := sqlx.Scan(ddisc.DiscoveredSearch(r.Context(), t.q, q))
+	for d := range qq.Iter() {
+		tmp := langx.Clone(media.Download{}, media.DownloadOptionFromDiscovered(d))
+		msg.Items = append(msg.Items, &tmp)
+	}
+
+	if err := qq.Err(); err != nil {
+		log.Println(errorsx.Wrap(err, "encoding failed"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &msg); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
 	}
