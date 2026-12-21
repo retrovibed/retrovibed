@@ -11,7 +11,13 @@ import 'qr.scanner.dart';
 import 'link.content.dart';
 
 class ListDisplay extends StatefulWidget {
-  const ListDisplay({super.key});
+  final EdgeInsets margin;
+  final EdgeInsets padding;
+  const ListDisplay({
+    super.key,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
+  });
 
   @override
   State<ListDisplay> createState() => _ListDisplayState();
@@ -88,6 +94,8 @@ class _ListDisplayState extends State<ListDisplay> with ds.Stateful, ds.LoadingS
       reset: _resetoverlay,
     );
     return ds.Table(
+      margin: widget.margin,
+      padding: widget.padding,
       loading: loading,
       cause: cause,
       children: _resp.items,

@@ -26,10 +26,16 @@ class AutoHelp extends StatelessWidget {
 }
 
 class Management extends StatelessWidget {
-  const Management({super.key});
+  final EdgeInsets margin;
+  final EdgeInsets padding;
+  const Management({
+    super.key,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return ListDisplay();
+    return ListDisplay(margin: margin, padding: padding);
   }
 }

@@ -56,7 +56,7 @@ class Routes extends StatelessWidget {
             ),
           ),
         );
-
+        final margin = ds.Defaults.kMargin;
         return modals.Node(
           Scaffold(
             appBar: (!compact && !nochrome)
@@ -68,7 +68,6 @@ class Routes extends StatelessWidget {
             bottomNavigationBar: (compact && !nochrome) ? tabs : null,
             body: ds.errors.Boundary(
               ds.Container(
-                padding: defaults.padding / 4,
                 decoration: BoxDecoration(color: theme.colorScheme.surface),
                 TabBarView(
                   // disable scrolling so that people dont accidently scroll
@@ -80,7 +79,7 @@ class Routes extends StatelessWidget {
                         media.Playlist.wrap((ctx, s) {
                           return media.VideoScreen(
                             medialib.Home(
-                              margin: EdgeInsets.zero,
+                              margin: margin,
                               key: ValueKey("library"),
                               focus: defaults.mobile ? null : s.searchfocus,
                               controller: s.controller,
@@ -97,14 +96,14 @@ class Routes extends StatelessWidget {
                     ds.loading.Pending(
                       modals.Node(
                         media.Playlist.wrap((ctx, s) {
-                          return remote.AutoConnect(search: s.search);
+                          return remote.AutoConnect(search: s.search, margin: margin);
                         }),
                       ),
                     ),
-                    modals.Node(community.AutoHelp(community.Management())),
+                    modals.Node(community.AutoHelp(community.Management(margin: margin))),
                     modals.Node(
                       settings.AutoHelp(
-                        settings.Display(),
+                        settings.Display(margin: margin),
                       ),
                     ),
                   ],

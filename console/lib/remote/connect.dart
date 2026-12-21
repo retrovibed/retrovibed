@@ -31,6 +31,8 @@ import 'playlist.queue.dart';
 // user-selected remote daemon (via its DaemonDropdown) with a matching
 // scoped auth token, independent of the app-root EndpointAuto/AuthzCache.
 class AutoConnect extends StatelessWidget {
+  final EdgeInsets margin;
+  final EdgeInsets padding;
   final ValueNotifier<media.MediaSearchState> search;
   // long-lived autoqueue: tapping a search result seeds this from the tapped
   // item's search results, and _fillQueue tops it back up toward
@@ -43,6 +45,8 @@ class AutoConnect extends StatelessWidget {
     super.key,
     required this.search,
     this.autoqueueTarget = Connect._autoqueueTargetDefault,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -50,6 +54,8 @@ class AutoConnect extends StatelessWidget {
     return authn.AuthedEndpoint(
       downloads.DownloadingScope(
         Connect(
+          margin: margin,
+          padding: padding,
           search: search,
           autoqueueTarget: autoqueueTarget,
         ),
@@ -60,6 +66,8 @@ class AutoConnect extends StatelessWidget {
 
 class Connect extends StatefulWidget {
   static const _autoqueueTargetDefault = 5;
+  final EdgeInsets margin;
+  final EdgeInsets padding;
   final ValueNotifier<media.MediaSearchState> search;
   // test seam: the window a test passes to tester.pump() to deterministically
   // control when the throttled recent-watch recording (see _State._record)
@@ -71,6 +79,8 @@ class Connect extends StatefulWidget {
     required this.search,
     this.recentRecordThrottle = const Duration(seconds: 3),
     this.autoqueueTarget = _autoqueueTargetDefault,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -528,6 +538,8 @@ class _State extends State<Connect> with Stateful, LoadingState {
         ),
       },
       ds.Container(
+        padding: widget.padding,
+        margin: widget.margin,
         Column(
           spacing: defaults.spacing / 2,
           verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,

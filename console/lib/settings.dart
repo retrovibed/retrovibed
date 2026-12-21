@@ -35,7 +35,13 @@ class AutoHelp extends StatelessWidget {
 }
 
 class Display extends StatefulWidget {
-  const Display({super.key});
+  final EdgeInsets margin;
+  final EdgeInsets padding;
+  const Display({
+    super.key,
+    this.margin = EdgeInsets.zero,
+    this.padding = EdgeInsets.zero,
+  });
 
   @override
   State<Display> createState() => _DisplayState();
@@ -141,6 +147,8 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
 
         return SelectionArea(
           child: ds.Container(
+            margin: widget.margin,
+            padding: widget.padding,
             Column(
               verticalDirection: compact ? VerticalDirection.up : VerticalDirection.down,
               spacing: defaults.spacing / 2,
