@@ -49,7 +49,7 @@ void main() {
 
     testWidgets('declining the confirmation does not acknowledge or toggle', (tester) async {
       bool changed = false;
-      final storage = GatedStorage.memory();
+      final storage = Storage.memory();
       await tester.pumpApp(
         modals.Node(
           GatedScope(
@@ -78,7 +78,7 @@ void main() {
 
     testWidgets('accepting the confirmation acknowledges and toggles locateP2p', (tester) async {
       api.DiscoverySettings? changedTo;
-      final storage = GatedStorage.memory();
+      final storage = Storage.memory();
       await tester.pumpApp(
         modals.Node(
           GatedScope(
@@ -110,7 +110,7 @@ void main() {
       await tester.pumpApp(
         modals.Node(
           GatedScope(
-            create: () => GatedStorage.memory({'discovery.p2p': true}),
+            create: () => Storage.memory({'discovery.p2p': true}),
             LocateSettings(
               api.DiscoverySettings(locateP2p: false),
               onChange: (v) async {

@@ -70,7 +70,7 @@ extension WidgetTesterExtensions on WidgetTester {
       meta.ScopeMeta.fake(
         daemons: meta.APIDaemons.fake(search: apifake.daemons.empty),
         ds.GatedScope(
-          create: ds.GatedStorage.memory,
+          create: ds.Storage.memory,
           meta.UploadScope(
             MaterialApp(
               theme: merged,

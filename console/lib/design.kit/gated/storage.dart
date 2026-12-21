@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:retrovibed/caching.dart' as fscache;
 
-// GatedStorage persists which gates have been acknowledged and announces changes.
+// Storage persists which gates have been acknowledged and announces changes.
 // reads and writes are synchronous, [watch] only reports changes (pair it with [get] for the current value).
-class GatedStorage {
+class Storage {
   static const String _prefix = 'gated';
 
   final bool Function(String id) _read;
@@ -14,24 +14,24 @@ class GatedStorage {
   // id == null means every id was cleared.
   final StreamController<({String? id, bool value})> _events = StreamController.broadcast(sync: true);
 
-  GatedStorage._(this._read, this._write, this._clear);
+  Storage._(this._read, this._write, this._clear);
 
   static fscache.Dir defaultdir() {
     return fscache.Dir(Directory(p.join(fscache.global().cache, _prefix)));
   }
 
-  factory GatedStorage.fs([fscache.Dir? dir]) {
+  factory Storage.fs([fscache.Dir? dir]) {
     final fs = dir ?? defaultdir();
-    return GatedStorage._(
+    return Storage._(
       (id) => fs.maybe<bool>(id, () => false),
       (id, v) => fs.write<bool>(id, v),
       fs.clear,
     );
   }
 
-  factory GatedStorage.memory([Map<String, bool> initial = const {}]) {
+  factory Storage.memory([Map<String, bool> initial = const {}]) {
     final Map<String, bool> state = Map<String, bool>.of(initial);
-    return GatedStorage._(
+    return Storage._(
       (id) => state[id] ?? false,
       (id, v) => state[id] = v,
       state.clear,

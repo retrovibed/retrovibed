@@ -18,7 +18,7 @@ void main() {
   group('GatedIntercept', () {
     testWidgets('blocks the tap from reaching the child until the gate is accepted', (tester) async {
       bool tapped = false;
-      final storage = GatedStorage.memory();
+      final storage = Storage.memory();
       await tester.pumpApp(
         modals.Node(
           GatedScope(
@@ -51,7 +51,7 @@ void main() {
 
     testWidgets('consumes the gating tap on accept instead of forwarding it to the child', (tester) async {
       bool tapped = false;
-      final storage = GatedStorage.memory();
+      final storage = Storage.memory();
       await tester.pumpApp(
         modals.Node(
           GatedScope(
@@ -90,7 +90,7 @@ void main() {
       await tester.pumpApp(
         modals.Node(
           GatedScope(
-            create: () => GatedStorage.memory({'test.gated': true}),
+            create: () => Storage.memory({'test.gated': true}),
             GatedIntercept(
               TextButton(onPressed: () => tapped = true, child: const Text('child')),
               cacheid: 'test.gated',
