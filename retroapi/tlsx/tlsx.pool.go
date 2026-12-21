@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
+	"encoding/pem"
 	"os"
 	"path/filepath"
 	"strings"
@@ -161,6 +162,23 @@ func (t Pool) Validate(ctx context.Context, hostname string, certs []*x509.Certi
 	}
 
 	return errorsx.Errorf("certificate mismatch: certificate has changed since first use: %s", hostname)
+}
+
+// CertificatePath writes cert as PEM next to the TOFU entry for hostname and returns its path.
+// for consumers that need a certificate file, e.g. a player's tls-ca-file. cert is expected to
+// have been accepted by Validate already.
+func (t Pool) CertificatePath(hostname string, cert *x509.Certificate) (string, error) {
+	if err := os.MkdirAll(t.dir, 0700); err != nil {
+		return "", errorsx.WithStack(err)
+	}
+
+	path := filepath.Join(t.dir, HostnameKey(hostname)+".pem")
+	encoded := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw})
+	if err := os.WriteFile(path, encoded, 0600); err != nil {
+		return "", errorsx.WithStack(err)
+	}
+
+	return path, nil
 }
 
 // Reset removes all trust-on-first-use entries, forcing re-enrollment on next connect.

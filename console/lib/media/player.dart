@@ -78,6 +78,9 @@ class _VideoState extends State<VideoScreen> with ds.Stateful<VideoScreen>, ds.L
     }
 
     suberrors = widget.player.stream.error.listen((err) {
+      if (env.boolean(env.vars.PlaybackLogging)) {
+        print("playback error: $err | playing: ${widget.player.state.playlist.medias.map((m) => m.uri).toList()}");
+      }
       errors.value = ds.errors.cause.unknown(
         err,
         onTap: () => errors.value = ds.Cause.zero,

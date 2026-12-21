@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/env.dart' as env;
+import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/meta.dart' as meta;
+import 'package:retrovibed/retrovibed.dart' as retro;
 import 'package:flutter/services.dart';
 import 'package:retrovibed/library.dart' hide Media;
 import 'package:stream_transform/stream_transform.dart';
@@ -300,6 +304,9 @@ class _PlaylistState extends State<Playlist> with ds.Stateful, ds.LoadingState i
   final Player player = Player(
     configuration: PlayerConfiguration(
       title: 'retrovibed',
+      // the default only reports errors, verbose includes the network/tls (ffmpeg) detail needed to
+      // diagnose a failure to open media. printed by the video screen when playback logging is enabled.
+      logLevel: env.boolean(env.vars.PlaybackLogging) ? MPVLogLevel.v : MPVLogLevel.error,
     ),
   );
   // PlaylistControl's view of volume/playing - kept in sync with the real
@@ -355,6 +362,30 @@ class _PlaylistState extends State<Playlist> with ds.Stateful, ds.LoadingState i
   @override
   Future<void> setVolume(double volume) => player.setVolume(volume);
 
+  ValueNotifier<meta.Daemon>? _endpoint;
+
+  void _onEndpointChanged() => _trust(_endpoint?.value.hostname ?? httpx.host());
+
+  // mpv verifies certificates and daemons serve media over a self-signed one. the go trust-on-first-use
+  // pool (tls.d) validates the certificate host presents and hands back a PEM file mpv can trust.
+  void _trust(String host) {
+    final native = player.platform;
+    if (native is! NativePlayer || host.isEmpty) return;
+
+    retro
+        .tls_certificate(host)
+        .then((pem) {
+          if (pem.isEmpty) throw "no certificate available for ${host}";
+          return native.setProperty('tls-ca-file', pem).then((_) => pem);
+        })
+        .then((pem) {
+          print("tls-ca-file property set ${host} ${pem}");
+        })
+        .catchError((cause) {
+          print("tls-ca-file property failed to set ${cause}");
+        });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -371,6 +402,11 @@ class _PlaylistState extends State<Playlist> with ds.Stateful, ds.LoadingState i
           .catchError((cause) {
             print("framedrop property failed to set ${cause}");
           });
+
+      // the media is served by the active daemon, trust its certificate now and whenever the active daemon changes.
+      _trust(httpx.host());
+      _endpoint = context.endpoint.watch;
+      _endpoint?.addListener(_onEndpointChanged);
     }
 
     volume.value = player.state.volume;
@@ -547,6 +583,7 @@ class _PlaylistState extends State<Playlist> with ds.Stateful, ds.LoadingState i
 
   @override
   void dispose() {
+    _endpoint?.removeListener(_onEndpointChanged);
     super.dispose();
     player.dispose();
   }

@@ -256,6 +256,19 @@ class DaemonBridge {
   late final _seedPtr = _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)>>('seed');
   late final _seed = _seedPtr.asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)>();
 
+  ffi.Pointer<ffi.Char> tls_certificate(
+    ffi.Pointer<ffi.Char> hostname,
+  ) {
+    return _tls_certificate(
+      hostname,
+    );
+  }
+
+  late final _tls_certificatePtr = _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)>>(
+    'tls_certificate',
+  );
+  late final _tls_certificate = _tls_certificatePtr.asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)>();
+
   ffi.Pointer<ffi.Char> unseed() {
     return _unseed();
   }

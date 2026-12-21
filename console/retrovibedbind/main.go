@@ -140,6 +140,23 @@ func authn_bearer_host(hostname *C.char) *C.char {
 	return C.CString(bearer.AccessToken)
 }
 
+// returns the path of a PEM file holding the certificate hostname (host:port) presents, validated against the
+// trust-on-first-use pool, empty on failure.
+//
+//export tls_certificate
+func tls_certificate(hostname *C.char) *C.char {
+	ctx, done := context.WithTimeout(context.Background(), 10*time.Second)
+	defer done()
+
+	path, err := authn.CertificatePath(ctx, C.GoString(hostname))
+	if err != nil {
+		log.Println(errorsx.Wrap(err, "unable to retrieve certificate"))
+		return C.CString("")
+	}
+
+	return C.CString(path)
+}
+
 //export public_key
 func public_key() *C.char {
 	encoded, err := os.ReadFile(authn.PublicKeyPath())

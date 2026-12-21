@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:ffi/ffi.dart' as ffi;
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -91,6 +92,17 @@ String remote_control_listen_token() {
 String bearer_token_host(String hostname) {
   return _convertstring(
     bridge.authn_bearer_host(hostname.toNativeUtf8().cast<Char>()),
+  );
+}
+
+// path of a PEM file holding the certificate hostname (host:port) presents, validated by the go
+// trust-on-first-use pool (tls.d). empty when the certificate could not be retrieved or trusted.
+// the go call dials the host so it runs on its own isolate, the closure only captures hostname.
+Future<String> tls_certificate(String hostname) {
+  return Isolate.run(
+    () => _convertstring(
+      bridge.tls_certificate(hostname.toNativeUtf8().cast<Char>()),
+    ),
   );
 }
 
