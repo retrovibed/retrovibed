@@ -32,6 +32,8 @@ const Known$json = {
     {'1': 'subtitle', '3': 11, '4': 1, '5': 9, '10': 'subtitle'},
     {'1': 'collation', '3': 12, '4': 1, '5': 13, '10': 'collation'},
     {'1': 'parent_uid', '3': 13, '4': 1, '5': 9, '10': 'parent_uid'},
+    {'1': 'source_url', '3': 14, '4': 1, '5': 9, '10': 'source_url'},
+    {'1': 'license_url', '3': 15, '4': 1, '5': 9, '10': 'license_url'},
   ],
 };
 
@@ -43,7 +45,8 @@ final $typed_data.Uint8List knownDescriptor = $convert.base64Decode(
     'EoCVIIcmVsZWFzZWQSGgoIbWltZXR5cGUYCCABKAlSCG1pbWV0eXBlEhYKBnNvdXJjZRgJIAEo'
     'CVIGc291cmNlEhAKA3VpZBgKIAEoCVIDdWlkEhoKCHN1YnRpdGxlGAsgASgJUghzdWJ0aXRsZR'
     'IcCgljb2xsYXRpb24YDCABKA1SCWNvbGxhdGlvbhIeCgpwYXJlbnRfdWlkGA0gASgJUgpwYXJl'
-    'bnRfdWlk');
+    'bnRfdWlkEh4KCnNvdXJjZV91cmwYDiABKAlSCnNvdXJjZV91cmwSIAoLbGljZW5zZV91cmwYDy'
+    'ABKAlSC2xpY2Vuc2VfdXJs');
 
 @$core.Deprecated('Use knownSearchRequestDescriptor instead')
 const KnownSearchRequest$json = {

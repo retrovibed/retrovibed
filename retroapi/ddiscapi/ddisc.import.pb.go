@@ -76,19 +76,26 @@ func (Import_LicenseStatus) EnumDescriptor() ([]byte, []int) {
 }
 
 type Import struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Uri           string                 `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
-	Health        uint32                 `protobuf:"varint,2,opt,name=health,proto3" json:"health,omitempty"`
-	Mimetype      string                 `protobuf:"bytes,3,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
-	Uritype       string                 `protobuf:"bytes,4,opt,name=uritype,proto3" json:"uritype,omitempty"`
-	KnownMediaId  string                 `protobuf:"bytes,5,opt,name=known_media_id,proto3" json:"known_media_id,omitempty"`
-	Title         string                 `protobuf:"bytes,6,opt,name=title,proto3" json:"title,omitempty"`
-	Overview      string                 `protobuf:"bytes,7,opt,name=overview,proto3" json:"overview,omitempty"`
-	Popularity    float64                `protobuf:"fixed64,8,opt,name=popularity,proto3" json:"popularity,omitempty"`
-	PosterPath    string                 `protobuf:"bytes,9,opt,name=poster_path,proto3" json:"poster_path,omitempty"`
-	Source        string                 `protobuf:"bytes,10,opt,name=source,proto3" json:"source,omitempty"`
-	Bytes         uint64                 `protobuf:"varint,11,opt,name=bytes,proto3" json:"bytes,omitempty"`
-	Licensed      Import_LicenseStatus   `protobuf:"varint,12,opt,name=licensed,proto3,enum=ddisc.Import_LicenseStatus" json:"licensed,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	Uri          string                 `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	Health       uint32                 `protobuf:"varint,2,opt,name=health,proto3" json:"health,omitempty"`
+	Mimetype     string                 `protobuf:"bytes,3,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
+	Uritype      string                 `protobuf:"bytes,4,opt,name=uritype,proto3" json:"uritype,omitempty"`
+	KnownMediaId string                 `protobuf:"bytes,5,opt,name=known_media_id,proto3" json:"known_media_id,omitempty"`
+	Title        string                 `protobuf:"bytes,6,opt,name=title,proto3" json:"title,omitempty"`
+	Overview     string                 `protobuf:"bytes,7,opt,name=overview,proto3" json:"overview,omitempty"`
+	Popularity   float64                `protobuf:"fixed64,8,opt,name=popularity,proto3" json:"popularity,omitempty"`
+	PosterPath   string                 `protobuf:"bytes,9,opt,name=poster_path,proto3" json:"poster_path,omitempty"`
+	Source       string                 `protobuf:"bytes,10,opt,name=source,proto3" json:"source,omitempty"`
+	Bytes        uint64                 `protobuf:"varint,11,opt,name=bytes,proto3" json:"bytes,omitempty"`
+	Licensed     Import_LicenseStatus   `protobuf:"varint,12,opt,name=licensed,proto3,enum=ddisc.Import_LicenseStatus" json:"licensed,omitempty"`
+	// url of the license the item is published under, e.g. a creative commons
+	// deed. empty when the source does not provide one.
+	LicenseUrl string `protobuf:"bytes,13,opt,name=license_url,proto3" json:"license_url,omitempty"`
+	// url of the page the item is published on, distinct from uri (what is
+	// downloaded) and source (a provenance tag, not a link). empty when the
+	// source does not provide one.
+	SourceUrl     string `protobuf:"bytes,14,opt,name=source_url,proto3" json:"source_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -207,11 +214,25 @@ func (x *Import) GetLicensed() Import_LicenseStatus {
 	return Import_Unknown
 }
 
+func (x *Import) GetLicenseUrl() string {
+	if x != nil {
+		return x.LicenseUrl
+	}
+	return ""
+}
+
+func (x *Import) GetSourceUrl() string {
+	if x != nil {
+		return x.SourceUrl
+	}
+	return ""
+}
+
 var File_ddisc_ddisc_import_proto protoreflect.FileDescriptor
 
 const file_ddisc_ddisc_import_proto_rawDesc = "" +
 	"\n" +
-	"\x18ddisc/ddisc.import.proto\x12\x05ddisc\"\xa7\x03\n" +
+	"\x18ddisc/ddisc.import.proto\x12\x05ddisc\"\xe9\x03\n" +
 	"\x06Import\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x16\n" +
 	"\x06health\x18\x02 \x01(\rR\x06health\x12\x1a\n" +
@@ -227,7 +248,11 @@ const file_ddisc_ddisc_import_proto_rawDesc = "" +
 	"\x06source\x18\n" +
 	" \x01(\tR\x06source\x12\x14\n" +
 	"\x05bytes\x18\v \x01(\x04R\x05bytes\x127\n" +
-	"\blicensed\x18\f \x01(\x0e2\x1b.ddisc.Import.LicenseStatusR\blicensed\":\n" +
+	"\blicensed\x18\f \x01(\x0e2\x1b.ddisc.Import.LicenseStatusR\blicensed\x12 \n" +
+	"\vlicense_url\x18\r \x01(\tR\vlicense_url\x12\x1e\n" +
+	"\n" +
+	"source_url\x18\x0e \x01(\tR\n" +
+	"source_url\":\n" +
 	"\rLicenseStatus\x12\v\n" +
 	"\aUnknown\x10\x00\x12\x0e\n" +
 	"\n" +

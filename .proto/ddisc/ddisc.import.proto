@@ -26,4 +26,13 @@ message Import {
     Licensed = 2;
   }
   LicenseStatus licensed = 12 [ json_name = "licensed" ];
+
+  // url of the license the item is published under, e.g. a creative commons
+  // deed. empty when the source does not provide one.
+  string license_url = 13 [ json_name = "license_url" ];
+
+  // url of the page the item is published on, distinct from uri (what is
+  // downloaded) and source (a provenance tag, not a link). empty when the
+  // source does not provide one.
+  string source_url = 14 [ json_name = "source_url" ];
 }

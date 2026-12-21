@@ -34,6 +34,8 @@ class Known extends $pb.GeneratedMessage {
     $core.String? subtitle,
     $core.int? collation,
     $core.String? parentUid,
+    $core.String? sourceUrl,
+    $core.String? licenseUrl,
   }) {
     final result = Known._();
     if (id != null) result.id = id;
@@ -49,6 +51,8 @@ class Known extends $pb.GeneratedMessage {
     if (subtitle != null) result.subtitle = subtitle;
     if (collation != null) result.collation = collation;
     if (parentUid != null) result.parentUid = parentUid;
+    if (sourceUrl != null) result.sourceUrl = sourceUrl;
+    if (licenseUrl != null) result.licenseUrl = licenseUrl;
     return result;
   }
 
@@ -78,6 +82,8 @@ class Known extends $pb.GeneratedMessage {
     ..aOS(11, _omitFieldNames ? '' : 'subtitle')
     ..aI(12, _omitFieldNames ? '' : 'collation', fieldType: $pb.PbFieldType.OU3)
     ..aOS(13, _omitFieldNames ? '' : 'parent_uid')
+    ..aOS(14, _omitFieldNames ? '' : 'source_url')
+    ..aOS(15, _omitFieldNames ? '' : 'license_url')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -216,6 +222,26 @@ class Known extends $pb.GeneratedMessage {
   $core.bool hasParentUid() => $_has(12);
   @$pb.TagNumber(13)
   void clearParentUid() => $_clearField(13);
+
+  /// url of the page the item is published on, empty when unknown.
+  @$pb.TagNumber(14)
+  $core.String get sourceUrl => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set sourceUrl($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasSourceUrl() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearSourceUrl() => $_clearField(14);
+
+  /// url of the license the item is published under, empty when unknown.
+  @$pb.TagNumber(15)
+  $core.String get licenseUrl => $_getSZ(14);
+  @$pb.TagNumber(15)
+  set licenseUrl($core.String value) => $_setString(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasLicenseUrl() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearLicenseUrl() => $_clearField(15);
 }
 
 class KnownSearchRequest extends $pb.GeneratedMessage {

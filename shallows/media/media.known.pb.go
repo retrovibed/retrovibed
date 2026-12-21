@@ -23,20 +23,24 @@ const (
 )
 
 type Known struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Rating        float32                `protobuf:"fixed32,2,opt,name=rating,proto3" json:"rating,omitempty"`
-	Adult         bool                   `protobuf:"varint,3,opt,name=adult,proto3" json:"adult,omitempty"`
-	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	Summary       string                 `protobuf:"bytes,5,opt,name=summary,proto3" json:"summary,omitempty"`
-	Image         string                 `protobuf:"bytes,6,opt,name=image,proto3" json:"image,omitempty"`
-	Released      string                 `protobuf:"bytes,7,opt,name=released,proto3" json:"released,omitempty"`
-	Mimetype      string                 `protobuf:"bytes,8,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
-	Source        string                 `protobuf:"bytes,9,opt,name=source,proto3" json:"source,omitempty"`
-	Uid           string                 `protobuf:"bytes,10,opt,name=uid,proto3" json:"uid,omitempty"`
-	Subtitle      string                 `protobuf:"bytes,11,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
-	Collation     uint32                 `protobuf:"varint,12,opt,name=collation,proto3" json:"collation,omitempty"`
-	ParentUid     string                 `protobuf:"bytes,13,opt,name=parent_uid,proto3" json:"parent_uid,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Rating      float32                `protobuf:"fixed32,2,opt,name=rating,proto3" json:"rating,omitempty"`
+	Adult       bool                   `protobuf:"varint,3,opt,name=adult,proto3" json:"adult,omitempty"`
+	Description string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Summary     string                 `protobuf:"bytes,5,opt,name=summary,proto3" json:"summary,omitempty"`
+	Image       string                 `protobuf:"bytes,6,opt,name=image,proto3" json:"image,omitempty"`
+	Released    string                 `protobuf:"bytes,7,opt,name=released,proto3" json:"released,omitempty"`
+	Mimetype    string                 `protobuf:"bytes,8,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
+	Source      string                 `protobuf:"bytes,9,opt,name=source,proto3" json:"source,omitempty"`
+	Uid         string                 `protobuf:"bytes,10,opt,name=uid,proto3" json:"uid,omitempty"`
+	Subtitle    string                 `protobuf:"bytes,11,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
+	Collation   uint32                 `protobuf:"varint,12,opt,name=collation,proto3" json:"collation,omitempty"`
+	ParentUid   string                 `protobuf:"bytes,13,opt,name=parent_uid,proto3" json:"parent_uid,omitempty"`
+	// url of the page the item is published on, empty when unknown.
+	SourceUrl string `protobuf:"bytes,14,opt,name=source_url,proto3" json:"source_url,omitempty"`
+	// url of the license the item is published under, empty when unknown.
+	LicenseUrl    string `protobuf:"bytes,15,opt,name=license_url,proto3" json:"license_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -158,6 +162,20 @@ func (x *Known) GetCollation() uint32 {
 func (x *Known) GetParentUid() string {
 	if x != nil {
 		return x.ParentUid
+	}
+	return ""
+}
+
+func (x *Known) GetSourceUrl() string {
+	if x != nil {
+		return x.SourceUrl
+	}
+	return ""
+}
+
+func (x *Known) GetLicenseUrl() string {
+	if x != nil {
+		return x.LicenseUrl
 	}
 	return ""
 }
@@ -1170,7 +1188,7 @@ var File_media_media_known_proto protoreflect.FileDescriptor
 
 const file_media_media_known_proto_rawDesc = "" +
 	"\n" +
-	"\x17media/media.known.proto\x12\x05media\x1a\x16meta/meta.search.proto\"\xd3\x02\n" +
+	"\x17media/media.known.proto\x12\x05media\x1a\x16meta/meta.search.proto\"\x95\x03\n" +
 	"\x05Known\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06rating\x18\x02 \x01(\x02R\x06rating\x12\x14\n" +
@@ -1187,7 +1205,11 @@ const file_media_media_known_proto_rawDesc = "" +
 	"\tcollation\x18\f \x01(\rR\tcollation\x12\x1e\n" +
 	"\n" +
 	"parent_uid\x18\r \x01(\tR\n" +
-	"parent_uid\"\x8c\x02\n" +
+	"parent_uid\x12\x1e\n" +
+	"\n" +
+	"source_url\x18\x0e \x01(\tR\n" +
+	"source_url\x12 \n" +
+	"\vlicense_url\x18\x0f \x01(\tR\vlicense_url\"\x8c\x02\n" +
 	"\x12KnownSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x14\n" +
 	"\x05adult\x18\x02 \x01(\bR\x05adult\x12\x1a\n" +
