@@ -25,15 +25,11 @@ By enabling P2P discovery of available content. You take responsibility for your
 activities and for obeying the laws within your region.''';
   final api.DiscoverySettings defaults;
   final Future<api.DiscoverySettings> Function(api.DiscoverySettings) onChange;
-  final bool Function(String)? disclaimer;
-  final void Function(String)? acknowledge;
 
   LocateSettings(
     this.defaults, {
     super.key,
     this.onChange = ds.fnAsyncPassthrough,
-    this.disclaimer,
-    this.acknowledge,
   });
 
   static FutureBuilder<api.DiscoverySettings> future(
@@ -95,7 +91,7 @@ class _LocateEditView extends State<LocateSettings> with Stateful, LoadingState 
     return forms.Container(
       cause: cause,
       loading: loading,
-      ds.DisclaimerIntercept(
+      ds.GatedIntercept(
         forms.Checkbox(
           const Text("p2p"),
           dense: true,
@@ -106,8 +102,6 @@ class _LocateEditView extends State<LocateSettings> with Stateful, LoadingState 
           onChanged: loading ? null : (v) => _update(current..locateP2p = v ?? !current.locateP2p),
         ),
         cacheid: _disclaimerCacheId,
-        cached: widget.disclaimer ?? ds.Disclaimer.disclaimerpath,
-        acknowledge: widget.acknowledge ?? ds.Disclaimer.acknowledge,
         overlay: (complete) => ds.Confirmation.yesNo(
           content: const Text(LocateSettings.disclaimerText),
           onConfirm: (_) {

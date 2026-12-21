@@ -51,78 +51,80 @@ class Themed extends StatelessWidget {
     final defaultIconSize = ds.Icon.autosize(context);
 
     return authn.DevelopmentScope(
-      meta.UploadScope(
-        MediaQuery(
-          data: query.copyWith(textScaler: Themed.autoscaling(context)),
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            darkTheme: ThemeData(
-              brightness: Brightness.dark,
-              splashColor: ds.Defaults.kSplash,
-              hoverColor: ds.Defaults.kHighlight,
-              disabledColor: ds.Defaults.kDisabled,
-              extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
-              iconTheme: IconThemeData(size: defaultIconSize),
-              iconButtonTheme: IconButtonThemeData(style: stylebuttons),
-              textButtonTheme: TextButtonThemeData(style: stylebuttons),
-              outlinedButtonTheme: OutlinedButtonThemeData(style: stylebuttons),
-              elevatedButtonTheme: ElevatedButtonThemeData(style: stylebuttons),
-              filledButtonTheme: FilledButtonThemeData(style: stylebuttons),
-              segmentedButtonTheme: SegmentedButtonThemeData(
-                style: stylebuttons.copyWith(
-                  shape: const WidgetStatePropertyAll(
-                    RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(4))),
-                  ),
-                ),
-              ),
-              cardTheme: const CardThemeData(margin: EdgeInsets.all(10.0)),
-              inputDecorationTheme: const InputDecorationTheme(
-                focusColor: Colors.transparent,
-              ),
-              menuTheme: MenuThemeData(
-                style: MenuStyle(
-                  mouseCursor: cursor,
-                  backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surface),
-                  surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
-                  shadowColor: WidgetStatePropertyAll(Colors.black),
-                  alignment: AlignmentDirectional.bottomEnd,
-                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                  elevation: WidgetStatePropertyAll(12),
-                  shape: WidgetStatePropertyAll(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
+      ds.GatedScope(
+        meta.UploadScope(
+          MediaQuery(
+            data: query.copyWith(textScaler: Themed.autoscaling(context)),
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              darkTheme: ThemeData(
+                brightness: Brightness.dark,
+                splashColor: ds.Defaults.kSplash,
+                hoverColor: ds.Defaults.kHighlight,
+                disabledColor: ds.Defaults.kDisabled,
+                extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
+                iconTheme: IconThemeData(size: defaultIconSize),
+                iconButtonTheme: IconButtonThemeData(style: stylebuttons),
+                textButtonTheme: TextButtonThemeData(style: stylebuttons),
+                outlinedButtonTheme: OutlinedButtonThemeData(style: stylebuttons),
+                elevatedButtonTheme: ElevatedButtonThemeData(style: stylebuttons),
+                filledButtonTheme: FilledButtonThemeData(style: stylebuttons),
+                segmentedButtonTheme: SegmentedButtonThemeData(
+                  style: stylebuttons.copyWith(
+                    shape: const WidgetStatePropertyAll(
+                      RoundedRectangleBorder(borderRadius: const BorderRadius.all(Radius.circular(4))),
                     ),
                   ),
                 ),
-              ),
-              menuButtonTheme: MenuButtonThemeData(
-                style: stylebuttons.copyWith(
-                  // the tab bar's unselected icon color.
-                  foregroundColor: WidgetStatePropertyAll(theme.colorScheme.onSurfaceVariant),
-                  backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surface),
-                  surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
-                  shadowColor: WidgetStatePropertyAll(Colors.black),
-                  visualDensity: VisualDensity.standard,
-                  iconSize: WidgetStatePropertyAll(24),
-                  alignment: AlignmentDirectional.centerStart,
-                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble)),
-                  side: WidgetStatePropertyAll(BorderSide.none),
-                  shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+                cardTheme: const CardThemeData(margin: EdgeInsets.all(10.0)),
+                inputDecorationTheme: const InputDecorationTheme(
+                  focusColor: Colors.transparent,
+                ),
+                menuTheme: MenuThemeData(
+                  style: MenuStyle(
+                    mouseCursor: cursor,
+                    backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                    surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                    shadowColor: WidgetStatePropertyAll(Colors.black),
+                    alignment: AlignmentDirectional.bottomEnd,
+                    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                    elevation: WidgetStatePropertyAll(12),
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ),
+                menuButtonTheme: MenuButtonThemeData(
+                  style: stylebuttons.copyWith(
+                    // the tab bar's unselected icon color.
+                    foregroundColor: WidgetStatePropertyAll(theme.colorScheme.onSurfaceVariant),
+                    backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                    surfaceTintColor: WidgetStatePropertyAll(theme.colorScheme.surface),
+                    shadowColor: WidgetStatePropertyAll(Colors.black),
+                    visualDensity: VisualDensity.standard,
+                    iconSize: WidgetStatePropertyAll(24),
+                    alignment: AlignmentDirectional.centerStart,
+                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: ds.Defaults.kPaddingDouble)),
+                    side: WidgetStatePropertyAll(BorderSide.none),
+                    shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+                  ),
+                ),
+                popupMenuTheme: const PopupMenuThemeData(mouseCursor: cursor),
+                listTileTheme: const ListTileThemeData(mouseCursor: cursor),
+                sliderTheme: SliderThemeData(
+                  overlayShape: SliderComponentShape.noOverlay,
                 ),
               ),
-              popupMenuTheme: const PopupMenuThemeData(mouseCursor: cursor),
-              listTileTheme: const ListTileThemeData(mouseCursor: cursor),
-              sliderTheme: SliderThemeData(
-                overlayShape: SliderComponentShape.noOverlay,
-              ),
-            ),
-            themeMode: ThemeMode.dark,
-            home: Material(
-              child: SafeArea(
-                child: ds.MaterialLegacy(
-                  ds.loading.Pending(
-                    ds.errors.Boundary(
-                      ds.HelpScope(child),
+              themeMode: ThemeMode.dark,
+              home: Material(
+                child: SafeArea(
+                  child: ds.MaterialLegacy(
+                    ds.loading.Pending(
+                      ds.errors.Boundary(
+                        ds.HelpScope(child),
+                      ),
                     ),
                   ),
                 ),

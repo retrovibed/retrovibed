@@ -22,6 +22,7 @@ export 'design.kit/empty.dart';
 export 'design.kit/errors.dart';
 export 'design.kit/file.drop.well.dart';
 export 'design.kit/future.dart';
+export 'design.kit/gated.dart';
 export 'design.kit/guage.dart';
 export 'design.kit/grid.dart';
 export 'design.kit/heading.dart';

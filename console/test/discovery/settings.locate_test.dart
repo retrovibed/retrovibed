@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/design.kit/gated.dart';
 import 'package:retrovibed/design.kit/modals.dart' as modals;
 import 'package:retrovibed/discovery/api.dart' as api;
 import 'package:retrovibed/discovery/settings.locate.dart';
@@ -11,7 +12,6 @@ void main() {
         modals.Node(
           LocateSettings(
             api.DiscoverySettings(locateP2p: false),
-            disclaimer: (_) => false,
           ),
         ),
       );
@@ -31,7 +31,6 @@ void main() {
               changed = true;
               return v;
             },
-            disclaimer: (_) => false,
           ),
         ),
       );
@@ -50,17 +49,18 @@ void main() {
 
     testWidgets('declining the confirmation does not acknowledge or toggle', (tester) async {
       bool changed = false;
-      bool acknowledged = false;
+      final storage = GatedStorage.memory();
       await tester.pumpApp(
         modals.Node(
-          LocateSettings(
-            api.DiscoverySettings(locateP2p: false),
-            onChange: (v) async {
-              changed = true;
-              return v;
-            },
-            disclaimer: (_) => false,
-            acknowledge: (_) => acknowledged = true,
+          GatedScope(
+            create: () => storage,
+            LocateSettings(
+              api.DiscoverySettings(locateP2p: false),
+              onChange: (v) async {
+                changed = true;
+                return v;
+              },
+            ),
           ),
         ),
       );
@@ -72,23 +72,24 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(changed, isFalse);
-      expect(acknowledged, isFalse);
+      expect(storage.get('discovery.p2p'), isFalse);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('accepting the confirmation acknowledges and toggles locateP2p', (tester) async {
       api.DiscoverySettings? changedTo;
-      String? acknowledgedId;
+      final storage = GatedStorage.memory();
       await tester.pumpApp(
         modals.Node(
-          LocateSettings(
-            api.DiscoverySettings(locateP2p: false),
-            onChange: (v) async {
-              changedTo = v;
-              return v;
-            },
-            disclaimer: (_) => false,
-            acknowledge: (id) => acknowledgedId = id,
+          GatedScope(
+            create: () => storage,
+            LocateSettings(
+              api.DiscoverySettings(locateP2p: false),
+              onChange: (v) async {
+                changedTo = v;
+                return v;
+              },
+            ),
           ),
         ),
       );
@@ -99,7 +100,7 @@ void main() {
       await tester.tap(find.text('Yes'));
       await tester.pumpAndSettle();
 
-      expect(acknowledgedId, equals('discovery.p2p'));
+      expect(storage.get('discovery.p2p'), isTrue);
       expect(changedTo?.locateP2p, isTrue);
       expect(tester.takeException(), isNull);
     });
@@ -108,13 +109,15 @@ void main() {
       api.DiscoverySettings? changedTo;
       await tester.pumpApp(
         modals.Node(
-          LocateSettings(
-            api.DiscoverySettings(locateP2p: false),
-            onChange: (v) async {
-              changedTo = v;
-              return v;
-            },
-            disclaimer: (_) => true,
+          GatedScope(
+            create: () => GatedStorage.memory({'discovery.p2p': true}),
+            LocateSettings(
+              api.DiscoverySettings(locateP2p: false),
+              onChange: (v) async {
+                changedTo = v;
+                return v;
+              },
+            ),
           ),
         ),
       );

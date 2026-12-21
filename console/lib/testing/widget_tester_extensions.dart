@@ -69,43 +69,46 @@ extension WidgetTesterExtensions on WidgetTester {
       // never reach the network from widget tests: a test overrides with its own meta.ScopeMeta.fake.
       meta.ScopeMeta.fake(
         daemons: meta.APIDaemons.fake(search: apifake.daemons.empty),
-        meta.UploadScope(
-          MaterialApp(
-            theme: merged,
-            home: Material(
-              child: Align(
-                alignment: alignment,
-                child: Flex(
-                  direction: Axis.vertical,
-                  children: [
-                    Flexible(
-                      fit: fit,
-                      child: meta.RetroFFIScope(
-                        // never reach the native library from widget tests: loopback hosts are "local".
-                        daemons: meta.RetroAPI(
-                          isLocalDevice: (d) {
-                            final host = Uri.parse('https://${d.hostname}').host;
-                            return host == 'localhost' || (InternetAddress.tryParse(host)?.isLoopback ?? false);
-                          },
-                        ),
-                        child: authn.AuthzCache<authn.AuthzMeta>(
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final defaults = ds.Defaults.of(context);
-                              final isCompact = constraints.maxWidth < defaults.compact;
-                              return Theme(
-                                data: Theme.of(context).copyWith(
-                                  extensions: [defaults.copyWith(isCompact: isCompact)],
-                                ),
-                                child: authn.Endpoint(child, endpoint: endpoint),
-                              );
+        ds.GatedScope(
+          create: ds.GatedStorage.memory,
+          meta.UploadScope(
+            MaterialApp(
+              theme: merged,
+              home: Material(
+                child: Align(
+                  alignment: alignment,
+                  child: Flex(
+                    direction: Axis.vertical,
+                    children: [
+                      Flexible(
+                        fit: fit,
+                        child: meta.RetroFFIScope(
+                          // never reach the native library from widget tests: loopback hosts are "local".
+                          daemons: meta.RetroAPI(
+                            isLocalDevice: (d) {
+                              final host = Uri.parse('https://${d.hostname}').host;
+                              return host == 'localhost' || (InternetAddress.tryParse(host)?.isLoopback ?? false);
                             },
                           ),
-                          current: (context, {host}) => authzCurrent(host: host),
+                          child: authn.AuthzCache<authn.AuthzMeta>(
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final defaults = ds.Defaults.of(context);
+                                final isCompact = constraints.maxWidth < defaults.compact;
+                                return Theme(
+                                  data: Theme.of(context).copyWith(
+                                    extensions: [defaults.copyWith(isCompact: isCompact)],
+                                  ),
+                                  child: authn.Endpoint(child, endpoint: endpoint),
+                                );
+                              },
+                            ),
+                            current: (context, {host}) => authzCurrent(host: host),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

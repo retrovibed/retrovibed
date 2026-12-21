@@ -8,7 +8,7 @@ export 'ftux/api.dart';
 /// Shows the first time setup screens (curated community-subscription picker,
 /// then wireguard setup) once, the first time this widget is mounted (i.e.
 /// right after login, when wrapped around the authenticated app shell).
-/// Persists "seen" via [ds.Disclaimer]'s disk cache.
+/// Persists "seen" via [ds.Gated]'s disk cache.
 class AutoHelp extends StatefulWidget {
   final Widget child;
   const AutoHelp(this.child, {super.key});
@@ -31,13 +31,13 @@ class _AutoHelpState extends State<AutoHelp> {
   }
 
   void _next() {
-    if (_pending.length <= 1) ds.Disclaimer.acknowledge(_cacheid);
+    if (_pending.length <= 1) context.gated.set(_cacheid, true);
     setState(() => _pending.removeAt(0));
   }
 
   @override
   Widget build(BuildContext context) {
-    return ds.Disclaimer(
+    return ds.Gated(
       widget.child,
       cacheid: _cacheid,
       overlay: ds.Masked(
