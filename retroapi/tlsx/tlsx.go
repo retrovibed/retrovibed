@@ -468,7 +468,9 @@ func SelfSignedLocalHostTLSSeeded(r io.Reader, path string, options ...X509Optio
 				x509.KeyUsageDigitalSignature|
 				x509.KeyUsageDataEncipherment,
 		),
-		X509OptionUsageExt(x509.ExtKeyUsageAny),
+		// explicit server/client auth, openssl (and therefore curl, mpv) rejects a self signed certificate
+		// that only carries anyExtendedKeyUsage as "unsuitable certificate purpose".
+		X509OptionUsageExt(x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth),
 		X509OptionSubject(pkix.Name{
 			CommonName: "localhost",
 		}),
