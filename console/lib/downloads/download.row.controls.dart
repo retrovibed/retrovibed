@@ -63,6 +63,7 @@ class _ControlState extends State<DownloadRowControls> {
     final primarytap = isCompleted ? completed : pause;
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         ds.Help(
           IconButton(

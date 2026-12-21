@@ -163,13 +163,15 @@ class _DownloadingState extends State<RefreshingDownload> with ds.Stateful, ds.L
           description: Text("mark as processed once completed"),
         ),
       ]),
-      trailing: (ctx) => DownloadRowControls(
-        current: current,
-        onChange: (d) {
-          widget.updates.add(d);
-          ds.RefreshBoundary.of(ctx)?.reset();
-        },
-      ),
+      trailing: [
+        DownloadRowControls(
+          current: current,
+          onChange: (d) {
+            widget.updates.add(d);
+            ds.RefreshBoundary.of(context)?.reset();
+          },
+        ),
+      ],
     );
   }
 }
