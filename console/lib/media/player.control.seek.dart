@@ -22,7 +22,7 @@ class PlayerControlSeek extends StatelessWidget {
       key: key,
       offset: step,
       icon: Icons.fast_forward_rounded,
-      help: "seek forward ${step.inSeconds}s on the remote device",
+      help: "seek forward ${step.inSeconds}s",
     );
   }
 
@@ -34,7 +34,7 @@ class PlayerControlSeek extends StatelessWidget {
       key: key,
       offset: -step,
       icon: Icons.fast_rewind_rounded,
-      help: "seek backward ${step.inSeconds}s on the remote device",
+      help: "seek backward ${step.inSeconds}s",
     );
   }
 
