@@ -22,7 +22,7 @@ class Gated extends StatelessWidget {
       initialData: context.gated.get(cacheid),
       stream: context.gated.watch(cacheid),
       builder: (context, seen) => Guarded(
-        child: child,
+        child,
         overlay: overlay,
         enabled: !seen.data!,
       ),

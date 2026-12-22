@@ -21,16 +21,16 @@ class ListDisplayItem extends StatelessWidget {
     final owned = session.account.id == community.accountId;
 
     return ds.Guarded(
-      key: ValueKey(community.id),
-      enabled: !owned,
+      ManagementListDisplayItem(
+        community: community,
+        onChanged: onChanged,
+      ),
       overlay: SubscriberListDisplayItem(
         community: community,
         onChanged: onChanged,
       ),
-      child: ManagementListDisplayItem(
-        community: community,
-        onChanged: onChanged,
-      ),
+      key: ValueKey(community.id),
+      enabled: !owned,
     );
   }
 }
