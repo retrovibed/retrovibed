@@ -31,7 +31,7 @@ class RefreshingDownload extends StatefulWidget {
 }
 
 class _DownloadingState extends State<RefreshingDownload> with ds.Stateful, ds.LoadingState {
-  api.Download current = api.Download();
+  api.Download current = api.download.empty();
   StreamSubscription<api.Download> _subscription = const Stream<api.Download>.empty().listen(null);
   Timer _debounce = Timer(Duration.zero, () {});
   bool _notifiedCompleted = false;
