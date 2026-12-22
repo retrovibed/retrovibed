@@ -155,8 +155,6 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
               children: [
                 meta.DaemonDropdown(
                   library: _library,
-                  padding: EdgeInsets.zero,
-                  color: theme.colorScheme.surfaceContainerLow,
                   trailing: [
                     Visibility.maintain(
                       visible: _overlay != ds.Empty,
@@ -202,7 +200,7 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
                                 onPressed: full,
                                 margin: EdgeInsets.zero,
                               ),
-                              billing.InviteCard(margin: EdgeInsets.zero),
+                              billing.InviteCard(),
                               quotas.Card(),
                             ],
                             profiles.Card(

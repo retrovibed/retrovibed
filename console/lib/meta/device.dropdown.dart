@@ -28,7 +28,7 @@ class DaemonDropdown extends StatefulWidget {
     this.help = const ds.Hint(const Text("select which daemon instance to configure from the dropdown")),
     this.remoteonly = false,
     this.readonly = false,
-    this.padding = DaemonDropdown.kPadding,
+    this.padding = EdgeInsets.zero,
     this.onSelect = global,
     this.decoration = const BoxDecoration(),
     this.color,
@@ -144,8 +144,9 @@ class _DaemonDropdownState extends State<DaemonDropdown>
               ),
           ],
           trailing: [
-            if (loading)
-              Padding(
+            Visibility.maintain(
+              visible: loading,
+              child: Padding(
                 padding: defaults.padding / 4,
                 child: SizedBox(
                   width: 16,
@@ -153,6 +154,7 @@ class _DaemonDropdownState extends State<DaemonDropdown>
                   child: CircularProgressIndicator(strokeWidth: 2.0),
                 ),
               ),
+            ),
             ...widget.trailing,
           ],
           onSearch: (query, onClick) {

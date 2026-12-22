@@ -4,8 +4,8 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 
 class InviteCard extends StatelessWidget {
-  final EdgeInsets? margin;
-  const InviteCard({super.key, this.margin});
+  final EdgeInsets margin;
+  const InviteCard({super.key, this.margin = EdgeInsets.zero});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class InviteCard extends StatelessWidget {
 
     return ds.Card(
       alignment: Alignment.center,
-      margin: margin ?? defaults.margin,
+      margin: margin,
       help: ds.Hint(const Text("copies an invite link to your clipboard")),
       Column(
         mainAxisAlignment: MainAxisAlignment.center,
