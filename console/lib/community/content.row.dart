@@ -51,18 +51,17 @@ class ContentRow extends StatelessWidget {
             disabled: true,
             onPressed: ds.fnAsyncNoop,
           ),
-        ds.LoadingIconButton(
-          icon: const Icon(Icons.download),
+        ds.transfers.Button(
           tooltip: 'download',
+          percentage: (d) => d.bytes.toInt() > 0 ? d.downloaded.toInt() / d.bytes.toInt() : 0.0,
           onPressed: () => context.apimedia.discovered
               .magnet(
                 media.MagnetCreateRequest(uri: item.magnetUri),
                 options: [context.authz.meta.request],
               )
               .then((r) {
-                context.downloading.initiated.add(r.download);
-                context.downloading.watch(r.download.media.id, r.download.media.mimetype);
                 context.downloading.autopeer(r.download.media.id, options: [context.authz.meta.request]);
+                return r.download;
               })
               .catchError((e, s) {
                 throw ds.errors.http.auto(e, trace: s);

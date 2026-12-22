@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:retrovibed/downloads/downloading.scope.dart';
+import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/timex.dart' as timex;
@@ -272,6 +274,68 @@ Widget temporalRange() {
           ],
         );
       },
+    ),
+  );
+}
+
+@Preview(name: 'Transfers Icon')
+Widget transfersIcon() {
+  return Material(
+    child: Row(
+      children: [
+        for (final p in [0.0, 0.25, 0.5, 0.75, 1.0])
+          SizedBox(width: 48, height: 48, child: ds.transfers.Icon(tooltip: '${(p * 100).toInt()}%', percentage: p)),
+      ],
+    ),
+  );
+}
+
+@Preview(name: 'Transfers Row')
+Widget transfersRow() {
+  return Material(
+    child: Column(
+      children: [
+        ds.transfers.Row(name: 'queued.iso'),
+        ds.transfers.Row(name: 'in.progress.iso', percentage: 0.42, rate: 3 * 1024 * 1024, peers: 12),
+        ds.transfers.Row(name: 'unknown.peers.iso', percentage: 0.8, rate: 512 * 1024),
+        ds.transfers.Row(name: 'complete.iso', percentage: 1.0, peers: 3),
+      ],
+    ),
+  );
+}
+
+// press the button: spinner while the "request" is pending, then the fake daemon reports progress from 0 to 100%.
+// the button follows downloads through context.downloading, backed here by the fake media api.
+@Preview(name: 'Transfers Button')
+Widget transfersButton() {
+  return media.ScopeMedia.fake(
+    DownloadingScope(
+      Material(
+        child: ds.transfers.Button(
+          tooltip: 'download',
+          percentage: (d) => d.downloaded.toInt() / d.bytes.toInt(),
+          onPressed: () => Future.delayed(
+            const Duration(seconds: 1),
+            () => media.Download(media: media.Media(id: 'preview')),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+// press the button: the request fails, a snackbar is shown and the button stays idle.
+@Preview(name: 'Transfers Button - error')
+Widget transfersButtonError() {
+  return media.ScopeMedia.fake(
+    DownloadingScope(
+      Material(
+        child: ds.transfers.Button(
+          tooltip: 'download',
+          percentage: (d) => 0.0,
+          onPressed: () => Future.delayed(const Duration(seconds: 1), () => throw 'failed to start the download'),
+        ),
+      ),
     ),
   );
 }

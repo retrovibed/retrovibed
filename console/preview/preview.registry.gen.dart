@@ -33,5 +33,9 @@ final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Temporal Instance"), content: pre1.temporalInstance()),
   () => ds.Accordion(description: Text("Temporal Range"), content: pre1.temporalRange()),
   () => ds.Accordion(description: Text("Temporal Range Calendar"), content: pre1.temporalRangeCalendar()),
+  () => ds.Accordion(description: Text("Transfers Button"), content: pre1.transfersButton()),
+  () => ds.Accordion(description: Text("Transfers Button - error"), content: pre1.transfersButtonError()),
+  () => ds.Accordion(description: Text("Transfers Icon"), content: pre1.transfersIcon()),
+  () => ds.Accordion(description: Text("Transfers Row"), content: pre1.transfersRow()),
   () => ds.Accordion(description: Text("Upload Row"), content: pre6.available()),
 ];

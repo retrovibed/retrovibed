@@ -5,6 +5,8 @@ import 'package:retrovibed/design.kit/help.scope.dart' show HelpScope;
 import 'package:retrovibed/design.kit/errors/cause.dart' show Cause;
 import './transfers/icon.dart' as w1;
 import './transfers/row.dart' as w2;
+import 'package:retrovibed/media/api.dart' as api;
+import './transfers/button.dart' as w3;
 
 const transfers = TransfersNamespace(0);
 
@@ -16,6 +18,31 @@ extension type const TransfersNamespace(int _) {
   double percentage(double num, double denom) => _percentage(num, denom);
   IconNamespace get Icon => const IconNamespace(0);
   RowNamespace get Row => const RowNamespace(0);
+  ButtonNamespace get Button => const ButtonNamespace(0);
+}
+
+extension type const ButtonNamespace(int _) {
+  Widget call({
+    Key? key,
+    required Future<api.Download> Function() onPressed,
+    required double Function(api.Download) percentage,
+    String tooltip = '',
+    Widget help = HelpScope.None,
+    Widget icon = const Icon(Icons.download),
+    double iconSize = 24.0,
+    bool disabled = false,
+  }) {
+    return w3.Button(
+      key: key,
+      onPressed: onPressed,
+      percentage: percentage,
+      tooltip: tooltip,
+      help: help,
+      icon: icon,
+      iconSize: iconSize,
+      disabled: disabled,
+    );
+  }
 }
 
 extension type const RowNamespace(int _) {
