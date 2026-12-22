@@ -74,6 +74,31 @@ func TestKnownGoldenSync(t *testing.T) {
 		require.EqualValues(t, 3, results[1].Collation)
 	})
 
+	t.Run("writes records without a released or tombstoned time", func(t *testing.T) {
+		var buf bytes.Buffer
+		ctx, done := testx.Context(t)
+		defer done()
+
+		s1 := uuidx.NewV7().String()
+		pages := [][]*deeppool.MediaMetadata{
+			{{Uid: uuidx.NewV4().String(), SyncId: s1, Md5: uuidx.NewV4().String(), Source: "tmdb", Title: "one", ParentUid: uuidx.Nil().String()}},
+			{},
+		}
+
+		var requests int
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			items := pages[requests]
+			requests++
+			resp := deeppool.MediaMetadataSyncResponse{Next: &deeppool.MediaMetadataSyncRequest{}, Items: items}
+			require.NoError(t, json.NewEncoder(w).Encode(&resp))
+		}))
+		defer srv.Close()
+
+		cmd := goldensync{Sync: uuidx.Nil().String()}
+		require.NoError(t, cmd.run(ctx, json.NewEncoder(&buf), &http.Client{Transport: httpx.RewriteHostTransport(testx.Must(url.ParseRequestURI(srv.URL))(t), nil)}))
+		require.Contains(t, buf.String(), `"one"`)
+	})
+
 	t.Run("propagates server errors", func(t *testing.T) {
 		var buf bytes.Buffer
 		ctx, done := testx.Context(t)

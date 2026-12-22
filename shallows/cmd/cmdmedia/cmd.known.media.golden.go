@@ -230,7 +230,7 @@ func (t goldensync) run(ctx context.Context, enc *json.Encoder, httpc *http.Clie
 		}
 
 		for _, m := range resp.Items {
-			if err := enc.Encode(library.KnownFromDeeppool(m)); err != nil {
+			if err := enc.Encode(langx.Clone(library.KnownFromDeeppool(m), timex.JSONSafeEncodeOption)); err != nil {
 				return errorsx.Wrap(err, "unable to encode media")
 			}
 		}
