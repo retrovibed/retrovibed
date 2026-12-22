@@ -148,14 +148,19 @@ class _CardState extends State<Card> with ds.Stateful, ds.LoadingState {
                     ),
               ),
             ),
-            if (context.developer.subscription)
-              SizedBox(
+            Visibility.maintain(
+              child: SizedBox(
                 width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: _openWebConsole,
-                  child: Text("Web Console"),
+                child: ds.LoadingButton(
+                  disabled: context.session.current.isZero,
+                  onPressed: () async {
+                    return _openWebConsole();
+                  },
+                  Text("Web Console"),
                 ),
               ),
+              visible: context.developer.subscription && context.session.current.isNotZero,
+            ),
           ],
         ),
       ),

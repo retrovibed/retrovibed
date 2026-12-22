@@ -17,9 +17,9 @@ class Card extends StatelessWidget {
     final defaults = ds.Defaults.of(context);
     final billing = Registered.of(context);
     final plan = PlanSummary.fromID(billing.plan.id);
-    final tappable = context.developer.subscription;
+    final tappable = context.developer.subscription && context.session.current.isNotZero;
     final tap = () => onPressed(
-      Settings(margin: EdgeInsets.zero, padding: defaults.padding),
+      Settings(padding: defaults.padding),
     );
 
     return ds.Card(
@@ -31,23 +31,22 @@ class Card extends StatelessWidget {
         spacing: defaults.spacing,
         children: [
           Text("Account", style: theme.textTheme.titleMedium),
-          DefaultTextStyle(
-            style:
-                theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ) ??
-                TextStyle(fontWeight: FontWeight.bold),
+          DefaultTextStyle.merge(
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16.0,
+            ),
             child: plan.description,
           ),
-          DefaultTextStyle(
-            style: theme.textTheme.bodySmall ?? TextStyle(),
+          DefaultTextStyle.merge(
+            style: theme.textTheme.bodySmall,
             child: plan.price,
           ),
           ds.Timestamp.iso8601(
             leading: Text("Ends: "),
             billing.current.subscriptionEndedAt,
           ),
-          CancellationButton(),
+          if (context.session.current.isNotZero) CancellationButton(),
         ],
       ),
     );
