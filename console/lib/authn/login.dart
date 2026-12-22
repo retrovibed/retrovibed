@@ -154,12 +154,6 @@ class _LoginState extends State<Login> with ds.Stateful, ds.LoadingState {
   Future<void> _seed() async {
     cause = ds.Cause.zero;
 
-    // prevent resubmissions while running
-    if (loading) return;
-    setState(() {
-      loading = true;
-    });
-
     return widget
         .seed(_username, _password)
         .then((_ignored) {
@@ -175,11 +169,6 @@ class _LoginState extends State<Login> with ds.Stateful, ds.LoadingState {
         .then((_) => _checkKey())
         .then((_) {
           context.gated.set(Login.gatedregistered, true);
-        })
-        .whenComplete(() {
-          setState(() {
-            loading = false;
-          });
         });
   }
 
