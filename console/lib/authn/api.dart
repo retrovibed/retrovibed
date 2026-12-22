@@ -91,4 +91,8 @@ extension sessions on Session {
   bool get isZero {
     return !profile.hasId();
   }
+
+  bool get isNotZero {
+    return profile.hasId();
+  }
 }

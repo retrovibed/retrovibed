@@ -17,6 +17,13 @@ class Authenticated extends StatefulWidget {
 class _AuthenticatedState extends State<Authenticated> with ds.Stateful, ds.LoadingState {
   DateTime _expires = DateTime.timestamp();
   api.Session current = api.sessions.zero();
+  final ValueNotifier<api.Session> changed = ValueNotifier(api.sessions.zero());
+
+  @override
+  void dispose() {
+    changed.dispose();
+    super.dispose();
+  }
 
   Future<api.Session> refresh() {
     if (_expires.isAfter(DateTime.timestamp())) {
@@ -63,6 +70,7 @@ class _AuthenticatedState extends State<Authenticated> with ds.Stateful, ds.Load
       );
       current = next;
     });
+    changed.value = next;
     return next;
   }
 
@@ -114,6 +122,7 @@ class _AuthenticatedState extends State<Authenticated> with ds.Stateful, ds.Load
         refresh,
         replace,
         api: SessionAPI.of(context),
+        changed: changed,
         meta: () => meta.refresh().then((_) {}),
       ),
       // a different profile is a new subtree: nothing below may hold on to the previous identity.

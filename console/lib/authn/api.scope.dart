@@ -19,13 +19,20 @@ class SessionView {
   // the calls that fetch a session.
   final SessionAPI api;
 
-  const SessionView(
+  // the held session, notified whenever it is replaced. listen to it (ValueListenableBuilder) to
+  // rebuild when the session changes, the lookup itself is not a dependency. without one given
+  // it never notifies.
+  final ValueNotifier<authnapi.Session> changed;
+
+  SessionView(
     this._current,
     this._auto,
     this._replace, {
     this.api = SessionAPI.real,
     FnSessionMetaRefresh meta = _noop,
-  }) : _meta = meta;
+    ValueNotifier<authnapi.Session>? changed,
+  }) : _meta = meta,
+       changed = changed ?? ValueNotifier(_current());
 
   static Future<void> _noop() => Future.value();
 
