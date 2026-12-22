@@ -85,6 +85,16 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 		require.Equal(t, mimex.Video, known.Mimetype)
 	})
 
+	t.Run("encodes as json when published and created times are blank", func(t *testing.T) {
+		var buf bytes.Buffer
+		pc := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), Title: "Undated Film"}
+		require.NoError(t, json.NewEncoder(&buf).Encode(m.knownFromPublished(pc)))
+
+		var decoded library.Known
+		require.NoError(t, json.Unmarshal(buf.Bytes(), &decoded))
+		require.Equal(t, "Undated Film", decoded.Title)
+	})
+
 	t.Run("md5 is stable for same input", func(t *testing.T) {
 		pc := &communityapi.PublishedContent{Id: "01234567-89ab-7def-0123-456789abcdef", Title: "Stable Film"}
 		a := m.knownFromPublished(pc)
