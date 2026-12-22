@@ -25,7 +25,7 @@ fn run_predict(
     pad: i64,
     bos: i64,
     eos: i64,
-) -> Result<(String, f32), String> {
+) -> Result<Details, String> {
     let instance = INSTANCE.get_or_init(|| {
         let onnx = tract_onnx::onnx();
         let proto = onnx
@@ -105,14 +105,12 @@ fn run_predict(
 
     // optional trailing outputs, models exported before they were added only define gen_logits.
     // `confidence` is the second output, `garbled` the third: 0.0 clean, 1.0 suspected garbled.
-    // the confidence reported is `confidence * (1 - garbled)`, a missing garbled output counts as clean.
+    // both are reported raw, a missing garbled output counts as clean (0.0).
     let scalar = |t: &TValue| -> Option<f32> {
         t.to_array_view::<f32>().ok().and_then(|a| a.iter().next().copied())
     };
-    let confidence: f32 = match outputs.first().and_then(scalar) {
-        Some(c) => c * (1.0 - outputs.get(1).and_then(scalar).unwrap_or(0.0)),
-        None => CONFIDENCE_UNKNOWN,
-    };
+    let confidence: f32 = outputs.first().and_then(scalar).unwrap_or(CONFIDENCE_UNKNOWN);
+    let garbled: f32 = outputs.get(1).and_then(scalar).unwrap_or(0.0);
 
     let want_shape = [1, seq_len, num_tokens as usize];
     if logits.shape() != want_shape {
@@ -140,7 +138,16 @@ fn run_predict(
         .filter_map(|&t| char::from_u32(t as u32))
         .collect();
 
-    Ok((text, confidence))
+    Ok(Details { text, confidence, garbled })
+}
+
+/// result of a single prediction.
+struct Details {
+    text: String,
+    /// raw model confidence in [0, 1], or CONFIDENCE_UNKNOWN when the model does not export one.
+    confidence: f32,
+    /// raw model garbled output, 0.0 clean, 1.0 suspected garbled, 0.0 when the model does not export one.
+    garbled: f32,
 }
 
 /// confidence reported when the loaded model does not export the optional `confidence` output.
@@ -154,8 +161,9 @@ fn write_output(result: &str, output: *mut c_char, output_len: usize) {
 }
 
 /// Predict output for input string using the ONNX model at model_path, additionally
-/// writing the model's confidence (fraction in [0, 1], or -1 when the model does not
-/// export one) into confidence.
+/// writing the model's raw confidence (fraction in [0, 1], or -1 when the model does not
+/// export one) into confidence and its raw garbled output (0.0 clean, 1.0 suspected
+/// garbled, 0.0 when the model does not export one) into garbled.
 /// Returns 0 on success, 1 on error.
 #[no_mangle]
 pub extern "C" fn predict_confidence(
@@ -169,14 +177,18 @@ pub extern "C" fn predict_confidence(
     output: *mut c_char,
     output_len: usize,
     confidence: *mut f32,
+    garbled: *mut f32,
 ) -> c_int {
     let model_path = unsafe { CStr::from_ptr(model_path) }.to_string_lossy();
     let input = unsafe { CStr::from_ptr(input) }.to_string_lossy();
 
     match run_predict(&model_path, &input, seq_len, num_tokens, pad, bos, eos) {
-        Ok((result, c)) => {
-            write_output(&result, output, output_len);
-            unsafe { *confidence = c };
+        Ok(d) => {
+            write_output(&d.text, output, output_len);
+            unsafe {
+                *confidence = d.confidence;
+                *garbled = d.garbled;
+            }
             0
         }
         Err(e) => {
@@ -205,8 +217,8 @@ pub extern "C" fn predict(
     let input = unsafe { CStr::from_ptr(input) }.to_string_lossy();
 
     match run_predict(&model_path, &input, seq_len, num_tokens, pad, bos, eos) {
-        Ok((result, _)) => {
-            write_output(&result, output, output_len);
+        Ok(d) => {
+            write_output(&d.text, output, output_len);
             0
         }
         // The C ABI only carries a 0/1 status back to Go, so the failure

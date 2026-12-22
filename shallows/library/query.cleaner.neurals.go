@@ -65,12 +65,17 @@ func (t QueryerCleanerV0) Clean(_ context.Context, input string) (r string, err 
 		return "", nil
 	}
 
-	var confidence float32
-	if r, confidence, err = t.text.Predict(input); err != nil {
+	var confidence, garbled float32
+	if r, confidence, garbled, err = t.text.Predict(input); err != nil {
 		return "", errorsx.Wrapf(err, "failed cleaning input: %s", input)
 	}
 
 	// negative means the model does not report a confidence, those are always accepted.
+	// a garbled output scales the confidence down, 1.0 (suspected garbled) zeroes it.
+	if confidence >= 0 {
+		confidence *= 1 - garbled
+	}
+
 	if confidence >= 0 && confidence < t.minConfidence {
 		return "", errorsx.Errorf("result confidence too low: %s v %s (%.1f%% < %.1f%%)", input, r, 100*confidence, 100*t.minConfidence)
 	}
