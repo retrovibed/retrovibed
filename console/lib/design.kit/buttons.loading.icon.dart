@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/design.kit/help.dart';
+import 'package:retrovibed/design.kit/theme.defaults.dart';
 
 // The original nullable synchronous function type
 // typedef _NullableVoidCallback = void Function()?;
@@ -225,7 +226,7 @@ class LoadingIconButton extends StatefulWidget {
     double iconSize = _defaultIconSize,
     double? value,
     Widget help = HelpScope.None,
-    Color? color,
+    Color? color = Defaults.kDanger,
   }) {
     return LoadingIconButton(
       key: key,

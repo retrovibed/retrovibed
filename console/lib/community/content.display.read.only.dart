@@ -1,13 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/mimex.dart' as mimex;
-import 'package:retrovibed/media.dart' as media;
 import 'api.dart' as api;
 import 'api.scope.dart';
-import 'content.detail.dart';
+import 'content.row.dart';
 
 class ContentDisplayReadOnly extends StatefulWidget {
   final api.Community community;
@@ -93,7 +90,7 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
 
     return ds.Table<api.PublishedContent>(
       ds.Table.expanded<api.PublishedContent>(
-        (item) => _ContentRow(
+        (item) => ContentRow(
           community: widget.community,
           item: item,
         ),
@@ -135,71 +132,6 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ContentRow extends StatelessWidget {
-  final api.Community community;
-  final api.PublishedContent item;
-
-  const _ContentRow({
-    required this.community,
-    required this.item,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final defaults = ds.Defaults.of(context);
-
-    return ds.TableRow(
-      key: ValueKey(item.id),
-      [
-        Icon(mimex.icon(item.mimetype), size: 40, color: theme.colorScheme.primary),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.title.isNotEmpty ? item.title : item.id,
-                style: theme.textTheme.bodyLarge,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Wrap(
-                spacing: defaults.spacing,
-                children: [
-                  ds.Bytes(item.bytes),
-                  ds.Timestamp.iso8601(item.publishedAt, leading: Text('published ')),
-                ],
-              ),
-            ],
-          ),
-        ),
-        ds.LoadingIconButton(
-          icon: const Icon(Icons.download),
-          tooltip: 'download content',
-          onPressed: () => media.discovered
-              .magnet(
-                media.MagnetCreateRequest(uri: item.magnetUri),
-                options: [context.authz.meta.request],
-              )
-              .then((r) {
-                context.downloading.current.value = r.download;
-                context.downloading.autopeer(r.download.media.id, options: [context.authz.meta.request]);
-              })
-              .catchError((e, s) {
-                throw ds.errors.http.auto(e, trace: s);
-              }, test: httpx.ErrorsTest.httpauto),
-        ),
-      ],
-      expanded: SizedBox(
-        width: double.infinity,
-        child: ds.Container(
-          padding: defaults.padding,
-          PublishedContentDetail(item: item),
         ),
       ),
     );

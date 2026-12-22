@@ -1,14 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/media.dart' as media;
-import 'package:retrovibed/mimex.dart' as mimex;
-import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
 import 'api.scope.dart';
-import 'content.detail.dart';
+import 'content.row.dart';
 
 class CommunityContentDisplay extends StatefulWidget {
   final api.Community community;
@@ -93,7 +89,7 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
 
     return ds.Table<api.PublishedContent>(
       ds.Table.expanded<api.PublishedContent>(
-        (item) => _ContentRow(
+        (item) => ContentRow(
           community: widget.community,
           item: item,
           onDelete: owned
@@ -147,84 +143,6 @@ class _CommunityContentDisplayState extends State<CommunityContentDisplay> with 
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ContentRow extends StatelessWidget {
-  final api.Community community;
-  final api.PublishedContent item;
-  final Future<void> Function(api.PublishedContent)? onDelete;
-
-  const _ContentRow({required this.community, required this.item, this.onDelete});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final defaults = ds.Defaults.of(context);
-
-    return ds.TableRow(
-      key: ValueKey(item.id),
-      [
-        Icon(mimex.icon(item.mimetype), size: 40, color: theme.colorScheme.primary),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.title.isNotEmpty ? item.title : item.id,
-                style: theme.textTheme.bodyLarge,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Wrap(
-                spacing: defaults.spacing,
-                children: [
-                  ds.Bytes(item.bytes),
-                  ds.Timestamp.iso8601(item.publishedAt, leading: Text('published ')),
-                ],
-              ),
-            ],
-          ),
-        ),
-        if (item.archivedId != uuidx.min()) Icon(Icons.archive, color: theme.colorScheme.primary),
-        ds.LoadingIconButton(
-          icon: const Icon(Icons.download),
-          tooltip: 'download content',
-          onPressed: () => context.apimedia.discovered
-              .magnet(
-                media.MagnetCreateRequest(uri: item.magnetUri),
-                options: [context.authz.meta.request],
-              )
-              .then((r) {
-                context.downloading.current.value = r.download;
-                context.downloading.autopeer(r.download.media.id, options: [context.authz.meta.request]);
-              })
-              .catchError((e, s) {
-                throw ds.errors.http.auto(e, trace: s);
-              }, test: httpx.ErrorsTest.httpauto),
-        ),
-        if (onDelete != null)
-          ds.LoadingIconButton(
-            icon: Icon(Icons.delete, color: defaults.danger),
-            tooltip: 'remove content',
-            onPressed: () => ds.modals.asyncfn(
-              context,
-              ds.Confirmation.dangerous(
-                content: Text(
-                  'Are you sure you want to delist "${item.title.isNotEmpty ? item.title : item.id}"?',
-                ),
-                onConfirm: (_) => onDelete!(item),
-              ),
-            ),
-          ),
-      ],
-      expanded: SizedBox(
-        width: double.infinity,
-        child: ds.Container(
-          padding: defaults.padding,
-          PublishedContentDetail(item: item),
         ),
       ),
     );

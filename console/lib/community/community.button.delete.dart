@@ -27,7 +27,7 @@ class DeleteButton extends StatelessWidget {
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              style: TextButton.styleFrom(foregroundColor: ds.Defaults.kDanger),
               child: Text('Delete'),
             ),
           ],
@@ -46,7 +46,7 @@ class DeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ds.LoadingIconButton(
       onPressed: () => _confirm(context),
-      icon: Icon(Icons.delete, color: Colors.red),
+      icon: Icon(Icons.delete, color: ds.Defaults.kDanger),
       tooltip: 'Delete Community',
       help: ds.Hint(const Text("permanently remove this community")),
     );
