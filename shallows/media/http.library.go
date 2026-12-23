@@ -335,22 +335,14 @@ func (t *HTTPLibrary) random(w http.ResponseWriter, r *http.Request) {
 	}
 	req.Limit = numericx.Min(req.Limit, 1)
 
-	perform := func(id string) (library.Metadata, error) {
-		q := library.MetadataSearchBuilder().Where(squirrel.And{
-			library.MetadataQueryHidden(req.Hidden),
-			library.MetadataQueryNotTombstoned(),
-			library.MetadataQueryIsDirectory(false),
-			library.MetadataQueryMimetypes(req.Mimetypes...),
-		}).Limit(req.Limit)
+	q := library.MetadataSearchBuilder().Where(squirrel.And{
+		library.MetadataQueryHidden(req.Hidden),
+		library.MetadataQueryNotTombstoned(),
+		library.MetadataQueryIsDirectory(false),
+		library.MetadataQueryMimetypes(req.Mimetypes...),
+	}).OrderBy("random()").Limit(req.Limit)
 
-		if tmp, err := sqlx.ScanOne(library.MetadataSearch(r.Context(), t.q, q.Where(library.MetadataQueryRandomAfter(id)))); err == nil {
-			return tmp, nil
-		}
-
-		return sqlx.ScanOne(library.MetadataSearch(r.Context(), t.q, q.Where(library.MetadataQueryRandomBefore(id))))
-	}
-
-	tmp, err := perform(uuidx.NewV4().String())
+	tmp, err := sqlx.ScanOne(library.MetadataSearch(r.Context(), t.q, q))
 	if errorsx.Is(err, sql.ErrNoRows) {
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusNotFound))
 		return
