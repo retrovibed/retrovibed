@@ -337,24 +337,16 @@ void main() {
         ..exp = _futureExpiry(),
     );
 
-    testWidgets('does not mount the cloud cache while the local identity is local_only', (
+    testWidgets('does not mount the cloud cache while the identity is a guest', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          // the guard holds back the cloud until the session has followed the meta token.
+          // a guest holds the zero session, the guard keeps the cloud unmounted for it.
           builder: (context, child) => SessionData(
             view: SessionView(
-              () => api.Session(
-                token: 'session-token',
-                profile: meta.Profile(id: 'profile-1'),
-              ),
-              () => Future.value(
-                api.Session(
-                  token: 'session-token',
-                  profile: meta.Profile(id: 'profile-1'),
-                ),
-              ),
+              api.sessions.zero,
+              () => Future.value(api.sessions.zero()),
               (next) {},
             ),
             child: child!,
@@ -379,10 +371,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('mounts the cloud cache once the local token is not local_only', (WidgetTester tester) async {
+    testWidgets('mounts the cloud cache once the session is not a guest', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          // the guard holds back the cloud until the session has followed the meta token.
+          // the guard holds back the cloud until the session has a profile.
           builder: (context, child) => SessionData(
             view: SessionView(
               () => api.Session(
@@ -419,27 +411,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('reacts when the meta token refreshes from local_only to a registered account', (
+    testWidgets('reacts when the session is replaced from a guest to a registered account', (
       WidgetTester tester,
     ) async {
-      var localOnly = true;
+      final changed = ValueNotifier<api.Session>(api.sessions.zero());
 
       await tester.pumpWidget(
         MaterialApp(
-          // the guard holds back the cloud until the session has followed the meta token.
           builder: (context, child) => SessionData(
             view: SessionView(
-              () => api.Session(
-                token: 'session-token',
-                profile: meta.Profile(id: 'profile-1'),
-              ),
-              () => Future.value(
-                api.Session(
-                  token: 'session-token',
-                  profile: meta.Profile(id: 'profile-1'),
-                ),
-              ),
+              () => changed.value,
+              () => Future.value(changed.value),
               (next) {},
+              changed: changed,
             ),
             child: child!,
           ),
@@ -450,7 +434,7 @@ void main() {
                   const Text('protected'),
                   (child) => AuthzCache<AuthzCloud>.lazy(child, current: (context, {host}) => meta.authz.fake()),
                 ),
-                current: (context, {host}) => Future.value(localMetaResponse(localOnly)),
+                current: (context, {host}) => Future.value(localMetaResponse(false)),
               ),
             ),
           ),
@@ -460,40 +444,34 @@ void main() {
 
       expect(find.byType(AuthzCache<AuthzCloud>), findsNothing);
 
-      localOnly = false;
-      tester.element(find.text('protected')).authz.meta.refresh();
-      await tester.pump(); // let the new Cached reach AuthzTokenData before forcing a fetch on it
-      // refresh() kicks off a fetch of its own, so the pump above already re-parents
-      // 'protected' under the guard. resolve a fresh element instead of reusing the
-      // one captured before it, which is deactivated by then.
-      await tester.element(find.text('protected')).authz.meta.auto;
+      changed.value = api.Session(
+        token: 'session-token',
+        profile: meta.Profile(id: 'profile-1'),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(AuthzCache<AuthzCloud>), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('reacts when the meta token refreshes from a registered account to local_only', (
+    testWidgets('reacts when the session is replaced from a registered account to a guest', (
       WidgetTester tester,
     ) async {
-      var localOnly = false;
+      final changed = ValueNotifier<api.Session>(
+        api.Session(
+          token: 'session-token',
+          profile: meta.Profile(id: 'profile-1'),
+        ),
+      );
 
       await tester.pumpWidget(
         MaterialApp(
-          // the guard holds back the cloud until the session has followed the meta token.
           builder: (context, child) => SessionData(
             view: SessionView(
-              () => api.Session(
-                token: 'session-token',
-                profile: meta.Profile(id: 'profile-1'),
-              ),
-              () => Future.value(
-                api.Session(
-                  token: 'session-token',
-                  profile: meta.Profile(id: 'profile-1'),
-                ),
-              ),
+              () => changed.value,
+              () => Future.value(changed.value),
               (next) {},
+              changed: changed,
             ),
             child: child!,
           ),
@@ -504,7 +482,7 @@ void main() {
                   const Text('protected'),
                   (child) => AuthzCache<AuthzCloud>.lazy(child, current: (context, {host}) => meta.authz.fake()),
                 ),
-                current: (context, {host}) => Future.value(localMetaResponse(localOnly)),
+                current: (context, {host}) => Future.value(localMetaResponse(false)),
               ),
             ),
           ),
@@ -514,13 +492,7 @@ void main() {
 
       expect(find.byType(AuthzCache<AuthzCloud>), findsOneWidget);
 
-      localOnly = true;
-      tester.element(find.text('protected')).authz.meta.refresh();
-      await tester.pump(); // let the new Cached reach AuthzTokenData before forcing a fetch on it
-      // refresh() kicks off a fetch of its own, so the pump above already re-parents
-      // 'protected' out of the guard. resolve a fresh element instead of reusing the
-      // one captured before it, which is deactivated by then.
-      await tester.element(find.text('protected')).authz.meta.auto;
+      changed.value = api.sessions.zero();
       await tester.pumpAndSettle();
 
       expect(find.byType(AuthzCache<AuthzCloud>), findsNothing);

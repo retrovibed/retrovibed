@@ -637,6 +637,9 @@ void main() {
                 requested.add(req.uri);
                 return media.MagnetCreateResponse();
               },
+              // one update on an open stream, the default ticks every 100ms for 30s and leaves timers pending past the test.
+              watch: (id, {options = const [], endpoint = httpx.host}) async =>
+                  (StreamController<media.Download>()..add(media.Download())).stream,
             ),
             DownloadingScope(
               ScopeCommunity.fake(
@@ -724,6 +727,9 @@ void main() {
                   if (attempts == 1) return Future.error(http.Response('slow down', 429));
                   return Future.value(media.MagnetCreateResponse());
                 },
+                // one update on an open stream, the default ticks every 100ms for 30s and leaves timers pending past the test.
+                watch: (id, {options = const [], endpoint = httpx.host}) async =>
+                    (StreamController<media.Download>()..add(media.Download())).stream,
               ),
               Scaffold(
                 body: DownloadingScope(

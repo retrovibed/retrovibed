@@ -5,6 +5,7 @@ import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/downloads/download.queue.dart';
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
@@ -39,7 +40,11 @@ class _FakeWatch {
   StreamController<media.Download> operator [](String id) =>
       _controllers.putIfAbsent(id, () => StreamController<media.Download>());
 
-  Future<Stream<media.Download>> call(String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
+  Future<Stream<media.Download>> call(
+    String id, {
+    List<httpx.Option> options = const [],
+    String Function() endpoint = httpx.host,
+  }) async {
     return this[id].stream;
   }
 }
@@ -49,7 +54,11 @@ void main() {
     testWidgets('shows nothing while the pending list is loading', (tester) async {
       final completer = Completer<List<media.Download>>();
 
-      await tester.pumpApp(DownloadQueue(ValueNotifier(completer.future)));
+      await tester.pumpApp(
+        media.ScopeMedia.fake(
+          DownloadingScope(DownloadQueue(ValueNotifier(completer.future))),
+        ),
+      );
       await tester.pump();
 
       expect(find.text('1 of 1'), findsNothing);
@@ -65,11 +74,17 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadQueue(ValueNotifier(Future.value(const []))),
-          discovered: media.APIDiscovered.fake(
-            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-            watch: watch.call,
+          // the scope polls and watches through this fake, the queue loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadQueue(ValueNotifier(Future.value(const []))),
+              discovered: media.APIDiscovered.fake(
+                downloading: (req, {options = const [], endpoint = httpx.host}) async =>
+                    media.DownloadSearchResponse(items: downloads),
+              ),
+            ),
           ),
+          discovered: media.APIDiscovered.fake(watch: watch.call),
         ),
       );
       await tester.pumpAndSettle();
@@ -91,11 +106,17 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadQueue(ValueNotifier(Future.value(const []))),
-          discovered: media.APIDiscovered.fake(
-            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-            watch: watch.call,
+          // the scope polls and watches through this fake, the queue loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadQueue(ValueNotifier(Future.value(const []))),
+              discovered: media.APIDiscovered.fake(
+                downloading: (req, {options = const [], endpoint = httpx.host}) async =>
+                    media.DownloadSearchResponse(items: downloads),
+              ),
+            ),
           ),
+          discovered: media.APIDiscovered.fake(watch: watch.call),
         ),
       );
       await tester.pumpAndSettle();
@@ -115,13 +136,20 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadQueue(ValueNotifier(Future.value(const []))),
+          // the scope polls and watches through this fake, the queue loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadQueue(ValueNotifier(Future.value(const []))),
+              discovered: media.APIDiscovered.fake(
+                downloading: (req, {options = const [], endpoint = httpx.host}) async {
+                  loads++;
+                  // the database lags the live torrent, so the finished download is still listed.
+                  return media.DownloadSearchResponse(items: [item.deepCopy()]);
+                },
+              ),
+            ),
+          ),
           discovered: media.APIDiscovered.fake(
-            downloading: (req, {options = const [], endpoint = httpx.host}) async {
-              loads++;
-              // the database lags the live torrent, so the finished download is still listed.
-              return media.DownloadSearchResponse(items: [item.deepCopy()]);
-            },
             watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
               opened[id] = (opened[id] ?? 0) + 1;
               return socket.stream;
@@ -153,14 +181,20 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadQueue(
-            ValueNotifier(Future.value(const [])),
-            minCompletedDisplay: const Duration(milliseconds: 100),
+          // the scope polls and watches through this fake, the queue loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadQueue(
+                ValueNotifier(Future.value(const [])),
+                minCompletedDisplay: const Duration(milliseconds: 100),
+              ),
+              discovered: media.APIDiscovered.fake(
+                downloading: (req, {options = const [], endpoint = httpx.host}) async =>
+                    media.DownloadSearchResponse(items: downloads),
+              ),
+            ),
           ),
-          discovered: media.APIDiscovered.fake(
-            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-            watch: watch.call,
-          ),
+          discovered: media.APIDiscovered.fake(watch: watch.call),
         ),
       );
       await tester.pumpAndSettle();
@@ -188,14 +222,20 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadQueue(
-            ValueNotifier(Future.value(const [])),
-            minCompletedDisplay: const Duration(milliseconds: 100),
+          // the scope polls and watches through this fake, the queue loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadQueue(
+                ValueNotifier(Future.value(const [])),
+                minCompletedDisplay: const Duration(milliseconds: 100),
+              ),
+              discovered: media.APIDiscovered.fake(
+                downloading: (req, {options = const [], endpoint = httpx.host}) async =>
+                    media.DownloadSearchResponse(items: downloads),
+              ),
+            ),
           ),
-          discovered: media.APIDiscovered.fake(
-            downloading: (req, {options = const [], endpoint = httpx.host}) async => media.DownloadSearchResponse(items: downloads),
-            watch: watch.call,
-          ),
+          discovered: media.APIDiscovered.fake(watch: watch.call),
         ),
       );
       await tester.pump();
@@ -219,15 +259,20 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadQueue(
-            ValueNotifier(Future.value(const [])),
-            minCompletedDisplay: const Duration(milliseconds: 100),
+          // the scope polls and watches through this fake, the queue loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadQueue(
+                ValueNotifier(Future.value(const [])),
+                minCompletedDisplay: const Duration(milliseconds: 100),
+              ),
+              discovered: media.APIDiscovered.fake(
+                downloading: (req, {options = const [], endpoint = httpx.host}) async =>
+                    media.DownloadSearchResponse(items: completed++ == 0 ? downloads : const []),
+              ),
+            ),
           ),
-          discovered: media.APIDiscovered.fake(
-            downloading: (req, {options = const [], endpoint = httpx.host}) async =>
-                media.DownloadSearchResponse(items: completed++ == 0 ? downloads : const []),
-            watch: watch.call,
-          ),
+          discovered: media.APIDiscovered.fake(watch: watch.call),
         ),
       );
       await tester.pumpAndSettle();
@@ -248,12 +293,17 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadQueue(ValueNotifier(Future.value(const []))),
-          discovered: media.APIDiscovered.fake(
-            downloading: (req, {options = const [], endpoint = httpx.host}) async {
-              completed++;
-              return media.DownloadSearchResponse();
-            },
+          // the scope polls through this fake, the queue loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadQueue(ValueNotifier(Future.value(const []))),
+              discovered: media.APIDiscovered.fake(
+                downloading: (req, {options = const [], endpoint = httpx.host}) async {
+                  completed++;
+                  return media.DownloadSearchResponse();
+                },
+              ),
+            ),
           ),
         ),
       );
@@ -266,7 +316,11 @@ void main() {
     testWidgets('surfaces an error without throwing when the queue future fails', (tester) async {
       final completer = Completer<List<media.Download>>();
 
-      await tester.pumpApp(DownloadQueue(ValueNotifier(completer.future)));
+      await tester.pumpApp(
+        media.ScopeMedia.fake(
+          DownloadingScope(DownloadQueue(ValueNotifier(completer.future))),
+        ),
+      );
       await tester.pump(); // let AuthzCache settle and mount DownloadQueue before the future errors
       completer.completeError('boom');
       await tester.pumpAndSettle();

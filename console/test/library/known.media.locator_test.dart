@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/ddisc.dart' as ddisc;
 import 'package:retrovibed/discovery/locate.p2p.prompt.dart' as p2p;
+import 'package:retrovibed/downloads/downloading.scope.dart';
+import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/library/known.media.locator.dart';
 import 'package:retrovibed/library/known.media.card.dart';
 import 'package:retrovibed/library/api.dart' as api;
@@ -86,16 +88,20 @@ void main() {
         source: ddisc.sources.discovered,
       );
       await tester.pumpApp(
-        ddisc.ScopeDDisc.fake(
-          KnownMediaLocator(
-            item,
-            ensureP2P: (context, {options = const []}) => Future.error(const p2p.P2PConsentDeclined()),
-          ),
-          ddisc: ddisc.APIDiscoveryNet.fake(
-            download: (id, {discovery, autodownload = true, options = const []}) async {
-              downloadCalled = true;
-              return ddisc.DiscoveryDownloadResponse.create();
-            },
+        media.ScopeMedia.fake(
+          DownloadingScope(
+            ddisc.ScopeDDisc.fake(
+              KnownMediaLocator(
+                item,
+                ensureP2P: (context, {options = const []}) => Future.error(const p2p.P2PConsentDeclined()),
+              ),
+              ddisc: ddisc.APIDiscoveryNet.fake(
+                download: (id, {discovery, autodownload = true, options = const []}) async {
+                  downloadCalled = true;
+                  return ddisc.DiscoveryDownloadResponse.create();
+                },
+              ),
+            ),
           ),
         ),
       );
@@ -147,12 +153,16 @@ void main() {
       bool onChangeCalled = false;
       final item = api.Known(id: 'known-1', description: 'Test', summary: 'summary');
       await tester.pumpApp(
-        KnownMediaLocator(
-          item,
-          onChange: (v) => onChangeCalled = true,
-          ensureP2P: (context, {options = const []}) async {},
-          locate: (req, {options = const []}) async => api.LocateCreateResponse(locate: req),
-          delete: (id, {options = const []}) => Future.error(http.Response('', 404)),
+        media.ScopeMedia.fake(
+          DownloadingScope(
+            KnownMediaLocator(
+              item,
+              onChange: (v) => onChangeCalled = true,
+              ensureP2P: (context, {options = const []}) async {},
+              locate: (req, {options = const []}) async => api.LocateCreateResponse(locate: req),
+              delete: (id, {options = const []}) => Future.error(http.Response('', 404)),
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -174,20 +184,24 @@ void main() {
         source: ddisc.sources.discovered,
       );
       await tester.pumpApp(
-        ddisc.ScopeDDisc.fake(
-          KnownMediaLocator(
-            item,
-            ensureP2P: (context, {options = const []}) async {},
-            locate: (req, {options = const []}) async {
-              locateCalled = true;
-              return api.LocateCreateResponse(locate: req);
-            },
-          ),
-          ddisc: ddisc.APIDiscoveryNet.fake(
-            download: (id, {discovery, autodownload = true, options = const []}) async {
-              downloadedId = id;
-              return ddisc.DiscoveryDownloadResponse.create();
-            },
+        media.ScopeMedia.fake(
+          DownloadingScope(
+            ddisc.ScopeDDisc.fake(
+              KnownMediaLocator(
+                item,
+                ensureP2P: (context, {options = const []}) async {},
+                locate: (req, {options = const []}) async {
+                  locateCalled = true;
+                  return api.LocateCreateResponse(locate: req);
+                },
+              ),
+              ddisc: ddisc.APIDiscoveryNet.fake(
+                download: (id, {discovery, autodownload = true, options = const []}) async {
+                  downloadedId = id;
+                  return ddisc.DiscoveryDownloadResponse.create();
+                },
+              ),
+            ),
           ),
         ),
       );
@@ -211,20 +225,24 @@ void main() {
         source: ddisc.sources.searchplugin,
       );
       await tester.pumpApp(
-        ddisc.ScopeDDisc.fake(
-          KnownMediaLocator(
-            item,
-            ensureP2P: (context, {options = const []}) async {},
-            locate: (req, {options = const []}) async {
-              locateCalled = true;
-              return api.LocateCreateResponse(locate: req);
-            },
-          ),
-          ddisc: ddisc.APIDiscoveryNet.fake(
-            download: (id, {discovery, autodownload = true, options = const []}) async {
-              downloadedId = id;
-              return ddisc.DiscoveryDownloadResponse.create();
-            },
+        media.ScopeMedia.fake(
+          DownloadingScope(
+            ddisc.ScopeDDisc.fake(
+              KnownMediaLocator(
+                item,
+                ensureP2P: (context, {options = const []}) async {},
+                locate: (req, {options = const []}) async {
+                  locateCalled = true;
+                  return api.LocateCreateResponse(locate: req);
+                },
+              ),
+              ddisc: ddisc.APIDiscoveryNet.fake(
+                download: (id, {discovery, autodownload = true, options = const []}) async {
+                  downloadedId = id;
+                  return ddisc.DiscoveryDownloadResponse.create();
+                },
+              ),
+            ),
           ),
         ),
       );
@@ -241,12 +259,16 @@ void main() {
       bool onChangeCalled = false;
       final item = api.Known(id: 'known-1', description: 'Test', summary: 'summary', source: ddisc.sources.discovered);
       await tester.pumpApp(
-        ddisc.ScopeDDisc.fake(
-          KnownMediaLocator(
-            item,
-            onChange: (v) => onChangeCalled = true,
-            ensureP2P: (context, {options = const []}) async {},
-            delete: (id, {options = const []}) => Future.error(http.Response('', 404)),
+        media.ScopeMedia.fake(
+          DownloadingScope(
+            ddisc.ScopeDDisc.fake(
+              KnownMediaLocator(
+                item,
+                onChange: (v) => onChangeCalled = true,
+                ensureP2P: (context, {options = const []}) async {},
+                delete: (id, {options = const []}) => Future.error(http.Response('', 404)),
+              ),
+            ),
           ),
         ),
       );

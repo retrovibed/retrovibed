@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/downloads/downloading.list.dart';
+import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/timex.dart' as timex;
@@ -58,13 +59,28 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+          // the scope watches through this fake, the list loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+              discovered: media.APIDiscovered.fake(
+                downloading:
+                    (
+                      media.DownloadSearchRequest req, {
+                      List<httpx.Option> options = const [],
+                      String Function() endpoint = httpx.host,
+                    }) async {
+                      searches++;
+                      return media.discoveredsearch.response(next: req)..items.add(inprogress);
+                    },
+              ),
+            ),
+          ),
           discovered: media.APIDiscovered.fake(
-            downloading: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
-              searches++;
-              return media.discoveredsearch.response(next: req)..items.add(inprogress);
-            },
-            watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async => stream.stream,
+            downloading: _mockSearchEmpty,
+            watch:
+                (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async =>
+                    stream.stream,
           ),
         ),
       );
@@ -100,11 +116,24 @@ void main() {
 
       await tester.pumpApp(
         media.ScopeMedia.fake(
-          DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+          // the scope watches through this fake, the list loads through the inner one.
+          DownloadingScope(
+            media.ScopeMedia.fake(
+              DownloadingListDisplay(StreamController<media.Download>.broadcast()),
+              discovered: media.APIDiscovered.fake(
+                downloading:
+                    (
+                      media.DownloadSearchRequest req, {
+                      List<httpx.Option> options = const [],
+                      String Function() endpoint = httpx.host,
+                    }) async {
+                      return media.discoveredsearch.response(next: req)..items.addAll(items);
+                    },
+              ),
+            ),
+          ),
           discovered: media.APIDiscovered.fake(
-            downloading: (media.DownloadSearchRequest req, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
-              return media.discoveredsearch.response(next: req)..items.addAll(items);
-            },
+            downloading: _mockSearchEmpty,
             watch: (String id, {List<httpx.Option> options = const [], String Function() endpoint = httpx.host}) async {
               opened[id] = (opened[id] ?? 0) + 1;
               final StreamController<media.Download> c = StreamController<media.Download>(
