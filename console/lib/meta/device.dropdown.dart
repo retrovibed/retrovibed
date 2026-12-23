@@ -144,15 +144,12 @@ class _DaemonDropdownState extends State<DaemonDropdown>
               ),
           ],
           trailing: [
-            Visibility.maintain(
-              visible: loading,
-              child: Padding(
-                padding: defaults.padding / 4,
-                child: SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2.0),
-                ),
+            Padding(
+              padding: defaults.padding / 4,
+              child: SizedBox(
+                width: 16,
+                height: 16,
+                child: loading ? CircularProgressIndicator(strokeWidth: 2.0) : ds.Empty,
               ),
             ),
             ...widget.trailing,
