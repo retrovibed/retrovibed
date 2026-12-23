@@ -1,14 +1,33 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/meta/api.dart' as api;
+import 'package:retrovibed/retrovibed.dart' as retro;
 
-// overridable seam over the static api.daemons, whose implementations reach
-// into the native library via FFI. widget tests swap this out through
-// DaemonsScope so they never need to load libretrovibed.so.
+bool _notlocal(api.Daemon _) => false;
+String _blank() => '';
+bool _unmetered() => false;
+
+// overridable seam over the native library, which the static api.daemons and
+// retro.* reach via FFI. widget tests swap this out through RetroFFIScope so
+// they never need to load libretrovibed.so.
 class RetroAPI {
   final bool Function(api.Daemon) isLocalDevice;
+  final String Function() username;
+  final String Function() publickey;
+  final bool Function() metered;
 
   const RetroAPI({
     this.isLocalDevice = api.daemons.isLocalDevice,
+    this.username = retro.username,
+    this.publickey = retro.public_key,
+    this.metered = retro.metered,
+  });
+
+  // never touches the native library.
+  const RetroAPI.fake({
+    this.isLocalDevice = _notlocal,
+    this.username = _blank,
+    this.publickey = _blank,
+    this.metered = _unmetered,
   });
 }
 

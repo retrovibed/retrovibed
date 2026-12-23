@@ -3,7 +3,7 @@ import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta/api.dart' as meta;
-import 'package:retrovibed/retrovibed.dart' as retro;
+import 'package:retrovibed/meta/ffi.retro.api.dart' show RetroFFIContext;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:url_launcher/url_launcher.dart';
 import './overview.dart';
@@ -11,14 +11,10 @@ import './overview.dart';
 class Card extends StatefulWidget {
   final EdgeInsets margin;
   final Function(Widget w)? onPressed;
-  final Future<authn.Session> Function(BuildContext) session;
-  final Future<meta.Authn> Function() current;
   const Card({
     super.key,
     this.margin = EdgeInsets.zero,
     this.onPressed,
-    this.session = authn.sessions.auto,
-    this.current = meta.current,
   });
 
   @override
@@ -26,7 +22,6 @@ class Card extends StatefulWidget {
 }
 
 class _CardState extends State<Card> with ds.Stateful, ds.LoadingState {
-  String _fallbackUsername = retro.username();
   authn.Session _session = authn.sessions.zero();
   meta.Authn _authn = meta.Authn();
 
@@ -43,8 +38,8 @@ class _CardState extends State<Card> with ds.Stateful, ds.LoadingState {
     });
 
     Future.wait([
-          httpx.withRetry(() => widget.session(context)),
-          httpx.withRetry(() => widget.current()),
+          httpx.withRetry(() => authn.sessions.auto(context)),
+          httpx.withRetry(authn.SessionAPI.of(context).authn),
         ])
         .then((results) {
           setState(() {
@@ -127,14 +122,14 @@ class _CardState extends State<Card> with ds.Stateful, ds.LoadingState {
                 [
                   _authn.profile.display,
                   _session.profile.display,
-                  _fallbackUsername,
+                  context.ffiretro.username(),
                 ].firstWhere((v) => v.isNotEmpty, orElse: () => ''),
                 style: theme.textTheme.bodyMedium,
                 overflow: TextOverflow.ellipsis,
               ),
               help: ds.Hint(const Text('copy public key to clipboard')),
               onPressed: ds.decorated(
-                ds.Copyable.copy(retro.public_key()),
+                ds.Copyable.copy(context.ffiretro.publickey()),
                 (pending) => pending
                     .then(
                       (_) => ScaffoldMessenger.of(

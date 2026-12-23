@@ -1,3 +1,4 @@
+import 'package:retrovibed/meta/api.dart' as meta;
 import 'api.dart';
 
 class session {
@@ -12,6 +13,10 @@ class session {
 
   static Future<Session> current(String token) {
     return Future.syncValue(Session(token: token));
+  }
+
+  static Future<meta.Authn> authn() {
+    return Future.syncValue(meta.Authn());
   }
 
   static Future<void> logout() {

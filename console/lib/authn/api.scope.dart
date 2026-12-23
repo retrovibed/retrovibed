@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/meta/api.dart' as meta;
 import 'api.dart' as authnapi;
 import 'api.dev.dart' as apifake;
 
@@ -84,12 +85,15 @@ class SessionAPI extends InheritedWidget {
   final Future<authnapi.Session> Function() signup;
   final Future<authnapi.Session> Function(String token) current;
   final Future<void> Function() logout;
+  // the authn of the daemon this process talks to.
+  final Future<meta.Authn> Function() authn;
 
   const SessionAPI({
     this.login = authnapi.ssh,
     this.signup = authnapi.signup,
     this.current = authnapi.current,
     this.logout = authnapi.logout,
+    this.authn = meta.current,
     required super.child,
     super.key,
   });
@@ -103,8 +107,17 @@ class SessionAPI extends InheritedWidget {
     Future<authnapi.Session> Function() signup = apifake.session.signup,
     Future<authnapi.Session> Function(String token) current = apifake.session.current,
     Future<void> Function() logout = apifake.session.logout,
+    Future<meta.Authn> Function() authn = apifake.session.authn,
   }) {
-    return SessionAPI(key: key, login: login, signup: signup, current: current, logout: logout, child: child);
+    return SessionAPI(
+      key: key,
+      login: login,
+      signup: signup,
+      current: current,
+      logout: logout,
+      authn: authn,
+      child: child,
+    );
   }
 
   @override

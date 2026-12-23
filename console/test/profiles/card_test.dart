@@ -7,20 +7,35 @@ import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _resolutions = Resolutions.variant();
 
-Future<authn.Session> _mockSession(BuildContext ctx) => Future.value(authn.Session());
+Future<authn.Session> _mockSession() => Future.value(authn.Session());
 
 Future<meta.Authn> _mockCurrent() => Future.value(meta.Authn());
 
-Future<authn.Session> _failSession(BuildContext ctx) => Future.error(Exception('session error'));
+Future<authn.Session> _failSession() => Future.error(Exception('session error'));
 
 Future<meta.Authn> _failCurrent() => Future.error(Exception('current error'));
+
+// installs the session lookup and the authn lookup the card reads from its scopes.
+Widget _scoped(
+  Widget child, {
+  Future<authn.Session> Function() session = _mockSession,
+  Future<meta.Authn> Function() current = _mockCurrent,
+}) {
+  return authn.SessionAPI.fake(
+    authn.SessionData(
+      view: authn.SessionView(authn.sessions.zero, session, (_) {}),
+      child: child,
+    ),
+    authn: current,
+  );
+}
 
 void main() {
   group('profiles.Card', () {
     group('layout', () {
       testWidgets('renders Account title', (WidgetTester tester) async {
         await tester.pumpApp(
-          profiles.Card(session: _mockSession, current: _mockCurrent),
+          _scoped(profiles.Card()),
         );
         await tester.pumpAndSettle();
 
@@ -32,7 +47,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpApp(
-          profiles.Card(session: _mockSession, current: _mockCurrent),
+          _scoped(profiles.Card()),
         );
         await tester.pumpAndSettle();
 
@@ -45,7 +60,7 @@ void main() {
         await tester.pumpApp(
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400, maxHeight: 600),
-            child: profiles.Card(session: _mockSession, current: _mockCurrent),
+            child: _scoped(profiles.Card()),
           ),
         );
         await tester.pumpAndSettle();
@@ -60,10 +75,7 @@ void main() {
           Column(
             children: [
               Expanded(
-                child: profiles.Card(
-                  session: _mockSession,
-                  current: _mockCurrent,
-                ),
+                child: _scoped(profiles.Card()),
               ),
             ],
           ),
@@ -80,10 +92,7 @@ void main() {
           Row(
             children: [
               Expanded(
-                child: profiles.Card(
-                  session: _mockSession,
-                  current: _mockCurrent,
-                ),
+                child: _scoped(profiles.Card()),
               ),
             ],
           ),
@@ -100,7 +109,7 @@ void main() {
           SizedBox(
             width: 400,
             height: 400,
-            child: profiles.Card(session: _mockSession, current: _mockCurrent),
+            child: _scoped(profiles.Card()),
           ),
         );
         await tester.pumpAndSettle();
@@ -114,11 +123,7 @@ void main() {
         await tester.pumpApp(
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400, maxHeight: 600),
-            child: profiles.Card(
-              margin: const EdgeInsets.all(16),
-              session: _mockSession,
-              current: _mockCurrent,
-            ),
+            child: _scoped(profiles.Card(margin: const EdgeInsets.all(16))),
           ),
         );
         await tester.pumpAndSettle();
@@ -132,7 +137,7 @@ void main() {
         await tester.pumpApp(
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 175, maxHeight: 215),
-            child: profiles.Card(session: _mockSession, current: _mockCurrent),
+            child: _scoped(profiles.Card()),
           ),
         );
         await tester.pumpAndSettle();
@@ -147,7 +152,7 @@ void main() {
           SizedBox(
             width: 192,
             height: 192,
-            child: profiles.Card(session: _mockSession, current: _mockCurrent),
+            child: _scoped(profiles.Card()),
           ),
         );
         await tester.pumpAndSettle();
@@ -161,7 +166,7 @@ void main() {
         final entry = _resolutions.currentValue!;
         await tester.pumpApp(
           physicalSize: entry.value,
-          profiles.Card(session: _mockSession, current: _mockCurrent),
+          _scoped(profiles.Card()),
         );
         await tester.pumpAndSettle();
 
@@ -172,7 +177,7 @@ void main() {
     group('errors', () {
       testWidgets('shows error when session fails', (WidgetTester tester) async {
         await tester.pumpApp(
-          profiles.Card(session: _failSession, current: _mockCurrent),
+          _scoped(profiles.Card(), session: _failSession),
         );
         await tester.pumpAndSettle();
 
@@ -182,7 +187,7 @@ void main() {
 
       testWidgets('shows error when current fails', (WidgetTester tester) async {
         await tester.pumpApp(
-          profiles.Card(session: _mockSession, current: _failCurrent),
+          _scoped(profiles.Card(), current: _failCurrent),
         );
         await tester.pumpAndSettle();
 
@@ -192,7 +197,7 @@ void main() {
 
       testWidgets('shows error when both fail', (WidgetTester tester) async {
         await tester.pumpApp(
-          profiles.Card(session: _failSession, current: _failCurrent),
+          _scoped(profiles.Card(), session: _failSession, current: _failCurrent),
         );
         await tester.pumpAndSettle();
 
@@ -206,7 +211,7 @@ void main() {
         await tester.pumpApp(
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300, maxHeight: 400),
-            child: profiles.Card(session: _failSession, current: _failCurrent),
+            child: _scoped(profiles.Card(), session: _failSession, current: _failCurrent),
           ),
         );
         await tester.pumpAndSettle();
@@ -220,7 +225,7 @@ void main() {
         await tester.pumpApp(
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 175, maxHeight: 215),
-            child: profiles.Card(session: _failSession, current: _failCurrent),
+            child: _scoped(profiles.Card(), session: _failSession, current: _failCurrent),
           ),
         );
         await tester.pumpAndSettle();

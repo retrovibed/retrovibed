@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/retrovibed.dart' as retro;
+import 'package:retrovibed/meta/ffi.retro.api.dart' show RetroFFIContext;
 
 class Card extends StatelessWidget {
   final EdgeInsets margin;
@@ -24,7 +24,7 @@ class Card extends StatelessWidget {
       ('Desktop', defaults.desktop.toString()),
       ('Mobile', defaults.mobile.toString()),
       ('Compact', defaults.isCompact.toString()),
-      ('Metered', retro.metered().toString()),
+      ('Metered', context.ffiretro.metered().toString()),
     ];
 
     return ds.Card(
