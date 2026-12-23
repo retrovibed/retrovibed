@@ -139,7 +139,6 @@ class _DisplayState extends State<Display> with ds.Stateful<Display>, ds.Loading
         ),
       },
       ds.build((context) {
-        final theme = Theme.of(context);
         final defaults = ds.Defaults.of(context);
         final compact = defaults.isCompact;
         final _billing = billing.Registered.of(context);
