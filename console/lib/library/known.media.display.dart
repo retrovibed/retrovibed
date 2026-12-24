@@ -94,13 +94,18 @@ class KnownMediaDisplay extends StatefulWidget {
       );
     }
 
+    // resolve context dependent values eagerly, the fetch closure runs asynchronously
+    // (behind a lock) and the widget may be deactivated by then.
+    final apilibrary = context.apilibrary;
+    final authz = context.authz.meta.request;
+
     return KnownMediaDisplay(
       api.known
           .cached(
             m.knownMediaId,
-            () => context.apilibrary.known.get(
+            () => apilibrary.known.get(
               m.knownMediaId,
-              options: [context.authz.meta.request],
+              options: [authz],
             ),
           )
           .then((w) => (w.known..description = m.description)),
