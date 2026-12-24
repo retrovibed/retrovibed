@@ -44,12 +44,15 @@ typedef FnWatch = Future<Stream<api.Download>> Function(String id, String mimety
 class DownloadingScope extends StatefulWidget {
   final Widget child;
   final Duration interval;
+  // the active downloads are polled every interval * pollEvery, interval alone paces socket reconnects.
+  final int pollEvery;
   final FnAutopeer autopeer;
 
   const DownloadingScope(
     this.child, {
     super.key,
     this.interval = const Duration(seconds: 5),
+    this.pollEvery = 6,
     this.autopeer = autotunepeers,
   });
 
@@ -154,7 +157,7 @@ class _DownloadingState extends State<DownloadingScope> {
     super.initState();
     // cancel the placeholder the field initializer created, otherwise it is orphaned and left pending.
     _timer.cancel();
-    _timer = Timer.periodic(widget.interval, (_) => _poll());
+    _timer = Timer.periodic(widget.interval * widget.pollEvery, (_) => _poll());
     ds.postframe(_poll);
   }
 
