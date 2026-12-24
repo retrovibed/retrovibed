@@ -298,11 +298,11 @@ Stream<PlayableMedia> range(
   }
 
   while (i.items.length == i.next.limit.toInt()) {
+    i.next..offset += 1;
     i = await search(i.next, options: options());
     for (var m in i.items) {
       yield PlayableMedia(m, profileId: uuidx.min(), sessionId: uuidx.min(), request: origin);
     }
-    i.next..offset += 1;
   }
 
   // at this point we've run out of content from the provided search.

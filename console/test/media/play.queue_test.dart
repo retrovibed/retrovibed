@@ -330,6 +330,42 @@ void main() {
       expect(calls, 2);
     });
 
+    // the server treats offset as a page index (offset * limit) and echoes the request back as next
+    // without advancing it. so range() must bump the offset *before* fetching a following page,
+    // otherwise page 0 is fetched twice and everything on it is queued a second time.
+    test('requests each page once, advancing the offset before the next fetch', () async {
+      final offsets = <int>[];
+
+      Future<api.MediaSearchResponse> search(
+        api.MediaSearchRequest req, {
+        String? host,
+        List<httpx.Option> options = const [],
+      }) async {
+        offsets.add(req.offset.toInt());
+        final pages = <int, List<api.Media>>{
+          0: [_m('a'), _m('b')],
+          1: [_m('c')],
+        };
+        return api.MediaSearchResponse(
+          items: pages[req.offset.toInt()] ?? [],
+          next: req.deepCopy(),
+        );
+      }
+
+      final q = PlayQueue();
+      q.reset(Stream.empty(), _m('a'), api.media.request());
+
+      final results = await range(
+        _req(2),
+        q,
+        search: search,
+        random: _random('rand'),
+      ).take(4).toList();
+
+      expect(results.map(_id), ['a', 'b', 'c', 'rand']);
+      expect(offsets, [0, 1]);
+    });
+
     test('falls back to random after search exhausted', () async {
       var randomCalled = false;
 
