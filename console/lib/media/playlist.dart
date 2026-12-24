@@ -451,7 +451,10 @@ class _PlaylistState extends State<Playlist> with ds.Stateful, ds.LoadingState i
       final m = _queue.current.value;
       if (id == uuidx.min() || m == null) return;
 
+      // tick even while paused so the timestamp advances without crediting time.
       final record = _history.tick(id, playing: player.state.playing);
+      // don't send watch events/history while paused or idle.
+      if (!player.state.playing) return;
 
       widget.tracing(context, m.request, record.id, m, _history.watched, pos, player.state.duration);
     });

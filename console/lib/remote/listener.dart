@@ -138,6 +138,9 @@ class _State extends State<RemoteControlListener> {
   void _echoPlayback() {
     final current = _queue.current.value;
     if (current == null) return;
+    // nothing is advancing while paused/idle, and every playback frame makes
+    // the controller record a watch event + history heartbeat.
+    if (!_playlistControl.playing.value) return;
     _socket.send(
       remote.messages.playback(
         sessionId: current.sessionId,
