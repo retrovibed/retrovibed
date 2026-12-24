@@ -20,21 +20,24 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/internal/unicodex"
+	"github.com/retrovibed/retrovibed/shallows/neurals"
 )
 
+// QueryCleaner returns the cleaned text along with the confidence in it as a fraction in [0, 1]
+// (neurals.ConfidenceUnknown when there isn't one) and a garbled value (0.0 is clean, 1.0 is suspected garbled).
 type QueryCleaner interface {
-	Clean(ctx context.Context, text string) (string, error)
+	Clean(ctx context.Context, text string) (string, float32, float32, error)
 }
 
 func NewQueryCleanerFn(fn func(text string) string) QueryCleanerFn {
-	return QueryCleanerFn(func(_ context.Context, text string) (string, error) {
-		return fn(text), nil
+	return QueryCleanerFn(func(_ context.Context, text string) (string, float32, float32, error) {
+		return fn(text), neurals.ConfidenceUnknown, 0, nil
 	})
 }
 
-type QueryCleanerFn func(_ context.Context, text string) (string, error)
+type QueryCleanerFn func(_ context.Context, text string) (string, float32, float32, error)
 
-func (fn QueryCleanerFn) Clean(ctx context.Context, text string) (string, error) {
+func (fn QueryCleanerFn) Clean(ctx context.Context, text string) (string, float32, float32, error) {
 	return fn(ctx, text)
 }
 
@@ -44,8 +47,8 @@ func QueryCleanerNoop() *NoopQueryCleaner {
 
 type NoopQueryCleaner struct{}
 
-func (NoopQueryCleaner) Clean(_ context.Context, text string) (string, error) {
-	return text, nil
+func (NoopQueryCleaner) Clean(_ context.Context, text string) (string, float32, float32, error) {
+	return text, neurals.ConfidenceUnknown, 0, nil
 }
 
 // KnownFromTemporary resolves the id of the known media for media that is only described by a

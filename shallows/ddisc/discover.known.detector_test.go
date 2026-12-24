@@ -12,6 +12,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/neurals"
 	"github.com/stretchr/testify/require"
 )
 
@@ -95,11 +96,11 @@ func TestKnownMediaDetector(t *testing.T) {
 			ddisc.DiscoveredOptionMimetype(mimex.Video),
 		)
 
-		cleaner := library.QueryCleanerFn(func(_ context.Context, text string) (string, error) {
+		cleaner := library.QueryCleanerFn(func(_ context.Context, text string) (string, float32, float32, error) {
 			if text == failing.Title {
-				return "", errors.New("boom")
+				return "", neurals.ConfidenceUnknown, 0, errors.New("boom")
 			}
-			return text, nil
+			return text, neurals.ConfidenceUnknown, 0, nil
 		})
 
 		seq := ddisc.KnownMediaDetector(q, cleaner)(fakeDiscoverSeq{results: []ddisc.Discovered{failing, ok}})

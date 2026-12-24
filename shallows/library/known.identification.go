@@ -64,7 +64,7 @@ func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string
 	// a miss is the unknown media.
 	res = KnownScored{Known: Unknown()}
 
-	if cleaned, err = t.cleaner.Clean(ctx, i); err != nil {
+	if cleaned, _, _, err = t.cleaner.Clean(ctx, i); err != nil {
 		log.Println("unable to clean query", err)
 		query = i
 	} else {

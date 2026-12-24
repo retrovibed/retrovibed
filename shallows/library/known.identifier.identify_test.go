@@ -10,6 +10,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/neurals"
 	"github.com/stretchr/testify/require"
 )
 
@@ -155,8 +156,8 @@ func TestKnownIdentifierIdentify(t *testing.T) {
 		library.KnownOptionAutoDescription(&known)
 		require.NoError(t, library.KnownInsertWithDefaults(ctx, db, known).Scan(&known))
 
-		cleaner := library.QueryCleanerFn(func(context.Context, string) (string, error) {
-			return "", errors.New("cleaner unavailable")
+		cleaner := library.QueryCleanerFn(func(context.Context, string) (string, float32, float32, error) {
+			return "", neurals.ConfidenceUnknown, 0, errors.New("cleaner unavailable")
 		})
 		identifier := library.NewKnownIdentifier(db, cleaner)
 		identifier.Cutoff = library.KnownMatchCutoff

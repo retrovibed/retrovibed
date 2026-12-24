@@ -92,7 +92,7 @@ func (t reindex) run(ctx context.Context, db *sql.DB, c library.QueryCleaner, me
 		}
 
 		o, desc, auto := tracking.GenerateDescription(finfo.Path, &tmd)
-		neuraled := errorsx.Zero(c.Clean(ctx, o))
+		neuraled, _, _, _ := c.Clean(ctx, o)
 		title, subtitle, release, episode := library.ParseReleaseEpisode(neuraled)
 		log.Println("---------------------------------------------")
 		log.Println("unmodified", o)

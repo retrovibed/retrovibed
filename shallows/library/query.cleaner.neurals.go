@@ -60,31 +60,32 @@ func NewQueryerCleanerV0(path string, options ...func(*neurals.Text)) *QueryerCl
 	}
 }
 
-func (t QueryerCleanerV0) Clean(_ context.Context, input string) (r string, err error) {
+// Clean returns the model output along with the model's confidence in it and its garbled value.
+func (t QueryerCleanerV0) Clean(_ context.Context, input string) (r string, confidence float32, garbled float32, err error) {
 	if stringsx.Blank(input) {
-		return "", nil
+		return "", neurals.ConfidenceUnknown, 0, nil
 	}
 
-	var confidence, garbled float32
 	if r, confidence, garbled, err = t.text.Predict(input); err != nil {
-		return "", errorsx.Wrapf(err, "failed cleaning input: %s", input)
+		return "", neurals.ConfidenceUnknown, 0, errorsx.Wrapf(err, "failed cleaning input: %s", input)
 	}
 
 	// negative means the model does not report a confidence, those are always accepted.
 	// a garbled output scales the confidence down, 1.0 (suspected garbled) zeroes it.
-	if confidence >= 0 {
-		confidence *= 1 - garbled
+	scaled := confidence
+	if scaled >= 0 {
+		scaled *= 1 - garbled
 	}
 
-	if confidence >= 0 && confidence < t.minConfidence {
-		return "", errorsx.Errorf("result confidence too low: %s v %s (%.1f%% < %.1f%%)", input, r, 100*confidence, 100*t.minConfidence)
+	if scaled >= 0 && scaled < t.minConfidence {
+		return "", confidence, garbled, errorsx.Errorf("result confidence too low: %s v %s (%.1f%% < %.1f%%)", input, r, 100*scaled, 100*t.minConfidence)
 	}
 
 	if len(r) > len(input) {
-		return "", errorsx.Errorf("result long than input: %s v %s", input, r)
+		return "", confidence, garbled, errorsx.Errorf("result long than input: %s v %s", input, r)
 	}
 
-	return r, nil
+	return r, confidence, garbled, nil
 }
 
 var (
