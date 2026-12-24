@@ -20,7 +20,8 @@ type Known struct {
 	Deeppool        deeppoolimport `cmd:"" help:"import known media from deeppool published content and writes to stdout in known media jsonl format for importing"`
 	Golden          knowngolden    `cmd:"" help:"manage the deeppool golden copy of generated known media metadata"`
 	Detect          knowndetect    `cmd:"" help:"detect known media via automated systems"`
-	Query           knownquery     `cmd:"" help:"run a query against known media"`
+	Query           knownquery     `cmd:"" help:"run queries from stdin through the media identification model, writes the input, output, confidence and garbled values as jsonl"`
+	Analysis        knownanalysis  `cmd:"" help:"aggregate the jsonl written by query from stdin into a single json summary"`
 	Genquery        knowngenquery  `cmd:"" help:"generate query jsonl from args and write to stdout"`
 	Import          knownimport    `cmd:"" help:"processes a file or stdin to import media metadata records directly into the database"`
 	Archive         knownarchive   `cmd:"" help:"processes stdin and creates a directory of files of media metadata"`
