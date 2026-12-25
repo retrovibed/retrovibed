@@ -5,6 +5,7 @@ import 'theme.defaults.dart';
 import 'screens/loading.dart';
 import 'container.dart' as _c;
 import 'errors.dart';
+import 'icon.dart' as ds;
 
 class Carousel extends StatefulWidget {
   final EdgeInsets padding;
@@ -57,6 +58,7 @@ class _CarouselState extends State<Carousel> {
   Widget build(BuildContext context) {
     const _scrollStep = 200.0;
     final defaults = Defaults.of(context);
+    final titleIconSize = ds.Icon.autosize(context);
     return Focus(
       focusNode: _focus,
       onKeyEvent: (node, event) {
@@ -105,7 +107,21 @@ class _CarouselState extends State<Carousel> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: defaults.spacing,
             children: [
-              widget.title,
+              // every icon in the title is sized to the title's line height and buttons lose their padding,
+              // so a title with buttons is no taller than a plain text title and the cards keep the same
+              // size across carousels.
+              IconTheme.merge(
+                data: IconThemeData(size: titleIconSize),
+                child: IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: ButtonStyle(
+                      iconSize: WidgetStatePropertyAll(titleIconSize),
+                      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                    ).merge(IconButtonTheme.of(context).style),
+                  ),
+                  child: widget.title,
+                ),
+              ),
               Expanded(
                 child: _c.Container(
                   clipBehavior: widget.clip,

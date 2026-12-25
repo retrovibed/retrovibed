@@ -11,13 +11,14 @@ typedef AsyncVoidCallback = Future<void> Function();
 // The custom button that handles the asynchronous state
 class LoadingIconButton extends StatefulWidget {
   static const double _defaultIconSize = 24.0;
+
   final AsyncVoidCallback onPressed;
   final Widget icon;
   final String? tooltip;
   final bool disabled;
   final Widget help;
   final double? value;
-  final double iconSize;
+  final double? iconSize;
   final FocusNode? focusNode;
   final OutlinedBorder? shape;
   final Color? color;
@@ -30,7 +31,7 @@ class LoadingIconButton extends StatefulWidget {
     required this.icon,
     this.tooltip,
     this.value,
-    this.iconSize = _defaultIconSize,
+    this.iconSize,
     this.disabled = false,
     this.toggled,
     this.help = HelpScope.None,
@@ -45,7 +46,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -70,7 +71,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -95,7 +96,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -120,7 +121,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -145,7 +146,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -170,7 +171,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -198,7 +199,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -223,7 +224,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color = Defaults.kDanger,
@@ -248,7 +249,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -273,7 +274,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -298,7 +299,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -323,7 +324,7 @@ class LoadingIconButton extends StatefulWidget {
     String? tooltip,
     bool disabled = false,
     bool? toggled,
-    double iconSize = _defaultIconSize,
+    double? iconSize,
     double? value,
     Widget help = HelpScope.None,
     Color? color,
@@ -398,15 +399,20 @@ class _LoadingIconButtonState extends State<LoadingIconButton> {
   Widget build(BuildContext context) {
     final isOn = widget.toggled == true;
     final color = widget.color ?? (isOn ? Theme.of(context).colorScheme.primary : null);
+    // an explicit iconSize wins, otherwise the nearest IconButtonTheme's (e.g. ds.Carousel's title).
+    final themed = IconButtonTheme.of(context).style;
+    final iconSize =
+        widget.iconSize ?? themed?.iconSize?.resolve(const <WidgetState>{}) ?? LoadingIconButton._defaultIconSize;
     return Help(
       IconButton(
         tooltip: widget.tooltip,
         mouseCursor: _isLoading || widget.disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
         onPressed: _isLoading || widget.disabled ? null : _handlePress,
         focusNode: widget.focusNode,
-        iconSize: widget.iconSize,
+        iconSize: iconSize,
         style: IconButton.styleFrom(
-          padding: EdgeInsets.all(widget.iconSize * 0.25),
+          // the themed padding wins (e.g. ds.Carousel's title zeroes it), otherwise scale with the icon.
+          padding: themed?.padding?.resolve(const <WidgetState>{}) ?? EdgeInsets.all(iconSize * 0.25),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: widget.shape,
@@ -415,8 +421,8 @@ class _LoadingIconButtonState extends State<LoadingIconButton> {
         color: color,
         icon: _isLoading
             ? SizedBox(
-                width: widget.iconSize,
-                height: widget.iconSize,
+                width: iconSize,
+                height: iconSize,
                 child: CircularProgressIndicator(strokeWidth: 2.0, value: _sanitize(widget.value)),
               )
             : widget.icon,
