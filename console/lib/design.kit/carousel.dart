@@ -64,6 +64,13 @@ class _CarouselState extends State<Carousel> {
           return KeyEventResult.ignored;
         }
 
+        // escape releases the carousel (highlight and vertical drag capture) without
+        // closing whatever is behind it.
+        if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+          _focus.unfocus();
+          return KeyEventResult.handled;
+        }
+
         if (event.logicalKey != LogicalKeyboardKey.arrowRight && event.logicalKey != LogicalKeyboardKey.arrowLeft) {
           return KeyEventResult.ignored;
         }
