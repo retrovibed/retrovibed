@@ -16,6 +16,10 @@ import (
 	"github.com/egdaemon/eg/runtime/x/wasi/egtarball"
 )
 
+// ID is the application identifier shared by every store listing of the console:
+// the android applicationId and the iOS bundle identifier.
+const ID = "space.retrovibe.retrovibed"
+
 func flutterRuntimev2(v shell.Command) shell.Command {
 	return v.
 		Directory(egenv.DirectoryWorking("console")).

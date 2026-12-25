@@ -110,13 +110,22 @@ func CompileIOSBinding(ctx context.Context, _ eg.Op) error {
 	)
 }
 
+// IOSBuildName is the CFBundleShortVersionString BuildIOS stamps onto the app.
+func IOSBuildName() string {
+	return tarballs.Version()
+}
+
+// IOSBuildNumber is the CFBundleVersion BuildIOS stamps onto the app.
+func IOSBuildNumber() string {
+	return eggit.EnvCommit().StringReplace("{git.commit.unix}")
+}
+
 // BuildIOS assembles RetrovivedBind.xcframework from the static archives built by
 // CompileIOSBinding (statically linked via -force_load, since code_assets'
 // StaticLinking LinkMode is not yet supported by the Dart/Flutter SDK), then
 // builds the signed-less release IPA.
 func BuildIOS(ctx context.Context, _ eg.Op) error {
 	runtime := iosRuntime()
-	commit := eggit.EnvCommit()
 	libsdir := egenv.DirectoryCache("dev.native.libs")
 
 	return shell.Run(
@@ -133,7 +142,7 @@ func BuildIOS(ctx context.Context, _ eg.Op) error {
 		runtime.New("xcodebuild -create-xcframework -framework RetrovivedBind.framework -output RetrovivedBind.xcframework").Directory(egenv.DirectoryWorking("console", "ios")),
 		runtime.New("flutter pub get"),
 		runtime.New("pod install").Directory(egenv.DirectoryWorking("console", "ios")),
-		runtime.Newf("flutter build ipa --build-name=%s --build-number=%s --no-codesign --release", tarballs.Version(), commit.StringReplace("{git.commit.unix}")).
+		runtime.Newf("flutter build ipa --build-name=%s --build-number=%s --no-codesign --release", IOSBuildName(), IOSBuildNumber()).
 			Timeout(15*time.Minute),
 	)
 }

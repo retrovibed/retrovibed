@@ -22,6 +22,7 @@ func main() {
 
 	apikey := egenv.String("", "RETROVIBED_APPLE_API_KEY")
 	issuerid := egenv.String("", "RETROVIBED_APPLE_ISSUER_ID")
+	authkey := egenv.Base64URL(nil, "RETROVIBED_APPLE_AUTH_KEY")
 
 	flutter := shell.Runtime().Directory(egenv.DirectoryWorking("console"))
 	err := eg.Perform(
@@ -53,10 +54,7 @@ func main() {
 			egapplex.Provision(
 				egenv.Base64URL(nil, "RETROVIBED_APPLE_PROFILE"),
 			),
-			egapplex.AuthKey(
-				apikey,
-				egenv.Base64URL(nil, "RETROVIBED_APPLE_AUTH_KEY"),
-			),
+			egapplex.AuthKey(apikey, authkey),
 			egapplex.UnlockKeychain(egenv.DirectoryWorkload("apple.signing.keychain")),
 			shell.Op(
 				flutter.Newf(
@@ -65,6 +63,9 @@ func main() {
 				).Timeout(10*time.Minute),
 			),
 			egapplex.Upload(apikey, issuerid, egenv.DirectoryWorking("console", "build/ios/ipa/*.ipa"), "ios"),
+			// distribute to every internal testflight group once processing completes,
+			// mirroring android.Deploy on the internal track.
+			egapplex.TestFlight(apikey, issuerid, authkey, console.ID, console.IOSBuildName(), console.IOSBuildNumber()),
 		),
 	)
 

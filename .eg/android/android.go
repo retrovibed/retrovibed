@@ -21,7 +21,6 @@ import (
 )
 
 const (
-	ID        = "space.retrovibe.retrovibed"
 	NDKPath   = "/opt/android-sdk/ndk/27.0.12077973"
 	Platform  = "android-31"
 	Container = "retrovibe.ubuntu.android"
