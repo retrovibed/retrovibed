@@ -29,7 +29,7 @@ func main() {
 		shell.Op(
 			shell.Env().New("eg login --seed=\"${RETROVIBED_EG_LOGIN_SEED}\""),
 			// TODO: need to resign some paper work upstream apparently.
-			// gh.New("gh workflow run release.ios.yml --ref main").Attempts(3),
+			gh.New("gh workflow run release.ios.yml --ref main").Attempts(3),
 			// gh.New("gh workflow run release.macosx.yml --ref main").Attempts(3),
 		),
 		uploads.Run(egpool.Slice(
