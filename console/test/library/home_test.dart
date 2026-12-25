@@ -195,6 +195,12 @@ void main() {
 
       expect(traySearchButton, findsOneWidget);
 
+      // the open overflow menu swaps out the pinned nav menu, close it first.
+      if (traySearchOverflow.evaluate().isNotEmpty) {
+        await tester.tap(traySearchOverflow);
+        await tester.pumpAndSettle();
+      }
+
       await tester.tap(find.byType(DropdownNavMenu));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Movies'));

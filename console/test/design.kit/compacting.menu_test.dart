@@ -154,7 +154,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('non-pinned items still appear in menu alongside pinned', (tester) async {
+    testWidgets('opening the menu swaps pinned items for the non-pinned ones', (tester) async {
       await tester.pumpApp(
         buildMenu(
           leading: [
@@ -166,10 +166,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('pinned'), findsOneWidget);
+      expect(find.text('menu item'), findsNothing);
+
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
 
-      expect(find.text('pinned'), findsOneWidget);
+      expect(find.text('pinned'), findsNothing);
       expect(find.text('menu item'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -192,7 +195,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('scrolls into view on toggle when menu extends below viewport', (tester) async {
+    testWidgets('toggling does not scroll, the row swaps in place', (tester) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
 
@@ -220,8 +223,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
 
-      // ensureVisible should have scrolled to reveal the expanded row
-      expect(controller.offset, greaterThan(0.0));
+      expect(find.text('lead'), findsOneWidget);
+      expect(controller.offset, 0.0);
       expect(tester.takeException(), isNull);
     });
 

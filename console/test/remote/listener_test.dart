@@ -299,6 +299,7 @@ void main() {
 
     testWidgets('echoes position/duration, throttled, as the position stream ticks', (tester) async {
       final fake = _FakePlaylistControl(position: Duration.zero, duration: const Duration(minutes: 3));
+      fake.playing.value = true;
       final (fakeSocket, context) = await mount(tester, fakePlaylist: fake);
       media.Playlist.of(context)!.queue.current.value = playqueue.PlayableMedia(
         media.Media(id: "m1"),
@@ -317,6 +318,22 @@ void main() {
       fake.emitPosition(const Duration(seconds: 2));
       await tester.pump(const Duration(seconds: 3));
       expect(fakeSocket.sent.last.playback.position.toInt(), const Duration(seconds: 2).inMilliseconds);
+    });
+
+    testWidgets('no position echo fires while paused', (tester) async {
+      final fake = _FakePlaylistControl(position: Duration.zero, duration: const Duration(minutes: 3));
+      final (fakeSocket, context) = await mount(tester, fakePlaylist: fake);
+      media.Playlist.of(context)!.queue.current.value = playqueue.PlayableMedia(
+        media.Media(id: "m1"),
+        profileId: uuidx.min(),
+        sessionId: uuidx.min(),
+        request: media.media.request(),
+      );
+      await _settle(tester);
+
+      fake.emitPosition(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 3));
+      expect(fakeSocket.sent.where((m) => m.whichCommand() == remote.Stream_Command.playback), isEmpty);
     });
 
     testWidgets('no position echo fires when the position stream never emits', (tester) async {
