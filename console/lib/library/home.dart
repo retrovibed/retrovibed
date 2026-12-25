@@ -49,7 +49,6 @@ class _HomeState extends State<Home> with ds.Stateful, ds.LoadingState {
     return ds.Container(
       margin: widget.margin,
       decoration: BoxDecoration(color: theme.colorScheme.surface),
-      // decoration: BoxDecoration(color: theme.colorScheme.surface),
       ValueListenableBuilder<media.SearchMode>(
         valueListenable: _mode,
         builder: (context, mode, _) => switch (mode) {
