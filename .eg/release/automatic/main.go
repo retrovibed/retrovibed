@@ -42,11 +42,8 @@ func main() {
 		)),
 		eg.Sequential(
 			egx.Retry(0).Delay(30*time.Second).Run(
-				eggithub.Promote(
-					// disabling darwin until we get back around to it.
-					// "retrovibed.darwin.arm64.dmg",
-					// disabling until we revisit arch linux.
-					// "PKGBUILD",
+					"retrovibed.darwin.arm64.dmg",
+					"PKGBUILD",
 					"retrovibed_*.deb",
 					"retrovibed.linux.amd64.AppImage",
 					"retrovibed.linux.amd64.AppImage.zsync",
