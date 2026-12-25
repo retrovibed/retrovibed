@@ -376,9 +376,12 @@ class _QueryerState extends State<Queryer> {
                       ),
                     ),
                     ...widget.trailing.map(
-                      (w) => FocusTraversalOrder(
-                        order: const NumericFocusOrder(1),
-                        child: w,
+                      (w) => ds.CompactingMenu.wrap(
+                        w,
+                        (c) => FocusTraversalOrder(
+                          order: const NumericFocusOrder(1),
+                          child: c,
+                        ),
                       ),
                     ),
                   ]),

@@ -28,6 +28,14 @@ class CompactingMenu extends StatefulWidget {
   /// overflow menu when compact.
   static Widget expanded(Widget child, {Key? key}) => _Expanded(key: key, child: child);
 
+  /// Applies [wrapper] to [child] while preserving its [pinned] or [expanded]
+  /// placement, so callers can decorate children without unpinning them.
+  static Widget wrap(Widget child, Widget Function(Widget child) wrapper) => switch (child) {
+    _Pinned(:final key, :final child) => _Pinned(key: key, child: wrapper(child)),
+    _Expanded(:final key, :final child) => _Expanded(key: key, child: wrapper(child)),
+    _ => wrapper(child),
+  };
+
   @override
   State<CompactingMenu> createState() => _CompactingMenuState();
 }
@@ -84,7 +92,7 @@ class _CompactingMenuState extends State<CompactingMenu> {
           children: [
             Row(
               mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.end,
               spacing: spacing,
               children: [
                 ..._renderRow(items),

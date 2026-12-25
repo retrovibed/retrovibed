@@ -347,58 +347,44 @@ Widget _compactingMenuBtn(String label, IconData icon) =>
 
 Widget _compactingMenuInput() => const TextField(decoration: InputDecoration(hintText: 'input', isDense: true));
 
-// the callsite owns right alignment of the menu button:
-// - _compactingMenuFillVisible pushes it right in the closed row when nothing else expands.
-// - _compactingMenuFillOverflow is an unpinned Spacer, so it lands in the overflow items and pushes it right in the open row.
-// both are only added when compact so the default row is unchanged.
-Widget _compactingMenuFillVisible() => ds.CompactingMenu.expanded(const SizedBox.shrink());
-Widget _compactingMenuFillOverflow() => const Spacer();
-
 // each case builds fresh children so every CompactingMenu gets its own widget instances.
-final Map<String, List<Widget> Function(bool compact)> _compactingMenuCases = {
+final Map<String, List<Widget> Function()> _compactingMenuCases = {
   // compact: tap the menu button, the row swaps to btn3/btn4 and the button is highlighted.
-  'standard': (compact) => [
+  'standard': () => [
     ds.CompactingMenu.pinned(_compactingMenuBtn('btn1', Icons.home)),
     ds.CompactingMenu.expanded(_compactingMenuInput()),
     ds.CompactingMenu.pinned(_compactingMenuBtn('btn2', Icons.search)),
     _compactingMenuBtn('btn3', Icons.add),
     _compactingMenuBtn('btn4', Icons.delete),
-    if (compact) _compactingMenuFillOverflow(),
   ],
-  // no expanded child: fillers push the menu button right in both states.
-  'no expanded': (compact) => [
+  // no expanded child: items pack right against the menu button.
+  'no expanded': () => [
     ds.CompactingMenu.pinned(_compactingMenuBtn('btn1', Icons.home)),
     ds.CompactingMenu.pinned(_compactingMenuBtn('btn2', Icons.search)),
-    if (compact) _compactingMenuFillVisible(),
     _compactingMenuBtn('btn3', Icons.add),
     _compactingMenuBtn('btn4', Icons.delete),
-    if (compact) _compactingMenuFillOverflow(),
   ],
   // everything pinned: compact renders like default, no menu button.
-  // no overflow filler here: it would count as an overflow item and make the menu button appear.
-  'no overflow': (compact) => [
+  'no overflow': () => [
     ds.CompactingMenu.pinned(_compactingMenuBtn('btn1', Icons.home)),
     ds.CompactingMenu.expanded(_compactingMenuInput()),
     ds.CompactingMenu.pinned(_compactingMenuBtn('btn2', Icons.search)),
   ],
   // nothing pinned: compact closed shows only the menu button, open shows all items.
-  'no pinned': (compact) => [
-    if (compact) _compactingMenuFillVisible(),
+  'no pinned': () => [
     _compactingMenuBtn('btn1', Icons.home),
     _compactingMenuBtn('btn2', Icons.search),
     _compactingMenuBtn('btn3', Icons.add),
     _compactingMenuBtn('btn4', Icons.delete),
-    if (compact) _compactingMenuFillOverflow(),
   ],
-  'single overflow': (compact) => [
+  'single overflow': () => [
     ds.CompactingMenu.expanded(_compactingMenuInput()),
     _compactingMenuBtn('btn1', Icons.add),
-    if (compact) _compactingMenuFillOverflow(),
   ],
   // renders nothing, no menu button.
-  'empty': (compact) => const [],
+  'empty': () => const [],
   // overflow items exceed the width when swapped in: expect overflow stripes (known limitation).
-  'many overflow': (compact) => [
+  'many overflow': () => [
     ds.CompactingMenu.expanded(_compactingMenuInput()),
     for (final (i, icon) in [
       Icons.add,
@@ -411,17 +397,15 @@ final Map<String, List<Widget> Function(bool compact)> _compactingMenuCases = {
       Icons.star,
     ].indexed)
       _compactingMenuBtn('btn$i', icon),
-    if (compact) _compactingMenuFillOverflow(),
   ],
   // mirrors lib/community/list.display.item.subscriber.dart: expanded detail + pinned action + overflow.
-  'text detail': (compact) => [
+  'text detail': () => [
     ds.CompactingMenu.expanded(
       const Text('a long community description that should ellipsize', overflow: TextOverflow.ellipsis),
     ),
     ds.CompactingMenu.pinned(_compactingMenuBtn('subscribe', Icons.notifications)),
     _compactingMenuBtn('edit', Icons.edit),
     _compactingMenuBtn('delete', Icons.delete),
-    if (compact) _compactingMenuFillOverflow(),
   ],
 };
 
@@ -476,7 +460,7 @@ Widget compactingMenu() {
                 child: ds.CompactingMenu(
                   // reset the open state whenever the configuration changes.
                   key: ValueKey((selected, compact, customIcon)),
-                  children(compact),
+                  children(),
                   icon: customIcon ? const Icon(Icons.tune) : const Icon(Icons.more_vert),
                 ),
               ),
