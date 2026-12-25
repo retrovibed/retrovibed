@@ -13,6 +13,7 @@ class Boundary extends StatefulWidget {
   final BorderRadius borderRadius;
   final List<BoxShadow> tint;
   final AlignmentGeometry alignment;
+  final Clip clipBehavior;
 
   const Boundary(
     this.child, {
@@ -21,6 +22,7 @@ class Boundary extends StatefulWidget {
     this.borderRadius = BorderRadius.zero,
     this.tint = const [],
     this.alignment = Alignment.center,
+    this.clipBehavior = Clip.antiAlias,
   });
 
   @override
@@ -54,11 +56,14 @@ class BoundaryState extends State<Boundary> with Stateful<Boundary> {
       cause: cause,
       // no LayoutBuilder here, the cause covers the child's own size so the size never changes
       // when it appears and menus (IntrinsicWidth) can still measure this.
-      child: s.Overlay(
-        g.Glow(widget.child, tint: hasError ? widget.tint : const [], borderRadius: widget.borderRadius),
-        overlay: hasError ? Positioned.fill(child: cause) : Empty,
-        alignment: widget.alignment,
+      child: ClipRRect(
         borderRadius: widget.borderRadius,
+        clipBehavior: widget.clipBehavior,
+        child: s.Overlay(
+          g.Glow(widget.child, tint: hasError ? widget.tint : const [], borderRadius: widget.borderRadius),
+          overlay: hasError ? Positioned.fill(child: cause) : Empty,
+          alignment: widget.alignment,
+        ),
       ),
     );
   }

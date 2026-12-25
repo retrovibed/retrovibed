@@ -8,14 +8,12 @@ class Overlay extends StatelessWidget {
   final Widget child;
   final Widget overlay;
   final AlignmentGeometry alignment;
-  final BorderRadius borderRadius;
 
   const Overlay(
     this.child, {
     super.key,
     this.overlay = const SizedBox(),
     this.alignment = Alignment.center,
-    this.borderRadius = BorderRadius.zero,
   });
 
   factory Overlay.tappable(
@@ -23,7 +21,6 @@ class Overlay extends StatelessWidget {
     Key? key,
     Widget overlay = Empty,
     AlignmentGeometry alignment = Alignment.center,
-    BorderRadius borderRadius = BorderRadius.zero,
     required Function()? onTap,
   }) {
     return Overlay(
@@ -31,7 +28,6 @@ class Overlay extends StatelessWidget {
       key: key,
       alignment: alignment,
       overlay: overlay,
-      borderRadius: borderRadius,
     );
   }
 
@@ -40,7 +36,6 @@ class Overlay extends StatelessWidget {
     Widget overlay, {
     Key? key,
     AlignmentGeometry alignment = Alignment.center,
-    BorderRadius borderRadius = BorderRadius.zero,
     LogicalKeyboardKey keypress = LogicalKeyboardKey.f5,
   }) {
     return Cached<Widget>(
@@ -53,7 +48,6 @@ class Overlay extends StatelessWidget {
             key: key,
             alignment: alignment,
             overlay: current,
-            borderRadius: borderRadius,
           ),
           onPress: () async {
             replace(Empty.swap(current, overlay));
@@ -65,13 +59,11 @@ class Overlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: Stack(
-        fit: StackFit.passthrough,
-        alignment: alignment,
-        children: [child, overlay],
-      ),
+    return Stack(
+      fit: StackFit.passthrough,
+      alignment: alignment,
+      clipBehavior: Clip.none,
+      children: [child, overlay],
     );
   }
 }

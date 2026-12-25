@@ -30,6 +30,7 @@ class _Namespace {
     BorderRadius borderRadius = BorderRadius.zero,
     List<BoxShadow> tint = const [],
     AlignmentGeometry alignment = Alignment.center,
+    Clip clipBehavior = Clip.antiAlias,
   }) {
     return b.Boundary(
       child,
@@ -38,6 +39,7 @@ class _Namespace {
       borderRadius: borderRadius,
       tint: tint,
       alignment: alignment,
+      clipBehavior: clipBehavior,
     );
   }
 }

@@ -34,7 +34,7 @@ class _Namespace {
     bool maintainSize = true,
     bool maintainAnimation = true,
     Widget cause = errors.Cause.zero,
-    BorderRadius borderRadius = BorderRadius.zero,
+    Clip clipBehavior = Clip.antiAlias,
   }) {
     return Loading(
       child,
@@ -45,7 +45,7 @@ class _Namespace {
       maintainSize: maintainSize,
       maintainAnimation: maintainAnimation,
       cause: cause,
-      borderRadius: borderRadius,
+      clipBehavior: clipBehavior,
     );
   }
 
@@ -56,7 +56,7 @@ class _Namespace {
     bool loading = false,
     bool maintainState = true,
     Widget cause = errors.Cause.zero,
-    BorderRadius borderRadius = BorderRadius.zero,
+    Clip clipBehavior = Clip.antiAlias,
   }) {
     return Loading(
       child,
@@ -67,7 +67,7 @@ class _Namespace {
       maintainSize: false,
       maintainAnimation: false,
       cause: cause,
-      borderRadius: borderRadius,
+      clipBehavior: clipBehavior,
     );
   }
 
@@ -98,7 +98,7 @@ class Loading extends StatefulWidget {
   final bool maintainSize;
   final Widget overlay;
   final Widget cause;
-  final BorderRadius borderRadius;
+  final Clip clipBehavior;
 
   const Loading(
     this.child, {
@@ -109,7 +109,7 @@ class Loading extends StatefulWidget {
     required this.maintainSize,
     required this.maintainAnimation,
     required this.cause,
-    required this.borderRadius,
+    this.clipBehavior = Clip.antiAlias,
   });
 
   @override
@@ -138,6 +138,7 @@ class LoadingGuardState extends State<Loading> {
 
     return errors.errors.Boundary(
       cause: widget.cause,
+      clipBehavior: widget.clipBehavior,
       s.Overlay(
         Visibility(
           visible: !loading,
@@ -147,7 +148,6 @@ class LoadingGuardState extends State<Loading> {
           child: widget.child ?? Empty,
         ),
         overlay: _overlay,
-        borderRadius: widget.borderRadius,
       ),
     );
   }
