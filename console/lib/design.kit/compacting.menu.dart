@@ -1,6 +1,5 @@
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
-import 'flutterx.dart';
 import 'theme.defaults.dart';
 
 class CompactingMenu extends StatefulWidget {
@@ -43,6 +42,7 @@ class _CompactingMenuState extends State<CompactingMenu> {
   @override
   Widget build(BuildContext context) {
     final defaults = Defaults.of(context);
+    final theme = Theme.of(context);
 
     return Builder(
       builder: (context) {
@@ -75,6 +75,8 @@ class _CompactingMenuState extends State<CompactingMenu> {
           );
         }
 
+        final items = _open ? menuItems : visible;
+
         return Column(
           mainAxisAlignment: widget.mainAxisAlignment,
           mainAxisSize: widget.mainAxisSize,
@@ -85,27 +87,14 @@ class _CompactingMenuState extends State<CompactingMenu> {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: spacing,
               children: [
-                ..._renderRow(visible),
-                if (menuItems.isNotEmpty)
-                  IconButton(
-                    onPressed: () {
-                      setState(() => _open = !_open);
-                      postframe(() => Scrollable.ensureVisible(context));
-                    },
-                    icon: widget.icon,
-                  ),
+                ..._renderRow(items),
+                IconButton(
+                  onPressed: () => setState(() => _open = !_open),
+                  color: _open ? theme.colorScheme.primary : null,
+                  icon: widget.icon,
+                ),
               ],
             ),
-            if (_open && menuItems.isNotEmpty)
-              Padding(
-                padding: EdgeInsetsGeometry.symmetric(vertical: defaults.padding.vertical / 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: spacing,
-                  children: menuItems,
-                ),
-              ),
           ],
         );
       },
