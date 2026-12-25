@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/media.dart' as media;
-import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/timex.dart' as timex;
+
+// enough items to overflow even very wide windows, so horizontal scrolling is testable.
+const _count = 40;
 
 Widget _card(int i) {
   return Container(
@@ -24,7 +26,7 @@ Widget carousel() {
     child: ds.Carousel(
       title: const Text('Continue'),
       constraints: BoxConstraints.tightForFinite(height: 256),
-      items: List.generate(12, _card),
+      items: List.generate(_count, _card),
     ),
   );
 }
@@ -42,7 +44,7 @@ Widget carouselTapError() {
           constraints: BoxConstraints.tightForFinite(height: 256),
           cause: cause,
           items: List.generate(
-            12,
+            _count,
             (i) => GestureDetector(
               onTap: () => setState(
                 () => cause = ds.errors.cause.text(
@@ -67,7 +69,7 @@ Widget carouselPermission() {
       title: const Text('Continue'),
       constraints: BoxConstraints.tightForFinite(height: 256),
       cause: ds.errors.cause.unauthorized('forbidden'),
-      items: List.generate(12, _card),
+      items: List.generate(_count, _card),
     ),
   );
 }

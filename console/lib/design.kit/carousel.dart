@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'theme.defaults.dart';
 import 'screens/loading.dart';
@@ -38,13 +39,40 @@ class Carousel extends StatefulWidget {
 
 class _CarouselState extends State<Carousel> {
   final _scroll = ScrollController();
-  final _focus = FocusNode();
+  final _focus = FocusNode(debugLabel: 'ds.carousel');
+  // a pointer pressed inside and not yet released. keeps the highlight steady while an
+  // ancestor SelectionArea briefly takes focus during the click.
+  bool _pressed = false;
 
   @override
   void dispose() {
     _scroll.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  void _scrollBy(double delta) {
+    if (!_scroll.hasClients) return;
+    final pos = _scroll.position;
+    _scroll.jumpTo((pos.pixels + delta).clamp(pos.minScrollExtent, pos.maxScrollExtent));
+  }
+
+  void _press(PointerDownEvent _) {
+    if (!_focus.hasFocus) _focus.requestFocus();
+    if (!_pressed) setState(() => _pressed = true);
+  }
+
+  // ancestor SelectionAreas (every ds.Container has one) request focus on a click's
+  // tap-down, which for a quick click fires while the release is being dispatched,
+  // after this callback. so wait for the frame after the release, then take focus back.
+  void _release(PointerUpEvent _) {
+    if (!_pressed) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_focus.hasFocus) _focus.requestFocus();
+      setState(() => _pressed = false);
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
   }
 
   @override
@@ -67,18 +95,20 @@ class _CarouselState extends State<Carousel> {
           delta = delta * -1.0;
         }
 
-        _scroll.jumpTo(
-          (_scroll.offset + delta).clamp(
-            _scroll.position.minScrollExtent,
-            _scroll.position.maxScrollExtent,
-          ),
-        );
-
+        _scrollBy(delta);
         return KeyEventResult.handled;
       },
       onFocusChange: (_) => setState(() {}),
-      child: GestureDetector(
-        onTap: _focus.requestFocus,
+      // TapRegion is pointer-down based and outside the gesture arena, so it fires
+      // even when a card's InkWell wins the tap. the highlight reads hasFocus,
+      // i.e. focus-within, so a child that already holds focus keeps it.
+      child: TapRegion(
+        onTapInside: _press,
+        onTapUpInside: _release,
+        onTapUpOutside: _release,
+        onTapOutside: (_) {
+          if (_focus.hasFocus) _focus.unfocus();
+        },
         child: _c.Container(
           constraints: widget.constraints,
           padding: widget.padding,
@@ -95,7 +125,7 @@ class _CarouselState extends State<Carousel> {
                   decoration: BoxDecoration(
                     color: Colors.transparent,
                     borderRadius: defaults.borderRadius,
-                    boxShadow: _focus.hasFocus ? defaults.highlightTint : [],
+                    boxShadow: _focus.hasFocus || _pressed ? defaults.highlightTint : [],
                   ),
                   loading.Guard(
                     loading: widget.loading,
@@ -104,34 +134,30 @@ class _CarouselState extends State<Carousel> {
                       children: [
                         if (widget.items.isEmpty) widget.background,
                         if (widget.items.isEmpty && !widget.loading) Center(child: widget.empty),
-                        Listener(
-                          onPointerSignal: (event) {
-                            if (event is PointerScrollEvent) {
-                              final delta = event.scrollDelta.dx + event.scrollDelta.dy;
-                              _scroll.jumpTo(
-                                (_scroll.offset + delta).clamp(
-                                  _scroll.position.minScrollExtent,
-                                  _scroll.position.maxScrollExtent,
-                                ),
-                              );
-                            }
-                          },
-                          onPointerMove: (event) {
-                            _scroll.jumpTo(
-                              (_scroll.offset - event.delta.dx).clamp(
-                                _scroll.position.minScrollExtent,
-                                _scroll.position.maxScrollExtent,
+                        // while focused, a nested vertical drag recognizer beats the ancestor scroll
+                        // view's, so the no-op claims vertical drags (touch, mouse and trackpad) that
+                        // start inside the carousel and the page doesn't scroll. unfocused, vertical
+                        // drags pass through to the page. the recognizer set is fixed at pointer-down,
+                        // so the drag that focuses the carousel still scrolls the page. the Listener
+                        // below sees raw pointer events, so horizontal scrolling is unaffected.
+                        GestureDetector(
+                          onVerticalDragUpdate: _focus.hasFocus ? (_) {} : null,
+                          child: Listener(
+                            onPointerSignal: (event) {
+                              if (event is PointerScrollEvent) _scrollBy(event.scrollDelta.dx + event.scrollDelta.dy);
+                            },
+                            onPointerMove: (event) => _scrollBy(-event.delta.dx),
+                            // two-finger trackpad swipes arrive as pan/zoom, not as moves or signals.
+                            onPointerPanZoomUpdate: (event) => _scrollBy(-event.localPanDelta.dx),
+                            child: SingleChildScrollView(
+                              controller: _scroll,
+                              scrollDirection: Axis.horizontal,
+                              physics: const NeverScrollableScrollPhysics(),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: defaults.spacing,
+                                children: widget.items,
                               ),
-                            );
-                          },
-                          child: SingleChildScrollView(
-                            controller: _scroll,
-                            scrollDirection: Axis.horizontal,
-                            physics: const NeverScrollableScrollPhysics(),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: defaults.spacing,
-                              children: widget.items,
                             ),
                           ),
                         ),
