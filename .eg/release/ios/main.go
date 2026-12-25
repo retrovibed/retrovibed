@@ -27,46 +27,44 @@ func main() {
 	flutter := shell.Runtime().Directory(egenv.DirectoryWorking("console"))
 	err := eg.Perform(
 		ctx,
-		eg.Sequential(
-			console.GenIOSCompilerEnv,
-			eg.Parallel(
-				duckdb.MaybeBuild(
-					egenv.DirectoryCache("dev.native.libs", "libduckdb.a"),
-					duckdb.CompileIOSRuntime("ios_arm64", "arm64"),
-					duckdb.CompileIOS,
-					duckdb.CloneStaticBuild,
-				),
-				neurals.CompileIOS(egenv.DirectoryCache("dev.native.libs")),
+		console.GenIOSCompilerEnv,
+		eg.Parallel(
+			duckdb.MaybeBuild(
+				egenv.DirectoryCache("dev.native.libs", "libduckdb.a"),
+				duckdb.CompileIOSRuntime("ios_arm64", "arm64"),
+				duckdb.CompileIOS,
+				duckdb.CloneStaticBuild,
 			),
-			console.GenerateFlutter,
-			egbug.Debug(
-				console.CompileIOSBinding,
-				egbug.Log("bindings failed to build for iOS"),
-			),
-			egbug.Debug(
-				console.BuildIOS,
-				egbug.Log("flutter failed to build iOS app"),
-			),
-			egapplex.KeychainP12(
-				egenv.Base64URL(nil, "RETROVIBED_APPLE_SIGNING_KEY"),
-				egenv.String("", "RETROVIBED_APPLE_SIGNING_PASSWORD"),
-			),
-			egapplex.Provision(
-				egenv.Base64URL(nil, "RETROVIBED_APPLE_PROFILE"),
-			),
-			egapplex.AuthKey(apikey, authkey),
-			egapplex.UnlockKeychain(egenv.DirectoryWorkload("apple.signing.keychain")),
-			shell.Op(
-				flutter.Newf(
-					"xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive -exportPath build/ios/ipa -exportOptionsPlist ios/ExportOptions.plist OTHER_CODE_SIGN_FLAGS=\"--keychain %s\"",
-					egenv.DirectoryWorkload("apple.signing.keychain"),
-				).Timeout(10*time.Minute),
-			),
-			egapplex.Upload(apikey, issuerid, egenv.DirectoryWorking("console", "build/ios/ipa/*.ipa"), "ios"),
-			// distribute to every internal testflight group once processing completes,
-			// mirroring android.Deploy on the internal track.
-			egapplex.TestFlight(apikey, issuerid, authkey, console.ID, console.IOSBuildName(), console.IOSBuildNumber()),
+			neurals.CompileIOS(egenv.DirectoryCache("dev.native.libs")),
 		),
+		console.GenerateFlutter,
+		egbug.Debug(
+			console.CompileIOSBinding,
+			egbug.Log("bindings failed to build for iOS"),
+		),
+		egbug.Debug(
+			console.BuildIOS,
+			egbug.Log("flutter failed to build iOS app"),
+		),
+		egapplex.KeychainP12(
+			egenv.Base64URL(nil, "RETROVIBED_APPLE_SIGNING_KEY"),
+			egenv.String("", "RETROVIBED_APPLE_SIGNING_PASSWORD"),
+		),
+		egapplex.Provision(
+			egenv.Base64URL(nil, "RETROVIBED_APPLE_PROFILE"),
+		),
+		egapplex.AuthKey(apikey, authkey),
+		egapplex.UnlockKeychain(egenv.DirectoryWorkload("apple.signing.keychain")),
+		shell.Op(
+			flutter.Newf(
+				"xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive -exportPath build/ios/ipa -exportOptionsPlist ios/ExportOptions.plist OTHER_CODE_SIGN_FLAGS=\"--keychain %s\"",
+				egenv.DirectoryWorkload("apple.signing.keychain"),
+			).Timeout(10*time.Minute),
+		),
+		egapplex.Upload(apikey, issuerid, egenv.DirectoryWorking("console", "build/ios/ipa/*.ipa"), "ios"),
+		// distribute to every internal testflight group once processing completes,
+		// mirroring android.Deploy on the internal track.
+		egapplex.TestFlight(apikey, issuerid, authkey, console.ID, console.IOSBuildName(), console.IOSBuildNumber()),
 	)
 
 	if err != nil {

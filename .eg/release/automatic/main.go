@@ -8,6 +8,7 @@ import (
 	"github.com/egdaemon/eg/runtime/wasi/eg"
 	"github.com/egdaemon/eg/runtime/wasi/egenv"
 	"github.com/egdaemon/eg/runtime/wasi/eggit"
+	"github.com/egdaemon/eg/runtime/wasi/egunsafe/ffigit"
 	"github.com/egdaemon/eg/runtime/wasi/shell"
 	"github.com/egdaemon/eg/runtime/x/wasi/eggithub"
 	"github.com/egdaemon/eg/runtime/x/wasi/egpool"
@@ -18,7 +19,7 @@ func main() {
 	ctx, done := context.WithTimeout(context.Background(), egenv.TTL())
 	defer done()
 
-	// gh := shell.Env().Environ("GH_TOKEN", ffigit.Bearer())
+	gh := shell.Env().Environ("GH_TOKEN", ffigit.Bearer())
 	uploads := egpool.New(1, func(cmd string) eg.OpFn {
 		return shell.Op(shell.Env().New(cmd).Attempts(3))
 	})
