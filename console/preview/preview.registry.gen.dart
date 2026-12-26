@@ -6,9 +6,10 @@ import 'package:retrovibed/community/.previews.dart' as pre0;
 import 'package:retrovibed/design.kit/.previews.dart' as pre1;
 import 'package:retrovibed/discovery/.previews.dart' as pre2;
 import 'package:retrovibed/downloads/.previews.dart' as pre3;
-import 'package:retrovibed/lucene/.previews.dart' as pre4;
-import 'package:retrovibed/media/.previews.dart' as pre5;
-import 'package:retrovibed/meta/.previews.dart' as pre6;
+import 'package:retrovibed/library/.previews.dart' as pre4;
+import 'package:retrovibed/lucene/.previews.dart' as pre5;
+import 'package:retrovibed/media/.previews.dart' as pre6;
+import 'package:retrovibed/meta/.previews.dart' as pre7;
 
 final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Available Downloads"), content: pre3.available()),
@@ -23,12 +24,14 @@ final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Community Content Display - download fails (server error)"), content: pre0.downloadServerError()),
   () => ds.Accordion(description: Text("Community List - owned and subscribed"), content: pre0.mixed()),
   () => ds.Accordion(description: Text("Compacting Menu"), content: pre1.compactingMenu()),
-  () => ds.Accordion(description: Text("Daemon Dropdown"), content: pre6.daemonDropdown()),
-  () => ds.Accordion(description: Text("Daemon Dropdown - readonly"), content: pre6.daemonDropdownReadonly()),
+  () => ds.Accordion(description: Text("Daemon Dropdown"), content: pre7.daemonDropdown()),
+  () => ds.Accordion(description: Text("Daemon Dropdown - readonly"), content: pre7.daemonDropdownReadonly()),
   () => ds.Accordion(description: Text("Discovery - Recent carousel"), content: pre2.recentCarousel()),
   () => ds.Accordion(description: Text("Discovery - Recommendations carousel"), content: pre2.recommendationsCarousel()),
-  () => ds.Accordion(description: Text("Lucene Queryer"), content: pre4.queryer()),
-  () => ds.Accordion(description: Text("Player Control Resume"), content: pre5.resume()),
+  () => ds.Accordion(description: Text("Known Media Card"), content: pre4.card()),
+  () => ds.Accordion(description: Text("Known Media Card - highlighted"), content: pre4.highlighted()),
+  () => ds.Accordion(description: Text("Lucene Queryer"), content: pre5.queryer()),
+  () => ds.Accordion(description: Text("Player Control Resume"), content: pre6.resume()),
   () => ds.Accordion(description: Text("Recent List"), content: pre2.recent()),
   () => ds.Accordion(description: Text("Search Tray"), content: pre1.searchtrays()),
   () => ds.Accordion(description: Text("Temporal Calendar"), content: pre1.temporalCalendar()),
@@ -40,5 +43,5 @@ final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Transfers Button - error"), content: pre1.transfersButtonError()),
   () => ds.Accordion(description: Text("Transfers Icon"), content: pre1.transfersIcon()),
   () => ds.Accordion(description: Text("Transfers Row"), content: pre1.transfersRow()),
-  () => ds.Accordion(description: Text("Upload Row"), content: pre6.available()),
+  () => ds.Accordion(description: Text("Upload Row"), content: pre7.available()),
 ];
