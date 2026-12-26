@@ -828,4 +828,159 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('Hover touch', () {
+    Widget subject({
+      VoidCallback? onTap,
+      VoidCallback? onInner,
+      ValueNotifier<bool>? notifier,
+    }) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GestureDetector(
+            onTap: onTap,
+            child: SizedBox(
+              width: 200,
+              height: 200,
+              child: Hover(
+                const Text('Child'),
+                notifier: notifier,
+                overlay: GestureDetector(
+                  onTap: onInner,
+                  child: const SizedBox(width: 50, height: 50, child: Text('Overlay')),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(key: Key('outside'), width: 200, height: 50),
+        ],
+      );
+    }
+
+    testWidgets('touch tap reveals overlay', (tester) async {
+      await tester.pumpApp(subject());
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsNothing);
+
+      await tester.tap(find.byType(Hover), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Overlay'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('mouse click does not reveal overlay', (tester) async {
+      var taps = 0;
+      await tester.pumpApp(subject(onTap: () => taps++));
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await gesture.moveTo(tester.getCenter(find.byType(Hover)));
+      await tester.pumpAndSettle();
+      await gesture.down(tester.getCenter(find.byType(Hover)));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+
+      // moving away clears the hover, the click must not have pinned the overlay.
+      await gesture.moveTo(tester.getCenter(find.byKey(const Key('outside'))));
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('touch tap outside hides revealed overlay', (tester) async {
+      await tester.pumpApp(subject());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Hover), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('outside')), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('first touch tap reveals without invoking outer onTap, second invokes it', (tester) async {
+      var taps = 0;
+      await tester.pumpApp(subject(onTap: () => taps++));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Hover), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsOneWidget);
+      expect(taps, 0);
+
+      await tester.tap(find.byType(Hover), kind: PointerDeviceKind.touch, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('frames between pointer down and up do not let the reveal tap reach outer onTap', (tester) async {
+      // real taps span several frames; a rebuild mid-gesture must not drop the intercepting recognizer.
+      var taps = 0;
+      await tester.pumpApp(subject(onTap: () => taps++));
+      await tester.pumpAndSettle();
+
+      final center = tester.getCenter(find.byType(Hover));
+      final first = await tester.startGesture(center, kind: PointerDeviceKind.touch);
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      await first.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsOneWidget);
+      expect(taps, 0);
+
+      final second = await tester.startGesture(center, kind: PointerDeviceKind.touch);
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      await second.up();
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('touch reveal is independent of notifier', (tester) async {
+      final notifier = ValueNotifier(false);
+      addTearDown(notifier.dispose);
+      await tester.pumpApp(subject(notifier: notifier));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Hover), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsOneWidget);
+      expect(notifier.value, isFalse);
+
+      notifier.value = true;
+      await tester.pumpAndSettle();
+      notifier.value = false;
+      await tester.pumpAndSettle();
+      expect(find.text('Overlay'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tapping an interactive overlay element does not invoke outer onTap', (tester) async {
+      var taps = 0;
+      var inner = 0;
+      await tester.pumpApp(subject(onTap: () => taps++, onInner: () => inner++));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Hover), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Overlay'), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(inner, 1);
+      expect(taps, 0);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

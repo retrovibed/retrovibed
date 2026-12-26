@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/design.kit/screens/hover.dart';
 import 'package:retrovibed/library/known.media.display.dart';
 import 'package:retrovibed/library/known.media.source.dart';
 import 'package:retrovibed/library/api.dart' as api;
@@ -121,7 +123,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaDisplay));
+      await tester.tap(find.byType(KnownMediaDisplay), kind: PointerDeviceKind.mouse);
       await tester.pump();
       expect(tapped, isTrue);
     });
@@ -138,7 +140,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaDisplay));
+      await tester.tap(find.byType(KnownMediaDisplay), kind: PointerDeviceKind.mouse);
       await tester.pump();
       expect(tapped, isTrue);
     });
@@ -195,6 +197,59 @@ void main() {
       await tester.tap(find.byType(KnownMediaDisplay));
       await tester.pump(kDoubleTapTimeout);
       expect(doubleTapped, isTrue);
+    });
+  });
+
+  group('KnownMediaDisplay touch', () {
+    testWidgets('touch double tap on poster invokes onDoubleTap and not onTap', (tester) async {
+      final media = _media();
+      var taps = 0;
+      var doubleTaps = 0;
+      await tester.pumpApp(
+        KnownMediaDisplay(
+          api.known.autodetect(media),
+          media: media,
+          onTap: () => taps++,
+          onDoubleTap: () => doubleTaps++,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final poster = find.byType(Hover);
+      await tester.tap(poster, kind: PointerDeviceKind.touch);
+      await tester.pump(kDoubleTapMinTime);
+      await tester.tap(poster, kind: PointerDeviceKind.touch, warnIfMissed: false);
+      await tester.pumpAndSettle(kDoubleTapTimeout);
+      expect(doubleTaps, 1);
+      expect(taps, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('long press toggles the overlay', (tester) async {
+      final media = _media();
+      await tester.pumpApp(
+        KnownMediaDisplay(
+          api.known.autodetect(media),
+          media: media,
+          onTap: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+      final hover = find.byType(Hover);
+      // Hover dims its child while the overlay is active.
+      final dimmed = find.descendant(
+        of: hover,
+        matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity == 0.05),
+      );
+      expect(dimmed, findsNothing);
+
+      await tester.longPress(hover, kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(dimmed, findsOneWidget);
+
+      await tester.longPress(hover, kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(dimmed, findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 }

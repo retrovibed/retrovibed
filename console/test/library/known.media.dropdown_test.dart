@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/library/known.media.dropdown.dart';
@@ -48,7 +49,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byType(KnownMediaCard).first);
+        await tester.tap(find.byType(KnownMediaCard).first, kind: PointerDeviceKind.mouse);
         await tester.pumpAndSettle();
 
         expect(selected?.uid, equals(_knownItem.uid));
@@ -131,7 +132,7 @@ void main() {
         await tester.tap(find.text('identify'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byType(KnownMediaCard).first);
+        await tester.tap(find.byType(KnownMediaCard).first, kind: PointerDeviceKind.mouse);
         await tester.pumpAndSettle();
         await pending;
 

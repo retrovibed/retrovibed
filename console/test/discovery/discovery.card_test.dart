@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/ddisc.dart' as ddisc;
 import 'package:retrovibed/downloads/downloading.scope.dart';
@@ -43,7 +44,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(downloadedId, equals(current.id));
@@ -68,7 +69,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(downloadCalled, isFalse);

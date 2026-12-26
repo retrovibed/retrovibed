@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/ddisc.dart' as ddisc;
@@ -46,7 +47,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(requested?.knownMediaId, equals(item.uid));
@@ -70,7 +71,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(ensureP2PCalled, isFalse);
@@ -106,7 +107,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(downloadCalled, isFalse);
@@ -127,7 +128,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(requested?.adult, isTrue);
@@ -143,7 +144,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -166,7 +167,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -206,7 +207,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -247,7 +248,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -273,7 +274,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);

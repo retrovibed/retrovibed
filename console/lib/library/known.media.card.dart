@@ -11,14 +11,14 @@ class KnownMediaCard extends StatelessWidget {
   final GestureTapCallback? onDoubleTap;
   final GestureTapCallback? onSecondaryTap;
   final GestureLongPressCallback? onLongPress;
-  final ValueNotifier<bool>? hovered;
+  final ValueNotifier<bool> hovered;
   final Widget help;
   final Widget? overlay;
   final List<Widget> leading;
   final List<Widget> trailing;
   final Widget icon;
   final bool highlighted;
-  final BoxConstraints? constraints;
+  final BoxConstraints constraints;
 
   static const hint = ds.Hint(
     Column(
@@ -46,7 +46,7 @@ class KnownMediaCard extends StatelessWidget {
     Widget icon = const Icon(Icons.play_circle_filled),
     Widget help = ds.HelpScope.None,
     Widget? overlay,
-    BoxConstraints? constraints,
+    BoxConstraints constraints = const BoxConstraints(),
   }) {
     return FutureBuilder<api.Known>(
       future: future,
@@ -84,7 +84,7 @@ class KnownMediaCard extends StatelessWidget {
     Widget icon = const Icon(Icons.play_circle_filled),
     Widget help = ds.HelpScope.None,
     Widget? overlay,
-    BoxConstraints? constraints,
+    BoxConstraints constraints = const BoxConstraints(),
   }) {
     return KnownMediaCard.future(
       api.known.autodetect(m, options: [context.authz.meta.request]),
@@ -103,22 +103,22 @@ class KnownMediaCard extends StatelessWidget {
     );
   }
 
-  const KnownMediaCard(
+  KnownMediaCard(
     this.current, {
     super.key,
     this.onTap,
     this.onDoubleTap,
     this.onSecondaryTap,
     this.onLongPress,
-    this.hovered,
+    ValueNotifier<bool>? hovered,
     this.leading = const [],
     this.trailing = const [],
     this.highlighted = false,
     this.icon = const Icon(Icons.play_circle_filled),
     this.help = ds.HelpScope.None,
     this.overlay,
-    this.constraints,
-  });
+    this.constraints = const BoxConstraints(),
+  }) : hovered = hovered ?? ds.Hover.never;
 
   static Widget description(String description) {
     return Flexible(
@@ -182,21 +182,20 @@ class KnownMediaCard extends StatelessWidget {
         ds.Empty;
 
     return ConstrainedBox(
-      constraints: constraints ?? const BoxConstraints(),
+      constraints: constraints,
       child: AspectRatio(
         aspectRatio: 2 / 3,
         child: ds.Card(
           SizedBox.expand(
-            child: ClipRRect(
+            child: ds.Hover(
+              poster,
+              notifier: hovered,
+              clipBehavior: Clip.antiAlias,
               borderRadius: defaults.borderRadius,
-              child: ds.Hover(
-                poster,
-                notifier: hovered,
-                overlay: ds.Hover.overlays.icon(
-                  context,
-                  icon: icon,
-                  content: overlay ?? _defaultOverlay(defaults, current),
-                ),
+              overlay: ds.Hover.overlays.icon(
+                context,
+                icon: icon,
+                content: overlay ?? _defaultOverlay(defaults, current),
               ),
             ),
           ),

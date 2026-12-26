@@ -134,7 +134,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(KnownMediaCard));
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.mouse);
       await tester.pump();
       expect(tapped, isTrue);
     });
@@ -245,5 +245,65 @@ void main() {
         SystemMouseCursors.basic,
       );
     });
+  });
+
+  group('KnownMediaCard touch', () {
+    testWidgets('first touch on poster reveals summary without onTap, second invokes onTap', (tester) async {
+      var taps = 0;
+      await tester.pumpApp(
+        KnownMediaCard(
+          api.Known(description: 'Test', summary: 'the summary'),
+          onTap: () => taps++,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('the summary'), findsNothing);
+
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(find.text('the summary'), findsOneWidget);
+      expect(taps, 0);
+
+      await tester.tap(find.byType(KnownMediaCard), kind: PointerDeviceKind.touch);
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+      testWidgets('tapping trailing row invokes onTap immediately (${kind.name})', (tester) async {
+        var taps = 0;
+        await tester.pumpApp(
+          KnownMediaCard(
+            api.Known(description: 'Test', summary: 'the summary'),
+            onTap: () => taps++,
+            trailing: const [Text('trail')],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('trail'), kind: kind);
+        await tester.pumpAndSettle();
+        expect(taps, 1);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('tapping leading row invokes onTap immediately (${kind.name})', (tester) async {
+        var taps = 0;
+        await tester.pumpApp(
+          KnownMediaCard(
+            api.Known(description: 'Test', summary: 'the summary'),
+            onTap: () => taps++,
+            leading: const [Text('lead')],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('lead'), kind: kind);
+        await tester.pumpAndSettle();
+        expect(taps, 1);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

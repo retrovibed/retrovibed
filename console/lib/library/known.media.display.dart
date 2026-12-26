@@ -217,7 +217,7 @@ class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.Stateful,
         highlighted: widget.highlighted,
         hovered: hovered,
         help: widget.help,
-        constraints: widget.constraints,
+        constraints: widget.constraints ?? const BoxConstraints(),
         onTap: widget.onTap,
         onDoubleTap: widget.onDoubleTap,
         onLongPress: () {
@@ -228,7 +228,6 @@ class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.Stateful,
           Flexible(
             child: ds.layout(
               (context, constraints) {
-                final defaults = ds.Defaults.of(context);
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -245,12 +244,6 @@ class _KnownMediaDisplayState extends State<KnownMediaDisplay> with ds.Stateful,
                       onPressed: ds.LoadingIconButton.convert(widget.onSettings),
                       icon: Icon(Icons.tune),
                     ),
-                    if (defaults.mobile)
-                      ds.LoadingIconButton.info(
-                        tooltip: "show media details",
-                        toggled: hovered.value,
-                        onPressed: () async => setState(() => hovered.value = !hovered.value),
-                      ),
                     ...widget.trailing,
                   ],
                 );
