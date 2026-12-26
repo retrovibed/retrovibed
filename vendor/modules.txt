@@ -492,7 +492,7 @@ github.com/egdaemon/duckproxy/usqlx/rline
 github.com/egdaemon/duckproxy/usqlx/stmt
 github.com/egdaemon/duckproxy/usqlx/styles
 github.com/egdaemon/duckproxy/usqlx/text
-# github.com/egdaemon/eg v0.0.0-20261219220802-5167244983f7
+# github.com/egdaemon/eg v0.0.0-20261224161859-a1ac4e5ce15c
 ## explicit; go 1.27.2
 github.com/egdaemon/eg
 github.com/egdaemon/eg/astcodec
@@ -593,7 +593,7 @@ github.com/egdaemon/gdx/internal/langx
 github.com/egdaemon/gdx/konggdx
 github.com/egdaemon/gdx/konggdx/cmdopts
 github.com/egdaemon/gdx/konggdx/userx
-# github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e
+# github.com/egdaemon/wasinet/wasinet v0.0.0-20261223194812-312511596a79
 ## explicit; go 1.26.0
 github.com/egdaemon/wasinet/wasinet
 github.com/egdaemon/wasinet/wasinet/autohijack
@@ -607,7 +607,7 @@ github.com/egdaemon/wasinet/wasinet/stdlib/wasip1net
 github.com/egdaemon/wasinet/wasinet/stdlib/wasip1syscall
 github.com/egdaemon/wasinet/wasinet/wasipoll
 github.com/egdaemon/wasinet/wasinet/wnetruntime
-# github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218160301-039db258f50e
+# github.com/egdaemon/wasinet/wazeronet v0.0.0-20261223194812-312511596a79
 ## explicit; go 1.25.0
 github.com/egdaemon/wasinet/wazeronet
 # github.com/emirpasic/gods v1.18.1
@@ -794,7 +794,7 @@ github.com/google/go-cmp/cmp/internal/diff
 github.com/google/go-cmp/cmp/internal/flags
 github.com/google/go-cmp/cmp/internal/function
 github.com/google/go-cmp/cmp/internal/value
-# github.com/google/pprof v0.0.0-20261118010117-084b33a85f63
+# github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
 ## explicit; go 1.26.0
 github.com/google/pprof/profile
 # github.com/google/s2a-go v0.1.11
@@ -882,13 +882,15 @@ github.com/jackc/pgservicefile
 # github.com/jackc/pgtype v1.14.4
 ## explicit; go 1.13
 github.com/jackc/pgtype
-# github.com/jackc/pgx/v5 v5.13.0
+# github.com/jackc/pgx/v5 v5.14.0
 ## explicit; go 1.25.0
 github.com/jackc/pgx/v5
+github.com/jackc/pgx/v5/internal/connstring
 github.com/jackc/pgx/v5/internal/iobufpool
 github.com/jackc/pgx/v5/internal/pgdatetime
 github.com/jackc/pgx/v5/internal/pgio
 github.com/jackc/pgx/v5/internal/sanitize
+github.com/jackc/pgx/v5/internal/sqlscanner
 github.com/jackc/pgx/v5/internal/stmtcache
 github.com/jackc/pgx/v5/pgconn
 github.com/jackc/pgx/v5/pgconn/ctxwatch
@@ -901,8 +903,8 @@ github.com/jackc/pgx/v5/stdlib
 ## explicit; go 1.19
 github.com/jackc/puddle/v2
 github.com/jackc/puddle/v2/internal/genstack
-# github.com/james-lawrence/genieql v0.0.0-20260917171911-8038e3e1d315
-## explicit; go 1.25.0
+# github.com/james-lawrence/genieql v0.0.0-20261130150533-7d194d2a6993
+## explicit; go 1.26.0
 github.com/james-lawrence/genieql
 github.com/james-lawrence/genieql/astbuild
 github.com/james-lawrence/genieql/astcodec
@@ -1144,24 +1146,6 @@ github.com/pressly/goose/v3/internal/sqlparser
 github.com/pressly/goose/v3/lock
 github.com/pressly/goose/v3/lock/internal/store
 github.com/pressly/goose/v3/lock/internal/table
-# github.com/quic-go/quic-go v0.62.0
-## explicit; go 1.26.0
-github.com/quic-go/quic-go
-github.com/quic-go/quic-go/internal/ackhandler
-github.com/quic-go/quic-go/internal/congestion
-github.com/quic-go/quic-go/internal/handshake
-github.com/quic-go/quic-go/internal/monotime
-github.com/quic-go/quic-go/internal/protocol
-github.com/quic-go/quic-go/internal/qerr
-github.com/quic-go/quic-go/internal/utils
-github.com/quic-go/quic-go/internal/utils/linkedlist
-github.com/quic-go/quic-go/internal/utils/minheap
-github.com/quic-go/quic-go/internal/utils/ringbuffer
-github.com/quic-go/quic-go/internal/wire
-github.com/quic-go/quic-go/qlog
-github.com/quic-go/quic-go/qlogwriter
-github.com/quic-go/quic-go/qlogwriter/jsontext
-github.com/quic-go/quic-go/quicvarint
 # github.com/retrovibed/retrovibed/retroapi v0.0.0-20261218130636-a88d6b54ffca
 ## explicit; go 1.27.0
 # github.com/rivo/uniseg v0.4.7
@@ -1324,8 +1308,6 @@ go.opentelemetry.io/otel/trace
 go.opentelemetry.io/otel/trace/embedded
 go.opentelemetry.io/otel/trace/internal/telemetry
 go.opentelemetry.io/otel/trace/noop
-# go.uber.org/mock v0.6.0
-## explicit; go 1.23.0
 # go.uber.org/multierr v1.11.0
 ## explicit; go 1.19
 go.uber.org/multierr
@@ -1425,7 +1407,6 @@ golang.org/x/sys/windows/registry
 golang.org/x/term
 # golang.org/x/text v0.45.0
 ## explicit; go 1.26.0
-golang.org/x/text/cases
 golang.org/x/text/encoding
 golang.org/x/text/encoding/internal
 golang.org/x/text/encoding/internal/identifier
@@ -1446,11 +1427,9 @@ golang.org/x/text/message/catalog
 golang.org/x/text/number
 golang.org/x/text/runes
 golang.org/x/text/secure/bidirule
-golang.org/x/text/secure/precis
 golang.org/x/text/transform
 golang.org/x/text/unicode/bidi
 golang.org/x/text/unicode/norm
-golang.org/x/text/width
 # golang.org/x/time v0.16.0
 ## explicit; go 1.26.0
 golang.org/x/time/rate

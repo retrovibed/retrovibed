@@ -7,8 +7,8 @@ require (
 	github.com/bits-and-blooms/bloom/v3 v3.7.2
 	github.com/brianvoe/gofakeit/v7 v7.15.0
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e
-	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218160301-039db258f50e
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261223194812-312511596a79
+	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261223194812-312511596a79
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-playground/form/v4 v4.3.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
@@ -49,7 +49,7 @@ require (
 	github.com/felixge/fgprof v0.9.5 // indirect
 	github.com/google/btree v1.1.3 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/pprof v0.0.0-20261118010117-084b33a85f63 // indirect
+	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
 	github.com/huandu/xstrings v1.5.0 // indirect
 	github.com/mdlayher/socket v0.6.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect

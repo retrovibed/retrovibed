@@ -15,8 +15,8 @@ import (
 //go:generate dropdb --if-exists -U postgres genieql_test_template
 //go:generate createdb -U postgres genieql_test_template
 //go:generate psql -X -1 -f .migrations/postgresql/structure.sql genieql_test_template
-//go:generate genieql bootstrap --queryer=sqlx.Queryer --driver=github.com/jackc/pgx postgres://$USER@localhost:5432/genieql_test_template?sslmode=disable
-//go:generate genieql bootstrap --queryer=sqlx.Queryer --driver=github.com/jackc/pgx --output-file=generators-test.config postgres://$USER@localhost:5432/genieql_test_template?sslmode=disable
+//go:generate genieql bootstrap --queryer=sqlx.Queryer --driver=github.com/jackc/pgx postgres://$USER@localhost/genieql_test_template?sslmode=disable
+//go:generate genieql bootstrap --queryer=sqlx.Queryer --driver=github.com/jackc/pgx --output-file=generators-test.config postgres://$USER@localhost/genieql_test_template?sslmode=disable
 //go:generate genieql bootstrap --queryer=sqlx.Queryer --driver=github.com/duckdb/duckdb-go --output-file=duckdb.test.config duckdb://localhost/duckdb.test.db
 
 // Build Tag constants

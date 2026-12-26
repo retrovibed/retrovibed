@@ -3,8 +3,8 @@ module eg/compute
 go 1.27.2
 
 require (
-	github.com/egdaemon/eg v0.0.0-20261219220802-5167244983f7
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e
+	github.com/egdaemon/eg v0.0.0-20261224161859-a1ac4e5ce15c
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261223194812-312511596a79
 	google.golang.org/api v0.307.0
 )
 
@@ -49,7 +49,7 @@ require (
 	github.com/gofrs/flock v0.13.0 // indirect
 	github.com/gofrs/uuid/v5 v5.5.1 // indirect
 	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
-	github.com/google/pprof v0.0.0-20261118010117-084b33a85f63 // indirect
+	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.23 // indirect
@@ -58,9 +58,9 @@ require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgtype v1.14.4 // indirect
-	github.com/jackc/pgx/v5 v5.13.0 // indirect
+	github.com/jackc/pgx/v5 v5.14.0 // indirect
 	github.com/jackc/puddle/v2 v2.2.4 // indirect
-	github.com/james-lawrence/genieql v0.0.0-20260917171911-8038e3e1d315 // indirect
+	github.com/james-lawrence/genieql v0.0.0-20261130150533-7d194d2a6993 // indirect
 	github.com/kevinburke/ssh_config v1.6.0 // indirect
 	github.com/kr/text v0.2.0 // indirect
 	github.com/lann/builder v0.0.0-20180802200727-47ae307949d0 // indirect

@@ -22,7 +22,7 @@ require (
 	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
 	github.com/egdaemon/gdx v0.0.0-20261210143934-47132d1c99a5
 	github.com/egdaemon/gdx/konggdx v0.0.0-20261210143934-47132d1c99a5
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261218160301-039db258f50e
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261223194812-312511596a79
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gabriel-vasile/mimetype v1.4.15
 	github.com/go-playground/form/v4 v4.3.0
@@ -31,7 +31,7 @@ require (
 	github.com/gorilla/mux v1.8.1
 	github.com/grindlemire/go-lucene v0.3.1
 	github.com/hashicorp/mdns v1.0.7
-	github.com/james-lawrence/genieql v0.0.0-20260917171911-8038e3e1d315
+	github.com/james-lawrence/genieql v0.0.0-20261130150533-7d194d2a6993
 	github.com/james-lawrence/torrent v0.0.0-20261218012602-07868743614a
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/justinas/alice v1.2.0
@@ -42,7 +42,6 @@ require (
 	github.com/mutablelogic/go-media v1.11.5
 	github.com/pkg/errors v0.9.1
 	github.com/pressly/goose/v3 v3.30.1
-	github.com/quic-go/quic-go v0.62.0
 	github.com/retrovibed/retrovibed/retroapi v0.0.0-20261218130636-a88d6b54ffca
 	github.com/shirou/gopsutil/v4 v4.26.10
 	github.com/stretchr/testify v1.12.1
@@ -105,7 +104,7 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/edsrzf/mmap-go v1.2.0 // indirect
 	github.com/egdaemon/duckproxy/usqlx v0.0.0-20261209082257-74747f17e512 // indirect
-	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261218160301-039db258f50e // indirect
+	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261223194812-312511596a79 // indirect
 	github.com/ericlagergren/decimal v0.0.0-20240411145413-00de7ca16731 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/fatih/camelcase v1.0.0 // indirect
@@ -125,7 +124,7 @@ require (
 	github.com/google/btree v1.1.3 // indirect
 	github.com/google/flatbuffers v25.12.19+incompatible // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/pprof v0.0.0-20261118010117-084b33a85f63 // indirect
+	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.23 // indirect
 	github.com/googleapis/gax-go/v2 v2.26.2 // indirect
@@ -139,7 +138,7 @@ require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgtype v1.14.4 // indirect
-	github.com/jackc/pgx/v5 v5.13.0 // indirect
+	github.com/jackc/pgx/v5 v5.14.0 // indirect
 	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/jeandeaual/go-locale v0.0.0-20250612000132-0ef82f21eade // indirect
 	github.com/kenshaw/rasterm v0.1.17 // indirect
@@ -190,7 +189,6 @@ require (
 	go.opentelemetry.io/otel/log v1.47.0 // indirect
 	go.opentelemetry.io/otel/metric v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
-	go.uber.org/mock v0.6.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/image v0.47.0 // indirect
