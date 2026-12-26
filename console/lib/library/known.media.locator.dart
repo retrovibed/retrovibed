@@ -54,7 +54,7 @@ class KnownMediaLocator extends StatefulWidget {
           loading: !(snapshot.hasData || snapshot.hasError),
           cause: snapshot.hasError ? ds.errors.http.auto(snapshot.error!) : ds.Cause.zero,
           snapshot.data == null
-              ? const SizedBox()
+              ? ds.Empty
               : KnownMediaLocator(
                   snapshot.data!,
                   key: key,
