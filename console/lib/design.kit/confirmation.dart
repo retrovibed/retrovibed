@@ -31,7 +31,7 @@ class Confirmation extends StatelessWidget {
     Key? key,
     required Widget content,
     void Function(BuildContext)? done,
-    EdgeInsets padding = Defaults.kPadding,
+    EdgeInsets padding = EdgeInsets.zero,
     EdgeInsets margin = EdgeInsets.zero,
     BoxConstraints? constraints,
   }) {

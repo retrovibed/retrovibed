@@ -137,7 +137,6 @@ class _RecommendationsState extends State<Recommendations> with ds.Stateful, ds.
                       context,
                       (completion) {
                         return ds.Confirmation.info(
-                          padding: EdgeInsets.zero,
                           content: LayoutBuilder(
                             builder: (context, constraints) => lib.KnownMediaCard(
                               item,
