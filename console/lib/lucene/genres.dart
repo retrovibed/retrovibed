@@ -65,6 +65,9 @@ const Map<String, String> videoGenres = {
   'kids': '84626c8c-24d2-e847-205a-847c4e643259',
 };
 
+// every genre. not const, news is both an audio and a video genre.
+final Map<String, String> allGenres = {...audioGenres, ...videoGenres};
+
 // the genres which apply to a mimex category (audio, video), anything else has none.
 Map<String, String> genresFor(String category) {
   return switch (category) {

@@ -88,7 +88,9 @@ type Community struct {
 	DefaultTtl         uint64                 `protobuf:"varint,16,opt,name=default_ttl,proto3" json:"default_ttl,omitempty"`
 	DefaultLanguage    string                 `protobuf:"bytes,17,opt,name=default_language,proto3" json:"default_language,omitempty"`
 	// private fields for retrovibed use only, not populated by clients.
-	NextSyncAt    string `protobuf:"bytes,1000,opt,name=next_sync_at,proto3" json:"next_sync_at,omitempty"`
+	NextSyncAt string `protobuf:"bytes,1000,opt,name=next_sync_at,proto3" json:"next_sync_at,omitempty"`
+	// the genres of the community, a bloom filter formatted as a uuid. see ddiscapi.GenreSet.
+	Genres        string `protobuf:"bytes,1001,opt,name=genres,proto3" json:"genres,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -235,13 +237,22 @@ func (x *Community) GetNextSyncAt() string {
 	return ""
 }
 
+func (x *Community) GetGenres() string {
+	if x != nil {
+		return x.Genres
+	}
+	return ""
+}
+
 type CommunitySearchRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Query  string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
 	Offset uint64                 `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
 	Limit  uint64                 `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
 	// account to scope results to; uuid.Nil (unset) applies no filter.
-	AccountId     string `protobuf:"bytes,4,opt,name=account_id,proto3" json:"account_id,omitempty"`
+	AccountId string `protobuf:"bytes,4,opt,name=account_id,proto3" json:"account_id,omitempty"`
+	// only communities with any of these genres. answered by the device, never sent to deeppool.
+	Genres        []string `protobuf:"bytes,5,rep,name=genres,proto3" json:"genres,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -302,6 +313,13 @@ func (x *CommunitySearchRequest) GetAccountId() string {
 		return x.AccountId
 	}
 	return ""
+}
+
+func (x *CommunitySearchRequest) GetGenres() []string {
+	if x != nil {
+		return x.Genres
+	}
+	return nil
 }
 
 type CommunitySearchResponse struct {
@@ -916,7 +934,7 @@ var File_community_community_proto protoreflect.FileDescriptor
 
 const file_community_community_proto_rawDesc = "" +
 	"\n" +
-	"\x19community/community.proto\x12\x14retrovibed.community\"\xa6\x04\n" +
+	"\x19community/community.proto\x12\x14retrovibed.community\"\xbf\x04\n" +
 	"\tCommunity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\n" +
@@ -940,14 +958,16 @@ const file_community_community_proto_rawDesc = "" +
 	"\x05adult\x18\x0f \x01(\bR\x05adult\x12 \n" +
 	"\vdefault_ttl\x18\x10 \x01(\x04R\vdefault_ttl\x12*\n" +
 	"\x10default_language\x18\x11 \x01(\tR\x10default_language\x12#\n" +
-	"\fnext_sync_at\x18\xe8\a \x01(\tR\fnext_sync_atJ\x04\b\a\x10\bJ\x05\b\x12\x10\xe8\a\"\x83\x01\n" +
+	"\fnext_sync_at\x18\xe8\a \x01(\tR\fnext_sync_at\x12\x17\n" +
+	"\x06genres\x18\xe9\a \x01(\tR\x06genresJ\x04\b\a\x10\bJ\x05\b\x12\x10\xe8\a\"\x9b\x01\n" +
 	"\x16CommunitySearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x14\n" +
 	"\x05limit\x18\x03 \x01(\x04R\x05limit\x12\x1e\n" +
 	"\n" +
 	"account_id\x18\x04 \x01(\tR\n" +
-	"account_idJ\x05\b\x05\x10\xe8\a\"\x92\x01\n" +
+	"account_id\x12\x16\n" +
+	"\x06genres\x18\x05 \x03(\tR\x06genresJ\x05\b\x06\x10\xe8\a\"\x92\x01\n" +
 	"\x17CommunitySearchResponse\x12@\n" +
 	"\x04next\x18\x01 \x01(\v2,.retrovibed.community.CommunitySearchRequestR\x04next\x125\n" +
 	"\x05items\x18\x02 \x03(\v2\x1f.retrovibed.community.CommunityR\x05items\"W\n" +

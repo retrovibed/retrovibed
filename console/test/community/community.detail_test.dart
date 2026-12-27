@@ -56,6 +56,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('displays the genres', (WidgetTester tester) async {
+      await tester.pumpApp(
+        CommunityDetail(
+          community: Community(
+            url: 'https://example.community.retrovibe.space',
+            createdAt: '2024-01-15T14:30:00Z',
+            genres: '00042014-0010-0692-0c00-00000400a008',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.widgetList<Chip>(find.byType(Chip)).map((c) => (c.label as Text).data), ['news', 'news.business']);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('hides the genres when there are none', (WidgetTester tester) async {
+      await tester.pumpApp(CommunityDetail(community: Community(createdAt: '2024-01-15T14:30:00Z')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Chip), findsNothing);
+    });
+
     testWidgets('hides description when empty', (WidgetTester tester) async {
       final community = Community(
         url: 'https://example.community.retrovibe.space',

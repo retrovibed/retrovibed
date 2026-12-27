@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -44,7 +45,7 @@ func CommunityDomainFromURL(uri string) string {
 }
 
 // CommunityFromDeeppool converts a deeppool Community proto to the local DB model.
-// Sync-only fields (AutoDownload, NextSyncAt, SyncFeedAt, SyncCursorPublishedContent)
+// Sync-only fields (AutoDownload, Genres, NextSyncAt, SyncFeedAt, SyncCursorPublishedContent)
 // are left as zero values — they come from local state, not deeppool.
 func CommunityFromDeeppool(c *deeppool.Community) Community {
 	return Community{
@@ -62,6 +63,7 @@ func CommunityFromDeeppool(c *deeppool.Community) Community {
 		Adult:              c.Adult,
 		DefaultTTL:         int64(c.DefaultTtl),
 		DefaultLanguage:    c.DefaultLanguage,
+		Genres:             stringsx.First(c.Genres, uuidx.Nil().String()),
 	}
 }
 
@@ -85,6 +87,21 @@ func CommunityQueryAccountID(accountID string) squirrel.Sqlizer {
 	}
 
 	return squirrel.Eq{"community.account_id": accountID}
+}
+
+// CommunityQueryGenres matches communities with any of the genres, no genres matches every community.
+func CommunityQueryGenres(genres ...ddiscapi.Genre) squirrel.Sqlizer {
+	if len(genres) == 0 {
+		return squirrelx.Noop{}
+	}
+
+	matches := make(squirrel.Or, 0, len(genres))
+	for _, g := range genres {
+		bits := strings.ReplaceAll(ddiscapi.NewGenreSet(g).String(), "-", "")
+		matches = append(matches, squirrel.Expr("(from_hex(replace(community.genres::VARCHAR, '-', ''))::BIT & from_hex(?)::BIT) = from_hex(?)::BIT", bits, bits))
+	}
+
+	return matches
 }
 
 func CommunityQueryID(id ...string) squirrel.Sqlizer {

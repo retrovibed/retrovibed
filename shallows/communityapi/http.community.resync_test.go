@@ -67,7 +67,7 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
 		before := time.Now().Add(-time.Hour)
-		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), NextSyncAt: before}
+		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), NextSyncAt: before}
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, sub).Scan(&sub))
 
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
@@ -125,7 +125,7 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), NextSyncAt: time.Now().Add(-time.Hour)}
+		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), NextSyncAt: time.Now().Add(-time.Hour)}
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, sub).Scan(&sub))
 
 		for range 2 {

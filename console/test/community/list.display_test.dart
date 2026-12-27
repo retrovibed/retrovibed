@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/lucene.dart' as lucene;
 import 'package:retrovibed/community/list.display.dart';
 import 'package:retrovibed/community/community.pb.dart';
 import 'package:retrovibed/community/api.dart';
@@ -96,6 +97,37 @@ void main() {
         expect(find.textContaining('beta'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }, variant: _resolutions);
+    });
+
+    testWidgets('filters by genre', (tester) async {
+      final requested = <List<String>>[];
+
+      Future<CommunitySearchResponse> search(
+        CommunitySearchRequest req, {
+        List<httpx.Option> options = const [],
+      }) async {
+        requested.add(req.genres.toList());
+        return CommunitySearchResponse(next: req, items: []);
+      }
+
+      await tester.pumpApp(
+        physicalSize: Size(1280, 720),
+        ScopeCommunity.fake(ListDisplay(), communities: APICommunities.fake(search: search)),
+      );
+      await tester.pumpAndSettle();
+
+      for (final typed in ['@', '@genre:', '@genre:news.daily']) {
+        await tester.enterText(find.byType(EditableText).first, typed);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('news.daily'));
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(requested.first, isEmpty);
+      expect(requested.last, [lucene.newsGenres['news.daily']]);
+      expect(tester.takeException(), isNull);
     });
 
     group('subscription status', () {

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/iterx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
@@ -132,6 +133,26 @@ func TestParse(t *testing.T) {
 		} {
 			require.Equal(t, tc.expected, rss.Retrovibed{Mimetype: tc.channel}.MimetypeFor(rss.Enclosure{Mimetype: tc.enclosure}), "%v", tc)
 		}
+	})
+
+	t.Run("categories are plain, itunes, and nested categories", func(t *testing.T) {
+		_, channel, _, err := rss.Parse(t.Context(), strings.NewReader(`<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+			<title>example</title>
+			<category>Economics</category>
+			<itunes:category text="Business"/>
+			<itunes:category text="News"><itunes:category text="Daily News"/></itunes:category>
+			<item><title>a</title><category>Comedy</category></item>
+		</channel></rss>`))
+		require.NoError(t, err)
+		require.Equal(t, []string{"Economics", "Business", "News", "Daily News"}, channel.Categories())
+	})
+
+	t.Run("categories survive generating and parsing", func(t *testing.T) {
+		buf := new(bytes.Buffer)
+		require.NoError(t, rss.Generator().Generate(buf, rss.Channel{Title: "example", Categories: []string{"News", "Health & Fitness"}}, iterx.From[rss.Item]()))
+		_, channel, _, err := rss.Parse(t.Context(), buf)
+		require.NoError(t, err)
+		require.Equal(t, []string{"News", "Health & Fitness"}, channel.Categories())
 	})
 }
 

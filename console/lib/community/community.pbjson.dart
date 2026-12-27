@@ -63,6 +63,7 @@ const Community$json = {
       '10': 'default_language'
     },
     {'1': 'next_sync_at', '3': 1000, '4': 1, '5': 9, '10': 'next_sync_at'},
+    {'1': 'genres', '3': 1001, '4': 1, '5': 9, '10': 'genres'},
   ],
   '9': [
     {'1': 7, '2': 8},
@@ -81,7 +82,8 @@ final $typed_data.Uint8List communityDescriptor = $convert.base64Decode(
     'b2RlUhRkZWZhdWx0X3B1Ymxpc2hfbW9kZRIWCgZoaWRkZW4YDSABKAhSBmhpZGRlbhIQCgN1cm'
     'wYDiABKAlSA3VybBIUCgVhZHVsdBgPIAEoCFIFYWR1bHQSIAoLZGVmYXVsdF90dGwYECABKARS'
     'C2RlZmF1bHRfdHRsEioKEGRlZmF1bHRfbGFuZ3VhZ2UYESABKAlSEGRlZmF1bHRfbGFuZ3VhZ2'
-    'USIwoMbmV4dF9zeW5jX2F0GOgHIAEoCVIMbmV4dF9zeW5jX2F0SgQIBxAISgUIEhDoBw==');
+    'USIwoMbmV4dF9zeW5jX2F0GOgHIAEoCVIMbmV4dF9zeW5jX2F0EhcKBmdlbnJlcxjpByABKAlS'
+    'BmdlbnJlc0oECAcQCEoFCBIQ6Ac=');
 
 @$core.Deprecated('Use communitySearchRequestDescriptor instead')
 const CommunitySearchRequest$json = {
@@ -91,9 +93,10 @@ const CommunitySearchRequest$json = {
     {'1': 'offset', '3': 2, '4': 1, '5': 4, '10': 'offset'},
     {'1': 'limit', '3': 3, '4': 1, '5': 4, '10': 'limit'},
     {'1': 'account_id', '3': 4, '4': 1, '5': 9, '10': 'account_id'},
+    {'1': 'genres', '3': 5, '4': 3, '5': 9, '10': 'genres'},
   ],
   '9': [
-    {'1': 5, '2': 1000},
+    {'1': 6, '2': 1000},
   ],
 };
 
@@ -101,7 +104,7 @@ const CommunitySearchRequest$json = {
 final $typed_data.Uint8List communitySearchRequestDescriptor = $convert.base64Decode(
     'ChZDb21tdW5pdHlTZWFyY2hSZXF1ZXN0EhQKBXF1ZXJ5GAEgASgJUgVxdWVyeRIWCgZvZmZzZX'
     'QYAiABKARSBm9mZnNldBIUCgVsaW1pdBgDIAEoBFIFbGltaXQSHgoKYWNjb3VudF9pZBgEIAEo'
-    'CVIKYWNjb3VudF9pZEoFCAUQ6Ac=');
+    'CVIKYWNjb3VudF9pZBIWCgZnZW5yZXMYBSADKAlSBmdlbnJlc0oFCAYQ6Ac=');
 
 @$core.Deprecated('Use communitySearchResponseDescriptor instead')
 const CommunitySearchResponse$json = {

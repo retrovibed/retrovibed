@@ -35,6 +35,7 @@ func CommunityOptionFromDB(c community.Community) func(*deeppool.Community) {
 		p.DefaultTtl = uint64(c.DefaultTTL)
 		p.DefaultLanguage = c.DefaultLanguage
 		p.NextSyncAt = grpcx.EncodeTime(c.NextSyncAt)
+		p.Genres = c.Genres
 	}
 }
 

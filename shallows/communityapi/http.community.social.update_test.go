@@ -44,7 +44,7 @@ func TestHTTPSocialUpdate(t *testing.T) {
 
 		var owned community.Community
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: aid, Description: "owned",
+			ID: uuidx.NewV7().String(), AccountID: aid, Genres: uuidx.Nil().String(), Description: "owned",
 		}).Scan(&owned))
 
 		var publisher community.PluginPublisher
@@ -110,7 +110,7 @@ func TestHTTPSocialUpdate(t *testing.T) {
 
 		var owned community.Community
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: aid, Description: "owned",
+			ID: uuidx.NewV7().String(), AccountID: aid, Genres: uuidx.Nil().String(), Description: "owned",
 		}).Scan(&owned))
 
 		var publisher community.PluginPublisher

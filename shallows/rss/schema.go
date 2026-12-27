@@ -3,6 +3,7 @@ package rss
 import (
 	"encoding/xml"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
@@ -28,6 +29,32 @@ type channel struct {
 	LastBuildDate xmlTime    `xml:"lastBuildDate"`
 	Language      string     `xml:"language"`
 	Retrovibed    Retrovibed `xml:"metadata"`
+	Category      []category `xml:"category"`
+}
+
+// category is either a plain category, where the name is the content, or the one podcasts use (itunes:category),
+// where the name is an attribute and the subcategories are nested.
+type category struct {
+	Text   string     `xml:"text,attr"`
+	Value  string     `xml:",chardata"`
+	Nested []category `xml:"category"`
+}
+
+// Categories lists the names of every category, including the nested ones.
+func (t channel) Categories() (names []string) {
+	var walk func(categories ...category)
+	walk = func(categories ...category) {
+		for _, c := range categories {
+			if name := strings.TrimSpace(stringsx.First(c.Text, c.Value)); name != "" {
+				names = append(names, name)
+			}
+
+			walk(c.Nested...)
+		}
+	}
+	walk(t.Category...)
+
+	return names
 }
 
 // item represent the actual feed for each news
@@ -122,6 +149,7 @@ type Channel struct {
 	Language      string
 	Description   string
 	Copyright     string
+	Categories    []string
 }
 
 // Item is the representation of an item

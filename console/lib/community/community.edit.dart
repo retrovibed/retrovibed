@@ -87,6 +87,7 @@ class CommunityEdit extends StatelessWidget {
               value: community.mimetype,
               presets: [
                 (label: Text('binary (default)') as Widget, value: mimex.binary),
+                (label: Text('audio') as Widget, value: mimex.audio),
                 (label: Text('search plugin') as Widget, value: mimex.search),
                 (label: Text('publish plugin') as Widget, value: mimex.publish),
                 if (context.developer.alpha) ...[

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
@@ -277,9 +278,9 @@ func TestSearchEndpoint(t *testing.T) {
 			return names
 		}
 
-		insert := func(t *testing.T, q sqlx.Queryer, accountID, uri, description string) (c community.Community) {
+		insert := func(t *testing.T, q sqlx.Queryer, accountID, uri, description string, genres ...ddiscapi.Genre) (c community.Community) {
 			t.Helper()
-			require.NoError(t, community.CommunityInsertWithDefaults(t.Context(), q, community.Community{ID: uuidx.NewV7().String(), AccountID: accountID, URL: uri, Description: description}).Scan(&c))
+			require.NoError(t, community.CommunityInsertWithDefaults(t.Context(), q, community.Community{ID: uuidx.NewV7().String(), AccountID: accountID, URL: uri, Description: description, Genres: ddiscapi.NewGenreSet(genres...).String()}).Scan(&c))
 			return c
 		}
 
@@ -318,6 +319,27 @@ func TestSearchEndpoint(t *testing.T) {
 			require.Equal(t, []string{"own", "other"}, search(t, q, newSearchMockClient(), url.Values{}))
 			require.Equal(t, []string{"other"}, search(t, q, newSearchMockClient(), url.Values{"limit": {"1"}, "offset": {"1"}}))
 			require.Equal(t, []string{"own"}, search(t, q, newSearchMockClient(), url.Values{"account_id": {account}}))
+		})
+
+		t.Run("matches any of the genres, combined with the query", func(t *testing.T) {
+			q := sqltestx.Metadatabase(t)
+			insert(t, q, uuidx.Nil().String(), "", "business", ddiscapi.GenreNews, ddiscapi.GenreNewsBusiness)
+			insert(t, q, uuidx.Nil().String(), "", "comedy", ddiscapi.GenreVideoComedy)
+			insert(t, q, uuidx.Nil().String(), "", "jazz", ddiscapi.GenreMusicJazz)
+			insert(t, q, uuidx.Nil().String(), "", "none")
+			business, comedy := string(ddiscapi.GenreNewsBusiness), string(ddiscapi.GenreVideoComedy)
+
+			require.Equal(t, []string{"business"}, search(t, q, newSearchMockClient(), url.Values{"genres": {business}}))
+			require.ElementsMatch(t, []string{"business", "comedy"}, search(t, q, newSearchMockClient(), url.Values{"genres": {business, comedy}}))
+			require.Equal(t, []string{"comedy"}, search(t, q, newSearchMockClient(), url.Values{"genres": {business, comedy}, "query": {"comedy"}}))
+			require.Empty(t, search(t, q, newSearchMockClient(), url.Values{"genres": {string(ddiscapi.GenreMusicRock)}}))
+		})
+
+		t.Run("storing the results of deeppool keeps the genres", func(t *testing.T) {
+			q := sqltestx.Metadatabase(t)
+			c := insert(t, q, uuidx.Nil().String(), "", "business", ddiscapi.GenreNews)
+
+			require.Equal(t, []string{"updated"}, search(t, q, newSearchMockClient(&deeppool.Community{Id: c.ID, Description: "updated"}), url.Values{"genres": {string(ddiscapi.GenreNews)}}))
 		})
 	})
 }

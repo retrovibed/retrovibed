@@ -82,6 +82,12 @@ func (t gen) Generate(w io.Writer, c Channel, items iter.Seq[Item]) error {
 		return errorsx.Wrap(err, "failed to encode channel ttl")
 	}
 
+	for _, name := range c.Categories {
+		if err := encoder.EncodeElement(name, xml.StartElement{Name: xml.Name{Local: "category"}}); err != nil {
+			return errorsx.Wrap(err, "failed to encode channel category")
+		}
+	}
+
 	if c.Retrovibed != nil {
 		if err := encoder.EncodeElement(c.Retrovibed, xml.StartElement{Name: xml.Name{Local: "retrovibed:metadata"}}); err != nil {
 			return errorsx.Wrap(err, "failed to encode channel ttl")

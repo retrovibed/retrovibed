@@ -297,6 +297,7 @@ func TestSyncSubscriptions(t *testing.T) {
 		sub := Community{
 			ID:                         uuidx.NewV7().String(),
 			AccountID:                  uuidx.Nil().String(),
+			Genres:                     uuidx.Nil().String(),
 			SyncCursorPublishedContent: uuidx.Nil().String(),
 			NextSyncAt:                 time.Now(),
 		}
@@ -324,6 +325,7 @@ func TestSyncSubscriptions(t *testing.T) {
 		sub := Community{
 			ID:                         uuidx.NewV7().String(),
 			AccountID:                  uuidx.Nil().String(),
+			Genres:                     uuidx.Nil().String(),
 			SyncCursorPublishedContent: uuidx.Nil().String(),
 			NextSyncAt:                 before,
 		}
@@ -354,6 +356,7 @@ func TestSyncSubscriptions(t *testing.T) {
 		sub := Community{
 			ID:                         uuidx.NewV7().String(),
 			AccountID:                  uuidx.Nil().String(),
+			Genres:                     uuidx.Nil().String(),
 			SyncCursorPublishedContent: uuidx.Nil().String(),
 			NextSyncAt:                 time.Now().Add(-time.Hour),
 		}

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -86,6 +87,7 @@ func TestCommunityInsert(t *testing.T) {
 	state := Community{
 		ID:                         uuidx.Nil().String(),
 		AccountID:                  uuidx.Nil().String(),
+		Genres:                     uuidx.Nil().String(),
 		SyncCursorPublishedContent: uuidx.Nil().String(),
 		NextSyncAt:                 now,
 	}
@@ -104,6 +106,7 @@ func TestCommunityUpsert(t *testing.T) {
 	state := Community{
 		ID:                         uuidx.Nil().String(),
 		AccountID:                  uuidx.Nil().String(),
+		Genres:                     uuidx.Nil().String(),
 		SyncCursorPublishedContent: uuidx.Nil().String(),
 		NextSyncAt:                 now,
 	}
@@ -114,6 +117,19 @@ func TestCommunityUpsert(t *testing.T) {
 	state.NextSyncAt = now.Add(time.Hour)
 	require.NoError(t, CommunityInsertWithDefaults(ctx, q, state).Scan(&state))
 	require.Equal(t, originalID, state.ID)
+
+	t.Run("genres are only replaced when provided", func(t *testing.T) {
+		news, jazz := ddiscapi.NewGenreSet(ddiscapi.GenreNews).String(), ddiscapi.NewGenreSet(ddiscapi.GenreMusicJazz).String()
+		for _, tc := range []struct{ genres, expected string }{
+			{news, news},
+			{ddiscapi.NewGenreSet().String(), news},
+			{jazz, jazz},
+		} {
+			state.Genres = tc.genres
+			require.NoError(t, CommunityInsertWithDefaults(ctx, q, state).Scan(&state))
+			require.Equal(t, tc.expected, state.Genres)
+		}
+	})
 }
 
 func TestCommunityFindByID(t *testing.T) {
@@ -126,6 +142,7 @@ func TestCommunityFindByID(t *testing.T) {
 	state := Community{
 		ID:                         uuidx.Nil().String(),
 		AccountID:                  uuidx.Nil().String(),
+		Genres:                     uuidx.Nil().String(),
 		SyncCursorPublishedContent: uuidx.Nil().String(),
 		NextSyncAt:                 now,
 	}

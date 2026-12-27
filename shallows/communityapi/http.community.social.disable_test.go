@@ -40,7 +40,7 @@ func TestHTTPSocialDisable(t *testing.T) {
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(),
+			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(),
 		}).Scan(&com))
 
 		var publisher community.PluginPublisher
@@ -99,7 +99,7 @@ func TestHTTPSocialDisable(t *testing.T) {
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(),
+			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(),
 		}).Scan(&com))
 
 		var publisher community.PluginPublisher
@@ -145,7 +145,7 @@ func TestHTTPSocialDisable(t *testing.T) {
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(),
+			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(),
 		}).Scan(&com))
 
 		var publisher community.PluginPublisher

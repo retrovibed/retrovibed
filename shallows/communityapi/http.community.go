@@ -15,7 +15,9 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/httpauth"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/shallows/community"
+	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/duckdbx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
@@ -128,6 +130,7 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 	found := sqlx.Scan(community.CommunitySearch(r.Context(), t.q, community.CommunitySearchBuilder().Where(squirrel.And{
 		squirrel.Expr("1=1"),
 		community.CommunityQueryAccountID(req.AccountId),
+		community.CommunityQueryGenres(ddisc.FilterGenres(req.Genres, mimex.Audio, mimex.Video)...),
 		squirrel.Or{
 			lucenex.Query(t.lucene, req.Query, lucenex.WithDefaultField("description")),
 			lucenex.Query(t.lucene, req.Query, lucenex.WithDefaultField("url")),
