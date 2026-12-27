@@ -23,6 +23,24 @@ const Map<String, String> musicGenres = {
   'experimental': '1a7c04c5-2014-8b43-59bc-8d3e128437ef',
 };
 
+// prefixed so they don't collide with genres of the same name (world music).
+const Map<String, String> newsGenres = {
+  'news': 'e2bfb2fb-ac0a-bcc2-8d88-aebaae8b5594',
+  'news.daily': 'ccabdf7a-9312-dee4-35cb-e0feacd619ce',
+  'news.business': '9c393195-c39a-f577-c0fd-2b60a56d9769',
+  'news.politics': '308687e1-2484-21a5-1480-398a96a0c3a1',
+  'news.commentary': 'e9af04a7-fdc4-285c-9d57-6ce950aa9f9a',
+  'news.entertainment': '03cccb73-5e1d-9961-40f7-72a9aa461b05',
+  'news.sports': 'b3a3d731-004d-8b7c-7592-21d82beac080',
+  'news.tech': 'dc60807b-8168-c7ea-c399-03edf004e224',
+  'news.world': 'f52caba8-28f1-58ce-37e3-f079d118f613',
+  'news.science': 'ecca9715-b0de-d636-142b-2cc5e39c523f',
+  'news.health': 'f947461f-3d29-cfab-2e90-94652ce25e25',
+};
+
+// the genres of anything audible, not only music.
+const Map<String, String> audioGenres = {...musicGenres, ...newsGenres};
+
 const Map<String, String> videoGenres = {
   'action': 'b080634c-58b0-a03f-a936-2b2118b6681e',
   'adventure': '83c67d18-1a03-6fba-cb18-ec63f552c2bb',
@@ -50,7 +68,7 @@ const Map<String, String> videoGenres = {
 // the genres which apply to a mimex category (audio, video), anything else has none.
 Map<String, String> genresFor(String category) {
   return switch (category) {
-    'audio' => musicGenres,
+    'audio' => audioGenres,
     'video' => videoGenres,
     _ => const {},
   };

@@ -50,7 +50,7 @@ class _SearchState extends State<Search> {
               autofocus: defaults.desktop,
               input: ds.SearchTray.kInput.copyWith(hintText: "discover content across the network"),
               controller: widget.controller,
-              // the category picks the genre list (music for audio, tv/movies for video), a category
+              // the category picks the genre list (music and news for audio, tv/movies for video), a category
               // without genres has no genre filter at all.
               filters: [
                 if (lucene.genresFor(mimex.category(state.next.mimetypes)).isNotEmpty)

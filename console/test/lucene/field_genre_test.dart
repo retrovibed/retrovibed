@@ -71,7 +71,7 @@ void main() {
     });
 
     test('genresFor', () {
-      expect(lucene.genresFor('audio'), lucene.musicGenres);
+      expect(lucene.genresFor('audio'), lucene.audioGenres);
       expect(lucene.genresFor('video'), lucene.videoGenres);
       expect(lucene.genresFor('image'), isEmpty);
     });

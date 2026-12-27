@@ -42,8 +42,30 @@ func TestGenres(t *testing.T) {
 		}
 	})
 
+	t.Run("news genres are the md5 of their slug", func(t *testing.T) {
+		slugs := map[ddiscapi.Genre]string{
+			ddiscapi.GenreNews:              "news",
+			ddiscapi.GenreNewsDaily:         "news.daily",
+			ddiscapi.GenreNewsBusiness:      "news.business",
+			ddiscapi.GenreNewsPolitics:      "news.politics",
+			ddiscapi.GenreNewsCommentary:    "news.commentary",
+			ddiscapi.GenreNewsEntertainment: "news.entertainment",
+			ddiscapi.GenreNewsSports:        "news.sports",
+			ddiscapi.GenreNewsTech:          "news.tech",
+			ddiscapi.GenreNewsWorld:         "news.world",
+			ddiscapi.GenreNewsScience:       "news.science",
+			ddiscapi.GenreNewsHealth:        "news.health",
+		}
+		require.Len(t, slugs, len(ddiscapi.GenresNews))
+		for _, g := range ddiscapi.GenresNews {
+			require.Equal(t, md5x.FormatUUID(md5x.Digest("genre", slugs[g])), string(g), slugs[g])
+		}
+		require.Equal(t, ddiscapi.GenreVideoNews, ddiscapi.GenreNews)
+	})
+
 	t.Run("genres for mimetype", func(t *testing.T) {
-		require.Equal(t, ddiscapi.GenresMusic, ddiscapi.GenresFor("audio/mpeg"))
+		require.Equal(t, ddiscapi.GenresAudio, ddiscapi.GenresFor("audio/mpeg"))
+		require.Equal(t, ddiscapi.GenresAudio, ddiscapi.GenresFor(mimex.RetrovibedDiscoveryAudio))
 		require.Equal(t, ddiscapi.GenresMusic, ddiscapi.GenresFor(mimex.RetrovibedDiscoveryMusic))
 		require.Equal(t, ddiscapi.GenresVideo, ddiscapi.GenresFor("video/mp4"))
 		require.Equal(t, ddiscapi.GenresVideo, ddiscapi.GenresFor(mimex.RetrovibedDiscoveryTV))

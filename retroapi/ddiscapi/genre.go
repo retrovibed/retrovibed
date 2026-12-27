@@ -1,6 +1,10 @@
 package ddiscapi
 
-import "github.com/retrovibed/retrovibed/retroapi/mimex"
+import (
+	"slices"
+
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
+)
 
 // Genre identifies a genre by uuid, the md5 of ("genre", slug) formatted as a uuid.
 // The values are constants, genre_test.go guards them against drifting from their slug.
@@ -55,6 +59,22 @@ const (
 	GenreVideoKids        Genre = "84626c8c-24d2-e847-205a-847c4e643259" // kids
 )
 
+// news genres, following the news subcategories podcasts are published under. they are prefixed so they
+// don't collide with genres of the same name (world music).
+const (
+	GenreNews              Genre = "e2bfb2fb-ac0a-bcc2-8d88-aebaae8b5594" // news, the same genre as GenreVideoNews.
+	GenreNewsDaily         Genre = "ccabdf7a-9312-dee4-35cb-e0feacd619ce" // news.daily
+	GenreNewsBusiness      Genre = "9c393195-c39a-f577-c0fd-2b60a56d9769" // news.business
+	GenreNewsPolitics      Genre = "308687e1-2484-21a5-1480-398a96a0c3a1" // news.politics
+	GenreNewsCommentary    Genre = "e9af04a7-fdc4-285c-9d57-6ce950aa9f9a" // news.commentary
+	GenreNewsEntertainment Genre = "03cccb73-5e1d-9961-40f7-72a9aa461b05" // news.entertainment
+	GenreNewsSports        Genre = "b3a3d731-004d-8b7c-7592-21d82beac080" // news.sports
+	GenreNewsTech          Genre = "dc60807b-8168-c7ea-c399-03edf004e224" // news.tech
+	GenreNewsWorld         Genre = "f52caba8-28f1-58ce-37e3-f079d118f613" // news.world
+	GenreNewsScience       Genre = "ecca9715-b0de-d636-142b-2cc5e39c523f" // news.science
+	GenreNewsHealth        Genre = "f947461f-3d29-cfab-2e90-94652ce25e25" // news.health
+)
+
 var GenresMusic = []Genre{
 	GenreMusicRock, GenreMusicPop, GenreMusicJazz, GenreMusicClassical, GenreMusicElectronic,
 	GenreMusicHipHop, GenreMusicMetal, GenreMusicFolk, GenreMusicBlues, GenreMusicCountry,
@@ -70,11 +90,22 @@ var GenresVideo = []Genre{
 	GenreVideoKids,
 }
 
+var GenresNews = []Genre{
+	GenreNews, GenreNewsDaily, GenreNewsBusiness, GenreNewsPolitics, GenreNewsCommentary,
+	GenreNewsEntertainment, GenreNewsSports, GenreNewsTech, GenreNewsWorld,
+	GenreNewsScience, GenreNewsHealth,
+}
+
+// GenresAudio are the genres of anything audible, not only music.
+var GenresAudio = slices.Concat(GenresMusic, GenresNews)
+
 // GenresFor returns the genres which apply to the mimetype, including the discovery mimetypes.
-// audio and music are music genres, video, movies, and tv are tv/movie genres, anything else has none.
+// audio has music and news genres, music only music genres, video, movies, and tv are tv/movie genres, anything else has none.
 func GenresFor(mimetype string) []Genre {
 	switch mimetype {
-	case mimex.RetrovibedDiscoveryAudio, mimex.RetrovibedDiscoveryMusic:
+	case mimex.RetrovibedDiscoveryAudio:
+		return GenresAudio
+	case mimex.RetrovibedDiscoveryMusic:
 		return GenresMusic
 	case mimex.RetrovibedDiscoveryVideo, mimex.RetrovibedDiscoveryMovies, mimex.RetrovibedDiscoveryTV:
 		return GenresVideo
@@ -82,7 +113,7 @@ func GenresFor(mimetype string) []Genre {
 
 	switch mimex.Category(mimetype) {
 	case mimex.Audio:
-		return GenresMusic
+		return GenresAudio
 	case mimex.Video:
 		return GenresVideo
 	default:

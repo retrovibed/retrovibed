@@ -108,6 +108,12 @@ func (cmd *searchCmd) Run(ctx context.Context) error {
 		return nil
 	}
 
+	// none of the genres exist on jamendo (news), searching without them would return unrelated music.
+	tags := genretags(cmd.Genre)
+	if len(cmd.Genre) > 0 && len(tags) == 0 {
+		return nil
+	}
+
 	if cmd.ClientID == "" {
 		fmt.Fprintln(os.Stderr, noClientIDHint)
 		return nil
@@ -116,7 +122,7 @@ func (cmd *searchCmd) Run(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
-	return emit(ctx, searchURL(cmd.ClientID, cmd.Query, "", cmd.Rows, genretags(cmd.Genre)...), cmd.Source)
+	return emit(ctx, searchURL(cmd.ClientID, cmd.Query, "", cmd.Rows, tags...), cmd.Source)
 }
 
 type recommendationsCmd struct {
