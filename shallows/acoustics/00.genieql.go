@@ -67,5 +67,5 @@ func AudioFeaturesUnindexedMediaIDs(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer) NewLibraryMetadataScannerStatic,
 ) {
-	gql = gql.Query(`SELECT ` + LibraryMetadataScannerStaticColumns + ` FROM library_metadata LEFT JOIN audio_features af ON af.media_id = library_metadata.id WHERE library_metadata.mimetype LIKE 'audio/%' AND library_metadata.tombstoned_at = 'infinity' AND af.media_id IS NULL`)
+	gql = gql.Query(`SELECT ` + LibraryMetadataScannerStaticColumns + ` FROM library_metadata LEFT JOIN audio_features af ON af.media_id = library_metadata.id WHERE library_metadata.mimetype LIKE 'audio/%' AND library_metadata.tombstoned_at > NOW() AND af.media_id IS NULL`)
 }

@@ -2,11 +2,13 @@ package library_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/stretchr/testify/require"
 )
@@ -127,5 +129,21 @@ func TestMetadataInsertWithDefaults(t *testing.T) {
 		tmp = langx.Clone(tmp, library.MetadataOptionDirectoryID(uuidx.Nil().String()))
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, db, tmp).Scan(&tmp))
 		require.Equal(t, directory, tmp.DirectoryID)
+	})
+
+	t.Run("upsert should replace the expiry", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+		db := sqltestx.Metadatabase(t)
+		var stored library.Metadata
+
+		cached := library.NewMetadata(uuidx.NewV4().String(), library.MetadataOptionCacheTTL(time.Hour))
+		require.NoError(t, library.MetadataInsertWithDefaults(ctx, db, cached).Scan(&stored))
+		require.WithinDuration(t, cached.TombstonedAt, stored.TombstonedAt, time.Second)
+
+		// zero is no expiry, the media is kept until deleted.
+		permanent := library.NewMetadata(cached.ID, library.MetadataOptionCacheTTL(0))
+		require.NoError(t, library.MetadataInsertWithDefaults(ctx, db, permanent).Scan(&stored))
+		require.True(t, timex.Inf().Equal(stored.TombstonedAt))
 	})
 }

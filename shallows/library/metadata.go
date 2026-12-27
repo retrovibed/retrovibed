@@ -101,6 +101,15 @@ func MetadataOptionHidden(b bool) MetadataOption {
 	}
 }
 
+// expire the media once the duration has elapsed, zero keeps it until deleted.
+func MetadataOptionCacheTTL(d time.Duration) MetadataOption {
+	return func(m *Metadata) {
+		if d > 0 {
+			m.TombstonedAt = time.Now().Add(d)
+		}
+	}
+}
+
 func MetadataOptionCompose(options ...func(*Metadata)) MetadataOption {
 	return func(m *Metadata) {
 		for _, opt := range options {
@@ -169,11 +178,11 @@ func MetadataQueryUpdatedBetween(r timex.Range) squirrel.Sqlizer {
 }
 
 func MetadataQueryNotTombstoned() squirrel.Sqlizer {
-	return squirrel.Expr("library_metadata.tombstoned_at = 'infinity'")
+	return squirrel.Expr("library_metadata.tombstoned_at > NOW()")
 }
 
 func MetadataQueryTombstoned() squirrel.Sqlizer {
-	return squirrel.Expr("library_metadata.tombstoned_at < 'infinity'")
+	return squirrel.Expr("library_metadata.tombstoned_at <= NOW()")
 }
 
 func MetadataQueryByTorrentID(tid string) squirrel.Sqlizer {

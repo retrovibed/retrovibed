@@ -29,7 +29,12 @@ func NewTombstonedCleanup(ctx context.Context, dir fsx.Virtual, q sqlx.Queryer) 
 	v := sqlx.Scan(MetadataSearch(ctx, q, query))
 	for md := range v.Iter() {
 		log.Println("cleaning", md.ID, md.Description, dir.Path(md.ID))
-		errorsx.Log(errorsx.Wrapf(os.Remove(dir.Path(md.ID)), "failed to cleanup %s", dir.Path(md.ID)))
+		// downloads are stored as directories. keep the record when removal fails so the next cleanup retries.
+		if err := os.RemoveAll(dir.Path(md.ID)); err != nil {
+			errorsx.Log(errorsx.Wrapf(err, "failed to cleanup %s", dir.Path(md.ID)))
+			continue
+		}
+
 		errorsx.Log(errorsx.Wrap(MetadataDeleteByID(ctx, q, md.ID).Scan(&md), "unable to delete metadata"))
 	}
 
