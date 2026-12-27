@@ -112,6 +112,7 @@ func (t httpDownloader) run(ctx context.Context, db sqlx.Queryer, d Discovered, 
 		library.MetadataOptionDescription(d.Title),
 		library.MetadataOptionAutoDescription(library.NormalizedDescription(d.Title)),
 		library.MetadataOptionKnownMediaID(known),
+		library.MetadataOptionCacheTTL(d.CacheTTL),
 	)
 	if err != nil {
 		return t.failed(ctx, db, d, errorsx.Wrapf(err, "unable to download %s", d.ID))

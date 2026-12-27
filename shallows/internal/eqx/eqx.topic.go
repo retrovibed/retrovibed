@@ -39,7 +39,7 @@ func (t topic) Enqueue(ctx context.Context, m []byte) error {
 // Consume delivers the messages to the handler. a handler error is logged and the message is
 // acknowledged, failed messages are not retried. a message whose handler was interrupted by the
 // context is not acknowledged, it is delivered again after the InflightTimeout.
-func (t topic) Consume(ctx context.Context, h Handler) error {
+func (t topic) Consume(ctx context.Context, h Handler, options ...eq.ConsumerOption) error {
 	return errorsx.Wrapf(t.b.Connect(ctx, t.name, channel, eq.HandlerFunc(func(ctx context.Context, m *eq.Message) error {
 		if err := h.Message(ctx, m.Body); err != nil {
 			log.Println("failed to process message", t.name, err)
@@ -47,5 +47,5 @@ func (t topic) Consume(ctx context.Context, h Handler) error {
 		}
 
 		return nil
-	})), "failed to consume queue: %s", t.name)
+	}), options...), "failed to consume queue: %s", t.name)
 }

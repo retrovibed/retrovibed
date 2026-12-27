@@ -34,7 +34,7 @@ func DiscoveredInsertWithDefaults(
 	// private, and ddisc.DownloadInto overwrites it with the real
 	// value once the torrent's info dict is actually fetched, so a plain
 	// overwrite here is what lets that correction take effect.
-	gql.Into("ddisc_media").Default("created_at", "updated_at", "released_at", "next_check_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, title = COALESCE(NULLIF(EXCLUDED.title, ''), ddisc_media.title), uri = COALESCE(NULLIF(EXCLUDED.uri, ''), ddisc_media.uri), infohash = EXCLUDED.infohash, policy_rank = EXCLUDED.policy_rank, policy_rejection = EXCLUDED.policy_rejection, private = EXCLUDED.private")
+	gql.Into("ddisc_media").Default("created_at", "updated_at", "released_at", "next_check_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, title = COALESCE(NULLIF(EXCLUDED.title, ''), ddisc_media.title), uri = COALESCE(NULLIF(EXCLUDED.uri, ''), ddisc_media.uri), infohash = EXCLUDED.infohash, policy_rank = EXCLUDED.policy_rank, policy_rejection = EXCLUDED.policy_rejection, private = EXCLUDED.private, cache_ttl = COALESCE(NULLIF(EXCLUDED.cache_ttl, INTERVAL '0 second'), ddisc_media.cache_ttl)")
 }
 
 func DiscoveredFindByID(

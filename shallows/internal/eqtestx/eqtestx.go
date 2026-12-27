@@ -12,6 +12,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/egdaemon/eq"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/stretchr/testify/require"
@@ -39,7 +40,7 @@ func (q *Queue) Enqueue(_ context.Context, m []byte) error {
 }
 
 // Consume is a no-op, the backlog is only inspected through Snapshot and the matchers.
-func (q *Queue) Consume(context.Context, eqx.Handler) error { return nil }
+func (q *Queue) Consume(context.Context, eqx.Handler, ...eq.ConsumerOption) error { return nil }
 
 // Len returns the number of entries currently backlogged (not yet dequeued).
 func (q *Queue) Len() int {
