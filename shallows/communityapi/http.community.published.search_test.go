@@ -46,28 +46,18 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd1 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "first media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd1 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("first media"),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd1).Scan(&lmd1))
 
-		lmd2 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "second media",
-			Bytes:          2048,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd2 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("second media"),
+			library.MetadataOptionBytes(2048),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd2).Scan(&lmd2))
 
 		routes := mux.NewRouter()
@@ -143,28 +133,18 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd1 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "active media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd1 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("active media"),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd1).Scan(&lmd1))
 
-		lmd2 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "tombstoned media",
-			Bytes:          2048,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd2 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("tombstoned media"),
+			library.MetadataOptionBytes(2048),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd2).Scan(&lmd2))
 
 		var pc1 community.PublishedContent
@@ -233,26 +213,16 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd1 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd1 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd1).Scan(&lmd1))
 
-		lmd2 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Bytes:          2048,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd2 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionBytes(2048),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd2).Scan(&lmd2))
 
 		now := time.Now()
@@ -325,26 +295,16 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd1 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd1 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd1).Scan(&lmd1))
 
-		lmd2 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Bytes:          2048,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd2 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionBytes(2048),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd2).Scan(&lmd2))
 
 		routes := mux.NewRouter()
@@ -421,15 +381,10 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd1 := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd1 := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd1).Scan(&lmd1))
 
 		routes := mux.NewRouter()
@@ -546,15 +501,10 @@ func TestPublishedListEndpoint(t *testing.T) {
 		lmds := make([]library.Metadata, 3)
 		pcs := make([]community.PublishedContent, 3)
 		for i := range lmds {
-			lmds[i] = library.Metadata{
-				ID:             uuidx.NewV7().String(),
-				Bytes:          1024,
-				TorrentID:      uuidx.Nil().String(),
-				KnownMediaID:   uuidx.Nil().String(),
-				ArchiveID:      uuidx.Nil().String(),
-				DirectoryID:    uuidx.Nil().String(),
-				EncryptionSeed: uuidx.NewV4().String(),
-			}
+			lmds[i] = library.NewMetadata(
+				uuidx.NewV7().String(),
+				library.MetadataOptionBytes(1024),
+			)
 			require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmds[i]).Scan(&lmds[i]))
 
 			require.NoError(t, testx.Fake(&pcs[i], community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {

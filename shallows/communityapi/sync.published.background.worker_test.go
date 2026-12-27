@@ -83,15 +83,11 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      uuidx.Max().String(),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(uuidx.Max().String()),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -125,16 +121,12 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      archiveID,
-			Mimetype:       "video/mp4",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(archiveID),
+			library.MetadataOptionMimetype("video/mp4"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -182,16 +174,12 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, os.MkdirAll(mediaPath, 0700))
 		require.NoError(t, os.WriteFile(filepath.Join(mediaPath, "0"), testContent, 0600))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      archiveID,
-			Bytes:          uint64(len(testContent)),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(archiveID),
+			library.MetadataOptionBytes(uint64(len(testContent))),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -236,16 +224,12 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, os.MkdirAll(mediaPath, 0700))
 		require.NoError(t, os.WriteFile(filepath.Join(mediaPath, "0"), testContent, 0600))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media for async",
-			ArchiveID:      uuidx.Max().String(),
-			Bytes:          uint64(len(testContent)),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media for async"),
+			library.MetadataOptionArchiveID(uuidx.Max().String()),
+			library.MetadataOptionBytes(uint64(len(testContent))),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -320,16 +304,13 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, mi.Write(torrentFile))
 		require.NoError(t, torrentFile.Close())
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media with existing torrent",
-			ArchiveID:      archiveID,
-			TorrentID:      tmd.ID,
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			Bytes:          1024,
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media with existing torrent"),
+			library.MetadataOptionArchiveID(archiveID),
+			library.MetadataOptionTorrentID(tmd.ID),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -367,15 +348,11 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      archiveID,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(archiveID),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -444,16 +421,13 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.False(t, tmd.Seeding)
 		require.Equal(t, timex.Inf(), tmd.CompletedAt)
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media with incomplete torrent",
-			ArchiveID:      archiveID,
-			TorrentID:      tmd.ID,
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			Bytes:          uint64(info.TotalLength()),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media with incomplete torrent"),
+			library.MetadataOptionArchiveID(archiveID),
+			library.MetadataOptionTorrentID(tmd.ID),
+			library.MetadataOptionBytes(uint64(info.TotalLength())),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -495,16 +469,12 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, os.MkdirAll(mediaPath, 0700))
 		require.NoError(t, os.WriteFile(filepath.Join(mediaPath, "0"), testContent, 0600))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      uuidx.Max().String(),
-			Bytes:          uint64(len(testContent)),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(uuidx.Max().String()),
+			library.MetadataOptionBytes(uint64(len(testContent))),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -558,16 +528,12 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, os.MkdirAll(mediaPath, 0700))
 		require.NoError(t, os.WriteFile(filepath.Join(mediaPath, "0"), testContent, 0600))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "description alpha",
-			ArchiveID:      uuidx.Max().String(),
-			Bytes:          uint64(len(testContent)),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("description alpha"),
+			library.MetadataOptionArchiveID(uuidx.Max().String()),
+			library.MetadataOptionBytes(uint64(len(testContent))),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -621,15 +587,10 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      uuidx.Nil().String(),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -673,16 +634,13 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		known.Mimetype = mimex.Video
 		require.NoError(t, library.KnownInsertWithDefaults(ctx, q, known).Scan(&known))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      archiveID,
-			Mimetype:       "video/mp4",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   known.UID,
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(archiveID),
+			library.MetadataOptionMimetype("video/mp4"),
+			library.MetadataOptionKnownMediaID(known.UID),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -718,16 +676,13 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      archiveID,
-			Mimetype:       "video/mp4",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: encryptionSeed,
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(archiveID),
+			library.MetadataOptionMimetype("video/mp4"),
+			library.MetadataOptionEncryptionSeed(encryptionSeed),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -761,15 +716,11 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      uuidx.Max().String(),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(uuidx.Max().String()),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -816,16 +767,11 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, os.MkdirAll(mediaPath, 0700))
 		require.NoError(t, os.WriteFile(filepath.Join(mediaPath, "0"), testContent, 0600))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      uuidx.Nil().String(),
-			Bytes:          uint64(len(testContent)),
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(uint64(len(testContent))),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent

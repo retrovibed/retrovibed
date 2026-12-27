@@ -24,16 +24,12 @@ func TestLibraryMetadataIdentify(t *testing.T) {
 		library.KnownOptionAutoDescription(&known)
 		require.NoError(t, library.KnownInsertWithDefaults(ctx, q, known).Scan(&known))
 
-		lmd := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "The Grand Budapest Hotel",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Max().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("The Grand Budapest Hotel"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionKnownMediaID(uuidx.Max().String()),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		require.NoError(t, daemons.IdentifyLibraryMedia(ctx, q, library.QueryCleanerNoop()))
@@ -48,16 +44,12 @@ func TestLibraryMetadataIdentify(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		lmd := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "xyzzy completely unknown title 99999",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Max().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("xyzzy completely unknown title 99999"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionKnownMediaID(uuidx.Max().String()),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		require.NoError(t, daemons.IdentifyLibraryMedia(ctx, q, library.QueryCleanerNoop()))
@@ -72,16 +64,12 @@ func TestLibraryMetadataIdentify(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		lmd := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "some description",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Max().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("some description"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionKnownMediaID(uuidx.Max().String()),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		require.NoError(t, daemons.IdentifyLibraryMedia(ctx, q, library.NewQueryCleanerFn(func(string) string { return "" })))
@@ -102,16 +90,12 @@ func TestLibraryMetadataIdentify(t *testing.T) {
 		library.KnownOptionAutoDescription(&known)
 		require.NoError(t, library.KnownInsertWithDefaults(ctx, q, known).Scan(&known))
 
-		lmd := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "The Grand Budapest Hotel",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Max().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("The Grand Budapest Hotel"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionKnownMediaID(uuidx.Max().String()),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 		require.NoError(t, library.MetadataTombstoneByID(ctx, q, lmd.ID).Scan(&lmd))
 

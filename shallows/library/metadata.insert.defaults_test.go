@@ -16,9 +16,7 @@ func TestMetadataInsertWithDefaults(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 		db := sqltestx.Metadatabase(t)
-		var tmp = library.Metadata{
-			Description: "Example",
-		}
+		var tmp = library.NewMetadata(uuidx.Nil().String(), library.MetadataOptionDescription("Example"))
 
 		require.NoError(t, testx.Fake(&tmp, library.MetadataOptionTestDefaults))
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, db, tmp).Scan(&tmp))
@@ -33,9 +31,7 @@ func TestMetadataInsertWithDefaults(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 		db := sqltestx.Metadatabase(t)
-		var tmp = library.Metadata{
-			Description: "Example",
-		}
+		var tmp = library.NewMetadata(uuidx.Nil().String(), library.MetadataOptionDescription("Example"))
 
 		realID := uuidx.NewV4().String()
 		require.NoError(t, testx.Fake(&tmp, library.MetadataOptionTestDefaults, library.MetadataOptionArchiveID(realID)))
@@ -52,9 +48,7 @@ func TestMetadataInsertWithDefaults(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 		db := sqltestx.Metadatabase(t)
-		var tmp = library.Metadata{
-			Description: "Example",
-		}
+		var tmp = library.NewMetadata(uuidx.Nil().String(), library.MetadataOptionDescription("Example"))
 
 		require.NoError(t, testx.Fake(&tmp, library.MetadataOptionTestDefaults))
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, db, tmp).Scan(&tmp))
@@ -70,9 +64,7 @@ func TestMetadataInsertWithDefaults(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 		db := sqltestx.Metadatabase(t)
-		var tmp = library.Metadata{
-			Description: "Example",
-		}
+		var tmp = library.NewMetadata(uuidx.Nil().String(), library.MetadataOptionDescription("Example"))
 
 		require.NoError(t, testx.Fake(&tmp, library.MetadataOptionTestDefaults, library.MetadataOptionKnownMediaID(uuidx.Max().String())))
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, db, tmp).Scan(&tmp))
@@ -88,9 +80,7 @@ func TestMetadataInsertWithDefaults(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 		db := sqltestx.Metadatabase(t)
-		var tmp = library.Metadata{
-			Description: "Example",
-		}
+		var tmp = library.NewMetadata(uuidx.Nil().String(), library.MetadataOptionDescription("Example"))
 
 		realID := uuidx.NewV4().String()
 		require.NoError(t, testx.Fake(&tmp, library.MetadataOptionTestDefaults, library.MetadataOptionKnownMediaID(realID)))

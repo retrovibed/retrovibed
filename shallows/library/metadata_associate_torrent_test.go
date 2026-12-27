@@ -14,9 +14,7 @@ func TestMetadataAssociateTorrent(t *testing.T) {
 	ctx, done := testx.Context(t)
 	defer done()
 	db := sqltestx.Metadatabase(t)
-	var tmp = library.Metadata{
-		Description: "The Misfit of Demon King Academy S01E11 1080p BD Dual Audio x265-AceAres.mkv",
-	}
+	var tmp = library.NewMetadata(uuidx.Nil().String(), library.MetadataOptionDescription("The Misfit of Demon King Academy S01E11 1080p BD Dual Audio x265-AceAres.mkv"))
 
 	require.NoError(t, testx.Fake(&tmp, library.MetadataOptionTestDefaults, library.MetadataOptionDescription("The Misfit of Demon King Academy S01E11 1080p BD Dual Audio x265-AceAres.mkv")))
 	require.NoError(t, library.MetadataInsertWithDefaults(ctx, db, tmp).Scan(&tmp))

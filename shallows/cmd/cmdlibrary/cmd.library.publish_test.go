@@ -59,17 +59,12 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		communityID := uuidx.NewV7().String()
 		libraryID := uuidx.NewV7().String()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-			Mimetype:       mimex.RetrovibedMediaArchive,
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype(mimex.RetrovibedMediaArchive),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		called := false
@@ -115,17 +110,12 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-			Mimetype:       mimex.RetrovibedMediaArchive,
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype(mimex.RetrovibedMediaArchive),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
@@ -185,17 +175,12 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		for range 3 {
 			libraryID := uuidx.NewV7().String()
 			libraryIDs = append(libraryIDs, libraryID)
-			lmd := library.Metadata{
-				ID:             libraryID,
-				Description:    "test media",
-				Bytes:          1024,
-				TorrentID:      uuidx.Nil().String(),
-				KnownMediaID:   uuidx.Nil().String(),
-				ArchiveID:      uuidx.Nil().String(),
-				DirectoryID:    uuidx.Nil().String(),
-				EncryptionSeed: uuidx.NewV4().String(),
-				Mimetype:       mimex.RetrovibedMediaArchive,
-			}
+			lmd := library.NewMetadata(
+				libraryID,
+				library.MetadataOptionDescription("test media"),
+				library.MetadataOptionBytes(1024),
+				library.MetadataOptionMimetype(mimex.RetrovibedMediaArchive),
+			)
 			require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 			require.NoError(t, enc.Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))
 		}
@@ -247,16 +232,11 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		communityID := uuidx.NewV7().String()
 		libraryID := uuidx.NewV7().String()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
@@ -309,7 +289,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 
 		// library item not inserted — endpoint returns an error status
 		com := &communityapi.Community{Id: communityID}
-		lmd := library.Metadata{ID: libraryID}
+		lmd := library.NewMetadata(libraryID)
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
 		require.NoError(t, jsonl.NewEncoder(&input).Encode(lmd))
@@ -536,17 +516,12 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-			Mimetype:       mimex.RetrovibedMediaArchive,
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype(mimex.RetrovibedMediaArchive),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))

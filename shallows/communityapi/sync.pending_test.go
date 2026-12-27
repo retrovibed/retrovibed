@@ -25,15 +25,11 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      archiveID,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(archiveID),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -61,15 +57,11 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 		)
 		defer done()
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			ArchiveID:      archiveID,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(archiveID),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent

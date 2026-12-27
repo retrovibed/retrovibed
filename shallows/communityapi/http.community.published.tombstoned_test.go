@@ -81,16 +81,11 @@ func TestTombstonedEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -146,16 +141,11 @@ func TestTombstonedEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent
@@ -217,16 +207,11 @@ func TestTombstonedEndpoint(t *testing.T) {
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
 		insertPC := func(libraryID string) community.PublishedContent {
-			lmd := library.Metadata{
-				ID:             libraryID,
-				Description:    "test media " + libraryID,
-				Bytes:          512,
-				TorrentID:      uuidx.Nil().String(),
-				KnownMediaID:   uuidx.Nil().String(),
-				ArchiveID:      uuidx.Nil().String(),
-				DirectoryID:    uuidx.Nil().String(),
-				EncryptionSeed: uuidx.NewV4().String(),
-			}
+			lmd := library.NewMetadata(
+				libraryID,
+				library.MetadataOptionDescription("test media "+libraryID),
+				library.MetadataOptionBytes(512),
+			)
 			require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 			var pc community.PublishedContent
 			require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
@@ -292,16 +277,11 @@ func TestTombstonedEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             uuidx.NewV7().String(),
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			uuidx.NewV7().String(),
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		var pc community.PublishedContent

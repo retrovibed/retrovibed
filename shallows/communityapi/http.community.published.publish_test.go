@@ -45,17 +45,12 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 		require.Equal(t, uuidx.Nil().String(), lmd.TorrentID)
 		require.Equal(t, uuidx.Nil().String(), lmd.ArchiveID)
@@ -127,17 +122,12 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -206,17 +196,12 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -285,17 +270,12 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -361,17 +341,12 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -449,17 +424,12 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -529,17 +499,13 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   lmdKnownMediaID,
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+			library.MetadataOptionKnownMediaID(lmdKnownMediaID),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -602,17 +568,13 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   lmdKnownMediaID,
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+			library.MetadataOptionKnownMediaID(lmdKnownMediaID),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -673,17 +635,11 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -747,16 +703,12 @@ func TestPublishEndpoint(t *testing.T) {
 		}
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, tmd).Scan(&tmd))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			TorrentID:      torrentID,
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionTorrentID(torrentID),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		routes := mux.NewRouter()
@@ -814,17 +766,12 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		lmd := library.Metadata{
-			ID:             libraryID,
-			Description:    "test media",
-			Bytes:          1024,
-			Mimetype:       "audio/mpeg",
-			TorrentID:      uuidx.Nil().String(),
-			KnownMediaID:   uuidx.Nil().String(),
-			ArchiveID:      uuidx.Nil().String(),
-			DirectoryID:    uuidx.Nil().String(),
-			EncryptionSeed: uuidx.NewV4().String(),
-		}
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(1024),
+			library.MetadataOptionMimetype("audio/mpeg"),
+		)
 		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
 
 		// already published and synced, as if SyncPendingToDeeppool had

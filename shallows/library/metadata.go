@@ -117,6 +117,7 @@ func MetadataOptionTestDefaults(p *Metadata) {
 	p.EncryptionSeed = uuidx.Nil().String()
 	p.DirectoryID = uuidx.Nil().String()
 	p.HiddenAt = timex.Inf()
+	p.TombstonedAt = timex.Inf()
 	p.Bytes = 16 * bytesx.KiB
 	p.Mimetype = mimex.Binary
 	p.DiskOffset = 0
@@ -141,6 +142,7 @@ func NewMetadata(id string, options ...func(*Metadata)) (m Metadata) {
 		EncryptionSeed: uuidx.NewV4().String(),
 		DirectoryID:    uuidx.Nil().String(),
 		HiddenAt:       timex.Inf(),
+		TombstonedAt:   timex.Inf(),
 	}, options...)
 
 	return r
