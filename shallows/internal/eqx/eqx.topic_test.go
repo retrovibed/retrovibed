@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egdaemon/eq"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/stretchr/testify/require"
@@ -52,4 +53,43 @@ func TestTopic(t *testing.T) {
 		require.Never(t, func() bool { return h.Count() > 2 }, 500*time.Millisecond, 50*time.Millisecond)
 		require.Equal(t, [][]byte{[]byte("bad"), []byte("good")}, h.Snapshot())
 	})
+
+	t.Run("redelivers messages interrupted by a shutdown", func(t *testing.T) {
+		dir := t.TempDir()
+		b, err := eqx.New(dir)
+		require.NoError(t, err)
+		// the topic keeps the options it was created with, shorten the wait for the redelivery.
+		require.NoError(t, b.Create(t.Context(), "test", eq.TopicOptionInflightTimeout(time.Second)))
+		q, err := eqx.NewTopic(t.Context(), b, "test")
+		require.NoError(t, err)
+
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		started := make(chan struct{})
+		require.NoError(t, q.Enqueue(ctx, []byte("interrupted")))
+		require.NoError(t, q.Consume(ctx, interrupted{started: started}))
+		<-started
+		cancel()
+		require.NoError(t, b.Close())
+
+		b, err = eqx.New(dir)
+		require.NoError(t, err)
+		defer b.Close()
+		q, err = eqx.NewTopic(t.Context(), b, "test")
+		require.NoError(t, err)
+
+		h := eqtestx.NewHandler()
+		require.NoError(t, q.Consume(t.Context(), h))
+		require.Eventually(t, func() bool { return h.Count() == 1 }, 5*time.Second, 10*time.Millisecond)
+		require.Equal(t, [][]byte{[]byte("interrupted")}, h.Snapshot())
+	})
+}
+
+// interrupted runs until the context is cancelled.
+type interrupted struct{ started chan struct{} }
+
+func (t interrupted) Message(ctx context.Context, _ []byte) error {
+	close(t.started)
+	<-ctx.Done()
+	return ctx.Err()
 }

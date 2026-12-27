@@ -4,7 +4,7 @@ package eqx
 import "context"
 
 // Handler processes a single message of a queue. an error returned by it is
-// logged and the message is dropped.
+// logged and the message is dropped, unless the context was cancelled.
 type Handler interface {
 	Message(ctx context.Context, m []byte) error
 }
