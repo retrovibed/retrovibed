@@ -15,12 +15,21 @@ func TestMarshal(t *testing.T) {
 		ID   uint64
 	}
 
-	t.Run("uint64 encodes as exact number", func(t *testing.T) {
-		in := payload{Name: "derp", ID: math.MaxUint64}
+	t.Run("uint64 within the int64 range encodes as exact number", func(t *testing.T) {
+		in := payload{Name: "derp", ID: math.MaxInt64}
 
 		encoded, err := jsonx.Marshal(&in)
 		require.NoError(t, err)
-		require.Equal(t, `{"Name":"derp","ID":18446744073709551615}`, string(encoded))
+		require.Equal(t, `{"Name":"derp","ID":9223372036854775807}`, string(encoded))
+	})
+
+	// dart decodes numbers beyond int64 as a double, which protobuf rejects.
+	t.Run("uint64 beyond the int64 range encodes as a string", func(t *testing.T) {
+		in := payload{Name: "derp", ID: math.MaxInt64 + 1}
+
+		encoded, err := jsonx.Marshal(&in)
+		require.NoError(t, err)
+		require.Equal(t, `{"Name":"derp","ID":"9223372036854775808"}`, string(encoded))
 	})
 
 	// v2 narrowed omitempty to mean "encodes to an empty JSON value", so a zero

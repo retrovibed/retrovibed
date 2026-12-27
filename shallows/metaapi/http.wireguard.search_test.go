@@ -1,6 +1,7 @@
 package metaapi_test
 
 import (
+	"math"
 	"net/http"
 	"os"
 	"testing"
@@ -81,6 +82,49 @@ func TestHTTPWireguardSearch(t *testing.T) {
 		assert.EqualValues(t, result.Items[0].MaximumConnections, wg.MaximumConnections)
 		assert.EqualValues(t, result.Items[0].RateLimitDns, wg.RateLimitDNS)
 		assert.EqualValues(t, result.Items[0].RateLimitOutbound, wg.RateLimitOutbound)
+	})
+
+	// Regression: dart's jsonDecode turns integers beyond int64 into a double,
+	// which protobuf refuses to decode, and unlimited connections is max uint64.
+	// assert on the wire format, jsonx decodes either form and hides the failure.
+	t.Run("unlimited maximum connections is encoded as a string", func(t *testing.T) {
+		var (
+			result metaapi.WireguardSearchResponse
+			claims jwt.RegisteredClaims
+			wg     meta.Wireguard
+		)
+
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+
+		require.NoError(t, testx.Fake(&wg, meta.WireguardOptionTestDefauts, func(w *meta.Wireguard) {
+			w.MaximumConnections = math.MaxUint64
+		}))
+		require.NoError(t, meta.WireguardInsertWithDefaults(ctx, q, wg).Scan(&wg))
+		require.Equal(t, uint64(math.MaxUint64), wg.MaximumConnections)
+
+		routes := mux.NewRouter()
+
+		metaapi.NewHTTPWireguard(
+			t.TempDir(),
+			q,
+			metaapi.HTTPWireguardOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+		).Bind(routes.PathPrefix("/").Subrouter())
+
+		claims = jwtx.NewJWTClaims(uuidx.Nil().String(), jwtx.ClaimsOptionAuthnExpiration())
+
+		resp, req, err := httptestx.BuildRequestContextBytes(ctx, http.MethodGet, "/", nil, httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)))
+		require.NoError(t, err)
+
+		routes.ServeHTTP(resp, req)
+
+		require.NoError(t, httpx.ErrorCode(resp.Result()))
+		require.Contains(t, resp.Body.String(), `"maximum_connections":"18446744073709551615"`)
+		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &result))
+		require.Len(t, result.Items, 1)
+		require.Equal(t, uint64(math.MaxUint64), result.Items[0].MaximumConnections)
 	})
 
 	t.Run("zero state", func(t *testing.T) {
