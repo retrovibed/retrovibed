@@ -53,10 +53,10 @@ packages:
     dependency: transitive
     description:
       name: archive
-      sha256: "57670d6054bd89d25a1ad52c56ffb8e126e2bef28302e0d36c9a1368a7e74cce"
+      sha256: "391f231752160a87b9952569cbc03a4001a7bd8782fa9429ea6c4bde077af9b9"
       url: "https://pub.dev"
     source: hosted
-    version: "4.8.0"
+    version: "4.8.3"
   args:
     dependency: transitive
     description:
@@ -117,10 +117,10 @@ packages:
     dependency: transitive
     description:
       name: cnativeapi
-      sha256: "7b613385dc74dac10025854848317b8eff61b933e407d2f2dd9cad9e0a43e879"
+      sha256: "90bacc85253ff161313648910bb3f5ee06176fc60fe9809fe5eb0b43d7106bbe"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.3"
+    version: "0.6.4"
   code_assets:
     dependency: transitive
     description:
@@ -457,10 +457,10 @@ packages:
     dependency: transitive
     description:
       name: image
-      sha256: c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05
+      sha256: c2ea4b4c72d9d54359278cc843848c9b622fb82d0e596043b7ab6018490d56e5
       url: "https://pub.dev"
     source: hosted
-    version: "4.14.0"
+    version: "4.15.1"
   image_picker:
     dependency: "direct main"
     description:
@@ -761,18 +761,18 @@ packages:
     dependency: transitive
     description:
       name: nativeapi
-      sha256: "0b27c3f31b3e41ba4e2d5484df5e7c5fc53f5e4836698d2643a3e41edd851b04"
+      sha256: "8703d6038e2195dfe32c68a0479f68572c8dc387c8a3890ca7b569c0770ec2ed"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.3"
+    version: "0.6.4"
   nativeapi_flutter:
     dependency: transitive
     description:
       name: nativeapi_flutter
-      sha256: "6d2ffc61d0ccd02dd8f569954e1558ecd3287296baa39eb599fdb287e898fa34"
+      sha256: "7144f7e50ca3f887d90a0a7645e83cbe6581af7b5ab40b0e3e79663063f14ea8"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.3"
+    version: "0.6.4"
   nm:
     dependency: transitive
     description:
@@ -897,18 +897,18 @@ packages:
     dependency: "direct main"
     description:
       name: pdfrx
-      sha256: add56301b0520348c0327c8c5dc7670b4a45d75bcce079c7dfaf79947113ad23
+      sha256: "490368b7b798902b0c977561d6cbf7c1a9a407dfa71b644f4566e9ebb94ada34"
       url: "https://pub.dev"
     source: hosted
-    version: "3.9.0"
+    version: "3.9.1"
   pdfrx_engine:
     dependency: transitive
     description:
       name: pdfrx_engine
-      sha256: "1be419d9c68df03fc085314fb8d88fa7567f8eadb3cc3bad78b442a8bbe3efda"
+      sha256: "090fa03f1cc0c20c55e3026c587c92662d1587b85cd8da2e73dffa21dd1c6dfb"
       url: "https://pub.dev"
     source: hosted
-    version: "0.11.0"
+    version: "0.11.1"
   permission_handler:
     dependency: "direct main"
     description:
