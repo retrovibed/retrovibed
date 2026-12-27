@@ -3,6 +3,8 @@ package jsonx
 import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"errors"
+	"math"
 	"strconv"
 )
 
@@ -61,5 +63,15 @@ func lenientUint64() *json.Unmarshalers {
 		}
 		*v = n
 		return nil
+	})
+}
+
+func quoteUint64() *json.Marshalers {
+	return json.MarshalToFunc(func(enc *jsontext.Encoder, v uint64) error {
+		if v <= math.MaxInt64 {
+			return errors.ErrUnsupported // defer to the default encoding.
+		}
+
+		return enc.WriteToken(jsontext.String(strconv.FormatUint(v, 10)))
 	})
 }

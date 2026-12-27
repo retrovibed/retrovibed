@@ -19,7 +19,7 @@ func TestRoundTripIdempotent(t *testing.T) {
 
 		first, err := jsonx.Marshal(&in)
 		require.NoError(t, err)
-		require.Equal(t, `{"Name":"idempotent","ID":18446744073709551615}`, string(first))
+		require.Equal(t, `{"Name":"idempotent","ID":"18446744073709551615"}`, string(first))
 
 		var mid payload
 		require.NoError(t, jsonx.Unmarshal(first, &mid))
@@ -116,7 +116,7 @@ func TestRoundTripUint64(t *testing.T) {
 
 		encoded, err := jsonx.Marshal(&in)
 		require.NoError(t, err)
-		require.Equal(t, `{"ID":18446744073709551615}`, string(encoded))
+		require.Equal(t, `{"ID":"18446744073709551615"}`, string(encoded))
 
 		var out payload
 		require.NoError(t, jsonx.Unmarshal(encoded, &out))

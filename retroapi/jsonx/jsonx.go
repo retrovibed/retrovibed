@@ -25,6 +25,7 @@ func Codec() []json.Options {
 		// instead of guessing; v1 always encoded it as its raw nanosecond
 		// count, so match that.
 		stdjson.FormatDurationAsNano(true),
+		json.WithMarshalers(quoteUint64()),
 		json.WithUnmarshalers(json.JoinUnmarshalers(lenientInt64(), lenientUint64(), protoEnumUnmarshal())),
 	}
 }
