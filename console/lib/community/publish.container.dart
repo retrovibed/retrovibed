@@ -83,8 +83,8 @@ class PublishContainer extends StatefulWidget {
 
 class _PublishContainerState extends State<PublishContainer> with ds.Stateful, ds.LoadingState {
   int _step = 0;
-  // the items being published, by media id in the order they were selected.
-  final Map<String, PublishItem> _items = {};
+  // the items being published, in the order they were selected.
+  final List<PublishItem> _items = [];
   // the items are being saved or published, so they and the step cannot be changed.
   bool _locked = false;
 
@@ -100,16 +100,21 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
     });
   }
 
+  bool _selected(Media media) => _items.any((i) => i.media.id == media.id);
+
   void _select(Media media) {
-    _items.putIfAbsent(
-      media.id,
-      () => PublishItem(media, publishMode: widget.community?.defaultPublishMode ?? PublishMode.UNLISTED),
-    );
+    // uploading a file that is already selected results in the same media.
+    if (_selected(media)) return;
+    _items.add(PublishItem(media, publishMode: widget.community?.defaultPublishMode ?? PublishMode.UNLISTED));
   }
 
   void _toggle(Media media) {
     setState(() {
-      if (_items.remove(media.id) == null) _select(media);
+      if (_selected(media)) {
+        _items.removeWhere((i) => i.media.id == media.id);
+      } else {
+        _select(media);
+      }
     });
   }
 
@@ -127,7 +132,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
 
   void _remove(PublishItem item) {
     setState(() {
-      _items.remove(item.media.id);
+      _items.remove(item);
       if (_items.isEmpty) _step = 0;
     });
   }
@@ -137,7 +142,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
       const Text('Select Content'),
       const Text('Library'),
       (s) => PublishContent(
-        selected: s._items.keys.toSet(),
+        selected: s._items.map((i) => i.media.id).toSet(),
         onToggle: s._toggle,
         onUploaded: s._uploaded,
         onContinue: () => s.navigate(1),
@@ -147,7 +152,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
       const Text('Media Info'),
       const Text('Media'),
       (s) => PublishMetadata(
-        items: s._items.values.toList(),
+        items: s._items,
         onRemove: s._remove,
         onBusy: (busy) => s.setState(() => s._locked = busy),
         onConfirm: () => s.navigate(1),
@@ -157,7 +162,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
       const Text('Confirm Publishing'),
       const Text('Confirm'),
       (s) => PublishConfirmation(
-        items: s._items.values.toList(),
+        items: s._items,
         community: s.widget.community ?? Community(),
         onStarted: () => s.setState(() => s._locked = true),
         onPublished: s.widget.onPublished,
