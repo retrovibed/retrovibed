@@ -49,7 +49,7 @@ func (t deeppoolimport) run(ctx context.Context, enc *json.Encoder, httpc *http.
 
 	seq := iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
 		for {
-			resp, err := client.Sync(ctx, cursor)
+			resp, err := client.Sync(ctx, &deeppool.PublishedContentSearchRequest{Sync: cursor})
 			if err != nil {
 				return errorsx.Wrap(err, "failed to sync published content from deeppool")
 			}

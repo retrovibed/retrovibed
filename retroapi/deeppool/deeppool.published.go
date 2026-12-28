@@ -28,25 +28,27 @@ type Published struct {
 	endpoint string
 }
 
-// Sync pages through all published content using a cursor. cursor is the last-seen ID
-// (use empty string to start from the beginning).
-func (t Published) Sync(ctx context.Context, cursor string) (*PublishedContentSearchResponse, error) {
+// Sync returns the published content after the sync cursor, no matter which account published it.
+// the cursor is required, use the nil uuid for everything. limited to a single community when one is provided.
+func (t Published) Sync(ctx context.Context, req *PublishedContentSearchRequest) (*PublishedContentSearchResponse, error) {
 	var (
 		err  error
-		req  *http.Request
+		r    *http.Request
 		resp *http.Response
 		msg  PublishedContentSearchResponse
 	)
 
-	params := url.Values{}
-	params.Set("sync", cursor)
-
-	uri := fmt.Sprintf("https://%s/p/sync?%s", t.endpoint, params.Encode())
-	if req, err = http.NewRequestWithContext(ctx, http.MethodGet, uri, nil); err != nil {
+	params, err := formx.NewEncoder().Encode(req)
+	if err != nil {
 		return nil, err
 	}
 
-	if resp, err = httpx.AsError(t.c.Do(req)); err != nil {
+	uri := fmt.Sprintf("https://%s/p/sync?%s", t.endpoint, params.Encode())
+	if r, err = http.NewRequestWithContext(ctx, http.MethodGet, uri, nil); err != nil {
+		return nil, err
+	}
+
+	if resp, err = httpx.AsError(t.c.Do(r)); err != nil {
 		return nil, errorsx.Wrap(err, "sync request failed")
 	}
 	defer resp.Body.Close()
@@ -58,7 +60,7 @@ func (t Published) Sync(ctx context.Context, cursor string) (*PublishedContentSe
 	return &msg, nil
 }
 
-// List returns all published content for a community.
+// List returns the published content for a community that belongs to the account making the request.
 func (t Published) List(ctx context.Context, communityID string, req *PublishedContentSearchRequest) (*PublishedContentSearchResponse, error) {
 	var (
 		err  error
