@@ -84,7 +84,7 @@ class PublishContainer extends StatefulWidget {
 class _PublishContainerState extends State<PublishContainer> with ds.Stateful, ds.LoadingState {
   int _step = 0;
   // the items being published, in the order they were selected.
-  final List<PublishItem> _items = [];
+  List<PublishItem> _items = [];
   // the items are being saved or published, so they and the step cannot be changed.
   bool _locked = false;
 
@@ -100,21 +100,15 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
     });
   }
 
-  bool _selected(Media media) => _items.any((i) => i.media.id == media.id);
+  PublishItem? _selected(Media media) => _items.where((i) => i.media.id == media.id).firstOrNull;
 
-  void _select(Media media) {
-    // uploading a file that is already selected results in the same media.
-    if (_selected(media)) return;
-    _items.add(PublishItem(media, publishMode: widget.community?.defaultPublishMode ?? PublishMode.UNLISTED));
-  }
+  PublishItem _create(Media media) =>
+      PublishItem(media, publishMode: widget.community?.defaultPublishMode ?? PublishMode.UNLISTED);
 
   void _toggle(Media media) {
+    final upd = _selected(media) == null ? _create(media) : null;
     setState(() {
-      if (_selected(media)) {
-        _items.removeWhere((i) => i.media.id == media.id);
-      } else {
-        _select(media);
-      }
+      _items = ds.fnOnChangeOrInsert(_items, upd, (i) => i.media.id == media.id);
     });
   }
 
@@ -123,8 +117,10 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
     final confirming = _step == _steps.length - 1;
     // already publishing, the upload is available in the library.
     if (confirming && _locked) return;
+    // uploading a file that is already selected results in the same media, keep its edits.
+    final upd = _selected(media) ?? _create(media);
     setState(() {
-      _select(media);
+      _items = ds.fnOnChangeOrInsert(_items, upd, (i) => i.media.id == media.id);
       // it still has to be described.
       if (confirming) _step = 1;
     });
@@ -132,7 +128,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
 
   void _remove(PublishItem item) {
     setState(() {
-      _items.remove(item);
+      _items = ds.fnOnChange(_items, null, (i) => i.media.id == item.media.id);
       if (_items.isEmpty) _step = 0;
     });
   }
