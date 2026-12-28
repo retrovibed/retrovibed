@@ -168,6 +168,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		ddiscpublish        = asyncx.NewWakeup(gctx.Context)
 		locatemedia         = asyncx.NewWakeup(gctx.Context)
 		autoimport          = asyncx.NewWakeup(gctx.Context)
+		resume              = asyncx.NewWakeup(gctx.Context)
 		vpncfgpath          = userx.DefaultConfigDir(userx.DefaultRelRoot(), "vpn.cfg")
 		storagecfgpath      = userx.DefaultConfigDir(userx.DefaultRelRoot(), "storage.cfg")
 		queuesdir           = userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "queues.d")
@@ -212,6 +213,16 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	mediadownloads, err := eqx.NewTopic(gctx.Context, queues, "media.downloads")
+	if err != nil {
+		return err
+	}
+
+	contenthosted, err := eqx.NewTopic(gctx.Context, queues, "community.content", eqx.TopicOptionChannel("deeppool"))
+	if err != nil {
+		return err
+	}
+
+	contentcustom, err := eqx.NewTopic(gctx.Context, queues, "community.content", eqx.TopicOptionChannel("rss"))
 	if err != nil {
 		return err
 	}
@@ -407,6 +418,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		_socks5,
 		ddiscpublish,
 		locatemedia,
+		resume,
 		plugins,
 		peertube,
 		distributionringDialer,
@@ -538,12 +550,16 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	discoverytransfers := ddisc.NewTransfers()
 	discoverydl := ddisc.NewDownloader(
 		ddisc.DownloadHTTP(discoveryclient, mediastore, ddisc.DownloadHTTPOptionTransfers(discoverytransfers)),
-		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore)),
+		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore), ddisc.DownloadTorrentOptionResume(resume)),
 	)
 
 	if err := mediadownloads.Consume(gctx.Context, ddisc.NewDownloadWorker(db, discoverydl), eq.ConsumerOptionMaxInFlight(4)); err != nil {
 		return errorsx.Wrap(err, "unable to process queued downloads")
 	}
+
+	go func() {
+		errorsx.Log(errorsx.Wrap(contextx.IgnoreCancelled(SyncContent(gctx.Context, db, deepjwt, discoveryclient, contenthosted, contentcustom, mediadownloads, resume)), "community content sync failed"))
+	}()
 
 	log.Println("checkpoint - http service")
 	httpmux := mux.NewRouter()

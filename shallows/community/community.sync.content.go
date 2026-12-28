@@ -15,6 +15,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
+	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
@@ -43,15 +44,16 @@ func EnqueueContentSync(ctx context.Context, q sqlx.Queryer, wq eqx.Queue) error
 	return due.Err()
 }
 
-// NewContentDeeppool downloads the content of communities hosted by deeppool.
-func NewContentDeeppool(q sqlx.Queryer, client deeppool.Published) ContentDeeppool {
-	return ContentDeeppool{q: q, client: client}
+// NewContentDeeppool downloads the content of communities hosted by deeppool, resume is woken to start the torrents.
+func NewContentDeeppool(q sqlx.Queryer, client deeppool.Published, resume *asyncx.Wakeup) ContentDeeppool {
+	return ContentDeeppool{q: q, client: client, resume: resume}
 }
 
 // ContentDeeppool downloads the content of communities hosted by deeppool.
 type ContentDeeppool struct {
 	q      sqlx.Queryer
 	client deeppool.Published
+	resume *asyncx.Wakeup
 }
 
 func (t ContentDeeppool) Message(ctx context.Context, m []byte) error {
@@ -97,6 +99,8 @@ func (t ContentDeeppool) Message(ctx context.Context, m []byte) error {
 	if cursor == c.SyncCursorPublishedContent {
 		return nil
 	}
+
+	t.resume.Broadcast()
 
 	c.SyncCursorPublishedContent = cursor
 	return errorsx.Wrapf(CommunityInsertWithDefaults(ctx, t.q, c).Scan(&c), "unable to record the sync cursor of %s", c.ID)

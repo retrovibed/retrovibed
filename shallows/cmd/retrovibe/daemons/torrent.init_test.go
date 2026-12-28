@@ -45,6 +45,7 @@ func newTestTorrenting(t *testing.T, q *sql.DB) _torrenting {
 
 	return _torrenting{
 		pub:              asyncx.NewWakeup(t.Context()),
+		resume:           asyncx.NewWakeup(t.Context()),
 		cond:             sync.NewCond(&sync.Mutex{}),
 		cfgpath:          rootstore.Path("torrent.cfg"),
 		dhtcfgpath:       rootstore.Path("dht.cfg"),
@@ -109,6 +110,7 @@ func TestInit(t *testing.T) {
 
 		tr := _torrenting{
 			pub:           asyncx.NewWakeup(t.Context()),
+			resume:        asyncx.NewWakeup(t.Context()),
 			cond:          sync.NewCond(&sync.Mutex{}),
 			cfgpath:       rootstore.Path("torrent.cfg"),
 			ddiscidpath:   rootstore.Path("ddisc.id"),

@@ -19,6 +19,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
+	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
@@ -74,7 +75,7 @@ func TestSyncContent(t *testing.T) {
 			}
 			body, _ := jsonx.Marshal(msg)
 			return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}
-		})))
+		})), asyncx.NewWakeup(context.Background()))
 	}
 
 	published := func(c Community, n int, ts time.Time) *deeppool.PublishedContent {
@@ -160,7 +161,7 @@ func TestSyncContent(t *testing.T) {
 			return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}
 		})
 
-		require.NoError(t, dq.Consume(ctx, NewContentDeeppool(q, deeppool.NewPublished(deepjwt))))
+		require.NoError(t, dq.Consume(ctx, NewContentDeeppool(q, deeppool.NewPublished(deepjwt), asyncx.NewWakeup(ctx))))
 		require.NoError(t, cq.Consume(ctx, NewContentRSS(q, http.DefaultClient, downloads)))
 		require.NoError(t, EnqueueContentSync(ctx, q, dq))
 		require.Eventually(t, func() bool { return started(t, q) == 1 && downloads.Len() == 1 }, 10*time.Second, 50*time.Millisecond)

@@ -9,8 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/james-lawrence/torrent/torrenttestx"
-	"github.com/retrovibed/retrovibed/retroapi/blockcache"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -22,7 +20,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
-	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/rss"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/assert"
@@ -33,11 +30,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should be able to locate and create torrent metadata from an rss feed", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
-		defer tclient.Close()
-
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -66,7 +59,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 
 		require.NotEqual(t, time.Date(2025, time.July, 01, 17, 47, 32, 0, time.UTC), feed.LastBuiltAt)
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 0, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 
@@ -92,11 +85,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should continue processing remaining items when one item fails to resolve", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
-		defer tclient.Close()
-
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -127,7 +116,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 
 		// the good item must still be imported despite the broken one
 		// failing to resolve.
@@ -146,11 +135,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should use the real torrent size instead of the rss enclosure's declared length", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
-		defer tclient.Close()
-
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -175,7 +160,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 
 		var actual tracking.Metadata
@@ -189,9 +174,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should download feeds when digests differ", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -217,7 +200,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 0, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 		assert.Equal(t, "archlinux-2025.07.01-x86_64.iso", sqltestx.String(t, q, "SELECT description FROM torrents_metadata"))
@@ -226,9 +209,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should skip feeds with equal digests", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -254,7 +235,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 0, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
 		require.Equal(t, 0, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 	})
@@ -262,9 +243,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should skip items from before feeds last sync", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -290,7 +269,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 0, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 		require.True(t, sqltestx.Bool(t, q, "SELECT hidden_at == 'infinity' FROM torrents_metadata"))
@@ -300,9 +279,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should handle magnet uri", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -325,7 +302,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 0, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_feed_rss WHERE next_check < NOW()")))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 		// the magnet's display name (dn) must win over the item's title
@@ -336,9 +313,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should fall back to the item title when the magnet has no display name", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -360,7 +335,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 		assert.Equal(t, "Magnet Without Display Name", sqltestx.String(t, q, "SELECT description FROM torrents_metadata"))
 	})
@@ -368,9 +343,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 	t.Run("should handle an item with only a link", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
-		tclient := torrenttestx.QuickClient(t)
 		vfs := fsx.DirVirtual(t.TempDir())
-		tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 		mux := http.NewServeMux()
 
@@ -395,7 +368,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 	})
 
@@ -403,9 +376,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		t.Run("should be marked as hidden", func(t *testing.T) {
 			q := sqltestx.Metadatabase(t)
 
-			tclient := torrenttestx.QuickClient(t)
 			vfs := fsx.DirVirtual(t.TempDir())
-			tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 			mux := http.NewServeMux()
 
@@ -428,7 +399,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 			require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
 			require.Equal(t, 0, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
-			require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+			require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 			require.Equal(t, 1, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 			assert.Equal(t, mimex.RetrovibedMediaArchive, sqltestx.String(t, q, "SELECT mimetype FROM torrents_metadata"))
 			assert.WithinDuration(t, time.Now(), sqltestx.Timestamp(t, q, "SELECT hidden_at FROM torrents_metadata"), 100*time.Millisecond)
@@ -437,9 +408,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		t.Run("should set mimetype, hidden, and description from a feed of magnet links", func(t *testing.T) {
 			q := sqltestx.Metadatabase(t)
 
-			tclient := torrenttestx.QuickClient(t)
 			vfs := fsx.DirVirtual(t.TempDir())
-			tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
 			mux := http.NewServeMux()
 
@@ -461,7 +430,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 
 			require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
-			require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, tstore, asyncx.NewWakeup(t.Context())))
+			require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 			require.Equal(t, 30, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata")))
 			require.Equal(t, 30, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata WHERE mimetype = ?", mimex.RetrovibedMediaArchive)))
 			require.Equal(t, 30, errorsx.Zero(sqlx.Count(t.Context(), q, "SELECT COUNT (*) FROM torrents_metadata WHERE hidden_at != 'infinity'")))
@@ -484,7 +453,6 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 
 	t.Run("ignores episodes unless they have a torrent", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
-		tclient := torrenttestx.QuickClient(t)
 		vfs := fsx.DirVirtual(t.TempDir())
 		require.NoError(t, fsx.MkDirs(0700, vfs.Path("torrent")))
 
@@ -503,7 +471,7 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 		}), tracking.RSSOptionDefaultEncryptionSeed)
 		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
 
-		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, blockcache.NewTorrentFromVirtualFS(vfs), asyncx.NewWakeup(t.Context())))
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, asyncx.NewWakeup(t.Context())))
 		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata"))
 		require.Equal(t, "torrent", sqltestx.String(t, q, "SELECT description FROM torrents_metadata"))
 	})

@@ -9,8 +9,6 @@ import (
 	"time"
 
 	"github.com/Masterminds/squirrel"
-	"github.com/james-lawrence/torrent"
-	"github.com/james-lawrence/torrent/storage"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -26,7 +24,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
-	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/rss"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
@@ -80,11 +77,7 @@ func DiscoverFromRSSFeedsOnce(
 	q sqlx.Queryer,
 	c *http.Client,
 	rootstore fsx.Virtual,
-	mc library.QueryCleaner,
-	tclient *torrent.Client,
-	tstore storage.ClientImpl,
-	pub *asyncx.Wakeup,
-	trackers ...string,
+	resume *asyncx.Wakeup,
 ) (err error) {
 	log.Println("rss feed discovery initiated")
 	defer log.Println("rss feed discovery completed")
@@ -202,7 +195,7 @@ func DiscoverFromRSSFeedsOnce(
 
 		log.Println("starting any downloads", feed.Description)
 		// begin any torrent provided by this feed
-		ResumeDownloads(ctx, q, rootstore, mc, tclient, tstore, pub, trackers...)
+		resume.Broadcast()
 	}
 
 	if err := fctx.Err(); contextx.IgnoreCancelled(err) != nil {
@@ -213,7 +206,7 @@ func DiscoverFromRSSFeedsOnce(
 }
 
 // retrieve torrents from rss feeds.
-func DiscoverFromRSSFeeds(ctx context.Context, q sqlx.Queryer, c *http.Client, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup, trackers ...string) (err error) {
+func DiscoverFromRSSFeeds(ctx context.Context, q sqlx.Queryer, c *http.Client, rootstore fsx.Virtual, resume *asyncx.Wakeup) (err error) {
 	bs := backoffx.New(
 		backoffx.Exponential(time.Minute),
 		backoffx.Maximum(15*time.Minute),
@@ -231,7 +224,7 @@ func DiscoverFromRSSFeeds(ctx context.Context, q sqlx.Queryer, c *http.Client, r
 			attempts = -1
 		}
 
-		if err := DiscoverFromRSSFeedsOnce(ctx, q, c, rootstore, mc, tclient, tstore, pub, trackers...); err != nil {
+		if err := DiscoverFromRSSFeedsOnce(ctx, q, c, rootstore, resume); err != nil {
 			log.Println("failed to discover torrents", err)
 			continue
 		}
