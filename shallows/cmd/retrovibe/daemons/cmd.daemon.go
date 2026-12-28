@@ -19,6 +19,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/authn"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/blockcache"
+	"github.com/retrovibed/retrovibed/retroapi/communityplugin"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -474,6 +475,10 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		// row is never invoked - reconcile here as well so a plugin installed
 		// from a community is usable without waiting for a restart.
 		return errorsx.Wrap(PublishPluginImport(ctx, db, plugindir), "publish plugin import failed")
+	})
+	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
+		plugindir := communityplugin.CommunityPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot()))
+		return errorsx.Wrap(CommunityPluginTorrentImport(ctx, db, plugindir, tvfs, tstore), "community plugin torrent import failed")
 	})
 	go func() {
 		errorsx.Log(errorsx.Wrap(asyncx.WatchDirectories(gctx.Context, mediameta, asyncx.FileCreated, mediastore.Path()), "media metadata file watch failed"))
