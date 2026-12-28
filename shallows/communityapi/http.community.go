@@ -132,19 +132,6 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if t.httpc != nil {
-		err = community.SyncSearch(r.Context(), t.q, deeppool.NewCommunities(t.httpc), &req)
-	}
-	if cause, ok := httpx.Errored(err); ok {
-		log.Println(errorsx.Wrap(err, "unable to search communities"))
-		errorsx.Log(httpx.WriteEmptyJSON(w, cause.Code))
-		return
-	} else if err != nil {
-		log.Println(errorsx.Wrap(err, "unable to search communities"))
-		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadGateway))
-		return
-	}
-
 	resp := deeppool.CommunitySearchResponse{Next: &req}
 	found := sqlx.Scan(community.CommunitySearch(r.Context(), t.q, community.CommunitySearchBuilder().Where(squirrel.And{
 		squirrel.Expr("1=1"),

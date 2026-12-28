@@ -1,17 +1,13 @@
 package communityapi_test
 
 import (
-	"encoding/json"
-	"io"
 	"net/http"
 	"net/url"
-	"strings"
 	"testing"
 
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
-	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -27,69 +23,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func newSearchMockClient(items ...*deeppool.Community) *http.Client {
-	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
-		if req.Method == http.MethodGet && req.URL.Path == "/c/" {
-			body, _ := json.Marshal(&deeppool.CommunitySearchResponse{Items: items})
-			return &http.Response{
-				StatusCode: http.StatusOK,
-				Body:       io.NopCloser(strings.NewReader(string(body))),
-				Header:     make(http.Header),
-			}
-		}
-		return &http.Response{
-			StatusCode: http.StatusNotFound,
-			Body:       io.NopCloser(strings.NewReader(`{}`)),
-			Header:     make(http.Header),
-		}
-	})
-}
-
 func TestSearchEndpoint(t *testing.T) {
-	t.Run("upserts returned communities into local DB", func(t *testing.T) {
-		var (
-			ctx, done   = testx.Context(t)
-			q           = sqltestx.Metadatabase(t)
-			p           meta.Profile
-			v           meta.Authz
-			communityID = uuidx.NewV7().String()
-		)
-		defer done()
-
-		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
-		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
-		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
-		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
-
-		routes := mux.NewRouter()
-		communityapi.NewHTTP(
-			q,
-			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-			communityapi.HTTPOptionHTTPClient(newSearchMockClient(&deeppool.Community{
-				Id:          communityID,
-				Url:         "https://testcommunity.community.retrovibe.space",
-				Description: "a test community",
-			})),
-		).Bind(routes.PathPrefix("/c").Subrouter())
-
-		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		resp, req, err := httptestx.BuildRequestBytes(
-			http.MethodGet,
-			"/c/",
-			nil,
-			httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)),
-		)
-		require.NoError(t, err)
-		routes.ServeHTTP(resp, req)
-		require.Equal(t, http.StatusOK, resp.Code)
-
-		var found community.Community
-		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&found))
-		require.Equal(t, communityID, found.ID)
-		require.Equal(t, "https://testcommunity.community.retrovibe.space", found.URL)
-		require.Equal(t, "a test community", found.Description)
-	})
-
 	t.Run("response items reflect local DB state", func(t *testing.T) {
 		var (
 			ctx, done   = testx.Context(t)
@@ -105,14 +39,14 @@ func TestSearchEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
+		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
+			ID: communityID, AccountID: uuidx.Nil().String(), URL: "https://testcommunity.community.retrovibe.space", Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(),
+		}).Scan(&community.Community{}))
+
 		routes := mux.NewRouter()
 		communityapi.NewHTTP(
 			q,
 			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-			communityapi.HTTPOptionHTTPClient(newSearchMockClient(&deeppool.Community{
-				Id:  communityID,
-				Url: "https://testcommunity.community.retrovibe.space",
-			})),
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
@@ -134,112 +68,10 @@ func TestSearchEndpoint(t *testing.T) {
 		require.NotEmpty(t, searchResp.Items[0].SubscribedAt)
 	})
 
-	t.Run("forwards deeppool 402 status", func(t *testing.T) {
-		var (
-			ctx, done   = testx.Context(t)
-			q           = sqltestx.Metadatabase(t)
-			p           meta.Profile
-			v           meta.Authz
-			communityID = uuidx.NewV7().String()
-		)
-		defer done()
-
-		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
-		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
-		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
-		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
-
-		routes := mux.NewRouter()
-		communityapi.NewHTTP(
-			q,
-			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-			communityapi.HTTPOptionHTTPClient(httpx.NewFixedStatusClient(http.StatusPaymentRequired)),
-		).Bind(routes.PathPrefix("/c").Subrouter())
-
-		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		resp, req, err := httptestx.BuildRequestBytes(
-			http.MethodGet,
-			"/c/?q="+communityID,
-			nil,
-			httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)),
-		)
-		require.NoError(t, err)
-		routes.ServeHTTP(resp, req)
-		require.Equal(t, http.StatusPaymentRequired, resp.Code)
-	})
-
-	t.Run("forwards deeppool 405 status", func(t *testing.T) {
-		var (
-			ctx, done   = testx.Context(t)
-			q           = sqltestx.Metadatabase(t)
-			p           meta.Profile
-			v           meta.Authz
-			communityID = uuidx.NewV7().String()
-		)
-		defer done()
-
-		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
-		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
-		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
-		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
-
-		routes := mux.NewRouter()
-		communityapi.NewHTTP(
-			q,
-			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-			communityapi.HTTPOptionHTTPClient(httpx.NewFixedStatusClient(http.StatusMethodNotAllowed)),
-		).Bind(routes.PathPrefix("/c").Subrouter())
-
-		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		resp, req, err := httptestx.BuildRequestBytes(
-			http.MethodGet,
-			"/c/?q="+communityID,
-			nil,
-			httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)),
-		)
-		require.NoError(t, err)
-		routes.ServeHTTP(resp, req)
-		require.Equal(t, http.StatusMethodNotAllowed, resp.Code)
-	})
-
-	t.Run("forwards deeppool 429 status", func(t *testing.T) {
-		var (
-			ctx, done   = testx.Context(t)
-			q           = sqltestx.Metadatabase(t)
-			p           meta.Profile
-			v           meta.Authz
-			communityID = uuidx.NewV7().String()
-		)
-		defer done()
-
-		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
-		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
-		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
-		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
-
-		routes := mux.NewRouter()
-		communityapi.NewHTTP(
-			q,
-			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-			communityapi.HTTPOptionHTTPClient(httpx.NewFixedStatusClient(http.StatusTooManyRequests)),
-		).Bind(routes.PathPrefix("/c").Subrouter())
-
-		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		resp, req, err := httptestx.BuildRequestBytes(
-			http.MethodGet,
-			"/c/?q="+communityID,
-			nil,
-			httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)),
-		)
-		require.NoError(t, err)
-		routes.ServeHTTP(resp, req)
-		require.Equal(t, http.StatusTooManyRequests, resp.Code)
-	})
-
 	t.Run("answers from the local table", func(t *testing.T) {
 		account := uuidx.NewV4().String()
 
-		search := func(t *testing.T, q sqlx.Queryer, c *http.Client, params url.Values) []string {
+		search := func(t *testing.T, q sqlx.Queryer, params url.Values) []string {
 			t.Helper()
 			var (
 				p   meta.Profile
@@ -256,7 +88,10 @@ func TestSearchEndpoint(t *testing.T) {
 			communityapi.NewHTTP(
 				q,
 				communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-				communityapi.HTTPOptionHTTPClient(c),
+				communityapi.HTTPOptionHTTPClient(httptestx.NewTestClient(func(req *http.Request) *http.Response {
+					require.Fail(t, "deeppool must not be asked", req.URL)
+					return nil
+				})),
 			).Bind(routes.PathPrefix("/c").Subrouter())
 
 			claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration(), jwtx.ClaimsOptionIssuer(account)), metaapi.TokenOptionFromAuthz(v)))
@@ -284,31 +119,12 @@ func TestSearchEndpoint(t *testing.T) {
 			return c
 		}
 
-		t.Run("communities deeppool does not know are found, its results still have to match", func(t *testing.T) {
-			q := sqltestx.Metadatabase(t)
-			insert(t, q, uuidx.Nil().String(), "https://example.com/feed.xml", "daily news")
-			found := newSearchMockClient(
-				&deeppool.Community{Id: uuidx.NewV7().String(), Description: "world news"},
-				&deeppool.Community{Id: uuidx.NewV7().String(), Description: "jazz"},
-			)
-
-			require.ElementsMatch(t, []string{"daily news", "world news"}, search(t, q, found, url.Values{"query": {"news"}}))
-			require.ElementsMatch(t, []string{"daily news", "world news", "jazz"}, search(t, q, newSearchMockClient(), url.Values{}))
-		})
-
-		t.Run("only skips deeppool without a client", func(t *testing.T) {
-			q := sqltestx.Metadatabase(t)
-			insert(t, q, uuidx.Nil().String(), "", "daily news")
-
-			require.Equal(t, []string{"daily news"}, search(t, q, nil, url.Values{"query": {"news"}}))
-		})
-
 		t.Run("matches the url", func(t *testing.T) {
 			q := sqltestx.Metadatabase(t)
 			insert(t, q, uuidx.Nil().String(), "https://kitchen.community.retrovibe.space", "recipes")
 			insert(t, q, uuidx.Nil().String(), "https://garden.community.retrovibe.space", "plants")
 
-			require.Equal(t, []string{"recipes"}, search(t, q, newSearchMockClient(), url.Values{"query": {"kitchen"}}))
+			require.Equal(t, []string{"recipes"}, search(t, q, url.Values{"query": {"kitchen"}}))
 		})
 
 		t.Run("communities of the account are first, and pages", func(t *testing.T) {
@@ -316,9 +132,9 @@ func TestSearchEndpoint(t *testing.T) {
 			insert(t, q, uuidx.NewV4().String(), "", "other")
 			insert(t, q, account, "", "own")
 
-			require.Equal(t, []string{"own", "other"}, search(t, q, newSearchMockClient(), url.Values{}))
-			require.Equal(t, []string{"other"}, search(t, q, newSearchMockClient(), url.Values{"limit": {"1"}, "offset": {"1"}}))
-			require.Equal(t, []string{"own"}, search(t, q, newSearchMockClient(), url.Values{"account_id": {account}}))
+			require.Equal(t, []string{"own", "other"}, search(t, q, url.Values{}))
+			require.Equal(t, []string{"other"}, search(t, q, url.Values{"limit": {"1"}, "offset": {"1"}}))
+			require.Equal(t, []string{"own"}, search(t, q, url.Values{"account_id": {account}}))
 		})
 
 		t.Run("matches any of the genres, combined with the query", func(t *testing.T) {
@@ -329,17 +145,10 @@ func TestSearchEndpoint(t *testing.T) {
 			insert(t, q, uuidx.Nil().String(), "", "none")
 			business, comedy := string(ddiscapi.GenreNewsBusiness), string(ddiscapi.GenreVideoComedy)
 
-			require.Equal(t, []string{"business"}, search(t, q, newSearchMockClient(), url.Values{"genres": {business}}))
-			require.ElementsMatch(t, []string{"business", "comedy"}, search(t, q, newSearchMockClient(), url.Values{"genres": {business, comedy}}))
-			require.Equal(t, []string{"comedy"}, search(t, q, newSearchMockClient(), url.Values{"genres": {business, comedy}, "query": {"comedy"}}))
-			require.Empty(t, search(t, q, newSearchMockClient(), url.Values{"genres": {string(ddiscapi.GenreMusicRock)}}))
-		})
-
-		t.Run("storing the results of deeppool keeps the genres", func(t *testing.T) {
-			q := sqltestx.Metadatabase(t)
-			c := insert(t, q, uuidx.Nil().String(), "", "business", ddiscapi.GenreNews)
-
-			require.Equal(t, []string{"updated"}, search(t, q, newSearchMockClient(&deeppool.Community{Id: c.ID, Description: "updated"}), url.Values{"genres": {string(ddiscapi.GenreNews)}}))
+			require.Equal(t, []string{"business"}, search(t, q, url.Values{"genres": {business}}))
+			require.ElementsMatch(t, []string{"business", "comedy"}, search(t, q, url.Values{"genres": {business, comedy}}))
+			require.Equal(t, []string{"comedy"}, search(t, q, url.Values{"genres": {business, comedy}, "query": {"comedy"}}))
+			require.Empty(t, search(t, q, url.Values{"genres": {string(ddiscapi.GenreMusicRock)}}))
 		})
 	})
 }
