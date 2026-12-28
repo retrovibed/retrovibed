@@ -124,6 +124,7 @@ func Main(mctx context.Context, args ...string) (err error) {
 			"env_auto_bootstrap":                env.AutoBootstrap,
 			"env_auto_discovery":                env.AutoDiscovery,
 			"env_auto_peertube":                 env.AutoPeerTube,
+			"env_auto_apple_podcasts":           env.AutoApplePodcasts,
 			"env_auto_openverse":                env.AutoOpenverse,
 			"env_openverse_client_id":           env.OpenverseClientID,
 			"env_openverse_client_secret":       env.OpenverseClientSecret,

@@ -20,6 +20,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/blockcache"
 	"github.com/retrovibed/retrovibed/retroapi/communityplugin"
+	apple "github.com/retrovibed/retrovibed/retroapi/communityplugin-apple"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -31,6 +32,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/tlsx"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
+	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/ddiscapi"
@@ -73,6 +75,7 @@ type Command struct {
 	AutoBootstrap            bool             `flag:"" name:"auto-bootstrap" help:"bootstrap from a predefined set of peers" env:"${env_auto_bootstrap}" default:"true" negatable:""`
 	AutoDiscovery            bool             `flag:"" name:"auto-discovery" help:"enable automatic discovery of content from peers" env:"${env_auto_discovery}" default:"true" negatable:""`
 	AutoPeerTube             bool             `flag:"" name:"auto-peertube" help:"enable the built-in PeerTube/SepiaSearch discovery strategy" env:"${env_auto_peertube}" default:"false" negatable:""`
+	AutoApplePodcasts        bool             `flag:"" name:"auto-apple-podcasts" help:"enable finding podcasts in Apple's directory when searching for communities, the search text is sent to Apple" env:"${env_auto_apple_podcasts}" default:"true" negatable:""`
 	AutoOpenverse            bool             `flag:"" name:"auto-openverse" help:"enable the built-in Openverse creative commons audio recommendations" env:"${env_auto_openverse}" default:"true" negatable:""`
 	OpenverseClientID        string           `flag:"" name:"openverse-client-id" help:"optional client id of a registered Openverse application, raises the rate limits" env:"${env_openverse_client_id}"`
 	OpenverseClientSecret    string           `flag:"" name:"openverse-client-secret" help:"client secret of the registered Openverse application" env:"${env_openverse_client_secret}"`
@@ -376,6 +379,31 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		return errorsx.Wrap(err, "unable to start search plugin registry")
 	}
 
+	communityplugins, err := communityplugin.NewRegistryWithSocket(
+		gctx.Context,
+		wnetruntime.Virtual(
+			distributionringDialer,
+			netx.UnsupportedListenConfig{},
+			distributionringResolver,
+			wnetruntime.PublicFirewall(),
+		),
+	)
+	if err != nil {
+		return errorsx.Wrap(err, "unable to start community plugin registry")
+	}
+
+	// deeppool and apple are trusted first-party code like peertube below, they need no installation.
+	communities := []community.DiscoverStrategy{community.PluginStrategy(communityplugins)}
+	if t.AutoArchive {
+		communities = append(communities, community.DeeppoolStrategy(deeppool.NewCommunities(deepjwt)))
+	}
+	if t.AutoApplePodcasts {
+		communities = append(communities, community.PluginStrategy(apple.New(&http.Client{
+			Timeout:   30 * time.Second,
+			Transport: &http.Transport{DialContext: distributionringDialer.DialContext},
+		})))
+	}
+
 	// peertube, unlike plugins, is trusted first-party code that runs
 	// in-process (no wasm sandbox) - see ddisc.PeerTubeStrategy. It still
 	// dials through distributionnetDialer, the same live
@@ -670,6 +698,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		db,
 		envx.Toggle(communityapi.HTTPOptionNoop, communityapi.HTTPOptionHTTPClient(deepjwt), t.AutoArchive),
 		communityapi.HTTPOptionCommunitySync(communitysync),
+		communityapi.HTTPOptionDiscover(communities...),
 	).Bind(httpmux.PathPrefix("/c").Subrouter())
 
 	communityapi.NewHTTPSocial(db).Bind(httpmux.PathPrefix("/c/social").Subrouter())

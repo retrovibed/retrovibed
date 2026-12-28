@@ -53,6 +53,7 @@ const (
 	RecommendationFrequency     = "RETROVIBED_MEDIA_RECOMMENDATION_FREQUENCY"   // how often random recommendations are regenerated. time.ParseDuration
 	AutoDiscovery               = "RETROVIBED_TORRENT_AUTO_DISCOVERY"           // enable/disable automatically discovering torrents from peers.
 	AutoPeerTube                = "RETROVIBED_AUTO_PEERTUBE"                    // enable/disable the built-in PeerTube/SepiaSearch discovery strategy.
+	AutoApplePodcasts           = "RETROVIBED_AUTO_APPLE_PODCASTS"              // enable/disable finding podcasts in Apple's directory when searching for communities.
 	AutoOpenverse               = "RETROVIBED_AUTO_OPENVERSE"                   // enable/disable the built-in Openverse (creative commons audio) recommendation source.
 	OpenverseClientID           = "RETROVIBED_OPENVERSE_CLIENT_ID"              // optional client id of a registered Openverse application, anonymous access is limited to 10 searches a day.
 	OpenverseClientSecret       = "RETROVIBED_OPENVERSE_CLIENT_SECRET"          // client secret of the registered Openverse application.
