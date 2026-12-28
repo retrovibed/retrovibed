@@ -7,7 +7,7 @@ import (
 
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
+	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/contextx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
@@ -17,7 +17,7 @@ func SubscriptionSync(ctx context.Context, q sqlx.Queryer, c *http.Client, async
 	published := deeppool.NewPublished(c)
 
 	contextx.Run(ctx, func() {
-		errorsx.Log(communityapi.NewSubscriptionSync(ctx, q, published, async, 5*time.Minute))
+		errorsx.Log(community.NewSubscriptionSync(ctx, q, published, async, 5*time.Minute))
 	})
 
 	return nil

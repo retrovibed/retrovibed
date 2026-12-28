@@ -159,7 +159,7 @@ func (t *HTTPPublished) tombstoned(w http.ResponseWriter, r *http.Request) {
 		PublishedContent: new(
 			langx.Clone(
 				deeppool.PublishedContent{},
-				PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)),
+				community.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)),
 			),
 		),
 	}); err != nil {
@@ -217,7 +217,7 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 			PublishMode:  int32(req.PublishMode),
 			KnownMediaID: req.PublishedContent.KnownMediaId,
 		},
-		PublishedContentOptionFromProto(req.PublishedContent),
+		community.PublishedContentOptionFromProto(req.PublishedContent),
 		PublishedContentOptionFromLibraryMetadata(lmd),
 	)
 
@@ -270,7 +270,7 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 		PublishedContent: new(
 			langx.Clone(
 				deeppool.PublishedContent{},
-				PublishedContentOptionFromDB(pc),
+				community.PublishedContentOptionFromDB(pc),
 			),
 		),
 	}); err != nil {
@@ -313,7 +313,7 @@ func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 	qi := sqlx.Scan(q)
 
 	for pc := range qi.Iter() {
-		tmp := langx.Clone(deeppool.PublishedContent{}, PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
+		tmp := langx.Clone(deeppool.PublishedContent{}, community.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
 		msg.Items = append(msg.Items, &tmp)
 	}
 

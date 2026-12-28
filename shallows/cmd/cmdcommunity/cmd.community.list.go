@@ -55,7 +55,7 @@ func (t cmdCommunityList) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient) 
 	).OrderBy("published_at DESC")))
 
 	for pc := range q.Iter() {
-		tmp := langx.Clone(deeppool.PublishedContent{}, communityapi.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
+		tmp := langx.Clone(deeppool.PublishedContent{}, community.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
 		tmp.CommunityId = commresp.Community.Id
 		if err = enc.Encode(&tmp); err != nil {
 			return errorsx.Wrap(err, "failed to encode published content")

@@ -238,7 +238,7 @@ func (t *HTTP) resync(w http.ResponseWriter, r *http.Request) {
 
 	qi := sqlx.Scan(q)
 	for pc := range qi.Iter() {
-		tmp := langx.Clone(deeppool.PublishedContent{}, PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
+		tmp := langx.Clone(deeppool.PublishedContent{}, community.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
 		msg.Items = append(msg.Items, &tmp)
 	}
 	if err := qi.Err(); err != nil {

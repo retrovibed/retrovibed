@@ -25,7 +25,7 @@ func ResyncOne(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid stri
 		return nil, errorsx.Wrap(err, "unable to refresh community metadata")
 	}
 
-	if _, err := SyncContentFromDeeppool(ctx, q, deeppool.NewPublished(httpc), cid, existing.AutoDownload != 0, 128); err != nil {
+	if _, err := community.SyncContentFromDeeppool(ctx, q, deeppool.NewPublished(httpc), cid, existing.AutoDownload != 0, 128); err != nil {
 		return nil, errorsx.Wrap(err, "unable to sync published content from deeppool")
 	}
 
