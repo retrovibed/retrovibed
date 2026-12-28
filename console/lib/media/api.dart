@@ -301,7 +301,7 @@ abstract class media {
     final req = mkreq("POST", Uri.https(httpx.host(), "/m/"));
     req.headers["Authorization"] = httpx.auto_bearer_host();
 
-    return client.send(req).then((v) {
+    return client.send(req).then(httpx.auto_error).then((v) {
       return v.stream.bytesToString().then((s) {
         return Future.value(
           httpx.fromProto3JsonSafe(MediaUploadResponse.create(), jsonDecode(s)),

@@ -11,8 +11,9 @@ class Row extends StatelessWidget {
   static const double kTrailingWidth = 96.0;
   final String name;
 
-  /// progress between 0.0 and 1.0.
-  final double percentage;
+  /// progress between 0.0 and 1.0, null when it is unknown: the bar is indeterminate and the rate and
+  /// percentage are blank but keep their columns so rows align.
+  final double? percentage;
 
   /// current transfer rate in bytes per second.
   final int rate;
@@ -39,7 +40,9 @@ class Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaults = Defaults.of(context);
-    final rated = "${bytesx(rate).toIEC600272Format()}/s".padLeft(10);
+    final progress = percentage;
+    final rated = progress == null ? "" : "${bytesx(rate).toIEC600272Format()}/s".padLeft(10);
+    final completed = progress == null ? "" : "${(progress * 100).toStringAsFixed(2)}%";
     final peered = peers == null ? "" : peers.toString().padLeft(3);
 
     return Help(
@@ -80,7 +83,7 @@ class Row extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(
-                          "${(percentage * 100).toStringAsFixed(2).padLeft(6)}%",
+                          completed.padLeft(7),
                           style: const TextStyle(fontFamily: 'monospace'),
                         ),
                       ),
@@ -129,7 +132,7 @@ class Row extends StatelessWidget {
               SizedBox(
                 width: 80,
                 child: Text(
-                  "${(percentage * 100).toStringAsFixed(2)}%",
+                  completed,
                   maxLines: 1,
                   softWrap: false,
                   textAlign: TextAlign.right,

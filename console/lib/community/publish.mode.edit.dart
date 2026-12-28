@@ -28,7 +28,7 @@ class PublishModeEdit extends StatelessWidget {
       billing.Registered.of(context).plan,
     );
     final maxMode = maxPublishMode(plan.id);
-    final effective = publishMode.value > maxMode.value ? maxMode : publishMode;
+    final effective = effectivePublishMode(publishMode, plan.id);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -40,16 +40,16 @@ class PublishModeEdit extends StatelessWidget {
           showSelectedIcon: false,
           expandedInsets: EdgeInsets.zero,
           segments: [
-            ButtonSegment(value: PublishMode.UNLISTED, label: Text('Unlisted')),
+            ButtonSegment(value: PublishMode.UNLISTED, label: Text(publishModeLabel(PublishMode.UNLISTED))),
             ButtonSegment(
               value: PublishMode.LISTED,
-              label: Text('Listed'),
+              label: Text(publishModeLabel(PublishMode.LISTED)),
               enabled: maxMode.value >= PublishMode.LISTED.value,
               tooltip: "content is listed by retrovibed. requires a paid plan and to have publishing enabled",
             ),
             ButtonSegment(
               value: PublishMode.SYNDICATED,
-              label: Text('Syndicated'),
+              label: Text(publishModeLabel(PublishMode.SYNDICATED)),
               enabled: maxMode.value >= PublishMode.SYNDICATED.value,
               tooltip:
                   "content is listed and distributed by retrovibed. requires founder, premium, and family plan and to have publishing enabled",
