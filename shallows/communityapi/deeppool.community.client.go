@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"net/http"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -29,15 +30,15 @@ type DeeppoolCommunity struct {
 }
 
 // Search returns communities matching the query from deeppool.
-func (t DeeppoolCommunity) Search(ctx context.Context, query string, offset, limit uint64) (*CommunitySearchResponse, error) {
+func (t DeeppoolCommunity) Search(ctx context.Context, query string, offset, limit uint64) (*deeppool.CommunitySearchResponse, error) {
 	var (
 		err  error
 		req  *http.Request
 		resp *http.Response
-		msg  CommunitySearchResponse
+		msg  deeppool.CommunitySearchResponse
 	)
 
-	params, err := formx.NewEncoder().Encode(&CommunitySearchRequest{Query: query, Offset: offset, Limit: limit})
+	params, err := formx.NewEncoder().Encode(&deeppool.CommunitySearchRequest{Query: query, Offset: offset, Limit: limit})
 	if err != nil {
 		return nil, errorsx.Wrap(err, "invalid params")
 	}
@@ -60,12 +61,12 @@ func (t DeeppoolCommunity) Search(ctx context.Context, query string, offset, lim
 }
 
 // Find returns community info from deeppool.
-func (t DeeppoolCommunity) Find(ctx context.Context, communityID string) (*Community, error) {
+func (t DeeppoolCommunity) Find(ctx context.Context, communityID string) (*deeppool.Community, error) {
 	var (
 		err  error
 		req  *http.Request
 		resp *http.Response
-		msg  CommunityFindResponse
+		msg  deeppool.CommunityFindResponse
 	)
 
 	uri := fmt.Sprintf("https://%s/c/%s", t.endpoint, communityID)

@@ -1,4 +1,4 @@
-package communityapi
+package deeppool
 
 import (
 	"bytes"
@@ -9,28 +9,28 @@ import (
 
 	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/formx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
-	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 )
 
-func NewDeeppoolPublished(c *http.Client) DeeppoolPublished {
-	return DeeppoolPublished{
+func NewPublished(c *http.Client) Published {
+	return Published{
 		c:        c,
 		endpoint: env.Deeppool(),
 	}
 }
 
-type DeeppoolPublished struct {
+type Published struct {
 	c        *http.Client
 	endpoint string
 }
 
 // Sync pages through all published content using a cursor. cursor is the last-seen ID
 // (use empty string to start from the beginning).
-func (t DeeppoolPublished) Sync(ctx context.Context, cursor string) (*PublishedContentSearchResponse, error) {
+func (t Published) Sync(ctx context.Context, cursor string) (*PublishedContentSearchResponse, error) {
 	var (
 		err  error
 		req  *http.Request
@@ -59,7 +59,7 @@ func (t DeeppoolPublished) Sync(ctx context.Context, cursor string) (*PublishedC
 }
 
 // List returns all published content for a community.
-func (t DeeppoolPublished) List(ctx context.Context, communityID string, req *PublishedContentSearchRequest) (*PublishedContentSearchResponse, error) {
+func (t Published) List(ctx context.Context, communityID string, req *PublishedContentSearchRequest) (*PublishedContentSearchResponse, error) {
 	var (
 		err  error
 		r    *http.Request
@@ -91,7 +91,7 @@ func (t DeeppoolPublished) List(ctx context.Context, communityID string, req *Pu
 }
 
 // Publish publishes content to a community in deeppool.
-func (t DeeppoolPublished) Publish(ctx context.Context, communityID string, pc *PublishedContent) (*PublishContentResponse, error) {
+func (t Published) Publish(ctx context.Context, communityID string, pc *PublishedContent) (*PublishContentResponse, error) {
 	var (
 		err  error
 		req  *http.Request
@@ -123,7 +123,7 @@ func (t DeeppoolPublished) Publish(ctx context.Context, communityID string, pc *
 }
 
 // Delete removes published content from a community in deeppool.
-func (t DeeppoolPublished) Delete(ctx context.Context, id string) (*PublishContentDeleteResponse, error) {
+func (t Published) Delete(ctx context.Context, id string) (*PublishContentDeleteResponse, error) {
 	var (
 		err  error
 		req  *http.Request
@@ -151,7 +151,7 @@ func (t DeeppoolPublished) Delete(ctx context.Context, id string) (*PublishConte
 // DeleteByLineage removes every version of an item from a community in
 // deeppool, identified by its lineage rather than by the id of any one
 // version.
-func (t DeeppoolPublished) DeleteByLineage(ctx context.Context, communityID string, lineageID string) (*PublishContentDeleteLineageResponse, error) {
+func (t Published) DeleteByLineage(ctx context.Context, communityID string, lineageID string) (*PublishContentDeleteLineageResponse, error) {
 	var (
 		err  error
 		req  *http.Request

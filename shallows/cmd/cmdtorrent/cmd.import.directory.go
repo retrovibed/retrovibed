@@ -15,11 +15,11 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/asynccompute"
 	"github.com/retrovibed/retrovibed/retroapi/authn"
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
 	"github.com/retrovibed/retrovibed/shallows/media"
@@ -40,7 +40,7 @@ func (t importDirectory) Run(gctx *cmdopts.Global, tls *cmdopts.TLSConfig) error
 	}
 
 	var (
-		com communityapi.Community
+		com deeppool.Community
 	)
 
 	encoder := jsonl.NewEncoder(os.Stdout)
@@ -56,7 +56,7 @@ func (t importDirectory) Run(gctx *cmdopts.Global, tls *cmdopts.TLSConfig) error
 			return err
 		}
 	} else {
-		com = communityapi.Community{
+		com = deeppool.Community{
 			Entropy:  t.Entropy,
 			Mimetype: t.Mimetype,
 		}

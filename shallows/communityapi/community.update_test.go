@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -16,13 +17,13 @@ import (
 
 func TestCommunityUpdate(t *testing.T) {
 	t.Run("updates community successfully", func(t *testing.T) {
-		var expected communityapi.CommunityUpdateRequest
+		var expected deeppool.CommunityUpdateRequest
 		require.NoError(t, testx.Fake(&expected))
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodPut, r.Method)
 			require.Contains(t, r.URL.Path, "/c/")
-			require.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityUpdateResponse{Community: expected.Community}))
+			require.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityUpdateResponse{Community: expected.Community}))
 		}))
 
 		c := &http.Client{}
@@ -37,15 +38,15 @@ func TestCommunityUpdate(t *testing.T) {
 	})
 
 	t.Run("updates hidden field", func(t *testing.T) {
-		var expected communityapi.CommunityUpdateRequest
+		var expected deeppool.CommunityUpdateRequest
 		require.NoError(t, testx.Fake(&expected))
 		expected.Community.Hidden = true
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			var received communityapi.CommunityUpdateRequest
+			var received deeppool.CommunityUpdateRequest
 			require.NoError(t, jsonx.UnmarshalRead(r.Body, &received))
 			require.True(t, received.Community.Hidden)
-			require.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityUpdateResponse{Community: expected.Community}))
+			require.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityUpdateResponse{Community: expected.Community}))
 		}))
 
 		c := &http.Client{}
@@ -56,14 +57,14 @@ func TestCommunityUpdate(t *testing.T) {
 	})
 
 	t.Run("includes domain in path", func(t *testing.T) {
-		var expected communityapi.CommunityUpdateRequest
+		var expected deeppool.CommunityUpdateRequest
 		require.NoError(t, testx.Fake(&expected))
 
 		domainOrId := "my-test-domain"
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, "/c/"+domainOrId, r.URL.Path)
-			require.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityUpdateResponse{Community: expected.Community}))
+			require.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityUpdateResponse{Community: expected.Community}))
 		}))
 
 		c := &http.Client{}
@@ -73,7 +74,7 @@ func TestCommunityUpdate(t *testing.T) {
 	})
 
 	t.Run("returns error on server failure", func(t *testing.T) {
-		var expected communityapi.CommunityUpdateRequest
+		var expected deeppool.CommunityUpdateRequest
 		require.NoError(t, testx.Fake(&expected))
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

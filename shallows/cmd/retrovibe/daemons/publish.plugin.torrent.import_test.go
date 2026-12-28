@@ -11,6 +11,7 @@ import (
 	"github.com/james-lawrence/torrent/metainfo"
 	"github.com/james-lawrence/torrent/storage"
 	"github.com/retrovibed/retrovibed/retroapi/blockcache"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/publishplugin"
@@ -159,7 +160,7 @@ func TestPublishPluginTorrentImport(t *testing.T) {
 		// the torrent row a community subscription writes, rather than one built
 		// here with the mimetype already set - that is the difference between a
 		// module that installs itself and one that downloads and then sits there.
-		require.NoError(t, communityapi.SyncPublishedContentItem(t.Context(), q, &communityapi.PublishedContent{
+		require.NoError(t, communityapi.SyncPublishedContentItem(t.Context(), q, &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
 			MagnetUri:   fmt.Sprintf("magnet:?xt=urn:btih:%s&dn=plugin.wasm", md.ID.String()),

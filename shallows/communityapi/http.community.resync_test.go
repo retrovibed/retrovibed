@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -28,8 +29,8 @@ func newResyncMockClient(communityID string) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		switch {
 		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/c/") && strings.Contains(req.URL.Path, communityID):
-			body, _ := json.Marshal(&communityapi.CommunityFindResponse{
-				Community: &communityapi.Community{
+			body, _ := json.Marshal(&deeppool.CommunityFindResponse{
+				Community: &deeppool.Community{
 					Id:          communityID,
 					Description: communityID,
 					Entropy:     uuidx.WithSuffix(1),
@@ -38,7 +39,7 @@ func newResyncMockClient(communityID string) *http.Client {
 			})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
 		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/p/"):
-			body, _ := json.Marshal(&communityapi.PublishedContentSearchResponse{})
+			body, _ := json.Marshal(&deeppool.PublishedContentSearchResponse{})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
 		default:
 			return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(strings.NewReader(`{}`)), Header: make(http.Header)}
@@ -94,7 +95,7 @@ func TestResyncEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Equal(t, communityID, result.Community.Id)
 		require.Equal(t, "https://resynced.community.retrovibe.space", result.Community.Url)
@@ -163,7 +164,7 @@ func TestResyncEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var resynced communityapi.PublishedContentSearchResponse
+		var resynced deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &resynced))
 		require.Len(t, resynced.Items, 2)
 
@@ -181,7 +182,7 @@ func TestResyncEndpoint(t *testing.T) {
 		routes.ServeHTTP(followup, freq)
 		require.Equal(t, http.StatusOK, followup.Code)
 
-		var paged communityapi.PublishedContentSearchResponse
+		var paged deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(followup.Body.Bytes(), &paged))
 		require.Len(t, paged.Items, 2)
 	})

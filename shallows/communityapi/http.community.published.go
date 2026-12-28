@@ -10,6 +10,7 @@ import (
 	"github.com/go-playground/form/v4"
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpauth"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -154,10 +155,10 @@ func (t *HTTPPublished) tombstoned(w http.ResponseWriter, r *http.Request) {
 		log.Println(errorsx.Wrap(err, "unable to queue published content deletion"))
 	}
 
-	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &PublishContentDeleteResponse{
+	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &deeppool.PublishContentDeleteResponse{
 		PublishedContent: new(
 			langx.Clone(
-				PublishedContent{},
+				deeppool.PublishedContent{},
 				PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)),
 			),
 		),
@@ -174,7 +175,7 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 		err error
 		lmd library.Metadata
 		cid = mux.Vars(r)["cid"]
-		req PublishContentRequest
+		req deeppool.PublishContentRequest
 	)
 
 	if t.httpc == nil {
@@ -265,10 +266,10 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 		t.publishing.Broadcast()
 	}
 
-	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &PublishContentResponse{
+	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &deeppool.PublishContentResponse{
 		PublishedContent: new(
 			langx.Clone(
-				PublishedContent{},
+				deeppool.PublishedContent{},
 				PublishedContentOptionFromDB(pc),
 			),
 		),
@@ -281,8 +282,8 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 	cid := mux.Vars(r)["cid"]
 
-	var msg PublishedContentSearchResponse
-	msg.Next = &PublishedContentSearchRequest{
+	var msg deeppool.PublishedContentSearchResponse
+	msg.Next = &deeppool.PublishedContentSearchRequest{
 		CommunityId: cid,
 		Created:     meta.NewDateRange(timex.NewRangeEverything()),
 		Published:   meta.NewDateRange(timex.NewRangeEverything()),
@@ -312,7 +313,7 @@ func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 	qi := sqlx.Scan(q)
 
 	for pc := range qi.Iter() {
-		tmp := langx.Clone(PublishedContent{}, PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
+		tmp := langx.Clone(deeppool.PublishedContent{}, PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
 		msg.Items = append(msg.Items, &tmp)
 	}
 

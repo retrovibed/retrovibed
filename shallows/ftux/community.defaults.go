@@ -1,18 +1,18 @@
 package ftux
 
 import (
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/shallows/community"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 )
 
 // PrepareDefaultCommunities returns the curated set of community subscription
 // suggestions shown during first-time setup, caching them locally on first run.
-func PrepareDefaultCommunities() (_ []*communityapi.Community, err error) {
+func PrepareDefaultCommunities() (_ []*deeppool.Community, err error) {
 	encoded, err := fsx.AutoCached(userx.DefaultConfigDir(userx.DefaultRelRoot(), "default.communities.json"), func() ([]byte, error) {
-		return jsonx.Marshal([]*communityapi.Community{
+		return jsonx.Marshal([]*deeppool.Community{
 			{
 				Id:          "e54c2d7b-70f9-41fb-92f7-eeb0968f4be4",
 				Description: "Retrovibed - neurals enabling various small AI driven functionality for retrovibed",
@@ -35,6 +35,6 @@ func PrepareDefaultCommunities() (_ []*communityapi.Community, err error) {
 		return nil, err
 	}
 
-	var out []*communityapi.Community
+	var out []*deeppool.Community
 	return out, jsonx.Unmarshal(encoded, &out)
 }

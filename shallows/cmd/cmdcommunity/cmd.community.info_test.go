@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -21,7 +21,7 @@ func TestCommunityInfo(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		expected := &communityapi.Community{
+		expected := &deeppool.Community{
 			Id:          "test-id",
 			Url:         "https://test-community.community.retrovibe.space",
 			Description: "test description",
@@ -31,7 +31,7 @@ func TestCommunityInfo(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodGet, r.Method)
 			require.Equal(t, "/c/test-community", r.URL.Path)
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{Community: expected}))
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{Community: expected}))
 		}))
 		defer srv.Close()
 
@@ -68,8 +68,8 @@ func TestCommunityInfo(t *testing.T) {
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, "/c/"+communityName, r.URL.Path)
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{
-				Community: &communityapi.Community{},
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{
+				Community: &deeppool.Community{},
 			}))
 		}))
 		defer srv.Close()
@@ -87,8 +87,8 @@ func TestCommunityInfo(t *testing.T) {
 		defer cancel()
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{
-				Community: &communityapi.Community{},
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{
+				Community: &deeppool.Community{},
 			}))
 		}))
 		defer srv.Close()
@@ -109,8 +109,8 @@ func TestCommunityInfo(t *testing.T) {
 		defer cancel()
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{
-				Community: &communityapi.Community{Id: "test-id"},
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{
+				Community: &deeppool.Community{Id: "test-id"},
 			}))
 		}))
 		defer srv.Close()
@@ -127,7 +127,7 @@ func TestCommunityInfo(t *testing.T) {
 		lines := strings.SplitN(out.String(), "\n", 2)
 		require.Len(t, lines, 2, "expected community json to be newline-terminated before the piped stdin content")
 
-		var decoded communityapi.Community
+		var decoded deeppool.Community
 		require.NoError(t, json.Unmarshal([]byte(lines[0]), &decoded))
 		assert.Equal(t, "test-id", decoded.Id)
 		assert.Equal(t, stdinContent, lines[1])

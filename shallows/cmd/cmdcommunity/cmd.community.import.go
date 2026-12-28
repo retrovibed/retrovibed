@@ -5,11 +5,11 @@ import (
 	"io"
 	"os"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/community"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -25,8 +25,8 @@ type cmdCommunityImport struct {
 func (t cmdCommunityImport) Run(gctx *cmdopts.Global) (err error) {
 	var (
 		db            *sql.DB
-		comm          communityapi.Community
-		pc            communityapi.PublishedContent
+		comm          deeppool.Community
+		pc            deeppool.PublishedContent
 		input, output *os.File
 	)
 
@@ -71,7 +71,7 @@ func (t cmdCommunityImport) Run(gctx *cmdopts.Global) (err error) {
 		if err != nil {
 			return err
 		}
-		pc = communityapi.PublishedContent{}
+		pc = deeppool.PublishedContent{}
 	}
 
 	if err != io.EOF {

@@ -8,10 +8,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -49,7 +49,7 @@ func TestCommunityDelete(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		expected := &communityapi.Community{
+		expected := &deeppool.Community{
 			Id:  "deleted-id",
 			Url: "https://test-community.community.retrovibe.space",
 		}
@@ -57,7 +57,7 @@ func TestCommunityDelete(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodDelete, r.Method)
 			require.Equal(t, "/c/test-community", r.URL.Path)
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityDeleteResponse{Community: expected}))
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityDeleteResponse{Community: expected}))
 		}))
 		defer srv.Close()
 

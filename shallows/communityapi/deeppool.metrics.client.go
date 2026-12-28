@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"net/http"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
@@ -49,12 +50,12 @@ func (t Metrics) Sync(ctx context.Context, communityID string) (*MetricsSyncResp
 	return &msg, nil
 }
 
-func (t Metrics) Delete(ctx context.Context, id string) (*PublishContentDeleteResponse, error) {
+func (t Metrics) Delete(ctx context.Context, id string) (*deeppool.PublishContentDeleteResponse, error) {
 	var (
 		err  error
 		req  *http.Request
 		resp *http.Response
-		msg  PublishContentDeleteResponse
+		msg  deeppool.PublishContentDeleteResponse
 	)
 
 	uri := fmt.Sprintf("https://%s/p/%s", t.endpoint, id)
@@ -74,12 +75,12 @@ func (t Metrics) Delete(ctx context.Context, id string) (*PublishContentDeleteRe
 	return &msg, nil
 }
 
-func (t Metrics) Publish(ctx context.Context, content *PublishContentRequest, torrent io.Reader) (*PublishContentResponse, error) {
+func (t Metrics) Publish(ctx context.Context, content *deeppool.PublishContentRequest, torrent io.Reader) (*deeppool.PublishContentResponse, error) {
 	var (
 		err  error
 		req  *http.Request
 		resp *http.Response
-		msg  PublishContentResponse
+		msg  deeppool.PublishContentResponse
 	)
 
 	uri := fmt.Sprintf("https://%s/p/", t.endpoint)

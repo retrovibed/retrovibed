@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
@@ -24,7 +25,7 @@ func ResyncOne(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid stri
 		return nil, errorsx.Wrap(err, "unable to refresh community metadata")
 	}
 
-	if _, err := SyncContentFromDeeppool(ctx, q, NewDeeppoolPublished(httpc), cid, existing.AutoDownload != 0, 128); err != nil {
+	if _, err := SyncContentFromDeeppool(ctx, q, deeppool.NewPublished(httpc), cid, existing.AutoDownload != 0, 128); err != nil {
 		return nil, errorsx.Wrap(err, "unable to sync published content from deeppool")
 	}
 

@@ -11,10 +11,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -24,7 +24,7 @@ func TestCommunityPublish(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		communityInfo := &communityapi.Community{
+		communityInfo := &deeppool.Community{
 			Id:          "test-id",
 			Url:         "https://test-community.community.retrovibe.space",
 			Description: "test description",
@@ -33,7 +33,7 @@ func TestCommunityPublish(t *testing.T) {
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == http.MethodGet {
-				assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{Community: communityInfo}))
+				assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{Community: communityInfo}))
 				return
 			}
 			t.Fatal("should not upload in dry run mode")
@@ -62,7 +62,7 @@ func TestCommunityPublish(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		communityInfo := &communityapi.Community{
+		communityInfo := &deeppool.Community{
 			Id:          "test-id",
 			Url:         "https://test-community.community.retrovibe.space",
 			Description: "test description",
@@ -72,12 +72,12 @@ func TestCommunityPublish(t *testing.T) {
 		uploaded := false
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == http.MethodGet {
-				assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{Community: communityInfo}))
+				assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{Community: communityInfo}))
 				return
 			}
 			if r.Method == http.MethodPost {
 				uploaded = true
-				assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityUploadResponse{Community: communityInfo}))
+				assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityUploadResponse{Community: communityInfo}))
 				return
 			}
 		}))
@@ -106,7 +106,7 @@ func TestCommunityPublish(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		communityInfo := &communityapi.Community{
+		communityInfo := &deeppool.Community{
 			Id:          "test-id",
 			Url:         "https://mysite.community.retrovibe.space",
 			Description: "test description",
@@ -116,7 +116,7 @@ func TestCommunityPublish(t *testing.T) {
 		var uploadedFeed []byte
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == http.MethodGet {
-				assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{Community: communityInfo}))
+				assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{Community: communityInfo}))
 				return
 			}
 			if r.Method == http.MethodPost {
@@ -126,7 +126,7 @@ func TestCommunityPublish(t *testing.T) {
 				assert.NoError(t, err)
 				uploadedFeed, err = io.ReadAll(part)
 				assert.NoError(t, err)
-				assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityUploadResponse{Community: communityInfo}))
+				assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityUploadResponse{Community: communityInfo}))
 				return
 			}
 		}))
@@ -155,7 +155,7 @@ func TestCommunityPublish(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		communityInfo := &communityapi.Community{
+		communityInfo := &deeppool.Community{
 			Id:          "test-id",
 			Url:         "https://mysite.example.com",
 			Description: "test description",
@@ -165,7 +165,7 @@ func TestCommunityPublish(t *testing.T) {
 		var uploadedFeed []byte
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == http.MethodGet {
-				assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{Community: communityInfo}))
+				assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{Community: communityInfo}))
 				return
 			}
 			if r.Method == http.MethodPost {
@@ -175,7 +175,7 @@ func TestCommunityPublish(t *testing.T) {
 				assert.NoError(t, err)
 				uploadedFeed, err = io.ReadAll(part)
 				assert.NoError(t, err)
-				assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityUploadResponse{Community: communityInfo}))
+				assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityUploadResponse{Community: communityInfo}))
 				return
 			}
 		}))
@@ -233,7 +233,7 @@ func TestCommunityPublishItemsLink(t *testing.T) {
 
 	t.Run("uses the community url when set", func(t *testing.T) {
 		cmd := cmdCommunityPublish{}
-		c := &communityapi.Community{
+		c := &deeppool.Community{
 			Url: "https://mysite.example.com",
 		}
 
@@ -244,7 +244,7 @@ func TestCommunityPublishItemsLink(t *testing.T) {
 
 	t.Run("produces a rootless link when url is blank", func(t *testing.T) {
 		cmd := cmdCommunityPublish{}
-		c := &communityapi.Community{}
+		c := &deeppool.Community{}
 
 		// url is required on communities today; a blank url has no canonical
 		// fallback to build a link from anymore.

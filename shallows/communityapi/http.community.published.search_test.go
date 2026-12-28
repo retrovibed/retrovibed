@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -75,8 +76,8 @@ func TestPublishedListEndpoint(t *testing.T) {
 
 		// Publish two items to the same community.
 		for _, lid := range []string{lmd1.ID, lmd2.ID} {
-			body, err := json.Marshal(&communityapi.PublishContentRequest{
-				PublishedContent: &communityapi.PublishedContent{LibraryId: lid},
+			body, err := json.Marshal(&deeppool.PublishContentRequest{
+				PublishedContent: &deeppool.PublishedContent{LibraryId: lid},
 			})
 			require.NoError(t, err)
 
@@ -106,7 +107,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 2)
 
@@ -189,7 +190,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 1)
 		require.Equal(t, lmd1.ID, result.Items[0].LibraryId)
@@ -270,7 +271,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 2)
 		require.Equal(t, lmd2.ID, result.Items[0].LibraryId) // newer published_at first
@@ -327,8 +328,8 @@ func TestPublishedListEndpoint(t *testing.T) {
 			{lmd1.ID, "alpha video"},
 			{lmd2.ID, "beta video"},
 		} {
-			body, err := json.Marshal(&communityapi.PublishContentRequest{
-				PublishedContent: &communityapi.PublishedContent{LibraryId: item.lid, Title: item.title},
+			body, err := json.Marshal(&deeppool.PublishContentRequest{
+				PublishedContent: &deeppool.PublishedContent{LibraryId: item.lid, Title: item.title},
 			})
 			require.NoError(t, err)
 
@@ -357,7 +358,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 1)
 		require.Equal(t, lmd1.ID, result.Items[0].LibraryId)
@@ -400,8 +401,8 @@ func TestPublishedListEndpoint(t *testing.T) {
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
 		token := "Bearer " + httpauthtest.UnsafeToken(claims, httpauthtest.UnsafeJWTSecretSource)
 
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{LibraryId: lmd1.ID, Title: "specific title"},
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{LibraryId: lmd1.ID, Title: "specific title"},
 		})
 		require.NoError(t, err)
 
@@ -429,7 +430,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Empty(t, result.Items)
 	})
@@ -474,7 +475,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Empty(t, result.Items)
 	})
@@ -545,7 +546,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			routes.ServeHTTP(resp, req)
 			require.Equal(t, http.StatusOK, resp.Code)
 
-			var result communityapi.PublishedContentSearchResponse
+			var result deeppool.PublishedContentSearchResponse
 			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 			require.Len(t, result.Items, 1, "page %d", page)
 			require.Equal(t, expectedOrder[page], result.Items[0].LibraryId, "page %d", page)
@@ -567,7 +568,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Empty(t, result.Items)
 	})
@@ -620,31 +621,31 @@ func TestPublishedListEndpoint(t *testing.T) {
 
 		for _, tc := range []struct {
 			name     string
-			created  *meta.DateRange
+			created  *deeppool.DateRange
 			expected []string
 		}{
 			{
 				name:     "oldest bound only",
-				created:  &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-60 * time.Hour))},
+				created:  &deeppool.DateRange{Oldest: grpcx.EncodeTime(now.Add(-60 * time.Hour))},
 				expected: []string{middle.ID, newest.ID},
 			},
 			{
 				name:     "newest bound only",
-				created:  &meta.DateRange{Newest: grpcx.EncodeTime(now.Add(-36 * time.Hour))},
+				created:  &deeppool.DateRange{Newest: grpcx.EncodeTime(now.Add(-36 * time.Hour))},
 				expected: []string{oldest.ID, middle.ID},
 			},
 			{
 				name:     "both bounds",
-				created:  &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-60 * time.Hour)), Newest: grpcx.EncodeTime(now.Add(-36 * time.Hour))},
+				created:  &deeppool.DateRange{Oldest: grpcx.EncodeTime(now.Add(-60 * time.Hour)), Newest: grpcx.EncodeTime(now.Add(-36 * time.Hour))},
 				expected: []string{middle.ID},
 			},
 			{
 				name:     "range matching nothing",
-				created:  &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-12 * time.Hour))},
+				created:  &deeppool.DateRange{Oldest: grpcx.EncodeTime(now.Add(-12 * time.Hour))},
 				expected: nil,
 			},
 		} {
-			params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{Created: tc.created})
+			params, err := formx.NewEncoder().Encode(&deeppool.PublishedContentSearchRequest{Created: tc.created})
 			require.NoError(t, err, tc.name)
 
 			resp, req, err := httptestx.BuildRequestContextBytes(
@@ -659,7 +660,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			routes.ServeHTTP(resp, req)
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
-			var result communityapi.PublishedContentSearchResponse
+			var result deeppool.PublishedContentSearchResponse
 			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 
 			ids := make([]string, 0, len(result.Items))
@@ -718,7 +719,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 
 		for _, tc := range []struct {
 			name      string
-			published *meta.DateRange
+			published *deeppool.DateRange
 			expected  []string
 		}{
 			{
@@ -728,21 +729,21 @@ func TestPublishedListEndpoint(t *testing.T) {
 			},
 			{
 				name:      "oldest of infinity returns only content not yet uploaded",
-				published: &meta.DateRange{Oldest: grpcx.EncodeTime(timex.RFC3339Inf())},
+				published: &deeppool.DateRange{Oldest: grpcx.EncodeTime(timex.RFC3339Inf())},
 				expected:  []string{pending.ID},
 			},
 			{
 				name:      "newest of now returns only uploaded content",
-				published: &meta.DateRange{Newest: grpcx.EncodeTime(now)},
+				published: &deeppool.DateRange{Newest: grpcx.EncodeTime(now)},
 				expected:  []string{older.ID, newer.ID},
 			},
 			{
 				name:      "both bounds",
-				published: &meta.DateRange{Oldest: grpcx.EncodeTime(now.Add(-36 * time.Hour)), Newest: grpcx.EncodeTime(now)},
+				published: &deeppool.DateRange{Oldest: grpcx.EncodeTime(now.Add(-36 * time.Hour)), Newest: grpcx.EncodeTime(now)},
 				expected:  []string{newer.ID},
 			},
 		} {
-			params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{Published: tc.published})
+			params, err := formx.NewEncoder().Encode(&deeppool.PublishedContentSearchRequest{Published: tc.published})
 			require.NoError(t, err, tc.name)
 
 			resp, req, err := httptestx.BuildRequestContextBytes(
@@ -757,7 +758,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			routes.ServeHTTP(resp, req)
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
-			var result communityapi.PublishedContentSearchResponse
+			var result deeppool.PublishedContentSearchResponse
 			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 
 			ids := make([]string, 0, len(result.Items))
@@ -837,7 +838,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 				expected: nil,
 			},
 		} {
-			params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{Sync: tc.sync})
+			params, err := formx.NewEncoder().Encode(&deeppool.PublishedContentSearchRequest{Sync: tc.sync})
 			require.NoError(t, err, tc.name)
 
 			resp, req, err := httptestx.BuildRequestContextBytes(
@@ -852,7 +853,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			routes.ServeHTTP(resp, req)
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
-			var result communityapi.PublishedContentSearchResponse
+			var result deeppool.PublishedContentSearchResponse
 			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 
 			ids := make([]string, 0, len(result.Items))
@@ -905,10 +906,10 @@ func TestPublishedListEndpoint(t *testing.T) {
 		// an unparseable bound is treated as absent, so the content is not filtered out.
 		for _, tc := range []struct {
 			name   string
-			params *communityapi.PublishedContentSearchRequest
+			params *deeppool.PublishedContentSearchRequest
 		}{
-			{name: "created", params: &communityapi.PublishedContentSearchRequest{Created: &meta.DateRange{Oldest: "yesterday"}}},
-			{name: "published", params: &communityapi.PublishedContentSearchRequest{Published: &meta.DateRange{Newest: "tomorrow"}}},
+			{name: "created", params: &deeppool.PublishedContentSearchRequest{Created: &deeppool.DateRange{Oldest: "yesterday"}}},
+			{name: "published", params: &deeppool.PublishedContentSearchRequest{Published: &deeppool.DateRange{Newest: "tomorrow"}}},
 		} {
 			params, err := formx.NewEncoder().Encode(tc.params)
 			require.NoError(t, err, tc.name)
@@ -925,7 +926,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			routes.ServeHTTP(resp, req)
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
-			var result communityapi.PublishedContentSearchResponse
+			var result deeppool.PublishedContentSearchResponse
 			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 			require.Len(t, result.Items, 1, tc.name)
 			require.Equal(t, pc.ID, result.Items[0].Id, tc.name)

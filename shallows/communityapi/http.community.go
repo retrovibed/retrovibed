@@ -9,6 +9,7 @@ import (
 	"github.com/go-playground/form/v4"
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpauth"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -98,7 +99,7 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req CommunitySearchRequest
+	var req deeppool.CommunitySearchRequest
 	req.Limit = 100
 	if err := t.decoder.Decode(&req, r.Form); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to decode search request"))
@@ -195,7 +196,7 @@ func (t *HTTP) subscribe(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &CommunitySubscribeResponse{
+	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &deeppool.CommunitySubscribeResponse{
 		Community: NewCommunity(CommunityOptionFromDB(langx.Clone(existing, timex.JSONSafeEncodeOption))),
 	}); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
@@ -224,9 +225,9 @@ func (t *HTTP) resync(w http.ResponseWriter, r *http.Request) {
 
 	t.communitysync.Broadcast()
 
-	var msg PublishedContentSearchResponse
-	msg.Community = new(langx.Clone(Community{}, CommunityOptionFromDB(langx.Clone(*existing, timex.JSONSafeEncodeOption))))
-	msg.Next = &PublishedContentSearchRequest{CommunityId: cid, Offset: 0, Limit: 128}
+	var msg deeppool.PublishedContentSearchResponse
+	msg.Community = new(langx.Clone(deeppool.Community{}, CommunityOptionFromDB(langx.Clone(*existing, timex.JSONSafeEncodeOption))))
+	msg.Next = &deeppool.PublishedContentSearchRequest{CommunityId: cid, Offset: 0, Limit: 128}
 
 	q := community.PublishedContentSearch(r.Context(), t.q, community.PublishedContentSearchBuilder().Where(
 		squirrel.And{
@@ -237,7 +238,7 @@ func (t *HTTP) resync(w http.ResponseWriter, r *http.Request) {
 
 	qi := sqlx.Scan(q)
 	for pc := range qi.Iter() {
-		tmp := langx.Clone(PublishedContent{}, PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
+		tmp := langx.Clone(deeppool.PublishedContent{}, PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
 		msg.Items = append(msg.Items, &tmp)
 	}
 	if err := qi.Err(); err != nil {

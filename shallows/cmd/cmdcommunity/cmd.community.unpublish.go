@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/community"
@@ -42,7 +43,7 @@ func (t cmdCommunityUnpublish) run(ctx context.Context, c *http.Client, out io.W
 		lineage = community.PublishedContentLineageID(commresp.Community.Id, t.Name)
 	}
 
-	resp, err := communityapi.NewDeeppoolPublished(c).DeleteByLineage(ctx, commresp.Community.Id, lineage)
+	resp, err := deeppool.NewPublished(c).DeleteByLineage(ctx, commresp.Community.Id, lineage)
 	if err != nil {
 		return errorsx.Wrap(err, "failed to unpublish")
 	}

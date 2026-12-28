@@ -3,6 +3,7 @@ package cmdcommunity
 import (
 	"os"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
@@ -24,7 +25,7 @@ func (t cmdCommunityCreate) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient
 		return err
 	}
 
-	commresp, err := communityapi.CommunityCreate(gctx.Context, c, &communityapi.CommunityCreateRequest{Community: &communityapi.Community{
+	commresp, err := communityapi.CommunityCreate(gctx.Context, c, &deeppool.CommunityCreateRequest{Community: &deeppool.Community{
 		Url:         community.CommunityURLFromDomain(t.Name),
 		Description: t.Description,
 		Mimetype:    langx.FirstNonZero(t.Mimetype, mimex.Binary),

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/james-lawrence/torrent/metainfo"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/publishplugin"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
@@ -24,8 +25,8 @@ import (
 )
 
 type Publisher interface {
-	Publish(ctx context.Context, req *PublishContentRequest, torrent io.Reader) (*PublishContentResponse, error)
-	Delete(ctx context.Context, id string) (*PublishContentDeleteResponse, error)
+	Publish(ctx context.Context, req *deeppool.PublishContentRequest, torrent io.Reader) (*deeppool.PublishContentResponse, error)
+	Delete(ctx context.Context, id string) (*deeppool.PublishContentDeleteResponse, error)
 }
 
 func magnetURI(tmd tracking.Metadata, name string) string {

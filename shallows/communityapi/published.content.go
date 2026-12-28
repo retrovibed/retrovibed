@@ -1,6 +1,7 @@
 package communityapi
 
 import (
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
@@ -10,8 +11,8 @@ import (
 )
 
 // PublishedContentOptionFromDB converts a database model to proto options.
-func PublishedContentOptionFromDB(pc community.PublishedContent) func(*PublishedContent) {
-	return func(p *PublishedContent) {
+func PublishedContentOptionFromDB(pc community.PublishedContent) func(*deeppool.PublishedContent) {
+	return func(p *deeppool.PublishedContent) {
 		p.Id = pc.ID
 		p.Title = pc.Title
 		p.Description = pc.Description
@@ -30,7 +31,7 @@ func PublishedContentOptionFromDB(pc community.PublishedContent) func(*Published
 }
 
 // PublishedContentOptionFromProto converts proto fields to a database model option.
-func PublishedContentOptionFromProto(pc *PublishedContent) func(*community.PublishedContent) {
+func PublishedContentOptionFromProto(pc *deeppool.PublishedContent) func(*community.PublishedContent) {
 	return func(p *community.PublishedContent) {
 		p.ID = pc.Id
 		p.Mimetype = pc.Mimetype

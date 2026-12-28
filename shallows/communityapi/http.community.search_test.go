@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
@@ -23,10 +24,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func newSearchMockClient(items ...*communityapi.Community) *http.Client {
+func newSearchMockClient(items ...*deeppool.Community) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		if req.Method == http.MethodGet && req.URL.Path == "/c/" {
-			body, _ := json.Marshal(&communityapi.CommunitySearchResponse{Items: items})
+			body, _ := json.Marshal(&deeppool.CommunitySearchResponse{Items: items})
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Body:       io.NopCloser(strings.NewReader(string(body))),
@@ -61,7 +62,7 @@ func TestSearchEndpoint(t *testing.T) {
 		communityapi.NewHTTP(
 			q,
 			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-			communityapi.HTTPOptionHTTPClient(newSearchMockClient(&communityapi.Community{
+			communityapi.HTTPOptionHTTPClient(newSearchMockClient(&deeppool.Community{
 				Id:          communityID,
 				Url:         "https://testcommunity.community.retrovibe.space",
 				Description: "a test community",
@@ -105,7 +106,7 @@ func TestSearchEndpoint(t *testing.T) {
 		communityapi.NewHTTP(
 			q,
 			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
-			communityapi.HTTPOptionHTTPClient(newSearchMockClient(&communityapi.Community{
+			communityapi.HTTPOptionHTTPClient(newSearchMockClient(&deeppool.Community{
 				Id:  communityID,
 				Url: "https://testcommunity.community.retrovibe.space",
 			})),
@@ -122,7 +123,7 @@ func TestSearchEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var searchResp communityapi.CommunitySearchResponse
+		var searchResp deeppool.CommunitySearchResponse
 		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &searchResp))
 		require.Len(t, searchResp.Items, 1)
 		require.Equal(t, communityID, searchResp.Items[0].Id)

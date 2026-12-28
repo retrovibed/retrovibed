@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/ftux"
 	"github.com/stretchr/testify/require"
 )
@@ -34,7 +34,7 @@ func TestPrepareDefaultCommunities(t *testing.T) {
 		_, err := ftux.PrepareDefaultCommunities()
 		require.NoError(t, err)
 
-		edited, err := json.Marshal([]*communityapi.Community{
+		edited, err := json.Marshal([]*deeppool.Community{
 			{Id: "edited-id", Description: "edited", Url: "https://edited.example"},
 		})
 		require.NoError(t, err)

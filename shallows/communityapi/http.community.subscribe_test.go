@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
@@ -31,8 +32,8 @@ import (
 func newCommunityMockClient(communityID string) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		if req.Method == http.MethodGet && strings.Contains(req.URL.Path, communityID) {
-			body, _ := json.Marshal(&communityapi.CommunityFindResponse{
-				Community: &communityapi.Community{
+			body, _ := json.Marshal(&deeppool.CommunityFindResponse{
+				Community: &deeppool.Community{
 					Id:          communityID,
 					Description: communityID,
 					Entropy:     uuidx.WithSuffix(1),
@@ -62,7 +63,7 @@ func TestSubscribeEndpoint(t *testing.T) {
 			p   meta.Profile
 			v   meta.Authz
 			sub community.Community
-			got communityapi.CommunitySubscribeResponse
+			got deeppool.CommunitySubscribeResponse
 		)
 		ctx, done := testx.Context(t)
 		defer done()
@@ -118,7 +119,7 @@ func TestSubscribeEndpoint(t *testing.T) {
 			p   meta.Profile
 			v   meta.Authz
 			sub community.Community
-			got communityapi.CommunitySubscribeResponse
+			got deeppool.CommunitySubscribeResponse
 		)
 		ctx, done := testx.Context(t)
 		defer done()
@@ -182,7 +183,7 @@ func TestSubscribeEndpoint(t *testing.T) {
 			p   meta.Profile
 			v   meta.Authz
 			sub community.Community
-			got communityapi.CommunitySubscribeResponse
+			got deeppool.CommunitySubscribeResponse
 		)
 		ctx, done := testx.Context(t)
 		defer done()

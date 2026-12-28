@@ -11,6 +11,7 @@ import (
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/james-lawrence/torrent/metainfo"
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
@@ -35,7 +36,7 @@ type cmdCommunityPublish struct {
 	Name        string        `arg:"" name:"name" optional:"" help:"name of the community to upload the feed, if this is unspecified it is assumed the first message will contain the community info"`
 }
 
-func (t cmdCommunityPublish) items(c *communityapi.Community, r io.Reader) iter.Seq[rss.Item] {
+func (t cmdCommunityPublish) items(c *deeppool.Community, r io.Reader) iter.Seq[rss.Item] {
 	ts := time.Now()
 	return func(yield func(rss.Item) bool) {
 		var (
@@ -73,7 +74,7 @@ func (t cmdCommunityPublish) items(c *communityapi.Community, r io.Reader) iter.
 func (t cmdCommunityPublish) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient) (err error) {
 	var (
 		buf bytes.Buffer
-		com = &communityapi.Community{}
+		com = &deeppool.Community{}
 	)
 
 	c, err := dpc.HTTPClient(gctx.Context)

@@ -12,6 +12,7 @@ import (
 	"github.com/james-lawrence/torrent/metainfo"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -32,7 +33,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		pc := &PublishedContent{
+		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
 			MagnetUri:   "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
@@ -53,7 +54,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		pc := &PublishedContent{
+		pc := &deeppool.PublishedContent{
 			Id:            uuidx.NewV7().String(),
 			CommunityId:   uuidx.NewV7().String(),
 			MagnetUri:     "magnet:?xt=urn:btih:2beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a35",
@@ -69,7 +70,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		stored, err := sqlx.ScanOne(community.PublishedContentSearch(ctx, q, community.PublishedContentSearchBuilder().Where(community.PublishedContentQueryCommunityID(pc.CommunityId))))
 		require.NoError(t, err)
 
-		roundtripped := &PublishedContent{}
+		roundtripped := &deeppool.PublishedContent{}
 		PublishedContentOptionFromDB(stored)(roundtripped)
 
 		require.Equal(t, pc.CommunityId, roundtripped.CommunityId)
@@ -89,13 +90,13 @@ func TestSyncPublishedContentItem(t *testing.T) {
 
 		communityID := uuidx.NewV7().String()
 
-		pc1 := &PublishedContent{
+		pc1 := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: communityID,
 			MagnetUri:   "magnet:?xt=urn:btih:3beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a36",
 			Title:       "Test Title 1",
 		}
-		pc2 := &PublishedContent{
+		pc2 := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: communityID,
 			MagnetUri:   "magnet:?xt=urn:btih:4beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a37",
@@ -116,7 +117,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		pc := &PublishedContent{
+		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
 			MagnetUri:   "magnet:?xt=urn:btih:5beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a38&dn=lemmy.wasm",
@@ -145,7 +146,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		pc := &PublishedContent{
+		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
 			MagnetUri:   "magnet:?xt=urn:btih:6beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a39&dn=lemmy.wasm",
@@ -182,7 +183,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, local).Scan(&local))
 
 		// deeppool preserves the id the content was published with.
-		synced := &PublishedContent{
+		synced := &deeppool.PublishedContent{
 			Id:          local.ID,
 			CommunityId: communityID,
 			MagnetUri:   magnet,
@@ -218,7 +219,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		require.NoError(t, community.PublishedContentTombstone(ctx, q, local.ID).Scan(&local))
 		require.NotEqual(t, timex.Inf(), local.TombstonedAt)
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, &PublishedContent{
+		require.NoError(t, SyncPublishedContentItem(ctx, q, &deeppool.PublishedContent{
 			Id:          local.ID,
 			CommunityId: communityID,
 			MagnetUri:   magnet,
@@ -238,8 +239,8 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
 		magnet := "magnet:?xt=urn:btih:9beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a42&dn=hello.world.txt"
-		pc1 := &PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
-		pc2 := &PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
+		pc1 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
+		pc2 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
 
 		require.NoError(t, SyncPublishedContentItem(ctx, q, pc1, false))
 		require.NoError(t, SyncPublishedContentItem(ctx, q, pc2, false))
@@ -257,7 +258,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 
-		pc := &PublishedContent{
+		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
 			MagnetUri:   "magnet:?xt=urn:btih:7beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a40&dn=noop.wasm",
@@ -302,8 +303,8 @@ func TestSyncSubscriptions(t *testing.T) {
 		}
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, sub).Scan(&sub))
 
-		client := NewDeeppoolPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
-			body, _ := json.Marshal(&PublishedContentSearchResponse{})
+		client := deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
+			body, _ := json.Marshal(&deeppool.PublishedContentSearchResponse{})
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Body:       io.NopCloser(strings.NewReader(string(body))),
@@ -329,8 +330,8 @@ func TestSyncSubscriptions(t *testing.T) {
 		}
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, sub).Scan(&sub))
 
-		client := NewDeeppoolPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
-			body, _ := json.Marshal(&PublishedContentSearchResponse{})
+		client := deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
+			body, _ := json.Marshal(&deeppool.PublishedContentSearchResponse{})
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Body:       io.NopCloser(strings.NewReader(string(body))),
@@ -360,9 +361,9 @@ func TestSyncSubscriptions(t *testing.T) {
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, sub).Scan(&sub))
 
 		requests := 0
-		client := NewDeeppoolPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
+		client := deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
 			requests++
-			body, _ := json.Marshal(&PublishedContentSearchResponse{})
+			body, _ := json.Marshal(&deeppool.PublishedContentSearchResponse{})
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Body:       io.NopCloser(strings.NewReader(string(body))),

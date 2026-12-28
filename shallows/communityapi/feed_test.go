@@ -11,6 +11,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/community"
 
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -21,11 +22,11 @@ import (
 )
 
 type fakeFeedPublisher struct {
-	community *Community
+	community *deeppool.Community
 	uploaded  []byte
 }
 
-func (f *fakeFeedPublisher) Find(ctx context.Context, communityID string) (*Community, error) {
+func (f *fakeFeedPublisher) Find(ctx context.Context, communityID string) (*deeppool.Community, error) {
 	return f.community, nil
 }
 
@@ -48,7 +49,7 @@ func TestRegenerateFeed(t *testing.T) {
 		defer done()
 
 		publisher := &fakeFeedPublisher{
-			community: &Community{
+			community: &deeppool.Community{
 				Id:          communityID,
 				Url:         "https://mysite.community.retrovibe.space",
 				Description: "test",
@@ -71,7 +72,7 @@ func TestRegenerateFeed(t *testing.T) {
 		defer done()
 
 		publisher := &fakeFeedPublisher{
-			community: &Community{
+			community: &deeppool.Community{
 				Id:          communityID,
 				Url:         "https://mysite.example.com",
 				Description: "test",
@@ -134,7 +135,7 @@ func TestFeedGeneration(t *testing.T) {
 			p.KnownMediaID = known.UID
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33&dn=Test+Movie"
 			p.LibraryID = lmd1.ID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc1).Scan(&pc1))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc1.ID, time.Now().Add(-time.Hour)).Scan(&pc1))
@@ -144,12 +145,12 @@ func TestFeedGeneration(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = "magnet:?xt=urn:btih:1234567890abcdef1234567890abcdef12345678&dn=Unknown+Media"
 			p.LibraryID = lmd2.ID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc2).Scan(&pc2))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc2.ID, time.Now()).Scan(&pc2))
 
-		community := &Community{
+		community := &deeppool.Community{
 			Id:          communityID,
 			Url:         "https://testcommunity.community.retrovibe.space",
 			Description: "A test community for RSS feed generation",
@@ -207,7 +208,7 @@ func TestFeedGeneration(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = lmd1.ID
-			p.PublishMode = int32(PublishMode_UNLISTED)
+			p.PublishMode = int32(deeppool.PublishMode_UNLISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc1).Scan(&pc1))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc1.ID, time.Now()).Scan(&pc1))
@@ -217,12 +218,12 @@ func TestFeedGeneration(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = "magnet:?xt=urn:btih:1234567890abcdef1234567890abcdef12345678"
 			p.LibraryID = lmd2.ID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc2).Scan(&pc2))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc2.ID, time.Now()).Scan(&pc2))
 
-		community := &Community{
+		community := &deeppool.Community{
 			Id:          communityID,
 			Url:         "https://testcommunity.community.retrovibe.space",
 			Description: "test",
@@ -267,7 +268,7 @@ func TestFeedGeneration(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = lmd1.ID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc1).Scan(&pc1))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc1.ID, time.Now()).Scan(&pc1))
@@ -280,11 +281,11 @@ func TestFeedGeneration(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = ""
 			p.LibraryID = lmd2.ID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc2).Scan(&pc2))
 
-		community := &Community{
+		community := &deeppool.Community{
 			Id:          communityID,
 			Url:         "https://testcommunity.community.retrovibe.space",
 			Description: "test",
@@ -329,7 +330,7 @@ func TestFeedGeneration(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = lmd1.ID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc1).Scan(&pc1))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc1.ID, time.Now()).Scan(&pc1))
@@ -341,12 +342,12 @@ func TestFeedGeneration(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = ""
 			p.LibraryID = lmd2.ID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc2).Scan(&pc2))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc2.ID, time.Now()).Scan(&pc2))
 
-		community := &Community{
+		community := &deeppool.Community{
 			Id:          communityID,
 			Url:         "https://testcommunity.community.retrovibe.space",
 			Description: "test",

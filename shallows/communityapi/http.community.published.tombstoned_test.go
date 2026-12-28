@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -179,7 +180,7 @@ func TestTombstonedEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentDeleteResponse
+		var result deeppool.PublishContentDeleteResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotNil(t, result.PublishedContent)
 		require.Equal(t, pc.ID, result.PublishedContent.Id)

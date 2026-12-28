@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/retrovibed/retrovibed/retroapi/authn"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 
@@ -46,7 +47,7 @@ func (t cmdCommunitySync) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) (err e
 	}
 	defer db.Close()
 
-	client := communityapi.NewDeeppoolPublished(httpc)
+	client := deeppool.NewPublished(httpc)
 	synced, err := communityapi.SyncContentFromDeeppool(gctx.Context, db, client, t.Community, t.Autodownload, 0)
 	if err != nil {
 		return err

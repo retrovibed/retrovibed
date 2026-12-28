@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
@@ -16,7 +17,7 @@ import (
 
 func TestCommunityPublish(t *testing.T) {
 	t.Run("publishes feed successfully", func(t *testing.T) {
-		var expected communityapi.CommunityUploadResponse
+		var expected deeppool.CommunityUploadResponse
 		require.NoError(t, testx.Fake(&expected))
 
 		communityID := "test-community"

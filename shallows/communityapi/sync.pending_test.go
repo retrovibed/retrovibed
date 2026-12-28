@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/community"
@@ -38,7 +39,7 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -70,7 +71,7 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 		require.NoError(t, community.PublishedContentUpdatePublishedAt(ctx, q, pc.ID, time.Now()).Scan(&pc))

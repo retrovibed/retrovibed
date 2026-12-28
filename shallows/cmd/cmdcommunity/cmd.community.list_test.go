@@ -9,10 +9,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -49,7 +49,7 @@ func TestCommunityList(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		expected := &communityapi.Community{
+		expected := &deeppool.Community{
 			Id:          "00000000-0000-0000-0000-000000000001",
 			Url:         "https://test-community.community.retrovibe.space",
 			Description: "test description",
@@ -57,7 +57,7 @@ func TestCommunityList(t *testing.T) {
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodGet, r.Method)
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{Community: expected}))
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{Community: expected}))
 		}))
 		defer srv.Close()
 
