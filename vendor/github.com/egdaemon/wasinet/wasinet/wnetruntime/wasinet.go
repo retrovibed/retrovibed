@@ -9,9 +9,11 @@ import (
 	"net/netip"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/egdaemon/wasinet/wasinet/internal/errorsx"
 	"github.com/egdaemon/wasinet/wasinet/internal/langx"
+	"github.com/egdaemon/wasinet/wasinet/wasipoll"
 	"golang.org/x/sys/unix"
 )
 
@@ -40,6 +42,8 @@ type Socket interface {
 	AddrPort(ctx context.Context, network string, service string) (int, error)
 	RecvFrom(ctx context.Context, fd int, vecs [][]byte, oob []byte, flags int) (int, int, unix.Sockaddr, error)
 	SendTo(ctx context.Context, fd int, sa unix.Sockaddr, vecs [][]byte, oob []byte, flags int) (int, error)
+	// Poll reports whether fd is ready for ev now, otherwise it arms a watch with the poller of the guest, see wasipoll.Poller.Arm.
+	Poll(ctx context.Context, p *wasipoll.Poller, timeout time.Duration, fd int, ev wasipoll.Event, h wasipoll.Handle) (ready bool, err error)
 }
 
 type IP interface {
@@ -118,6 +122,7 @@ func PrivatePrefixes() []netip.Prefix {
 		netip.MustParsePrefix("192.168.0.0/16"),
 		netip.MustParsePrefix("224.0.0.0/4"),
 		netip.MustParsePrefix("240.0.0.0/4"),
+		netip.MustParsePrefix("::/128"),
 		netip.MustParsePrefix("::1/128"),
 		netip.MustParsePrefix("fc00::/7"),
 		netip.MustParsePrefix("fe80::/10"),
@@ -203,6 +208,10 @@ func (t network) LocalAddr(ctx context.Context, fd int) (unix.Sockaddr, error) {
 func (t network) PeerAddr(ctx context.Context, fd int) (_ unix.Sockaddr, err error) {
 	// slog.Log(ctx, slog.LevelDebug, "sock_peeraddr", slog.Int("fd", fd))
 	return unix.Getpeername(fd)
+}
+
+func (t network) Poll(ctx context.Context, p *wasipoll.Poller, timeout time.Duration, fd int, ev wasipoll.Event, h wasipoll.Handle) (ready bool, err error) {
+	return p.Arm(timeout, fd, ev, h)
 }
 
 // Shutdown also closes fd when both directions are shut down: the guest only does that from Close,
