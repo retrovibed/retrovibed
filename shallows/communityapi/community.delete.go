@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 )
 
-func CommunityDelete(ctx context.Context, c *http.Client, domainOrId string) (resp *CommunityDeleteResponse, err error) {
+func CommunityDelete(ctx context.Context, c *http.Client, domainOrId string) (resp *deeppool.CommunityDeleteResponse, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, fmt.Sprintf("https://%s/c/%s", env.Deeppool(), domainOrId), nil)
 	if err != nil {
 		return nil, err
@@ -21,7 +22,7 @@ func CommunityDelete(ctx context.Context, c *http.Client, domainOrId string) (re
 		return nil, err
 	}
 
-	resp = new(CommunityDeleteResponse)
+	resp = new(deeppool.CommunityDeleteResponse)
 
 	if err = jsonx.UnmarshalRead(_resp.Body, resp); err != nil {
 		return nil, err

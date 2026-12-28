@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
@@ -16,13 +17,13 @@ import (
 func TestCommunityInfo(t *testing.T) {
 	t.Run("example 1", func(t *testing.T) {
 		var (
-			expected communityapi.Community
+			expected deeppool.Community
 		)
 
 		require.NoError(t, testx.Fake(&expected))
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			require.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityFindResponse{Community: &expected}))
+			require.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityFindResponse{Community: &expected}))
 		}))
 
 		c := &http.Client{}

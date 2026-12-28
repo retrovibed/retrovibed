@@ -33,26 +33,26 @@ import (
 )
 
 type mockMetrics struct {
-	published []*PublishContentRequest
+	published []*deeppool.PublishContentRequest
 	deleted   []string
 }
 
-func (m *mockMetrics) Publish(ctx context.Context, req *PublishContentRequest, torrent io.Reader) (*PublishContentResponse, error) {
+func (m *mockMetrics) Publish(ctx context.Context, req *deeppool.PublishContentRequest, torrent io.Reader) (*deeppool.PublishContentResponse, error) {
 	m.published = append(m.published, req)
-	return &PublishContentResponse{}, nil
+	return &deeppool.PublishContentResponse{}, nil
 }
 
-func (m *mockMetrics) Delete(ctx context.Context, id string) (*PublishContentDeleteResponse, error) {
+func (m *mockMetrics) Delete(ctx context.Context, id string) (*deeppool.PublishContentDeleteResponse, error) {
 	m.deleted = append(m.deleted, id)
-	return &PublishContentDeleteResponse{}, nil
+	return &deeppool.PublishContentDeleteResponse{}, nil
 }
 
 type mockFeedPublisher struct {
 	feeds []string
 }
 
-func (m *mockFeedPublisher) Find(ctx context.Context, communityID string) (*Community, error) {
-	return &Community{Id: communityID}, nil
+func (m *mockFeedPublisher) Find(ctx context.Context, communityID string) (*deeppool.Community, error) {
+	return &deeppool.Community{Id: communityID}, nil
 }
 
 func (m *mockFeedPublisher) UploadFeed(ctx context.Context, communityID string, feed io.Reader) error {
@@ -96,7 +96,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -135,7 +135,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -188,7 +188,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = ""
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -238,7 +238,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = ""
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -319,7 +319,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = ""
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -361,7 +361,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_UNLISTED)
+			p.PublishMode = int32(deeppool.PublishMode_UNLISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -436,7 +436,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = ""
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -483,7 +483,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = ""
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -541,7 +541,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -599,7 +599,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -649,7 +649,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = known.UID
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -691,7 +691,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -729,7 +729,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -780,7 +780,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.KnownMediaID = uuidx.NewV7().String()
 			p.MagnetURI = ""
 			p.LibraryID = libraryID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 
@@ -837,7 +837,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = ""
 			p.LibraryID = lmd1.ID
-			p.PublishMode = int32(PublishMode_LISTED)
+			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc1).Scan(&pc1))
 
@@ -858,7 +858,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 			p.CommunityID = communityID
 			p.MagnetURI = ""
 			p.LibraryID = lmd2.ID
-			p.PublishMode = int32(PublishMode_SYNDICATED)
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc2).Scan(&pc2))
 
@@ -882,7 +882,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc2.ID).Scan(&updatedPC2))
 		require.True(t, updatedPC2.PublishedAt.Equal(timex.Inf()))
 
-		items, err := buildFeedItems(ctx, q, &Community{Id: communityID})
+		items, err := buildFeedItems(ctx, q, &deeppool.Community{Id: communityID})
 		require.NoError(t, err)
 		require.Len(t, items, 1)
 		require.Equal(t, pc1.ID, items[0].Guid)

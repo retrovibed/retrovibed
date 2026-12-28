@@ -4,26 +4,42 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/shallows/community"
-	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
-	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
-	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
-// SubscribeCommunity looks up cid in deeppool, upserts the local community record,
-// and — if not already subscribed — marks it subscribed and registers its RSS feed.
-// Idempotent: calling it again for an already-subscribed community is a no-op.
-func SubscribeCommunity(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid string) (existing community.Community, err error) {
-	com, err := NewDeeppoolCommunity(httpc).Find(ctx, cid)
+// refresh the local record of the community from deeppool. custom communities only exist on this device, they
+// are never synced from deeppool and are returned as is.
+func refresh(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid string) (existing community.Community, err error) {
+	if err = sqlx.IgnoreNoRows(community.CommunityFindByID(ctx, q, cid).Scan(&existing)); err != nil {
+		return existing, errorsx.Wrap(err, "unable to lookup community")
+	}
+
+	if existing.ID != "" && !existing.NextSyncAt.Before(timex.Inf()) {
+		return existing, nil
+	}
+
+	if httpc == nil {
+		httpc = httpx.NewFixedStatusClient(http.StatusServiceUnavailable)
+	}
+
+	com, err := deeppool.NewCommunities(httpc).Find(ctx, cid)
 	if err != nil {
 		return existing, errorsx.Wrapf(err, "unable to find community from deeppool - %s", cid)
 	}
 
-	if err := community.CommunityInsertWithDefaults(ctx, q, CommunityFromDeeppool(com)).Scan(&existing); err != nil {
-		return existing, errorsx.Wrap(err, "unable to upsert community")
+	return existing, errorsx.Wrap(community.CommunityInsertWithDefaults(ctx, q, community.CommunityFromDeeppool(com)).Scan(&existing), "unable to upsert community")
+}
+
+// SubscribeCommunity refreshes the community and — if not already subscribed — marks it subscribed.
+// Idempotent: calling it again for an already-subscribed community is a no-op.
+func SubscribeCommunity(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid string) (existing community.Community, err error) {
+	if existing, err = refresh(ctx, q, httpc, cid); err != nil {
+		return existing, err
 	}
 
 	if existing.SubscribedAt.Before(timex.Inf()) {
@@ -37,20 +53,6 @@ func SubscribeCommunity(ctx context.Context, q sqlx.Queryer, httpc *http.Client,
 
 	if err := community.CommunitySubscribe(ctx, q, cid).Scan(&existing); err != nil {
 		return existing, errorsx.Wrap(err, "unable to subscribe")
-	}
-
-	feed := tracking.NewFeedRSS(
-		"",
-		tracking.RSSOptionURL(existing.URL),
-		tracking.RSSOptionDescription(stringsx.Join(" - ", slicesx.Filter(stringsx.Present, community.CommunityDomainFromURL(com.Url), com.Description)...)),
-		tracking.RSSOptionEncryptionSeed(com.Entropy),
-		tracking.RSSOptionAutodownload(true),
-		tracking.RSSOptionAutoarchive(true),
-		tracking.RSSOptionAutoID,
-	)
-
-	if err := tracking.RSSInsertWithDefaults(ctx, q, feed).Scan(&feed); err != nil {
-		return existing, errorsx.Wrap(err, "unable to register rss feed")
 	}
 
 	return existing, nil

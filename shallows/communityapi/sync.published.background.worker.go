@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/james-lawrence/torrent/dht/int160"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
@@ -166,14 +167,14 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 		log.Println(errorsx.Wrap(err, "unable to list enabled publishers"))
 	}
 
-	if decoded.PublishMode == int32(PublishMode_UNLISTED) {
+	if decoded.PublishMode == int32(deeppool.PublishMode_UNLISTED) {
 		if err := community.PublishedContentUpdatePublishedAt(ctx, t.q, decoded.ID, time.Now()).Scan(&decoded); err != nil {
 			log.Println(errorsx.Wrap(err, "failed to update published_at"))
 		}
 		return nil
 	}
 
-	if decoded.PublishMode == int32(PublishMode_LISTED) {
+	if decoded.PublishMode == int32(deeppool.PublishMode_LISTED) {
 		if err := community.PublishedContentUpdatePublishedAt(ctx, t.q, decoded.ID, time.Now()).Scan(&decoded); err != nil {
 			return errorsx.Wrap(err, "failed to update published_at")
 		}
@@ -200,8 +201,8 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 		return errorsx.Wrap(err, "failed to open torrent file")
 	}
 
-	req := PublishContentRequest{
-		PublishedContent: &PublishedContent{
+	req := deeppool.PublishContentRequest{
+		PublishedContent: &deeppool.PublishedContent{
 			Id:             decoded.ID,
 			CommunityId:    decoded.CommunityID,
 			KnownMediaId:   decoded.KnownMediaID,

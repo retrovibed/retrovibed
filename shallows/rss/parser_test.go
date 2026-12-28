@@ -1,9 +1,14 @@
 package rss_test
 
 import (
+	"bytes"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/iterx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -75,6 +80,79 @@ func TestParse(t *testing.T) {
 		require.Equal(t, "Item Expires Test", channel.Title)
 		require.Equal(t, time.Date(2025, time.July, 23, 13, 2, 40, 0, time.FixedZone("+0000", 0)), parsed[0].Expires)
 		require.Equal(t, timex.Inf(), parsed[1].Expires)
+	})
+
+	t.Run("the guid survives generating and parsing", func(t *testing.T) {
+		buf := new(bytes.Buffer)
+		require.NoError(t, rss.Generator().Generate(buf, rss.Channel{Title: "example"}, slices.Values([]rss.Item{{Guid: "a", Title: "a"}})))
+		_, _, items, err := rss.Parse(t.Context(), buf)
+		require.NoError(t, err)
+		require.Len(t, items, 1)
+		require.Equal(t, "a", items[0].Guid)
+	})
+
+	t.Run("an unreadable date is unknown and does not fail the feed", func(t *testing.T) {
+		_, _, items, err := rss.Parse(t.Context(), strings.NewReader(
+			`<rss><channel><title>example</title><item><title>a</title><pubDate>yesterday</pubDate></item></channel></rss>`,
+		))
+		require.NoError(t, err)
+		require.Len(t, items, 1)
+		require.True(t, timex.Inf().Equal(items[0].PublishDate))
+		require.False(t, items[0].PublishedSince(time.Now()))
+	})
+
+	t.Run("items published since", func(t *testing.T) {
+		ts := time.Now()
+		require.True(t, rss.Item{PublishDate: ts}.PublishedSince(ts.Add(-time.Hour)))
+		require.False(t, rss.Item{PublishDate: ts}.PublishedSince(ts.Add(time.Hour)))
+	})
+
+	t.Run("media enclosures are audio and video over http", func(t *testing.T) {
+		audio := rss.Enclosure{URL: "https://example.com/a.mp3", Mimetype: "audio/mpeg"}
+		video := rss.Enclosure{URL: "http://example.com/a.mp4", Mimetype: "video/mp4"}
+
+		require.Equal(t, []rss.Enclosure{audio, video}, rss.FindMediaEnclosures(rss.Item{Enclosures: []rss.Enclosure{
+			audio,
+			{URL: "https://example.com/a.jpg", Mimetype: "image/jpeg"},
+			{URL: "https://example.com/a.torrent", Mimetype: mimex.Bittorrent},
+			{URL: "magnet:?xt=urn:btih:8665727372B28B0263690B82928399516641A1B4", Mimetype: "audio/mpeg"},
+			{URL: "file:///etc/passwd", Mimetype: "audio/mpeg"},
+			{URL: "", Mimetype: "audio/mpeg"},
+			video,
+		}}))
+	})
+
+	t.Run("the enclosure mimetype is used over a category", func(t *testing.T) {
+		for _, tc := range []struct{ channel, enclosure, expected string }{
+			{"", "audio/mpeg", "audio/mpeg"},
+			{"", mimex.Bittorrent, mimex.Bittorrent},
+			{mimex.Audio, "audio/mpeg", "audio/mpeg"},
+			{mimex.Audio, mimex.Bittorrent, mimex.Audio},
+			{mimex.Audio, "", mimex.Audio},
+			{mimex.RetrovibedMediaArchive, "audio/mpeg", mimex.RetrovibedMediaArchive},
+		} {
+			require.Equal(t, tc.expected, rss.Retrovibed{Mimetype: tc.channel}.MimetypeFor(rss.Enclosure{Mimetype: tc.enclosure}), "%v", tc)
+		}
+	})
+
+	t.Run("categories are plain, itunes, and nested categories", func(t *testing.T) {
+		_, channel, _, err := rss.Parse(t.Context(), strings.NewReader(`<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+			<title>example</title>
+			<category>Economics</category>
+			<itunes:category text="Business"/>
+			<itunes:category text="News"><itunes:category text="Daily News"/></itunes:category>
+			<item><title>a</title><category>Comedy</category></item>
+		</channel></rss>`))
+		require.NoError(t, err)
+		require.Equal(t, []string{"Economics", "Business", "News", "Daily News"}, channel.Categories())
+	})
+
+	t.Run("categories survive generating and parsing", func(t *testing.T) {
+		buf := new(bytes.Buffer)
+		require.NoError(t, rss.Generator().Generate(buf, rss.Channel{Title: "example", Categories: []string{"News", "Health & Fitness"}}, iterx.From[rss.Item]()))
+		_, channel, _, err := rss.Parse(t.Context(), buf)
+		require.NoError(t, err)
+		require.Equal(t, []string{"News", "Health & Fitness"}, channel.Categories())
 	})
 }
 

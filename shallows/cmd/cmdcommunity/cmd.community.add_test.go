@@ -8,11 +8,11 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -22,7 +22,7 @@ func TestCommunityAdd(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		expected := &communityapi.PublishedContent{
+		expected := &deeppool.PublishedContent{
 			Id:           "published-id",
 			CommunityId:  "test-community",
 			MagnetUri:    "magnet:?xt=urn:btih:abc123",
@@ -32,7 +32,7 @@ func TestCommunityAdd(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodPost, r.Method)
 			require.Contains(t, r.URL.Path, "/c/test-community/publish")
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.PublishContentResponse{PublishedContent: expected}))
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.PublishContentResponse{PublishedContent: expected}))
 		}))
 		defer srv.Close()
 
@@ -86,12 +86,12 @@ func TestCommunityAdd(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		var receivedReq communityapi.PublishContentRequest
+		var receivedReq deeppool.PublishContentRequest
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			assert.NoError(t, jsonx.UnmarshalRead(r.Body, &receivedReq))
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.PublishContentResponse{
-				PublishedContent: &communityapi.PublishedContent{
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.PublishContentResponse{
+				PublishedContent: &deeppool.PublishedContent{
 					Id: "created-id",
 				},
 			}))

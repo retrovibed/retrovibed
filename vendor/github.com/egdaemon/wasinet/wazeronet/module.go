@@ -161,7 +161,7 @@ func Module(runtime wazero.Runtime, wnet wnetruntime.Socket) wazero.HostModuleBu
 		NewFunctionBuilder().WithFunc(func(
 		ctx context.Context, m api.Module, timeoutns int64, h uint32, fd int32, ev uint32, readyptr uint32,
 	) uint32 {
-		ready, err := p.Arm(time.Duration(timeoutns), int(fd), wasipoll.Event(ev), wasipoll.Handle(h))
+		ready, err := wnet.Poll(ctx, p, time.Duration(timeoutns), int(fd), wasipoll.Event(ev), wasipoll.Handle(h))
 		if err != nil {
 			return uint32(syscall.EBADF)
 		}

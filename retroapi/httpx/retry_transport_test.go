@@ -3,6 +3,7 @@ package httpx_test
 import (
 	"context"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -13,6 +14,10 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/internal/httptestx"
 	"github.com/stretchr/testify/require"
 )
+
+type roundtripper func(req *http.Request) (*http.Response, error)
+
+func (t roundtripper) RoundTrip(req *http.Request) (*http.Response, error) { return t(req) }
 
 func TestRetryTransport(t *testing.T) {
 	t.Run("retries once on matching status code", func(t *testing.T) {
@@ -84,6 +89,27 @@ func TestRetryTransport(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.StatusCode)
 		require.Equal(t, 2, invoked)
 		require.Equal(t, []byte("Hello World"), body)
+	})
+
+	t.Run("retries once with the entire body when the connection closes while sending", func(t *testing.T) {
+		invoked := 0
+		var body []byte
+		c := &http.Client{Transport: httpx.NewRetryTransport(roundtripper(func(req *http.Request) (*http.Response, error) {
+			invoked++
+			if invoked == 1 {
+				_, _ = io.ReadFull(req.Body, make([]byte, 5))
+				return nil, &net.OpError{Op: "write", Net: "tcp", Err: net.ErrClosed}
+			}
+
+			body, _ = io.ReadAll(req.Body)
+			return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody, Header: http.Header{}}, nil
+		}))}
+
+		resp, err := c.Post("http://example.com/", "text/plain", strings.NewReader("Hello World"))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+		require.Equal(t, 2, invoked)
+		require.Equal(t, "Hello World", string(body))
 	})
 
 	t.Run("retries with a nil body", func(t *testing.T) {

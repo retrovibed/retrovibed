@@ -10,7 +10,9 @@ import (
 	"github.com/go-playground/form/v4"
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/formx"
 	"github.com/retrovibed/retrovibed/retroapi/httpauth"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
@@ -20,7 +22,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/duckdbx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
-	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/lucenex"
@@ -154,11 +155,11 @@ func (t *HTTPPublished) tombstoned(w http.ResponseWriter, r *http.Request) {
 		log.Println(errorsx.Wrap(err, "unable to queue published content deletion"))
 	}
 
-	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &PublishContentDeleteResponse{
+	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &deeppool.PublishContentDeleteResponse{
 		PublishedContent: new(
 			langx.Clone(
-				PublishedContent{},
-				PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)),
+				deeppool.PublishedContent{},
+				community.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)),
 			),
 		),
 	}); err != nil {
@@ -174,7 +175,7 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 		err error
 		lmd library.Metadata
 		cid = mux.Vars(r)["cid"]
-		req PublishContentRequest
+		req deeppool.PublishContentRequest
 	)
 
 	if t.httpc == nil {
@@ -216,7 +217,7 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 			PublishMode:  int32(req.PublishMode),
 			KnownMediaID: req.PublishedContent.KnownMediaId,
 		},
-		PublishedContentOptionFromProto(req.PublishedContent),
+		community.PublishedContentOptionFromProto(req.PublishedContent),
 		PublishedContentOptionFromLibraryMetadata(lmd),
 	)
 
@@ -265,11 +266,11 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 		t.publishing.Broadcast()
 	}
 
-	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &PublishContentResponse{
+	if err = httpx.WriteJSON(w, httpx.GetBuffer(r), &deeppool.PublishContentResponse{
 		PublishedContent: new(
 			langx.Clone(
-				PublishedContent{},
-				PublishedContentOptionFromDB(pc),
+				deeppool.PublishedContent{},
+				community.PublishedContentOptionFromDB(pc),
 			),
 		),
 	}); err != nil {
@@ -281,8 +282,8 @@ func (t *HTTPPublished) publish(w http.ResponseWriter, r *http.Request) {
 func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 	cid := mux.Vars(r)["cid"]
 
-	var msg PublishedContentSearchResponse
-	msg.Next = &PublishedContentSearchRequest{
+	var msg deeppool.PublishedContentSearchResponse
+	msg.Next = &deeppool.PublishedContentSearchRequest{
 		CommunityId: cid,
 		Created:     meta.NewDateRange(timex.NewRangeEverything()),
 		Published:   meta.NewDateRange(timex.NewRangeEverything()),
@@ -312,7 +313,7 @@ func (t *HTTPPublished) search(w http.ResponseWriter, r *http.Request) {
 	qi := sqlx.Scan(q)
 
 	for pc := range qi.Iter() {
-		tmp := langx.Clone(PublishedContent{}, PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
+		tmp := langx.Clone(deeppool.PublishedContent{}, community.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
 		msg.Items = append(msg.Items, &tmp)
 	}
 

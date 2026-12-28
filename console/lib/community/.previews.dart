@@ -26,9 +26,10 @@ Widget wrapper(Widget child) {
 Widget mixed() {
   final me = faker.guid.guid();
   final session = authn.Session(token: 'fake-token', account: authn.Account(id: me));
+  const genres = '00042014-0010-0692-0c00-00000400a008'; // news and news.business
   final items = [
-    apifake.data.community(accountId: me),
-    apifake.data.community(accountId: faker.guid.guid(), subscribed: true),
+    apifake.data.community(accountId: me)..genres = genres,
+    apifake.data.community(accountId: faker.guid.guid(), subscribed: true)..genres = genres,
     apifake.data.community(accountId: me),
     apifake.data.community(accountId: faker.guid.guid(), subscribed: true),
     apifake.data.community(accountId: faker.guid.guid()),

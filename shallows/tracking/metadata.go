@@ -72,6 +72,18 @@ func MetadataOptionMimetype(d string) func(*Metadata) {
 	}
 }
 
+// MetadataOptionAutoMimetype only sets the mimetype when d says something about the content, which
+// mimex.Binary doesn't.
+func MetadataOptionAutoMimetype(d string) func(*Metadata) {
+	return func(m *Metadata) {
+		if d == mimex.Binary {
+			return
+		}
+
+		m.Mimetype = stringsx.First(d, m.Mimetype)
+	}
+}
+
 func MetadataOptionDescription(d string) func(*Metadata) {
 	return func(m *Metadata) {
 		m.Description = d
@@ -213,7 +225,7 @@ func MetadataOptionAutoDescription(m *Metadata) {
 func MetadataOptionAutoHidden(m *Metadata) {
 	_, ok := slicesx.Find(func(mime string) bool {
 		return m.Mimetype == mime
-	}, mimex.RetrovibedMediaArchive, mimex.RetrovibedNeural, mimex.RetrovibedDiscoverySearch, mimex.RetrovibedPublishModule)
+	}, mimex.RetrovibedMediaArchive, mimex.RetrovibedNeural, mimex.RetrovibedDiscoverySearch, mimex.RetrovibedPublishModule, mimex.RetrovibedModuleCommunity)
 
 	if !ok {
 		return
@@ -261,6 +273,11 @@ func NewMetadata(md *int160.T, options ...func(*Metadata)) (m Metadata) {
 		Mimetype:       mimex.Bittorrent,
 	}, options...)
 	return r
+}
+
+// MetadataUntouched reports if the torrent has never been started, completed, paused, or removed.
+func MetadataUntouched(md Metadata) bool {
+	return timex.Inf().Equal(timex.Min(md.InitiatedAt, md.CompletedAt, md.PausedAt, md.TombstonedAt))
 }
 
 func MetadataQueryNotInitiated() squirrel.Sqlizer {
@@ -357,6 +374,10 @@ func MetadataQueryPublishModule() squirrel.Sqlizer {
 
 func MetadataQueryNotPublishModule() squirrel.Sqlizer {
 	return squirrel.Expr("torrents_metadata.mimetype != ?", mimex.RetrovibedPublishModule)
+}
+
+func MetadataQueryCommunityModule() squirrel.Sqlizer {
+	return squirrel.Eq{"torrents_metadata.mimetype": mimex.RetrovibedModuleCommunity}
 }
 
 func MetadataQueryCreatedAfter(ts time.Time) squirrel.Sqlizer {

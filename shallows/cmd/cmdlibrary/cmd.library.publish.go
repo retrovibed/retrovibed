@@ -13,14 +13,14 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/authn"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/debugx"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/formx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
-	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -39,7 +39,7 @@ func (t cmdPublish) Run(gctx *cmdopts.Global, tls *cmdopts.TLSConfig, daemon *cm
 }
 
 func (t cmdPublish) run(ctx context.Context, endpoint string, enc *jsonl.Encoder, r io.Reader, c *http.Client) error {
-	var com communityapi.Community
+	var com deeppool.Community
 
 	debugx.Println("reading community from stdin")
 	d := jsonl.NewDecoder(r)
@@ -82,16 +82,16 @@ func (t cmdPublish) run(ctx context.Context, endpoint string, enc *jsonl.Encoder
 	return nil
 }
 
-func (t cmdPublish) publishItem(ctx context.Context, endpoint string, c *http.Client, com *communityapi.Community, libraryID string) (*communityapi.PublishContentResponse, error) {
+func (t cmdPublish) publishItem(ctx context.Context, endpoint string, c *http.Client, com *deeppool.Community, libraryID string) (*deeppool.PublishContentResponse, error) {
 	var (
 		err  error
 		req  *http.Request
 		resp *http.Response
-		msg  communityapi.PublishContentResponse
+		msg  deeppool.PublishContentResponse
 	)
 
-	body, err := jsonx.Marshal(&communityapi.PublishContentRequest{
-		PublishedContent: &communityapi.PublishedContent{
+	body, err := jsonx.Marshal(&deeppool.PublishContentRequest{
+		PublishedContent: &deeppool.PublishedContent{
 			LibraryId:   libraryID,
 			CommunityId: com.Id,
 		},
@@ -170,15 +170,15 @@ func (t cmdPublish) waitSynced(ctx context.Context, endpoint string, c *http.Cli
 
 // failed returns a live item in the community created after the sync uid that the daemon failed to
 // upload to deeppool, or nil when none have failed.
-func (t cmdPublish) failed(ctx context.Context, endpoint string, c *http.Client, communityID string, sync string) (*communityapi.PublishedContent, error) {
+func (t cmdPublish) failed(ctx context.Context, endpoint string, c *http.Client, communityID string, sync string) (*deeppool.PublishedContent, error) {
 	var (
 		err  error
 		req  *http.Request
 		resp *http.Response
-		msg  communityapi.PublishedContentSearchResponse
+		msg  deeppool.PublishedContentSearchResponse
 	)
 
-	params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{
+	params, err := formx.NewEncoder().Encode(&deeppool.PublishedContentSearchRequest{
 		CommunityId: communityID,
 		Sync:        sync,
 		// content that has not failed is at the infinity timestamp.
@@ -212,15 +212,15 @@ func (t cmdPublish) failed(ctx context.Context, endpoint string, c *http.Client,
 
 // unsynced returns a live item in the community created after the sync uid that has not yet
 // been uploaded to deeppool, or nil when everything is uploaded. a single item is enough to answer.
-func (t cmdPublish) unsynced(ctx context.Context, endpoint string, c *http.Client, communityID string, sync string) (*communityapi.PublishedContent, error) {
+func (t cmdPublish) unsynced(ctx context.Context, endpoint string, c *http.Client, communityID string, sync string) (*deeppool.PublishedContent, error) {
 	var (
 		err  error
 		req  *http.Request
 		resp *http.Response
-		msg  communityapi.PublishedContentSearchResponse
+		msg  deeppool.PublishedContentSearchResponse
 	)
 
-	params, err := formx.NewEncoder().Encode(&communityapi.PublishedContentSearchRequest{
+	params, err := formx.NewEncoder().Encode(&deeppool.PublishedContentSearchRequest{
 		CommunityId: communityID,
 		Sync:        sync,
 		// content that is not yet uploaded is at the infinity timestamp.

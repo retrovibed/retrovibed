@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/community"
@@ -24,7 +25,7 @@ type cmdCommunityList struct {
 func (t cmdCommunityList) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient) (err error) {
 	var (
 		c        *http.Client
-		commresp *communityapi.CommunityFindResponse
+		commresp *deeppool.CommunityFindResponse
 		db       *sql.DB
 	)
 
@@ -54,7 +55,7 @@ func (t cmdCommunityList) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient) 
 	).OrderBy("published_at DESC")))
 
 	for pc := range q.Iter() {
-		tmp := langx.Clone(communityapi.PublishedContent{}, communityapi.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
+		tmp := langx.Clone(deeppool.PublishedContent{}, community.PublishedContentOptionFromDB(langx.Clone(pc, timex.JSONSafeEncodeOption)))
 		tmp.CommunityId = commresp.Community.Id
 		if err = enc.Encode(&tmp); err != nil {
 			return errorsx.Wrap(err, "failed to encode published content")

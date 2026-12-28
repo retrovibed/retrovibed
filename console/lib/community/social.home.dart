@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -6,6 +7,7 @@ import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/media.dart' as media;
 import 'api.dart';
 import 'api.scope.dart';
+import 'community.button.discover.dart';
 import 'socials.card.dart';
 import 'socials.details.dart';
 
@@ -38,35 +40,62 @@ class _SocialHomeState extends State<SocialHome> with ds.Stateful, ds.LoadingSta
     ),
   );
   Widget _focused = ds.Empty;
+  final ValueNotifier<DiscoverySearch> _search = ValueNotifier(DiscoverySearch(CommunitySearchRequest()));
+  final StreamController<Community> _discoveries = StreamController();
+  List<Community> _discovered = const [];
 
   Future<void> _refresh() {
-    setState(() => loading = true);
+    _search.value = DiscoverySearch(_resp.next.deepCopy());
+    setState(() {
+      loading = true;
+      _discovered = const [];
+    });
     return httpx
         .withRetry(() => context.apicommunity.communities.search(_resp.next, options: [context.authz.meta.request]))
         .then((response) {
           setState(() {
             _resp = response;
             cause = ds.Cause.zero;
+            loading = false;
           });
         })
         .catchError((cause) {
-          setState(() => this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero));
+          setState(() {
+            loading = false;
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
+          });
         }, test: httpx.ErrorsTest.httpauto)
         .catchError((cause) {
-          setState(() => this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero));
-        })
-        .whenComplete(() => setState(() => loading = false));
+          setState(() {
+            loading = false;
+            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
+          });
+        });
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _discoveries.close();
+    super.dispose();
   }
 
   @override
   void initState() {
     super.initState();
+    _discoveries.stream.listen(
+      (c) => setState(() => _discovered = ds.fnOnChangeOrInsert(_discovered, c, (o) => o.id == c.id)),
+    );
     ds.postframe(_refresh);
   }
 
   @override
   Widget build(BuildContext context) {
     final defaults = ds.Defaults.of(context);
+    final items = _discovered.fold<List<Community>>(
+      _resp.items,
+      (items, c) => ds.fnOnChangeOrInsert(items, c, (o) => o.id == c.id),
+    );
 
     return ds.Container(
       Column(
@@ -91,7 +120,8 @@ class _SocialHomeState extends State<SocialHome> with ds.Stateful, ds.LoadingSta
               _refresh();
             },
             current: _resp.next.offset,
-            empty: ds.Int64(_resp.items.length) < _resp.next.limit,
+            tuning: ds.CompactingMenu.pinned(DiscoverButton(search: _search, discovered: _discoveries.sink)),
+            empty: ds.Int64(items.length) < _resp.next.limit,
             leading: [
               ds.CompactingMenu.pinned(
                 lib.DropdownNavMenu.options(
@@ -122,7 +152,7 @@ class _SocialHomeState extends State<SocialHome> with ds.Stateful, ds.LoadingSta
               ),
               leading: [_focused],
               physics: const AlwaysScrollableScrollPhysics(),
-              children: _resp.items,
+              children: items,
               loading: loading,
               cause: cause,
               aspectRatio: 3 / 2,

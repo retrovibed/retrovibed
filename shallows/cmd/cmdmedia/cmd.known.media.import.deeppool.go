@@ -11,12 +11,12 @@ import (
 	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/iterx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
@@ -41,7 +41,7 @@ func (t deeppoolimport) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) error {
 }
 
 func (t deeppoolimport) run(ctx context.Context, enc *json.Encoder, httpc *http.Client) error {
-	client := communityapi.NewDeeppoolPublished(httpc)
+	client := deeppool.NewPublished(httpc)
 	// UUIDv7 timestamps are an unsigned 48 bit count of milliseconds since the
 	// Unix epoch; offsets before the epoch wrap around instead of clamping.
 	// This is safe for now because retrovibed was created well after the Unix epoch.
@@ -49,7 +49,7 @@ func (t deeppoolimport) run(ctx context.Context, enc *json.Encoder, httpc *http.
 
 	seq := iterx.FromFn(func(ctx context.Context, yield func(library.Known) bool) error {
 		for {
-			resp, err := client.Sync(ctx, cursor)
+			resp, err := client.Sync(ctx, &deeppool.PublishedContentSearchRequest{Sync: cursor})
 			if err != nil {
 				return errorsx.Wrap(err, "failed to sync published content from deeppool")
 			}
@@ -79,7 +79,7 @@ func (t deeppoolimport) run(ctx context.Context, enc *json.Encoder, httpc *http.
 	return seq.Err()
 }
 
-func (t deeppoolimport) knownFromPublished(pc *communityapi.PublishedContent) library.Known {
+func (t deeppoolimport) knownFromPublished(pc *deeppool.PublishedContent) library.Known {
 	_md5 := md5x.JSON(pc)
 	uidmd5 := uuidx.FromBytesOrNil(_md5.Sum(nil))
 

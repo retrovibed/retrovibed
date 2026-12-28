@@ -3,10 +3,11 @@ package cmdcommunity
 import (
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
+	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
@@ -26,8 +27,8 @@ func TestCommunitySync(t *testing.T) {
 		publishedContentID := uuidx.NewV7().String()
 		libraryID := uuidx.NewV7().String()
 
-		var pc communityapi.PublishedContent
-		require.NoError(t, testx.Fake(&pc, func(p *communityapi.PublishedContent) {
+		var pc deeppool.PublishedContent
+		require.NoError(t, testx.Fake(&pc, func(p *deeppool.PublishedContent) {
 			p.Id = publishedContentID
 			p.CommunityId = communityID
 			p.KnownMediaId = knownMediaID
@@ -37,7 +38,7 @@ func TestCommunitySync(t *testing.T) {
 			p.LineageId = uuidx.Nil().String()
 		}))
 
-		err := communityapi.SyncPublishedContentItem(ctx, db, &pc, false)
+		err := community.SyncPublishedContentItem(ctx, db, &pc, false)
 		require.NoError(t, err)
 
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(ctx, db, "SELECT COUNT(*) FROM torrents_metadata")))
@@ -68,10 +69,10 @@ func TestCommunitySync(t *testing.T) {
 			"magnet:?xt=urn:btih:3333333333333333333333333333333333333333&dn=file3.txt",
 		}
 
-		items := make([]*communityapi.PublishedContent, 0, len(magnets))
+		items := make([]*deeppool.PublishedContent, 0, len(magnets))
 		for _, magnet := range magnets {
-			var pc communityapi.PublishedContent
-			require.NoError(t, testx.Fake(&pc, func(p *communityapi.PublishedContent) {
+			var pc deeppool.PublishedContent
+			require.NoError(t, testx.Fake(&pc, func(p *deeppool.PublishedContent) {
 				p.Id = uuidx.NewV7().String()
 				p.CommunityId = communityID
 				p.KnownMediaId = uuidx.NewV7().String()
@@ -84,7 +85,7 @@ func TestCommunitySync(t *testing.T) {
 		}
 
 		for _, item := range items {
-			require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, item, false))
+			require.NoError(t, community.SyncPublishedContentItem(ctx, db, item, false))
 		}
 
 		require.Equal(t, 3, errorsx.Zero(sqlx.Count(ctx, db, "SELECT COUNT(*) FROM torrents_metadata")))
@@ -102,8 +103,8 @@ func TestCommunitySync(t *testing.T) {
 		publishedContentID := uuidx.NewV7().String()
 		libraryID := uuidx.NewV7().String()
 
-		var pc communityapi.PublishedContent
-		require.NoError(t, testx.Fake(&pc, func(p *communityapi.PublishedContent) {
+		var pc deeppool.PublishedContent
+		require.NoError(t, testx.Fake(&pc, func(p *deeppool.PublishedContent) {
 			p.Id = publishedContentID
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
@@ -113,12 +114,12 @@ func TestCommunitySync(t *testing.T) {
 			p.LineageId = uuidx.Nil().String()
 		}))
 
-		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc, false))
+		require.NoError(t, community.SyncPublishedContentItem(ctx, db, &pc, false))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(ctx, db, "SELECT COUNT(*) FROM torrents_metadata")))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(ctx, db, "SELECT COUNT(*) FROM published_content")))
 
-		var pc2 communityapi.PublishedContent
-		require.NoError(t, testx.Fake(&pc2, func(p *communityapi.PublishedContent) {
+		var pc2 deeppool.PublishedContent
+		require.NoError(t, testx.Fake(&pc2, func(p *deeppool.PublishedContent) {
 			p.Id = uuidx.NewV7().String()
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
@@ -127,7 +128,7 @@ func TestCommunitySync(t *testing.T) {
 			p.OauthGoogleId = uuidx.Nil().String()
 			p.LineageId = uuidx.Nil().String()
 		}))
-		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc2, false))
+		require.NoError(t, community.SyncPublishedContentItem(ctx, db, &pc2, false))
 		require.Equal(t, 1, errorsx.Zero(sqlx.Count(ctx, db, "SELECT COUNT(*) FROM torrents_metadata")), "should not create duplicate torrent metadata")
 		require.Equal(t, 2, errorsx.Zero(sqlx.Count(ctx, db, "SELECT COUNT(*) FROM published_content")), "should create separate published content records")
 	})
@@ -141,8 +142,8 @@ func TestCommunitySync(t *testing.T) {
 
 		communityID := uuidx.NewV7().String()
 
-		var pc communityapi.PublishedContent
-		require.NoError(t, testx.Fake(&pc, func(p *communityapi.PublishedContent) {
+		var pc deeppool.PublishedContent
+		require.NoError(t, testx.Fake(&pc, func(p *deeppool.PublishedContent) {
 			p.Id = uuidx.NewV7().String()
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
@@ -152,7 +153,7 @@ func TestCommunitySync(t *testing.T) {
 			p.LineageId = uuidx.Nil().String()
 		}))
 
-		err := communityapi.SyncPublishedContentItem(ctx, db, &pc, false)
+		err := community.SyncPublishedContentItem(ctx, db, &pc, false)
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "failed to parse magnet URI")
 	})
@@ -167,8 +168,8 @@ func TestCommunitySync(t *testing.T) {
 		communityID := uuidx.NewV7().String()
 		publishedContentID := uuidx.NewV7().String()
 
-		var pc communityapi.PublishedContent
-		require.NoError(t, testx.Fake(&pc, func(p *communityapi.PublishedContent) {
+		var pc deeppool.PublishedContent
+		require.NoError(t, testx.Fake(&pc, func(p *deeppool.PublishedContent) {
 			p.Id = publishedContentID
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
@@ -178,7 +179,7 @@ func TestCommunitySync(t *testing.T) {
 			p.LineageId = uuidx.Nil().String()
 		}))
 
-		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc, true))
+		require.NoError(t, community.SyncPublishedContentItem(ctx, db, &pc, true))
 
 		var tmeta tracking.Metadata
 		require.NoError(t, tracking.MetadataFindByID(ctx, db, errorsx.Must(sqlx.String(ctx, db, "SELECT id::text FROM torrents_metadata"))).Scan(&tmeta))
@@ -196,8 +197,8 @@ func TestCommunitySync(t *testing.T) {
 		knownMediaID := uuidx.NewV7().String()
 		publishedContentID := uuidx.NewV7().String()
 
-		var pc communityapi.PublishedContent
-		require.NoError(t, testx.Fake(&pc, func(p *communityapi.PublishedContent) {
+		var pc deeppool.PublishedContent
+		require.NoError(t, testx.Fake(&pc, func(p *deeppool.PublishedContent) {
 			p.Id = publishedContentID
 			p.CommunityId = communityID
 			p.KnownMediaId = knownMediaID
@@ -207,7 +208,7 @@ func TestCommunitySync(t *testing.T) {
 			p.LineageId = uuidx.Nil().String()
 		}))
 
-		require.NoError(t, communityapi.SyncPublishedContentItem(ctx, db, &pc, false))
+		require.NoError(t, community.SyncPublishedContentItem(ctx, db, &pc, false))
 
 		var tmeta tracking.Metadata
 		require.NoError(t, tracking.MetadataFindByID(ctx, db, errorsx.Must(sqlx.String(ctx, db, "SELECT id::text FROM torrents_metadata"))).Scan(&tmeta))

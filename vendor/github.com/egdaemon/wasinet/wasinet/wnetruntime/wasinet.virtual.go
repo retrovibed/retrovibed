@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/egdaemon/wasinet/wasinet/wasipoll"
 	"golang.org/x/sys/unix"
 )
 
@@ -266,6 +267,16 @@ func (t *virtual) PeerAddr(ctx context.Context, fd int) (unix.Sockaddr, error) {
 		return nil, unix.ENOTCONN
 	}
 	return netAddrToSockaddr(c.conn.RemoteAddr())
+}
+
+// Poll a net.Conn can't be asked whether it is ready, the guest retries after a millisecond instead. fd isn't a
+// descriptor of the host, the poller ignores negative ones.
+func (t *virtual) Poll(ctx context.Context, p *wasipoll.Poller, timeout time.Duration, fd int, ev wasipoll.Event, h wasipoll.Handle) (ready bool, err error) {
+	if _, err := t.lookup(fd); err != nil {
+		return false, err
+	}
+
+	return p.Arm(min(timeout, time.Millisecond), -1, ev, h)
 }
 
 func (t *virtual) Shutdown(ctx context.Context, fd, how int) error {

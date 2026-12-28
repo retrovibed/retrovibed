@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 )
 
 type cmdCommunityAdd struct {
@@ -21,7 +21,7 @@ type cmdCommunityAdd struct {
 func (t cmdCommunityAdd) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient) (err error) {
 	var (
 		httpc *http.Client
-		resp  *communityapi.PublishContentResponse
+		resp  *deeppool.PublishContentResponse
 	)
 
 	log.Println("community add initiated", t.Community)
@@ -31,8 +31,8 @@ func (t cmdCommunityAdd) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient) (
 		return err
 	}
 
-	client := communityapi.NewDeeppoolPublished(httpc)
-	pc := &communityapi.PublishedContent{
+	client := deeppool.NewPublished(httpc)
+	pc := &deeppool.PublishedContent{
 		KnownMediaId: t.KnownMediaID,
 		MagnetUri:    t.MagnetURI,
 		ArchivedId:   t.ArchivedID,

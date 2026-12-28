@@ -1,4 +1,4 @@
-package communityapi
+package community
 
 import (
 	"context"
@@ -8,9 +8,9 @@ import (
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/james-lawrence/torrent/metainfo"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
-	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
@@ -20,8 +20,8 @@ import (
 
 // SyncContentFromDeeppool fetches published content for a community from deeppool
 // and imports it into the local database. Returns the number of items synced.
-func SyncContentFromDeeppool(ctx context.Context, q sqlx.Queryer, client DeeppoolPublished, communityID string, autodownload bool, limit uint64) (int, error) {
-	resp, err := client.List(ctx, communityID, &PublishedContentSearchRequest{Limit: limit})
+func SyncContentFromDeeppool(ctx context.Context, q sqlx.Queryer, client deeppool.Published, communityID string, autodownload bool, limit uint64) (int, error) {
+	resp, err := client.List(ctx, communityID, &deeppool.PublishedContentSearchRequest{Limit: limit})
 	if err != nil {
 		return 0, errorsx.Wrap(err, "failed to fetch published content from deeppool")
 	}
@@ -39,7 +39,7 @@ func SyncContentFromDeeppool(ctx context.Context, q sqlx.Queryer, client Deeppoo
 }
 
 // SyncPublishedContentItem syncs a single published content item from deeppool into the local database.
-func SyncPublishedContentItem(ctx context.Context, q sqlx.Queryer, pc *PublishedContent, autodownload bool) error {
+func SyncPublishedContentItem(ctx context.Context, q sqlx.Queryer, pc *deeppool.PublishedContent, autodownload bool) error {
 	md, err := metainfo.ParseMagnetURI(pc.MagnetUri)
 	if err != nil {
 		return errorsx.Wrap(err, "failed to parse magnet URI")
@@ -68,14 +68,14 @@ func SyncPublishedContentItem(ctx context.Context, q sqlx.Queryer, pc *Published
 
 	// deeppool does not track library ids, content published from this device comes back without one.
 	// it does preserve the published content id, so the upsert conflicts on it and updates the local row.
-	dbpc := community.NewPublishedContent(community.PublishedContent{
+	dbpc := NewPublishedContent(PublishedContent{
 		// the md5x uuid is a partial hack due to duckdb not supporting partial indexes.
 		// the likelyhood of a real collision  with an actual bit of library data is miniscule.
 		LibraryID:    stringsx.First(pc.LibraryId, md5x.FormatUUID(md5x.Digest(pc.CommunityId, pc.MagnetUri))),
 		KnownMediaID: tmeta.KnownMediaID,
 	}, PublishedContentOptionFromProto(pc))
 
-	if err = community.PublishedContentSyncWithID(ctx, q, dbpc).Scan(&dbpc); err != nil {
+	if err = PublishedContentSyncWithID(ctx, q, dbpc).Scan(&dbpc); err != nil {
 		return errorsx.Wrap(err, "failed to insert published content")
 	}
 
@@ -85,7 +85,7 @@ func SyncPublishedContentItem(ctx context.Context, q sqlx.Queryer, pc *Published
 // NewSubscriptionSync creates a background worker that periodically syncs
 // content from all subscribed communities. async can also be Broadcast() to
 // trigger an immediate sync pass on demand (e.g. from an HTTP-triggered resync).
-func NewSubscriptionSync(ctx context.Context, q sqlx.Queryer, client DeeppoolPublished, async *asyncx.Wakeup, interval time.Duration) error {
+func NewSubscriptionSync(ctx context.Context, q sqlx.Queryer, client deeppool.Published, async *asyncx.Wakeup, interval time.Duration) error {
 	log.Println("subscription sync worker initiated")
 	defer log.Println("subscription sync worker completed")
 
@@ -97,9 +97,9 @@ func NewSubscriptionSync(ctx context.Context, q sqlx.Queryer, client DeeppoolPub
 	})
 }
 
-func syncSubscriptions(ctx context.Context, q sqlx.Queryer, bs backoffx.Strategy, client DeeppoolPublished) error {
-	subs := sqlx.Scan(community.CommunitySearch(ctx, q, community.CommunitySearchBuilder().Where(
-		community.CommunityQueryNeedsSync(),
+func syncSubscriptions(ctx context.Context, q sqlx.Queryer, bs backoffx.Strategy, client deeppool.Published) error {
+	subs := sqlx.Scan(CommunitySearch(ctx, q, CommunitySearchBuilder().Where(
+		CommunityQueryNeedsSync(),
 	)))
 	for sub := range subs.Iter() {
 		synced, err := SyncContentFromDeeppool(ctx, q, client, sub.ID, sub.AutoDownload != 0, 0)
@@ -114,7 +114,7 @@ func syncSubscriptions(ctx context.Context, q sqlx.Queryer, bs backoffx.Strategy
 
 		sub.NextSyncAt = time.Now().Add(bs.Backoff(0))
 
-		if err = community.CommunityUpdateNextSyncAt(ctx, q, sub).Scan(&sub); err != nil {
+		if err = CommunityUpdateNextSyncAt(ctx, q, sub).Scan(&sub); err != nil {
 			log.Println(errorsx.Wrapf(err, "failed to update next_sync_at for %s", sub.ID))
 			continue
 		}

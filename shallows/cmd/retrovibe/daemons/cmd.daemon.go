@@ -19,6 +19,8 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/authn"
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/blockcache"
+	"github.com/retrovibed/retrovibed/retroapi/communityplugin"
+	apple "github.com/retrovibed/retrovibed/retroapi/communityplugin-apple"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -30,6 +32,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/tlsx"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
+	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/ddiscapi"
@@ -72,6 +75,7 @@ type Command struct {
 	AutoBootstrap            bool             `flag:"" name:"auto-bootstrap" help:"bootstrap from a predefined set of peers" env:"${env_auto_bootstrap}" default:"true" negatable:""`
 	AutoDiscovery            bool             `flag:"" name:"auto-discovery" help:"enable automatic discovery of content from peers" env:"${env_auto_discovery}" default:"true" negatable:""`
 	AutoPeerTube             bool             `flag:"" name:"auto-peertube" help:"enable the built-in PeerTube/SepiaSearch discovery strategy" env:"${env_auto_peertube}" default:"false" negatable:""`
+	AutoApplePodcasts        bool             `flag:"" name:"auto-apple-podcasts" help:"enable finding podcasts in Apple's directory when searching for communities, the search text is sent to Apple" env:"${env_auto_apple_podcasts}" default:"true" negatable:""`
 	AutoOpenverse            bool             `flag:"" name:"auto-openverse" help:"enable the built-in Openverse creative commons audio recommendations" env:"${env_auto_openverse}" default:"true" negatable:""`
 	OpenverseClientID        string           `flag:"" name:"openverse-client-id" help:"optional client id of a registered Openverse application, raises the rate limits" env:"${env_openverse_client_id}"`
 	OpenverseClientSecret    string           `flag:"" name:"openverse-client-secret" help:"client secret of the registered Openverse application" env:"${env_openverse_client_secret}"`
@@ -168,6 +172,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		ddiscpublish        = asyncx.NewWakeup(gctx.Context)
 		locatemedia         = asyncx.NewWakeup(gctx.Context)
 		autoimport          = asyncx.NewWakeup(gctx.Context)
+		resume              = asyncx.NewWakeup(gctx.Context)
 		vpncfgpath          = userx.DefaultConfigDir(userx.DefaultRelRoot(), "vpn.cfg")
 		storagecfgpath      = userx.DefaultConfigDir(userx.DefaultRelRoot(), "storage.cfg")
 		queuesdir           = userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "queues.d")
@@ -212,6 +217,16 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	mediadownloads, err := eqx.NewTopic(gctx.Context, queues, "media.downloads")
+	if err != nil {
+		return err
+	}
+
+	contenthosted, err := eqx.NewTopic(gctx.Context, queues, "community.content", eqx.TopicOptionChannel("deeppool"))
+	if err != nil {
+		return err
+	}
+
+	contentcustom, err := eqx.NewTopic(gctx.Context, queues, "community.content", eqx.TopicOptionChannel("rss"))
 	if err != nil {
 		return err
 	}
@@ -364,6 +379,31 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		return errorsx.Wrap(err, "unable to start search plugin registry")
 	}
 
+	communityplugins, err := communityplugin.NewRegistryWithSocket(
+		gctx.Context,
+		wnetruntime.Virtual(
+			distributionringDialer,
+			netx.UnsupportedListenConfig{},
+			distributionringResolver,
+			wnetruntime.PublicFirewall(),
+		),
+	)
+	if err != nil {
+		return errorsx.Wrap(err, "unable to start community plugin registry")
+	}
+
+	// deeppool and apple are trusted first-party code like peertube below, they need no installation.
+	communities := []community.DiscoverStrategy{community.PluginStrategy(communityplugins)}
+	if t.AutoArchive {
+		communities = append(communities, community.DeeppoolStrategy(deeppool.NewCommunities(deepjwt)))
+	}
+	if t.AutoApplePodcasts {
+		communities = append(communities, community.PluginStrategy(apple.New(&http.Client{
+			Timeout:   30 * time.Second,
+			Transport: &http.Transport{DialContext: distributionringDialer.DialContext},
+		})))
+	}
+
 	// peertube, unlike plugins, is trusted first-party code that runs
 	// in-process (no wasm sandbox) - see ddisc.PeerTubeStrategy. It still
 	// dials through distributionnetDialer, the same live
@@ -407,6 +447,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		_socks5,
 		ddiscpublish,
 		locatemedia,
+		resume,
 		plugins,
 		peertube,
 		distributionringDialer,
@@ -462,6 +503,10 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		// row is never invoked - reconcile here as well so a plugin installed
 		// from a community is usable without waiting for a restart.
 		return errorsx.Wrap(PublishPluginImport(ctx, db, plugindir), "publish plugin import failed")
+	})
+	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
+		plugindir := communityplugin.CommunityPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot()))
+		return errorsx.Wrap(CommunityPluginTorrentImport(ctx, db, plugindir, tvfs, tstore), "community plugin torrent import failed")
 	})
 	go func() {
 		errorsx.Log(errorsx.Wrap(asyncx.WatchDirectories(gctx.Context, mediameta, asyncx.FileCreated, mediastore.Path()), "media metadata file watch failed"))
@@ -538,12 +583,16 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	discoverytransfers := ddisc.NewTransfers()
 	discoverydl := ddisc.NewDownloader(
 		ddisc.DownloadHTTP(discoveryclient, mediastore, ddisc.DownloadHTTPOptionTransfers(discoverytransfers)),
-		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore)),
+		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore), ddisc.DownloadTorrentOptionResume(resume)),
 	)
 
-	if err := mediadownloads.Consume(gctx.Context, ddisc.NewDownloadWorker(discoveryclient, db, mediastore, discoverytransfers), eq.ConsumerOptionMaxInFlight(4)); err != nil {
+	if err := mediadownloads.Consume(gctx.Context, ddisc.NewDownloadWorker(db, discoverydl), eq.ConsumerOptionMaxInFlight(4)); err != nil {
 		return errorsx.Wrap(err, "unable to process queued downloads")
 	}
+
+	go func() {
+		errorsx.Log(errorsx.Wrap(contextx.IgnoreCancelled(SyncContent(gctx.Context, db, deepjwt, discoveryclient, contenthosted, contentcustom, mediadownloads, resume)), "community content sync failed"))
+	}()
 
 	log.Println("checkpoint - http service")
 	httpmux := mux.NewRouter()
@@ -649,6 +698,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		db,
 		envx.Toggle(communityapi.HTTPOptionNoop, communityapi.HTTPOptionHTTPClient(deepjwt), t.AutoArchive),
 		communityapi.HTTPOptionCommunitySync(communitysync),
+		communityapi.HTTPOptionDiscover(communities...),
 	).Bind(httpmux.PathPrefix("/c").Subrouter())
 
 	communityapi.NewHTTPSocial(db).Bind(httpmux.PathPrefix("/c/social").Subrouter())

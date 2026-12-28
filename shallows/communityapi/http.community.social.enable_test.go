@@ -43,7 +43,7 @@ func TestHTTPSocialEnable(t *testing.T) {
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration(), jwtx.ClaimsOptionIssuer(aid)), metaapi.TokenOptionFromAuthz(v)))
 
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(),
+			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(),
 		}).Scan(&com))
 
 		var publisher community.PluginPublisher
@@ -102,7 +102,7 @@ func TestHTTPSocialEnable(t *testing.T) {
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration(), jwtx.ClaimsOptionIssuer(aid)), metaapi.TokenOptionFromAuthz(v)))
 
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(),
+			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(),
 		}).Scan(&com))
 
 		var publisher community.PluginPublisher
@@ -147,7 +147,7 @@ func TestHTTPSocialEnable(t *testing.T) {
 
 		var com community.Community
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(),
+			ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(),
 		}).Scan(&com))
 
 		var publisher community.PluginPublisher

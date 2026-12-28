@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -66,8 +67,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 			},
 		})
@@ -86,7 +87,7 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, lmd.Mimetype, result.PublishedContent.Mimetype)
@@ -141,11 +142,11 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 			},
-			PublishMode: communityapi.PublishMode_LISTED,
+			PublishMode: deeppool.PublishMode_LISTED,
 		})
 		require.NoError(t, err)
 
@@ -162,14 +163,14 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, lmd.Mimetype, result.PublishedContent.Mimetype)
 
 		var pc community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, result.PublishedContent.Id).Scan(&pc))
-		require.Equal(t, int32(communityapi.PublishMode_LISTED), pc.PublishMode)
+		require.Equal(t, int32(deeppool.PublishMode_LISTED), pc.PublishMode)
 		require.Equal(t, lmd.Mimetype, pc.Mimetype)
 		require.Equal(t, lmd.Bytes, pc.Bytes)
 
@@ -215,11 +216,11 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 			},
-			PublishMode: communityapi.PublishMode_SYNDICATED,
+			PublishMode: deeppool.PublishMode_SYNDICATED,
 		})
 		require.NoError(t, err)
 
@@ -236,13 +237,13 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 
 		var pc community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, result.PublishedContent.Id).Scan(&pc))
-		require.Equal(t, int32(communityapi.PublishMode_SYNDICATED), pc.PublishMode)
+		require.Equal(t, int32(deeppool.PublishMode_SYNDICATED), pc.PublishMode)
 		require.Equal(t, lmd.Mimetype, pc.Mimetype)
 		require.Equal(t, lmd.Bytes, pc.Bytes)
 
@@ -289,8 +290,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 			},
 		})
@@ -309,7 +310,7 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 
@@ -360,8 +361,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId:   libraryID,
 				CreatedAt:   grpcx.EncodeTime(time.Date(2024, 1, 15, 10, 0, 0, 0, time.UTC)),
 				UpdatedAt:   grpcx.EncodeTime(time.Date(2024, 2, 20, 12, 0, 0, 0, time.UTC)),
@@ -383,7 +384,7 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 
@@ -443,8 +444,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId:     libraryID,
 				Description:   description,
 				OauthGoogleId: oauthGoogleID,
@@ -465,7 +466,7 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, communityID, result.PublishedContent.CommunityId)
@@ -519,8 +520,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId:    libraryID,
 				KnownMediaId: reqKnownMediaID,
 			},
@@ -540,7 +541,7 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Equal(t, reqKnownMediaID, result.PublishedContent.KnownMediaId)
 
@@ -588,8 +589,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 			},
 		})
@@ -608,7 +609,7 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Equal(t, lmdKnownMediaID, result.PublishedContent.KnownMediaId)
 
@@ -653,8 +654,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 				Title:     "",
 			},
@@ -722,8 +723,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 			},
 		})
@@ -742,7 +743,7 @@ func TestPublishEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishContentResponse
+		var result deeppool.PublishContentResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, "", result.PublishedContent.MagnetUri)
@@ -795,8 +796,8 @@ func TestPublishEndpoint(t *testing.T) {
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
-		body, err := json.Marshal(&communityapi.PublishContentRequest{
-			PublishedContent: &communityapi.PublishedContent{
+		body, err := json.Marshal(&deeppool.PublishContentRequest{
+			PublishedContent: &deeppool.PublishedContent{
 				LibraryId: libraryID,
 			},
 		})

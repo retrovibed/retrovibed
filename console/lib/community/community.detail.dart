@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/lucene.dart' as lucene;
 import 'community.pb.dart';
 import 'api.dart' as api;
 
@@ -12,6 +13,7 @@ class CommunityDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final domain = api.communities.domain(community.url);
+    final genres = lucene.genreset.slugs(community.genres);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,6 +55,20 @@ class CommunityDetail extends StatelessWidget {
             ),
           ],
         ),
+        if (genres.isNotEmpty)
+          Wrap(
+            spacing: ds.Defaults.kSpacing / 2,
+            children: genres
+                .map(
+                  (g) => Chip(
+                    label: Text(g, style: theme.textTheme.bodySmall),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                )
+                .toList(),
+          ),
       ],
     );
   }

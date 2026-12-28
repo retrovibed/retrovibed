@@ -20,7 +20,7 @@ import (
 
 func AutoPublishing(ctx context.Context, q sqlx.Queryer, c *http.Client, mvfs, tvfs fsx.Virtual, async *asyncx.Wakeup, wq eqx.Queue, publishers publishplugin.T) error {
 	metrics := communityapi.NewMetrics(c)
-	published := communityapi.NewDeeppoolCommunity(c)
+	published := deeppool.NewCommunities(c)
 
 	s := backoffx.New(
 		backoffx.Constant(time.Hour),
@@ -47,7 +47,7 @@ func AutoPublishing(ctx context.Context, q sqlx.Queryer, c *http.Client, mvfs, t
 }
 
 func AutoFeedSync(ctx context.Context, q sqlx.Queryer, c *http.Client, async *asyncx.Wakeup) error {
-	published := communityapi.NewDeeppoolCommunity(c)
+	published := deeppool.NewCommunities(c)
 
 	contextx.Run(ctx, func() {
 		errorsx.Log(asyncx.Run(ctx, async, func(ctx context.Context) error {

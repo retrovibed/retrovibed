@@ -5,26 +5,27 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 )
 
 // ResyncOne refreshes a single community's metadata from deeppool and inline-syncs
-// up to 128 of its published content items.
+// up to 128 of its published content items. The feed of a custom community is due immediately instead.
 func ResyncOne(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid string) (*community.Community, error) {
-	var existing community.Community
-
-	com, err := NewDeeppoolCommunity(httpc).Find(ctx, cid)
+	existing, err := refresh(ctx, q, httpc, cid)
 	if err != nil {
-		return nil, errorsx.Wrapf(err, "unable to find community from deeppool - %s", cid)
+		return nil, err
 	}
 
-	if err := community.CommunityInsertWithDefaults(ctx, q, CommunityFromDeeppool(com)).Scan(&existing); err != nil {
-		return nil, errorsx.Wrap(err, "unable to refresh community metadata")
+	if !existing.NextSyncAt.Before(timex.Inf()) {
+		existing.NextContentAt = time.Now()
+		return &existing, errorsx.Wrap(community.CommunityUpdateNextContentAt(ctx, q, existing).Scan(&existing), "unable to schedule content")
 	}
 
-	if _, err := SyncContentFromDeeppool(ctx, q, NewDeeppoolPublished(httpc), cid, existing.AutoDownload != 0, 128); err != nil {
+	if _, err := community.SyncContentFromDeeppool(ctx, q, deeppool.NewPublished(httpc), cid, existing.AutoDownload != 0, 128); err != nil {
 		return nil, errorsx.Wrap(err, "unable to sync published content from deeppool")
 	}
 

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
@@ -19,6 +20,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/metaapi"
 	"github.com/stretchr/testify/require"
@@ -28,8 +30,8 @@ func newResyncMockClient(communityID string) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		switch {
 		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/c/") && strings.Contains(req.URL.Path, communityID):
-			body, _ := json.Marshal(&communityapi.CommunityFindResponse{
-				Community: &communityapi.Community{
+			body, _ := json.Marshal(&deeppool.CommunityFindResponse{
+				Community: &deeppool.Community{
 					Id:          communityID,
 					Description: communityID,
 					Entropy:     uuidx.WithSuffix(1),
@@ -38,7 +40,7 @@ func newResyncMockClient(communityID string) *http.Client {
 			})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
 		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/p/"):
-			body, _ := json.Marshal(&communityapi.PublishedContentSearchResponse{})
+			body, _ := json.Marshal(&deeppool.PublishedContentSearchResponse{})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
 		default:
 			return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(strings.NewReader(`{}`)), Header: make(http.Header)}
@@ -66,7 +68,7 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
 		before := time.Now().Add(-time.Hour)
-		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), NextSyncAt: before}
+		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), NextSyncAt: before}
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, sub).Scan(&sub))
 
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
@@ -94,7 +96,7 @@ func TestResyncEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var result communityapi.PublishedContentSearchResponse
+		var result deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
 		require.Equal(t, communityID, result.Community.Id)
 		require.Equal(t, "https://resynced.community.retrovibe.space", result.Community.Url)
@@ -124,7 +126,7 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
 
-		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), NextSyncAt: time.Now().Add(-time.Hour)}
+		sub = community.Community{ID: communityID, AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), NextSyncAt: time.Now().Add(-time.Hour)}
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, sub).Scan(&sub))
 
 		for range 2 {
@@ -163,7 +165,7 @@ func TestResyncEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
-		var resynced communityapi.PublishedContentSearchResponse
+		var resynced deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &resynced))
 		require.Len(t, resynced.Items, 2)
 
@@ -181,7 +183,7 @@ func TestResyncEndpoint(t *testing.T) {
 		routes.ServeHTTP(followup, freq)
 		require.Equal(t, http.StatusOK, followup.Code)
 
-		var paged communityapi.PublishedContentSearchResponse
+		var paged deeppool.PublishedContentSearchResponse
 		require.NoError(t, json.Unmarshal(followup.Body.Bytes(), &paged))
 		require.Len(t, paged.Items, 2)
 	})
@@ -322,5 +324,43 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, err)
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusTooManyRequests, resp.Code)
+	})
+
+	t.Run("custom communities have their feed checked without contacting deeppool", func(t *testing.T) {
+		var (
+			ctx, done = testx.Context(t)
+			q         = sqltestx.Metadatabase(t)
+			p         meta.Profile
+			v         meta.Authz
+			sub       community.Community
+		)
+		defer done()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), URL: "https://example.com/podcast.xml", NextSyncAt: timex.Inf()}).Scan(&sub))
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTP(
+			q,
+			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+		token := httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)
+
+		sub.NextContentAt = time.Now().Add(time.Hour)
+		require.NoError(t, community.CommunityUpdateNextContentAt(ctx, q, sub).Scan(&sub))
+
+		resp, req, err := httptestx.BuildRequestBytes(http.MethodPost, "/c/"+sub.ID+"/resync", nil, httptestx.RequestOptionAuthorization(token))
+		require.NoError(t, err)
+		routes.ServeHTTP(resp, req)
+		require.Equal(t, http.StatusOK, resp.Code)
+
+		require.NoError(t, community.CommunityFindByID(ctx, q, sub.ID).Scan(&sub))
+		require.False(t, sub.NextContentAt.After(time.Now()))
+		require.False(t, sub.NextSyncAt.Before(timex.Inf()))
 	})
 }

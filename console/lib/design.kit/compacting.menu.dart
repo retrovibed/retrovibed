@@ -83,7 +83,16 @@ class _CompactingMenuState extends State<CompactingMenu> {
           );
         }
 
-        final items = _open ? menuItems : visible;
+        // hidden instead of removed while the menu is open, pinned children keep their state.
+        // keyed from the end: leading children come and go.
+        final row = [
+          for (final (i, w) in visible.indexed)
+            if (w is _Pinned)
+              Visibility(key: ValueKey(visible.length - i), visible: !_open, maintainState: true, child: w)
+            else if (!_open)
+              w,
+          if (_open) ...menuItems,
+        ];
 
         return Column(
           mainAxisAlignment: widget.mainAxisAlignment,
@@ -95,7 +104,7 @@ class _CompactingMenuState extends State<CompactingMenu> {
               mainAxisAlignment: MainAxisAlignment.end,
               spacing: spacing,
               children: [
-                ..._renderRow(items),
+                ..._renderRow(row),
                 IconButton(
                   onPressed: () => setState(() => _open = !_open),
                   color: _open ? theme.colorScheme.primary : null,

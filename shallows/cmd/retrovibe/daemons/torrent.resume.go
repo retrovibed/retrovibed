@@ -28,7 +28,8 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
-func ResumeDownloads(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup, trackers ...string) {
+// ResumeDownloads starts the torrents marked for download, and again whenever resume is woken.
+func ResumeDownloads(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub, resume *asyncx.Wakeup, trackers ...string) {
 	q := tracking.MetadataSearchBuilder().Where(
 		squirrel.And{
 			tracking.MetadataQueryInitiated(),
@@ -37,22 +38,25 @@ func ResumeDownloads(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual
 		},
 	)
 
-	iter := sqlx.Scan(tracking.MetadataSearch(ctx, db, q))
+	errorsx.Log(asyncx.Run(ctx, resume, func(ctx context.Context) error {
+		iter := sqlx.Scan(tracking.MetadataSearch(ctx, db, q))
 
-	for md := range iter.Iter() {
-		log.Println("resuming", md.ID, md.Description, md.Private)
-		if _, added, err := tracking.Resume(ctx, db, rootstore, mc, tclient, tstore, md, pub, trackers); err != nil {
-			log.Println(errorsx.Wrap(err, "unable to resume download"))
-			continue
-		} else if !added {
-			log.Printf("torrent already running %s - %s\n", md.ID, md.Description)
-			continue
+		for md := range iter.Iter() {
+			log.Println("resuming", md.ID, md.Description, md.Private)
+			if _, added, err := tracking.Resume(ctx, db, rootstore, mc, tclient, tstore, md, pub, trackers); err != nil {
+				log.Println(errorsx.Wrap(err, "unable to resume download"))
+				continue
+			} else if !added {
+				log.Printf("torrent already running %s - %s\n", md.ID, md.Description)
+				continue
+			}
+
+			log.Println("resumed", md.ID, hex.EncodeToString(md.Infohash), md.Description)
 		}
 
-		log.Println("resumed", md.ID, hex.EncodeToString(md.Infohash), md.Description)
-	}
-
-	errorsx.Log(errorsx.Wrap(iter.Err(), "failed to resume all downloads"))
+		errorsx.Log(errorsx.Wrap(iter.Err(), "failed to resume all downloads"))
+		return nil
+	}))
 }
 
 func VerifyTorrents(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, mc library.QueryCleaner, tclient *torrent.Client, tstore storage.ClientImpl, pub *asyncx.Wakeup, trackers ...string) {

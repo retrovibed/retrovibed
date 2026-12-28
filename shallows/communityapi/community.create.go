@@ -6,13 +6,14 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 )
 
-func CommunityCreate(ctx context.Context, c *http.Client, com *CommunityCreateRequest) (resp *CommunityCreateResponse, err error) {
+func CommunityCreate(ctx context.Context, c *http.Client, com *deeppool.CommunityCreateRequest) (resp *deeppool.CommunityCreateResponse, err error) {
 	encoded, err := jsonx.Marshal(com)
 	if err != nil {
 		return nil, err
@@ -22,7 +23,7 @@ func CommunityCreate(ctx context.Context, c *http.Client, com *CommunityCreateRe
 		return nil, err
 	}
 
-	resp = new(CommunityCreateResponse)
+	resp = new(deeppool.CommunityCreateResponse)
 
 	if err = jsonx.UnmarshalRead(_resp.Body, resp); err != nil {
 		return nil, err

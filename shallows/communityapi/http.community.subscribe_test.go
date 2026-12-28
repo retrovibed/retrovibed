@@ -2,14 +2,13 @@ package communityapi_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
@@ -24,15 +23,14 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/metaapi"
-	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
 )
 
 func newCommunityMockClient(communityID string) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		if req.Method == http.MethodGet && strings.Contains(req.URL.Path, communityID) {
-			body, _ := json.Marshal(&communityapi.CommunityFindResponse{
-				Community: &communityapi.Community{
+			body, _ := json.Marshal(&deeppool.CommunityFindResponse{
+				Community: &deeppool.Community{
 					Id:          communityID,
 					Description: communityID,
 					Entropy:     uuidx.WithSuffix(1),
@@ -62,7 +60,7 @@ func TestSubscribeEndpoint(t *testing.T) {
 			p   meta.Profile
 			v   meta.Authz
 			sub community.Community
-			got communityapi.CommunitySubscribeResponse
+			got deeppool.CommunitySubscribeResponse
 		)
 		ctx, done := testx.Context(t)
 		defer done()
@@ -92,8 +90,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		)
 		require.NoError(t, err)
 
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &got))
@@ -102,15 +98,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.Equal(t, communityID, sub.ID)
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
-		feedURL := "https://community.community.retrovibe.space"
-		var feed tracking.RSS
-		require.NoError(t, tracking.RSSFindByURL(ctx, q, feedURL).Scan(&feed))
-		require.Equal(t, fmt.Sprintf("community - %s", communityID), feed.Description)
-		require.Equal(t, uuidx.WithSuffix(1), feed.EncryptionSeed)
-		require.WithinDuration(t, time.Now(), feed.NextCheck, time.Second)
-		require.True(t, feed.Autodownload)
 	})
 
 	t.Run("toggle unsubscribes", func(t *testing.T) {
@@ -118,7 +105,7 @@ func TestSubscribeEndpoint(t *testing.T) {
 			p   meta.Profile
 			v   meta.Authz
 			sub community.Community
-			got communityapi.CommunitySubscribeResponse
+			got deeppool.CommunitySubscribeResponse
 		)
 		ctx, done := testx.Context(t)
 		defer done()
@@ -140,7 +127,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
 		token := httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 		// subscribe
 		resp, req, err := httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -156,8 +142,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, communityID, got.Community.Id)
 		require.NotEqual(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		// unsubscribe
 		resp, req, err = httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -174,7 +158,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.True(t, sub.SubscribedAt.Equal(timex.Inf()), "expected subscribed_at to be infinity after unsubscribe")
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 
 	t.Run("resubscribe after unsubscribe", func(t *testing.T) {
@@ -182,7 +165,7 @@ func TestSubscribeEndpoint(t *testing.T) {
 			p   meta.Profile
 			v   meta.Authz
 			sub community.Community
-			got communityapi.CommunitySubscribeResponse
+			got deeppool.CommunitySubscribeResponse
 		)
 		ctx, done := testx.Context(t)
 		defer done()
@@ -220,8 +203,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, communityID, got.Community.Id)
 		require.NotEqual(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		// unsubscribe
 		resp, req, err = httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -238,8 +219,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.True(t, sub.SubscribedAt.Equal(timex.Inf()), "expected subscribed_at to be infinity after unsubscribe")
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		// resubscribe
 		resp, req, err = httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -256,7 +235,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.NotEqual(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.Equal(t, communityID, sub.ID)
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 
 	t.Run("forwards deeppool 402 status", func(t *testing.T) {
@@ -359,5 +337,42 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.NoError(t, err)
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusTooManyRequests, resp.Code)
+	})
+
+	t.Run("custom communities never contact deeppool", func(t *testing.T) {
+		var (
+			ctx, done = testx.Context(t)
+			q         = sqltestx.Metadatabase(t)
+			p         meta.Profile
+			v         meta.Authz
+			sub       community.Community
+		)
+		defer done()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), URL: "https://example.com/podcast.xml", NextSyncAt: timex.Inf()}).Scan(&sub))
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTP(
+			q,
+			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+		token := httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)
+
+		for _, subscribed := range []bool{true, false} {
+			resp, req, err := httptestx.BuildRequestBytes(http.MethodPost, "/c/"+sub.ID+"/subscribe", nil, httptestx.RequestOptionAuthorization(token))
+			require.NoError(t, err)
+			routes.ServeHTTP(resp, req)
+			require.Equal(t, http.StatusOK, resp.Code)
+			require.NoError(t, community.CommunityFindByID(ctx, q, sub.ID).Scan(&sub))
+			require.Equal(t, subscribed, sub.SubscribedAt.Before(timex.Inf()))
+			require.Equal(t, "https://example.com/podcast.xml", sub.URL)
+			require.False(t, sub.NextSyncAt.Before(timex.Inf()))
+		}
 	})
 }

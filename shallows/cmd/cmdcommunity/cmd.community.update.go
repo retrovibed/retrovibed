@@ -3,6 +3,7 @@ package cmdcommunity
 import (
 	"os"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
@@ -21,14 +22,14 @@ type cmdCommunityUpdate struct {
 	Name               string  `arg:"" name:"name" help:"name or id of the community to update" required:"true"`
 }
 
-func (t cmdCommunityUpdate) publishmode(m string, fallback communityapi.PublishMode) *communityapi.PublishMode {
+func (t cmdCommunityUpdate) publishmode(m string, fallback deeppool.PublishMode) *deeppool.PublishMode {
 	switch langx.Autoderef(t.DefaultPublishMode) {
-	case communityapi.PublishMode_UNLISTED.String():
-		return new(communityapi.PublishMode_UNLISTED)
-	case communityapi.PublishMode_LISTED.String():
-		return new(communityapi.PublishMode_LISTED)
-	case communityapi.PublishMode_SYNDICATED.String():
-		return new(communityapi.PublishMode_SYNDICATED)
+	case deeppool.PublishMode_UNLISTED.String():
+		return new(deeppool.PublishMode_UNLISTED)
+	case deeppool.PublishMode_LISTED.String():
+		return new(deeppool.PublishMode_LISTED)
+	case deeppool.PublishMode_SYNDICATED.String():
+		return new(deeppool.PublishMode_SYNDICATED)
 	default:
 		return new(fallback)
 	}
@@ -46,8 +47,8 @@ func (t cmdCommunityUpdate) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient
 	}
 	current := inforesp.Community
 
-	commresp, err := communityapi.CommunityUpdate(gctx.Context, c, t.Name, &communityapi.CommunityUpdateRequest{
-		Community: &communityapi.Community{
+	commresp, err := communityapi.CommunityUpdate(gctx.Context, c, t.Name, &deeppool.CommunityUpdateRequest{
+		Community: &deeppool.Community{
 			Description:        *langx.FirstNonZero(t.Description, &current.Description),
 			Mimetype:           *langx.FirstNonZero(t.Mimetype, &current.Mimetype),
 			DefaultPublishMode: *t.publishmode(langx.Zero(t.DefaultPublishMode), current.DefaultPublishMode),

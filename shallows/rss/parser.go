@@ -44,6 +44,7 @@ func parseData(data io.Reader, originURL string) (hash.Hash, *channel, []Item, e
 		}
 
 		rssItem := Item{
+			Guid:        strings.TrimSpace(item.GUID),
 			Title:       strings.TrimSpace(item.Title),
 			Description: item.Description,
 			Link:        item.Link,
@@ -93,6 +94,25 @@ func FindBittorrentEnclosures(items ...Item) (enc []Enclosure) {
 			}
 
 			if u.Scheme == "magnet" || e.Mimetype == mimex.Bittorrent {
+				enc = append(enc, e)
+			}
+		}
+	}
+
+	return enc
+}
+
+// FindMediaEnclosures returns enclosures of audio and video that is downloaded directly over http, i.e. the
+// episodes of a podcast.
+func FindMediaEnclosures(items ...Item) (enc []Enclosure) {
+	for _, i := range items {
+		for _, e := range i.Enclosures {
+			u, err := url.Parse(e.URL)
+			if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+				continue
+			}
+
+			if c := mimex.Category(e.Mimetype); c == mimex.Audio || c == mimex.Video {
 				enc = append(enc, e)
 			}
 		}

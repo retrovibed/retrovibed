@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
@@ -77,7 +78,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 			Transport: httpx.RewriteHostTransport(testx.Must(url.ParseRequestURI(srv.URL))(t), nil),
 		}
 
-		com := &communityapi.Community{Id: communityID}
+		com := &deeppool.Community{Id: communityID}
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
 		require.NoError(t, jsonl.NewEncoder(&input).Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))
@@ -121,7 +122,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
 		defer srv.Close()
 
-		com := &communityapi.Community{Id: communityID}
+		com := &deeppool.Community{Id: communityID}
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
 		require.NoError(t, jsonl.NewEncoder(&input).Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))
@@ -135,7 +136,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		}
 		require.NoError(t, cmd.run(ctx, srv.URL, jsonl.NewEncoder(&output), &input, c))
 
-		var result communityapi.PublishedContent
+		var result deeppool.PublishedContent
 		require.NoError(t, jsonx.UnmarshalRead(&output, &result))
 		require.NotEmpty(t, result.Id)
 		require.Equal(t, libraryID, result.LibraryId)
@@ -167,7 +168,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 
 		communityID := uuidx.NewV7().String()
 
-		com := &communityapi.Community{Id: communityID}
+		com := &deeppool.Community{Id: communityID}
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
 		enc := jsonl.NewEncoder(&input)
@@ -199,9 +200,9 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		require.NoError(t, cmd.run(ctx, srv.URL, jsonl.NewEncoder(&output), &input, c))
 
 		dec := json.NewDecoder(&output)
-		var results []*communityapi.PublishedContent
+		var results []*deeppool.PublishedContent
 		for dec.More() {
-			var pc communityapi.PublishedContent
+			var pc deeppool.PublishedContent
 			require.NoError(t, dec.Decode(&pc))
 			results = append(results, &pc)
 		}
@@ -242,7 +243,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
 		defer srv.Close()
 
-		com := &communityapi.Community{Id: communityID, DefaultPublishMode: communityapi.PublishMode_LISTED}
+		com := &deeppool.Community{Id: communityID, DefaultPublishMode: deeppool.PublishMode_LISTED}
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
 		require.NoError(t, jsonl.NewEncoder(&input).Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))
@@ -257,12 +258,12 @@ func TestCommunityLibraryPublish(t *testing.T) {
 
 		require.NoError(t, cmd.run(ctx, srv.URL, jsonl.NewEncoder(&output), &input, c))
 
-		var result communityapi.PublishedContent
+		var result deeppool.PublishedContent
 		require.NoError(t, jsonx.UnmarshalRead(&output, &result))
 
 		var pc community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, result.Id).Scan(&pc))
-		require.Equal(t, int32(communityapi.PublishMode_LISTED), pc.PublishMode)
+		require.Equal(t, int32(deeppool.PublishMode_LISTED), pc.PublishMode)
 	})
 
 	t.Run("returns error when library item does not exist", func(t *testing.T) {
@@ -288,7 +289,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		defer srv.Close()
 
 		// library item not inserted — endpoint returns an error status
-		com := &communityapi.Community{Id: communityID}
+		com := &deeppool.Community{Id: communityID}
 		lmd := library.NewMetadata(libraryID)
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
@@ -527,7 +528,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		srv := httptest.NewServer(communityLibraryPublishServer(t, q, eqtestx.NewDisk(t)))
 		defer srv.Close()
 
-		com := &communityapi.Community{Id: communityID}
+		com := &deeppool.Community{Id: communityID}
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
 		require.NoError(t, jsonl.NewEncoder(&input).Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))

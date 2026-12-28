@@ -5,6 +5,7 @@ import (
 	"context"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -231,8 +232,10 @@ func (t RetryTransport) RoundTrip(req *http.Request) (resp *http.Response, err e
 	tee := io.NopCloser(io.TeeReader(req.Body, buf))
 	req.Body = tee
 
-	if resp, err = t.Delegate.RoundTrip(req); errorsx.Is(err, context.DeadlineExceeded, io.ErrUnexpectedEOF) {
-		req.Body = io.NopCloser(buf)
+	// a connection dropped by the server is an unexpected EOF or a closed connection, whichever the transport notices first.
+	if resp, err = t.Delegate.RoundTrip(req); errorsx.Is(err, context.DeadlineExceeded, io.ErrUnexpectedEOF, net.ErrClosed) {
+		// the body may only have been partially sent.
+		req.Body = io.NopCloser(io.MultiReader(buf, o))
 		return t.Delegate.RoundTrip(req)
 	} else if err != nil {
 		return resp, err

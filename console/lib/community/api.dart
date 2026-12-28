@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:fixnum/fixnum.dart' as fixnum;
@@ -23,6 +24,12 @@ typedef FnSubscribe = Future<CommunitySubscribeResponse> Function(String communi
 
 typedef FnCommunitySearch =
     Future<CommunitySearchResponse> Function(
+      CommunitySearchRequest req, {
+      List<httpx.Option> options,
+    });
+
+typedef FnCommunitiesDiscover =
+    Stream<Community> Function(
       CommunitySearchRequest req, {
       List<httpx.Option> options,
     });
@@ -379,6 +386,57 @@ class communities {
             httpx.fromProto3JsonSafe(CommunitySearchResponse.create(), jsonDecode(v.body)),
           );
         });
+  }
+
+  // hosted searches deeppool itself, the device doesn't have to know the communities.
+  static Future<CommunitySearchResponse> hosted(
+    CommunitySearchRequest req, {
+    List<httpx.Option> options = const [],
+  }) async {
+    return httpx
+        .get(
+          Uri.https(httpx.metaendpoint(), "/c/", jsonDecode(jsonEncode(req.toProto3Json()))),
+          options: [httpx.Content.urlencoded, httpx.Accept.json, ...options],
+        )
+        .then((v) {
+          return Future.value(
+            httpx.fromProto3JsonSafe(CommunitySearchResponse.create(), jsonDecode(v.body)),
+          );
+        });
+  }
+
+  // discover streams the communities found by deeppool, apple and the community plugins, they are known to the device
+  // from then on. search only finds those. ends with an error when one of them failed.
+  static Stream<Community> discover(
+    CommunitySearchRequest req, {
+    List<httpx.Option> options = const [],
+  }) {
+    return Stream.fromFuture(
+      httpx.withRetry(
+        () => httpx.websocket(
+          Uri.https(httpx.host(), "/c/discover", jsonDecode(jsonEncode(req.toProto3Json()))),
+          options: options,
+        ),
+      ),
+    ).asyncExpand((socket) {
+      return socket.transform(
+        StreamTransformer.fromHandlers(
+          handleData: (data, sink) {
+            if (data is List<int>) {
+              sink.add(httpx.fromProto3JsonSafe(Community.create(), jsonDecode(utf8.decode(data))));
+            } else {
+              sink.addError('deserialization failed data: $data');
+            }
+          },
+          handleDone: (sink) {
+            // private statuses are http statuses, see websocketx.PrivateStatus.
+            final code = (socket.closeCode ?? 0) - 4000;
+            if (code > 0) sink.addError(http.Response('', code));
+            sink.close();
+          },
+        ),
+      );
+    });
   }
 
   static Future<CommunityCreateResponse> create(

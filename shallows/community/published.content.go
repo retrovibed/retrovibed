@@ -4,8 +4,11 @@ import (
 	"context"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/ducktype"
+	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/squirrelx"
@@ -40,6 +43,42 @@ func PublishedContentOptionTestDefaults(t *PublishedContent) {
 	t.PublishedAt = timex.Inf()
 	t.TombstonedAt = timex.Inf()
 	t.FailedAt = timex.Inf()
+}
+
+// PublishedContentOptionFromDB converts a database model to proto options.
+func PublishedContentOptionFromDB(pc PublishedContent) func(*deeppool.PublishedContent) {
+	return func(p *deeppool.PublishedContent) {
+		p.Id = pc.ID
+		p.Title = pc.Title
+		p.Description = pc.Description
+		p.CommunityId = pc.CommunityID
+		p.KnownMediaId = pc.KnownMediaID
+		p.Mimetype = pc.Mimetype
+		p.MagnetUri = pc.MagnetURI
+		p.LibraryId = pc.LibraryID
+		p.LineageId = pc.LineageID
+		p.OauthGoogleId = pc.OAuthGoogleID
+		p.PublishedAt = grpcx.EncodeTime(pc.PublishedAt)
+		p.CreatedAt = grpcx.EncodeTime(pc.CreatedAt)
+		p.UpdatedAt = grpcx.EncodeTime(pc.UpdatedAt)
+		p.Bytes = pc.Bytes
+	}
+}
+
+// PublishedContentOptionFromProto converts proto fields to a database model option.
+func PublishedContentOptionFromProto(pc *deeppool.PublishedContent) func(*PublishedContent) {
+	return func(p *PublishedContent) {
+		p.ID = pc.Id
+		p.Mimetype = pc.Mimetype
+		p.Title = pc.Title
+		p.Description = pc.Description
+		p.CommunityID = pc.CommunityId
+		p.MagnetURI = pc.MagnetUri
+		p.LineageID = pc.LineageId
+		p.OAuthGoogleID = pc.OauthGoogleId
+		p.Bytes = pc.Bytes
+		p.PublishedAt = langx.FirstNonZero(errorsx.Zero(grpcx.DecodeTime(pc.PublishedAt)), timex.Inf())
+	}
 }
 
 func PublishedContentSearch(ctx context.Context, q sqlx.Queryer, b squirrel.SelectBuilder) PublishedContentScanner {

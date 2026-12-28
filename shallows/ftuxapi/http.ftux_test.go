@@ -8,11 +8,11 @@ import (
 	"testing"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/community"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/ftuxapi"
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
@@ -85,8 +85,8 @@ func TestSubscribeEndpoint(t *testing.T) {
 
 		client := httptestx.NewTestClient(func(req *http.Request) *http.Response {
 			if req.Method == http.MethodGet && strings.Contains(req.URL.Path, goodID) {
-				body, _ := json.Marshal(&communityapi.CommunityFindResponse{
-					Community: &communityapi.Community{
+				body, _ := json.Marshal(&deeppool.CommunityFindResponse{
+					Community: &deeppool.Community{
 						Id:          goodID,
 						Description: goodID,
 						Entropy:     uuidx.WithSuffix(1),
@@ -133,7 +133,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.NoError(t, community.CommunityFindByID(ctx, q, goodID).Scan(&sub))
 		require.Equal(t, goodID, sub.ID)
 		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM community"))
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 
 	t.Run("responds service unavailable when no deeppool client is configured", func(t *testing.T) {

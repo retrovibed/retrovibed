@@ -1,4 +1,4 @@
-package communityapi
+package deeppool
 
 import (
 	"context"
@@ -9,27 +9,26 @@ import (
 
 	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/formx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
-	"github.com/retrovibed/retrovibed/shallows/internal/formx"
-
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 )
 
-func NewDeeppoolCommunity(c *http.Client) DeeppoolCommunity {
-	return DeeppoolCommunity{
+func NewCommunities(c *http.Client) Communities {
+	return Communities{
 		c:        c,
 		endpoint: env.Deeppool(),
 	}
 }
 
-type DeeppoolCommunity struct {
+type Communities struct {
 	c        *http.Client
 	endpoint string
 }
 
 // Search returns communities matching the query from deeppool.
-func (t DeeppoolCommunity) Search(ctx context.Context, query string, offset, limit uint64) (*CommunitySearchResponse, error) {
+func (t Communities) Search(ctx context.Context, query string, offset, limit uint64) (*CommunitySearchResponse, error) {
 	var (
 		err  error
 		req  *http.Request
@@ -60,7 +59,7 @@ func (t DeeppoolCommunity) Search(ctx context.Context, query string, offset, lim
 }
 
 // Find returns community info from deeppool.
-func (t DeeppoolCommunity) Find(ctx context.Context, communityID string) (*Community, error) {
+func (t Communities) Find(ctx context.Context, communityID string) (*Community, error) {
 	var (
 		err  error
 		req  *http.Request
@@ -86,7 +85,7 @@ func (t DeeppoolCommunity) Find(ctx context.Context, communityID string) (*Commu
 }
 
 // UploadFeed uploads an RSS feed to deeppool for a community.
-func (t DeeppoolCommunity) UploadFeed(ctx context.Context, communityID string, feed io.Reader) error {
+func (t Communities) UploadFeed(ctx context.Context, communityID string, feed io.Reader) error {
 	var (
 		err  error
 		req  *http.Request

@@ -8,11 +8,11 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -22,7 +22,7 @@ func TestCommunityCreate(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		expected := &communityapi.Community{
+		expected := &deeppool.Community{
 			Id:          "test-id",
 			Url:         "https://test-community.community.retrovibe.space",
 			Description: "test description",
@@ -32,7 +32,7 @@ func TestCommunityCreate(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(t, http.MethodPost, r.Method)
 			require.Equal(t, "/c/", r.URL.Path)
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityCreateResponse{Community: expected}))
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityCreateResponse{Community: expected}))
 		}))
 		defer srv.Close()
 
@@ -85,12 +85,12 @@ func TestCommunityCreate(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		var receivedReq communityapi.CommunityCreateRequest
+		var receivedReq deeppool.CommunityCreateRequest
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			assert.NoError(t, jsonx.UnmarshalRead(r.Body, &receivedReq))
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityCreateResponse{
-				Community: &communityapi.Community{
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityCreateResponse{
+				Community: &deeppool.Community{
 					Id:          "created-id",
 					Url:         receivedReq.Community.Url,
 					Description: receivedReq.Community.Description,
@@ -127,12 +127,12 @@ func TestCommunityCreate(t *testing.T) {
 		ctx, cancel := testx.Context(t)
 		defer cancel()
 
-		var receivedReq communityapi.CommunityCreateRequest
+		var receivedReq deeppool.CommunityCreateRequest
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			assert.NoError(t, jsonx.UnmarshalRead(r.Body, &receivedReq))
-			assert.NoError(t, json.NewEncoder(w).Encode(&communityapi.CommunityCreateResponse{
-				Community: &communityapi.Community{},
+			assert.NoError(t, json.NewEncoder(w).Encode(&deeppool.CommunityCreateResponse{
+				Community: &deeppool.Community{},
 			}))
 		}))
 		defer srv.Close()

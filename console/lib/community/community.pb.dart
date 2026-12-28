@@ -39,6 +39,9 @@ class Community extends $pb.GeneratedMessage {
     $fixnum.Int64? defaultTtl,
     $core.String? defaultLanguage,
     $core.String? nextSyncAt,
+    $core.String? genres,
+    $fixnum.Int64? autodownloadWindow,
+    $fixnum.Int64? cacheTtl,
   }) {
     final result = Community._();
     if (id != null) result.id = id;
@@ -58,6 +61,10 @@ class Community extends $pb.GeneratedMessage {
     if (defaultTtl != null) result.defaultTtl = defaultTtl;
     if (defaultLanguage != null) result.defaultLanguage = defaultLanguage;
     if (nextSyncAt != null) result.nextSyncAt = nextSyncAt;
+    if (genres != null) result.genres = genres;
+    if (autodownloadWindow != null)
+      result.autodownloadWindow = autodownloadWindow;
+    if (cacheTtl != null) result.cacheTtl = cacheTtl;
     return result;
   }
 
@@ -95,6 +102,13 @@ class Community extends $pb.GeneratedMessage {
         defaultOrMaker: $fixnum.Int64.ZERO)
     ..aOS(17, _omitFieldNames ? '' : 'default_language')
     ..aOS(1000, _omitFieldNames ? '' : 'next_sync_at')
+    ..aOS(1001, _omitFieldNames ? '' : 'genres')
+    ..a<$fixnum.Int64>(
+        1002, _omitFieldNames ? '' : 'autodownload_window', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        1003, _omitFieldNames ? '' : 'cache_ttl', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -261,6 +275,36 @@ class Community extends $pb.GeneratedMessage {
   $core.bool hasNextSyncAt() => $_has(15);
   @$pb.TagNumber(1000)
   void clearNextSyncAt() => $_clearField(1000);
+
+  /// the genres of the community, a bloom filter formatted as a uuid. see ddiscapi.GenreSet.
+  @$pb.TagNumber(1001)
+  $core.String get genres => $_getSZ(16);
+  @$pb.TagNumber(1001)
+  set genres($core.String value) => $_setString(16, value);
+  @$pb.TagNumber(1001)
+  $core.bool hasGenres() => $_has(16);
+  @$pb.TagNumber(1001)
+  void clearGenres() => $_clearField(1001);
+
+  /// how far back from now content is automatically downloaded, in seconds.
+  @$pb.TagNumber(1002)
+  $fixnum.Int64 get autodownloadWindow => $_getI64(17);
+  @$pb.TagNumber(1002)
+  set autodownloadWindow($fixnum.Int64 value) => $_setInt64(17, value);
+  @$pb.TagNumber(1002)
+  $core.bool hasAutodownloadWindow() => $_has(17);
+  @$pb.TagNumber(1002)
+  void clearAutodownloadWindow() => $_clearField(1002);
+
+  /// how long downloaded content is kept, in seconds. zero is until deleted.
+  @$pb.TagNumber(1003)
+  $fixnum.Int64 get cacheTtl => $_getI64(18);
+  @$pb.TagNumber(1003)
+  set cacheTtl($fixnum.Int64 value) => $_setInt64(18, value);
+  @$pb.TagNumber(1003)
+  $core.bool hasCacheTtl() => $_has(18);
+  @$pb.TagNumber(1003)
+  void clearCacheTtl() => $_clearField(1003);
 }
 
 class CommunitySearchRequest extends $pb.GeneratedMessage {
@@ -269,12 +313,14 @@ class CommunitySearchRequest extends $pb.GeneratedMessage {
     $fixnum.Int64? offset,
     $fixnum.Int64? limit,
     $core.String? accountId,
+    $core.Iterable<$core.String>? genres,
   }) {
     final result = CommunitySearchRequest._();
     if (query != null) result.query = query;
     if (offset != null) result.offset = offset;
     if (limit != null) result.limit = limit;
     if (accountId != null) result.accountId = accountId;
+    if (genres != null) result.genres.addAll(genres);
     return result;
   }
 
@@ -298,6 +344,7 @@ class CommunitySearchRequest extends $pb.GeneratedMessage {
     ..a<$fixnum.Int64>(3, _omitFieldNames ? '' : 'limit', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
     ..aOS(4, _omitFieldNames ? '' : 'account_id')
+    ..pPS(5, _omitFieldNames ? '' : 'genres')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -360,6 +407,10 @@ class CommunitySearchRequest extends $pb.GeneratedMessage {
   $core.bool hasAccountId() => $_has(3);
   @$pb.TagNumber(4)
   void clearAccountId() => $_clearField(4);
+
+  /// only communities with any of these genres. answered by the device, never sent to deeppool.
+  @$pb.TagNumber(5)
+  $pb.PbList<$core.String> get genres => $_getList(4);
 }
 
 class CommunitySearchResponse extends $pb.GeneratedMessage {

@@ -11,11 +11,11 @@ import (
 	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
-	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/stretchr/testify/require"
 )
@@ -24,7 +24,7 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 	m := deeppoolimport{Source: "deeppool"}
 
 	t.Run("maps title and overview", func(t *testing.T) {
-		pc := &communityapi.PublishedContent{
+		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			Title:       "My Movie",
 			Description: "A great film",
@@ -43,7 +43,7 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 
 	t.Run("prefers known_media_id as uid when present", func(t *testing.T) {
 		knownMediaID := uuidx.NewV7().String()
-		pc := &communityapi.PublishedContent{
+		pc := &deeppool.PublishedContent{
 			Id:           uuidx.NewV7().String(),
 			KnownMediaId: knownMediaID,
 		}
@@ -53,7 +53,7 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 
 	t.Run("falls back to namespaced pc id when known_media_id absent", func(t *testing.T) {
 		id := uuidx.NewV7()
-		pc := &communityapi.PublishedContent{Id: id.String()}
+		pc := &deeppool.PublishedContent{Id: id.String()}
 		known := m.knownFromPublished(pc)
 		require.NotEmpty(t, known.UID)
 		require.NotEqual(t, id.String(), known.UID, "uid should be namespaced, not the raw id")
@@ -62,8 +62,8 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 	// unidentified published content carries the max uuid as its known_media_id, using it as the uid
 	// collapsed every unidentified item onto a single record.
 	t.Run("falls back to namespaced pc id when known_media_id is the max uuid", func(t *testing.T) {
-		first := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Max().String()}
-		second := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Max().String()}
+		first := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Max().String()}
+		second := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Max().String()}
 
 		a := m.knownFromPublished(first)
 		b := m.knownFromPublished(second)
@@ -74,20 +74,20 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 	})
 
 	t.Run("falls back to namespaced pc id when known_media_id is the nil uuid", func(t *testing.T) {
-		pc := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Nil().String()}
+		pc := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), KnownMediaId: uuidx.Nil().String()}
 		known := m.knownFromPublished(pc)
 		require.Equal(t, ddiscapi.ImportedMediaUUID("deeppool", uuidx.FromStringOrNil(pc.Id)).String(), known.UID)
 	})
 
 	t.Run("defaults mimetype to video when blank", func(t *testing.T) {
-		pc := &communityapi.PublishedContent{Id: uuidx.NewV7().String()}
+		pc := &deeppool.PublishedContent{Id: uuidx.NewV7().String()}
 		known := m.knownFromPublished(pc)
 		require.Equal(t, mimex.Video, known.Mimetype)
 	})
 
 	t.Run("encodes as json when published and created times are blank", func(t *testing.T) {
 		var buf bytes.Buffer
-		pc := &communityapi.PublishedContent{Id: uuidx.NewV7().String(), Title: "Undated Film"}
+		pc := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), Title: "Undated Film"}
 		require.NoError(t, json.NewEncoder(&buf).Encode(m.knownFromPublished(pc)))
 
 		var decoded library.Known
@@ -96,7 +96,7 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 	})
 
 	t.Run("md5 is stable for same input", func(t *testing.T) {
-		pc := &communityapi.PublishedContent{Id: "01234567-89ab-7def-0123-456789abcdef", Title: "Stable Film"}
+		pc := &deeppool.PublishedContent{Id: "01234567-89ab-7def-0123-456789abcdef", Title: "Stable Film"}
 		a := m.knownFromPublished(pc)
 		b := m.knownFromPublished(pc)
 		require.Equal(t, a.Md5, b.Md5)
@@ -105,12 +105,12 @@ func TestDeeppoolImportKnownFromPublished(t *testing.T) {
 }
 
 func TestDeeppoolImportRun(t *testing.T) {
-	makeItem := func(id, title string) *communityapi.PublishedContent {
-		return &communityapi.PublishedContent{Id: id, Title: title, Mimetype: mimex.Video}
+	makeItem := func(id, title string) *deeppool.PublishedContent {
+		return &deeppool.PublishedContent{Id: id, Title: title, Mimetype: mimex.Video}
 	}
 
-	syncResponse := func(items ...*communityapi.PublishedContent) communityapi.PublishedContentSearchResponse {
-		return communityapi.PublishedContentSearchResponse{Items: items}
+	syncResponse := func(items ...*deeppool.PublishedContent) deeppool.PublishedContentSearchResponse {
+		return deeppool.PublishedContentSearchResponse{Items: items}
 	}
 
 	decodeAll := func(t *testing.T, buf *bytes.Buffer) []library.Known {

@@ -54,6 +54,14 @@ func Compile(ctx context.Context, dir, pkg, output string, bake []string) error 
 		return errorsx.Wrapf(err, "unable to resolve plugin directory: %s", dir)
 	}
 
+	// the module can be a subdirectory of the repository.
+	for d := root; d != filepath.Dir(d); d = filepath.Dir(d) {
+		if _, err := os.Stat(filepath.Join(d, ".git")); err == nil {
+			root = d
+			break
+		}
+	}
+
 	cmd := exec.CommandContext(ctx, "go", "build", "-trimpath", "-ldflags", strings.Join(xflags, " "), "-o", output, pkg)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm", "GIT_DIR="+filepath.Join(root, ".git"), "GIT_WORK_TREE="+root)

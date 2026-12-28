@@ -83,6 +83,27 @@ func TestTopic(t *testing.T) {
 		require.Eventually(t, func() bool { return h.Count() == 1 }, 5*time.Second, 10*time.Millisecond)
 		require.Equal(t, [][]byte{[]byte("interrupted")}, h.Snapshot())
 	})
+
+	t.Run("delivers every message to each channel", func(t *testing.T) {
+		b, err := eqx.New(t.TempDir())
+		require.NoError(t, err)
+		defer b.Close()
+
+		first, err := eqx.NewTopic(t.Context(), b, "test", eqx.TopicOptionChannel("first"))
+		require.NoError(t, err)
+		second, err := eqx.NewTopic(t.Context(), b, "test", eqx.TopicOptionChannel("second"))
+		require.NoError(t, err)
+
+		h1, h2 := eqtestx.NewHandler(), eqtestx.NewHandler()
+		require.NoError(t, first.Consume(t.Context(), h1))
+		require.NoError(t, second.Consume(t.Context(), h2))
+		require.NoError(t, first.Enqueue(t.Context(), []byte("a")))
+		require.NoError(t, second.Enqueue(t.Context(), []byte("b")))
+
+		require.Eventually(t, func() bool { return h1.Count() == 2 && h2.Count() == 2 }, 5*time.Second, 10*time.Millisecond)
+		require.Equal(t, [][]byte{[]byte("a"), []byte("b")}, h1.Snapshot())
+		require.Equal(t, [][]byte{[]byte("a"), []byte("b")}, h2.Snapshot())
+	})
 }
 
 // interrupted runs until the context is cancelled.

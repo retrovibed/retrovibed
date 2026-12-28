@@ -262,6 +262,13 @@ class communities {
     return Future.syncValue(CommunitySearchResponse(next: req, items: []));
   }
 
+  static Stream<Community> discover(
+    CommunitySearchRequest req, {
+    List<httpx.Option> options = const [],
+  }) {
+    return const Stream.empty();
+  }
+
   static FnCommunitySearch loading(Future<CommunitySearchResponse> pending) {
     return (req, {options = const []}) => pending;
   }

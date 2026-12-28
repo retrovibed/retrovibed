@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"net/http"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/env"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
@@ -14,7 +15,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 )
 
-func CommunityPublish(ctx context.Context, c *http.Client, id string, in io.Reader) (resp *CommunityUploadResponse, err error) {
+func CommunityPublish(ctx context.Context, c *http.Client, id string, in io.Reader) (resp *deeppool.CommunityUploadResponse, err error) {
 	boundary, reader, err := httpx.Multipart(func(w *multipart.Writer) error {
 		part, lerr := w.CreatePart(httpx.NewMultipartHeader(mimex.RSS, "feed", mimex.RSS))
 		if lerr != nil {
@@ -34,7 +35,7 @@ func CommunityPublish(ctx context.Context, c *http.Client, id string, in io.Read
 		return nil, err
 	}
 
-	resp = new(CommunityUploadResponse)
+	resp = new(deeppool.CommunityUploadResponse)
 
 	if err = jsonx.UnmarshalRead(_resp.Body, resp); err != nil {
 		return nil, err

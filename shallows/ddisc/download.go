@@ -8,6 +8,8 @@ import (
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
+	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
@@ -72,12 +74,22 @@ func (t downloaders) download(ctx context.Context, db sqlx.Queryer, d Discovered
 }
 
 // DownloadTorrent downloads torrents (and magnets) resolved by importer.
-func DownloadTorrent(importer tracking.URIImport) Downloader {
-	return torrentDownloader{importer: importer}
+func DownloadTorrent(importer tracking.URIImport, options ...TorrentDownloadOption) Downloader {
+	return langx.Clone(torrentDownloader{importer: importer, resume: asyncx.NewWakeup(context.Background())}, options...)
+}
+
+type TorrentDownloadOption func(*torrentDownloader)
+
+// DownloadTorrentOptionResume wakes w whenever a torrent is ready to be started.
+func DownloadTorrentOptionResume(w *asyncx.Wakeup) TorrentDownloadOption {
+	return func(t *torrentDownloader) {
+		t.resume = w
+	}
 }
 
 type torrentDownloader struct {
 	importer tracking.URIImport
+	resume   *asyncx.Wakeup
 }
 
 func (t torrentDownloader) handles(d Discovered) bool {
@@ -93,6 +105,10 @@ func (t torrentDownloader) resolve(ctx context.Context, db sqlx.Queryer, d Disco
 		ctx,
 		d.URI,
 		tracking.MetadataOptionKnownMediaID(d.KnownMediaID),
+		tracking.MetadataOptionAutoMimetype(d.Mimetype),
+		tracking.MetadataOptionDescriptionDefault(d.Title),
+		tracking.MetadataOptionAutoBytes(d.Bytes),
+		tracking.MetadataOptionAutoEntropySeed(uuidx.FromStringOrNil(d.Entropy).Bytes()),
 		tracking.MetadataOptionAutoDescription,
 		tracking.MetadataOptionAutoHidden,
 	)
@@ -121,6 +137,7 @@ func (t torrentDownloader) download(ctx context.Context, db sqlx.Queryer, d Disc
 	}
 
 	log.Println("marked for download", lmd.ID, lmd.Description)
+	t.resume.Broadcast()
 	return nil
 }
 

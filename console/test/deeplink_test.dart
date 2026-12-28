@@ -6,6 +6,7 @@ import 'package:retrovibed/community/api.dart' as community;
 import 'package:retrovibed/community/api.scope.dart';
 import 'package:retrovibed/billing/api.dart' as billing;
 import 'package:retrovibed/billing/api.scope.dart';
+import 'package:retrovibed/meta.dart' as meta;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 final _community = community.Community(
@@ -34,7 +35,7 @@ void main() {
                 subscribe: (ctx, c, a) => Future.value(),
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -70,7 +71,7 @@ void main() {
                 },
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -80,6 +81,72 @@ void main() {
 
         expect(consumed, isFalse);
         expect(tester.takeException(), isNull);
+
+        controller.close();
+      });
+
+      testWidgets('ignores similar communities', (tester) async {
+        final controller = StreamController<Uri>();
+        final similar = community.Community(
+          url: 'https://testdomains.community.retrovibe.space',
+          description: 'similar',
+        );
+
+        await tester.pumpApp(
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(
+              hosted: (req, {options = const []}) =>
+                  Future.value(community.CommunitySearchResponse(items: [similar, _community])),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        controller.add(Uri.parse('https://testdomain.community.retrovibe.space'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('A test community'), findsOneWidget);
+        expect(find.textContaining('similar'), findsNothing);
+
+        controller.close();
+      });
+
+      testWidgets('is refused for guests without asking the cloud', (tester) async {
+        final controller = StreamController<Uri>();
+        var searched = false;
+
+        await tester.pumpApp(
+          authzCurrent: ({host}) => Future.value(meta.AuthzResponse(token: meta.Token(localOnly: true))),
+          ScopeCommunity.fake(
+            ScopeBilling.fake(
+              DeepLink(
+                const Text('child'),
+                uriStream: () => controller.stream,
+                initialUri: _noInitial,
+                subscribe: (ctx, c, a) => Future.value(),
+              ),
+            ),
+            communities: APICommunities.fake(
+              hosted: (req, {options = const []}) {
+                searched = true;
+                return Future.value(_searchResponse);
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        controller.add(Uri.parse('https://testdomain.community.retrovibe.space'));
+        await tester.pumpAndSettle();
+        expect(searched, isFalse);
+        expect(find.text('content not available with guest account'), findsOneWidget);
 
         controller.close();
       });
@@ -99,7 +166,7 @@ void main() {
               ),
             ),
             communities: APICommunities.fake(
-              search: (req, {options = const []}) {
+              hosted: (req, {options = const []}) {
                 capturedQuery = req.query;
                 return Future.value(_searchResponse);
               },
@@ -134,7 +201,7 @@ void main() {
                 },
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -165,7 +232,7 @@ void main() {
                 subscribe: (ctx, c, a) => Future.value(),
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -197,7 +264,7 @@ void main() {
                 subscribe: (ctx, c, a) => Future.value(),
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_emptySearch)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_emptySearch)),
           ),
         );
         await tester.pumpAndSettle();
@@ -224,7 +291,7 @@ void main() {
                 subscribe: (ctx, c, a) => Future.value(),
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.error(Exception('boom'))),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.error(Exception('boom'))),
           ),
         );
         await tester.pumpAndSettle();
@@ -257,7 +324,7 @@ void main() {
                 subscribe: (ctx, c, a) => Future.error(Exception('boom')),
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -296,7 +363,7 @@ void main() {
                 },
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -325,7 +392,7 @@ void main() {
               ),
             ),
             communities: APICommunities.fake(
-              search: (req, {options = const []}) {
+              hosted: (req, {options = const []}) {
                 searched = true;
                 return Future.value(_searchResponse);
               },
@@ -363,7 +430,7 @@ void main() {
                 },
               ),
             ),
-            communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+            communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
           ),
         );
         await tester.pumpAndSettle();
@@ -430,7 +497,7 @@ void main() {
               subscribe: (ctx, c, a) => Future.value(),
             ),
           ),
-          communities: APICommunities.fake(search: (req, {options = const []}) => Future.value(_searchResponse)),
+          communities: APICommunities.fake(hosted: (req, {options = const []}) => Future.value(_searchResponse)),
         ),
       );
       await tester.pumpAndSettle();

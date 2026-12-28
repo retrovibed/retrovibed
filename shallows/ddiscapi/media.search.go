@@ -6,8 +6,8 @@ import (
 	"net/http"
 
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/formx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
-	"github.com/retrovibed/retrovibed/shallows/internal/formx"
 )
 
 // MediaSearch searches media entries on the given library endpoint.

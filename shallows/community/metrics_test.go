@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -86,6 +87,7 @@ func TestCommunityInsert(t *testing.T) {
 	state := Community{
 		ID:                         uuidx.Nil().String(),
 		AccountID:                  uuidx.Nil().String(),
+		Genres:                     uuidx.Nil().String(),
 		SyncCursorPublishedContent: uuidx.Nil().String(),
 		NextSyncAt:                 now,
 	}
@@ -104,6 +106,7 @@ func TestCommunityUpsert(t *testing.T) {
 	state := Community{
 		ID:                         uuidx.Nil().String(),
 		AccountID:                  uuidx.Nil().String(),
+		Genres:                     uuidx.Nil().String(),
 		SyncCursorPublishedContent: uuidx.Nil().String(),
 		NextSyncAt:                 now,
 	}
@@ -114,6 +117,44 @@ func TestCommunityUpsert(t *testing.T) {
 	state.NextSyncAt = now.Add(time.Hour)
 	require.NoError(t, CommunityInsertWithDefaults(ctx, q, state).Scan(&state))
 	require.Equal(t, originalID, state.ID)
+
+	t.Run("genres are only replaced when provided", func(t *testing.T) {
+		news, jazz := ddiscapi.NewGenreSet(ddiscapi.GenreNews).String(), ddiscapi.NewGenreSet(ddiscapi.GenreMusicJazz).String()
+		for _, tc := range []struct{ genres, expected string }{
+			{news, news},
+			{ddiscapi.NewGenreSet().String(), news},
+			{jazz, jazz},
+		} {
+			state.Genres = tc.genres
+			require.NoError(t, CommunityInsertWithDefaults(ctx, q, state).Scan(&state))
+			require.Equal(t, tc.expected, state.Genres)
+		}
+	})
+
+	t.Run("the sync cursor only moves forward", func(t *testing.T) {
+		older, newer := uuidx.NewV7().String(), uuidx.NewV7().String()
+		for _, tc := range []struct{ cursor, expected string }{
+			{cursor: older, expected: older},
+			{cursor: newer, expected: newer},
+			{cursor: older, expected: newer},
+			{cursor: uuidx.Nil().String(), expected: newer},
+		} {
+			state.SyncCursorPublishedContent = tc.cursor
+			require.NoError(t, CommunityInsertWithDefaults(ctx, q, state).Scan(&state))
+			require.Equal(t, tc.expected, state.SyncCursorPublishedContent)
+		}
+	})
+
+	t.Run("the autodownload window and cache ttl only apply when created", func(t *testing.T) {
+		created := Community{ID: uuidx.NewV7().String(), AccountID: state.AccountID, Genres: state.Genres, SyncCursorPublishedContent: uuidx.Nil().String(), AutodownloadWindow: 720 * time.Hour, CacheTTL: time.Hour}
+		for range 2 {
+			var stored Community
+			require.NoError(t, CommunityInsertWithDefaults(ctx, q, created).Scan(&stored))
+			require.Equal(t, 720*time.Hour, stored.AutodownloadWindow)
+			require.Equal(t, time.Hour, stored.CacheTTL)
+			created.AutodownloadWindow, created.CacheTTL = AutodownloadEverything, 0
+		}
+	})
 }
 
 func TestCommunityFindByID(t *testing.T) {
@@ -126,6 +167,7 @@ func TestCommunityFindByID(t *testing.T) {
 	state := Community{
 		ID:                         uuidx.Nil().String(),
 		AccountID:                  uuidx.Nil().String(),
+		Genres:                     uuidx.Nil().String(),
 		SyncCursorPublishedContent: uuidx.Nil().String(),
 		NextSyncAt:                 now,
 	}

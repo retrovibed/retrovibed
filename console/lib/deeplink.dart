@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:app_links/app_links.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -92,21 +93,28 @@ class _DeepLinkState extends State<DeepLink> with ds.Stateful, ds.LoadingState {
   Future<void> _handleCommunity(Uri uri) {
     final domain = uri.host.split('.').first;
     if (domain.isEmpty) return Future.sync(() {});
+    final communities = context.apicommunity.communities;
+    final options = [context.authz.cloud.request];
 
-    return httpx
-        .withRetry(
-          () => context.apicommunity.communities.search(
-            community.CommunitySearchRequest(query: domain),
-            options: [context.authz.meta.request],
-          ),
-        )
+    return context.authz.meta.auto
+        .then((v) {
+          // a guest has no cloud session.
+          if (v.token.localOnly) return Future<community.CommunitySearchResponse>.error(http.Response('', 405));
+          return httpx.withRetry(
+            () => communities.hosted(community.CommunitySearchRequest(query: domain), options: options),
+          );
+        })
         .then((response) {
-          if (response.items.isEmpty) {
-            setState(() => cause = ds.errors.cause.text('community not found', onTap: () => this.cause = ds.Cause.zero));
+          // similar communities are found as well.
+          final found = response.items.where((i) => Uri.tryParse(i.url)?.host == uri.host);
+          if (found.isEmpty) {
+            setState(
+              () => cause = ds.errors.cause.text('community not found', onTap: () => this.cause = ds.Cause.zero),
+            );
             return Future.sync(() {});
           }
 
-          final c = response.items.first;
+          final c = found.first;
           setState(
             () => _overlay = ds.Masked(
               alignment: Alignment.center,
@@ -132,7 +140,7 @@ class _DeepLinkState extends State<DeepLink> with ds.Stateful, ds.LoadingState {
           return Future.sync(() {});
         })
         .catchError((e) {
-          setState(() => cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero));
+          setState(() => cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero));
         })
         .whenComplete(() => setState(() => loading = false));
   }

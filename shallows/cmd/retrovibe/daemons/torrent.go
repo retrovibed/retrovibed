@@ -98,6 +98,7 @@ func newTorrenting(
 	socks5 net.Listener,
 	pub *asyncx.Wakeup,
 	locate *asyncx.Wakeup,
+	resume *asyncx.Wakeup,
 	plugins searchplugin.T,
 	peertube ddisc.DiscoverStrategy,
 	dialer netx.DialerProxy,
@@ -107,6 +108,7 @@ func newTorrenting(
 	return _torrenting{
 		pub:              pub,
 		locate:           locate,
+		resume:           resume,
 		cond:             sync.NewCond(&sync.Mutex{}),
 		cfgpath:          userx.DefaultConfigDir(userx.DefaultRelRoot(), "torrent.cfg"),
 		dhtcfgpath:       userx.DefaultConfigDir(userx.DefaultRelRoot(), "dht.cfg"),
@@ -140,6 +142,7 @@ func newTorrenting(
 type _torrenting struct {
 	pub              *asyncx.Wakeup
 	locate           *asyncx.Wakeup
+	resume           *asyncx.Wakeup
 	cfgpath          string
 	dhtcfgpath       string
 	discoverycfgpath string
@@ -819,7 +822,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	})
 
 	go func() {
-		if err := DiscoverFromRSSFeeds(dctx, t.db, c, t.rootstore, t.mc, tclient, t.tstore, t.pub, cfg.Trackers...); errorsx.Ignore(err, context.Canceled) != nil {
+		if err := DiscoverFromRSSFeeds(dctx, t.db, c, t.rootstore, t.resume); errorsx.Ignore(err, context.Canceled) != nil {
 			asyncfailure(errorsx.Wrap(err, "autodiscovery of RSS feeds failed"))
 			return
 		}
@@ -831,7 +834,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	if cfg.Resumable {
 		go AnnounceSeeded(dctx, t.db, dhts, t.rootstore, tclient, t.tstore, t.PublicTrackers)
-		go ResumeDownloads(dctx, t.db, t.rootstore, t.mc, tclient, t.tstore, t.pub, cfg.Trackers...)
+		go ResumeDownloads(dctx, t.db, t.rootstore, t.mc, tclient, t.tstore, t.pub, t.resume, cfg.Trackers...)
 	} else {
 		log.Println("announce/resume disabled")
 	}
