@@ -94,13 +94,9 @@ func (t *HTTP) Bind(r *mux.Router) {
 }
 
 func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
-	if t.httpc == nil {
-		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusServiceUnavailable))
-		return
+	var req = deeppool.CommunitySearchRequest{
+		Limit: 100,
 	}
-
-	var req deeppool.CommunitySearchRequest
-	req.Limit = 100
 	if err := t.decoder.Decode(&req, r.Form); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to decode search request"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
@@ -108,8 +104,16 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 	}
 	req.Limit = numericx.Min(req.Limit, 100)
 
-	client := deeppool.NewCommunities(t.httpc)
-	resp, err := client.Search(r.Context(), req.Query, req.Offset, req.Limit)
+	aid, _, err := httpauth.IssuerSubjectID(r.Context(), t.jwtsecret, r)
+	if err != nil {
+		log.Println(errorsx.Wrap(err, "unable to retrieve token"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
+		return
+	}
+
+	if t.httpc != nil {
+		err = community.SyncSearch(r.Context(), t.q, deeppool.NewCommunities(t.httpc), &req)
+	}
 	if cause, ok := httpx.Errored(err); ok {
 		log.Println(errorsx.Wrap(err, "unable to search communities"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, cause.Code))
@@ -120,20 +124,26 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	for _, c := range resp.Items {
-		var (
-			local community.Community
-		)
-
-		if err := community.CommunityInsertWithDefaults(r.Context(), t.q, community.CommunityFromDeeppool(c)).Scan(&local); err != nil {
-			log.Println(errorsx.Wrap(err, "unable to upsert community"))
-			continue
-		}
-
-		*c = langx.Autoderef(NewCommunity(CommunityOptionFromDB(langx.Clone(local, timex.JSONSafeEncodeOption))))
+	resp := deeppool.CommunitySearchResponse{Next: &req}
+	found := sqlx.Scan(community.CommunitySearch(r.Context(), t.q, community.CommunitySearchBuilder().Where(squirrel.And{
+		squirrel.Expr("1=1"),
+		community.CommunityQueryAccountID(req.AccountId),
+		squirrel.Or{
+			lucenex.Query(t.lucene, req.Query, lucenex.WithDefaultField("description")),
+			lucenex.Query(t.lucene, req.Query, lucenex.WithDefaultField("url")),
+		},
+	}).OrderByClause("(community.account_id::VARCHAR = ?) DESC, community.id", aid).Offset(req.Offset*req.Limit).Limit(req.Limit)))
+	for c := range found.Iter() {
+		resp.Items = append(resp.Items, NewCommunity(CommunityOptionFromDB(langx.Clone(c, timex.JSONSafeEncodeOption))))
 	}
 
-	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), resp); err != nil {
+	if err := found.Err(); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to search local communities"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &resp); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
 	}
