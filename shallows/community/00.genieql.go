@@ -191,7 +191,7 @@ func CommunityInsertWithDefaults(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a Community) NewCommunityScannerStaticRow,
 ) {
-	gql.Into("community").Default("created_at", "updated_at", "sync_feed_at", "subscribed_at", "sync_cursor_published_content").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, account_id = EXCLUDED.account_id, mimetype = EXCLUDED.mimetype, domain = EXCLUDED.domain, description = EXCLUDED.description, entropy = EXCLUDED.entropy, bytes = EXCLUDED.bytes, default_publish_mode = EXCLUDED.default_publish_mode, hidden = EXCLUDED.hidden, url = EXCLUDED.url, adult = EXCLUDED.adult, default_ttl = EXCLUDED.default_ttl, default_language = EXCLUDED.default_language, auto_download = EXCLUDED.auto_download, next_sync_at = EXCLUDED.next_sync_at, genres = COALESCE(NULLIF(EXCLUDED.genres, '00000000-0000-0000-0000-000000000000'), community.genres), sync_cursor_published_content = GREATEST(sync_cursor_published_content, EXCLUDED.sync_cursor_published_content)")
+	gql.Into("community").Default("created_at", "updated_at", "sync_feed_at", "subscribed_at", "sync_cursor_published_content", "autodownload_window", "cache_ttl", "next_content_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, account_id = EXCLUDED.account_id, mimetype = EXCLUDED.mimetype, domain = EXCLUDED.domain, description = EXCLUDED.description, entropy = EXCLUDED.entropy, bytes = EXCLUDED.bytes, default_publish_mode = EXCLUDED.default_publish_mode, hidden = EXCLUDED.hidden, url = EXCLUDED.url, adult = EXCLUDED.adult, default_ttl = EXCLUDED.default_ttl, default_language = EXCLUDED.default_language, auto_download = EXCLUDED.auto_download, next_sync_at = EXCLUDED.next_sync_at, genres = COALESCE(NULLIF(EXCLUDED.genres, '00000000-0000-0000-0000-000000000000'), community.genres), sync_cursor_published_content = GREATEST(sync_cursor_published_content, EXCLUDED.sync_cursor_published_content)")
 }
 
 func CommunityFindByID(
@@ -219,14 +219,21 @@ func CommunityUpdateNextSyncAt(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, c Community) NewCommunityScannerStaticRow,
 ) {
-	gql.Into("community").Default("created_at", "updated_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, next_sync_at = EXCLUDED.next_sync_at")
+	gql.Into("community").Default("created_at", "updated_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "next_content_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, next_sync_at = EXCLUDED.next_sync_at")
+}
+
+func CommunityUpdateNextContentAt(
+	gql genieql.Function,
+	pattern func(ctx context.Context, q sqlx.Queryer, c Community) NewCommunityScannerStaticRow,
+) {
+	gql = gql.Query(`UPDATE community SET next_content_at = {c.NextContentAt}, updated_at = now() WHERE id = {c.ID} RETURNING ` + CommunityScannerStaticColumns)
 }
 
 func CommunitySubscribe(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer, cid string) NewCommunityScannerStaticRow,
 ) {
-	gql = gql.Query(`UPDATE community SET subscribed_at = now(), updated_at = now() WHERE id = {cid} RETURNING ` + CommunityScannerStaticColumns)
+	gql = gql.Query(`UPDATE community SET subscribed_at = now(), next_content_at = '-infinity', updated_at = now() WHERE id = {cid} RETURNING ` + CommunityScannerStaticColumns)
 }
 
 func CommunityUnsubscribe(
@@ -240,14 +247,14 @@ func CommunityUpsertAutoDownload(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a Community) NewCommunityScannerStaticRow,
 ) {
-	gql.Into("community").Default("created_at", "updated_at", "sync_feed_at", "next_sync_at", "account_id", "sync_cursor_published_content", "subscribed_at", "genres").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, auto_download = EXCLUDED.auto_download")
+	gql.Into("community").Default("created_at", "updated_at", "sync_feed_at", "next_sync_at", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "next_content_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, auto_download = EXCLUDED.auto_download")
 }
 
 func CommunityRequestFeedSync(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a Community) NewCommunityScannerStaticRow,
 ) {
-	gql.Into("community").Default("created_at", "updated_at", "next_sync_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, sync_feed_at = EXCLUDED.sync_feed_at")
+	gql.Into("community").Default("created_at", "updated_at", "next_sync_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "next_content_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, sync_feed_at = EXCLUDED.sync_feed_at")
 }
 
 func CommunityLookupFeedSyncRequests(
