@@ -44,6 +44,7 @@ func TestSyncContent(t *testing.T) {
 			AccountID:                  uuidx.NewV7().String(),
 			Genres:                     uuidx.Nil().String(),
 			SyncCursorPublishedContent: uuidx.Nil().String(),
+			AutodownloadWindow:         AutodownloadEverything,
 			URL:                        uri,
 		}).Scan(&c))
 		require.NoError(t, CommunitySubscribe(t.Context(), q, c.ID).Scan(&c))

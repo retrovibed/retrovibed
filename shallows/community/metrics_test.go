@@ -144,6 +144,17 @@ func TestCommunityUpsert(t *testing.T) {
 			require.Equal(t, tc.expected, state.SyncCursorPublishedContent)
 		}
 	})
+
+	t.Run("the autodownload window and cache ttl only apply when created", func(t *testing.T) {
+		created := Community{ID: uuidx.NewV7().String(), AccountID: state.AccountID, Genres: state.Genres, SyncCursorPublishedContent: uuidx.Nil().String(), AutodownloadWindow: 720 * time.Hour, CacheTTL: time.Hour}
+		for range 2 {
+			var stored Community
+			require.NoError(t, CommunityInsertWithDefaults(ctx, q, created).Scan(&stored))
+			require.Equal(t, 720*time.Hour, stored.AutodownloadWindow)
+			require.Equal(t, time.Hour, stored.CacheTTL)
+			created.AutodownloadWindow, created.CacheTTL = AutodownloadEverything, 0
+		}
+	})
 }
 
 func TestCommunityFindByID(t *testing.T) {

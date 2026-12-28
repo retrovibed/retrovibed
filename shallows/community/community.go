@@ -76,6 +76,7 @@ func CommunityFromDeeppool(c *deeppool.Community) Community {
 		DefaultLanguage:            c.DefaultLanguage,
 		Genres:                     stringsx.First(c.Genres, uuidx.Nil().String()),
 		SyncCursorPublishedContent: uuidx.Nil().String(),
+		AutodownloadWindow:         AutodownloadEverything,
 	}
 }
 
