@@ -90,6 +90,7 @@ class CommunityEdit extends StatelessWidget {
                 (label: Text('audio') as Widget, value: mimex.audio),
                 (label: Text('search plugin') as Widget, value: mimex.search),
                 (label: Text('publish plugin') as Widget, value: mimex.publish),
+                (label: Text('community plugin') as Widget, value: mimex.community),
                 if (context.developer.alpha) ...[
                   (label: Text('metadata archive') as Widget, value: mimex.mediaarchive),
                   (label: Text('neural') as Widget, value: mimex.neural),
