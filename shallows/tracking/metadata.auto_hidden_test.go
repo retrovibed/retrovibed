@@ -44,6 +44,16 @@ func TestMetadataOptionAutoHidden(t *testing.T) {
 		require.WithinDuration(t, time.Now(), md.HiddenAt, time.Second)
 	})
 
+	t.Run("community module sets hidden", func(t *testing.T) {
+		md := NewMetadata(
+			new(int160.Random()),
+			MetadataOptionMimetype(mimex.RetrovibedModuleCommunity),
+			MetadataOptionAutoHidden,
+		)
+
+		require.WithinDuration(t, time.Now(), md.HiddenAt, time.Second)
+	})
+
 	t.Run("bittorrent does not set hidden", func(t *testing.T) {
 		md := NewMetadata(
 			new(int160.Random()),

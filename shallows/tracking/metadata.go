@@ -225,7 +225,7 @@ func MetadataOptionAutoDescription(m *Metadata) {
 func MetadataOptionAutoHidden(m *Metadata) {
 	_, ok := slicesx.Find(func(mime string) bool {
 		return m.Mimetype == mime
-	}, mimex.RetrovibedMediaArchive, mimex.RetrovibedNeural, mimex.RetrovibedDiscoverySearch, mimex.RetrovibedPublishModule)
+	}, mimex.RetrovibedMediaArchive, mimex.RetrovibedNeural, mimex.RetrovibedDiscoverySearch, mimex.RetrovibedPublishModule, mimex.RetrovibedModuleCommunity)
 
 	if !ok {
 		return
@@ -374,6 +374,10 @@ func MetadataQueryPublishModule() squirrel.Sqlizer {
 
 func MetadataQueryNotPublishModule() squirrel.Sqlizer {
 	return squirrel.Expr("torrents_metadata.mimetype != ?", mimex.RetrovibedPublishModule)
+}
+
+func MetadataQueryCommunityModule() squirrel.Sqlizer {
+	return squirrel.Eq{"torrents_metadata.mimetype": mimex.RetrovibedModuleCommunity}
 }
 
 func MetadataQueryCreatedAfter(ts time.Time) squirrel.Sqlizer {
