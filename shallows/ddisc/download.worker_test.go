@@ -61,7 +61,7 @@ func TestDownloadWorker(t *testing.T) {
 		defer b.Close()
 		wq, err = eqx.NewTopic(t.Context(), b, "media.downloads")
 		require.NoError(t, err)
-		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(http.DefaultClient, q, fsx.DirVirtual(t.TempDir()), ddisc.NewTransfers())))
+		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(q, ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())))))
 
 		require.Eventually(t, completed(t.Context(), q, d.ID), 10*time.Second, 10*time.Millisecond)
 	})
@@ -84,7 +84,7 @@ func TestDownloadWorker(t *testing.T) {
 		slow, fast := discovered(srv.URL+"/slow.mp3"), discovered(srv.URL+"/fast.mp3")
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, slow))
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, fast))
-		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(http.DefaultClient, q, fsx.DirVirtual(t.TempDir()), ddisc.NewTransfers()), eq.ConsumerOptionMaxInFlight(2)))
+		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(q, ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir()))), eq.ConsumerOptionMaxInFlight(2)))
 
 		require.Eventually(t, completed(t.Context(), q, fast.ID), 10*time.Second, 10*time.Millisecond)
 		require.False(t, completed(t.Context(), q, slow.ID)())
@@ -105,7 +105,7 @@ func TestDownloadWorker(t *testing.T) {
 		wq := eqtestx.NewDisk(t)
 		d, last := discovered(srv.URL+"/a.mp3"), discovered(srv.URL+"/b.mp3")
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, d))
-		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(http.DefaultClient, q, fsx.DirVirtual(t.TempDir()), ddisc.NewTransfers())))
+		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(q, ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())))))
 		require.Eventually(t, completed(t.Context(), q, d.ID), 10*time.Second, 10*time.Millisecond)
 
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, d))
@@ -126,7 +126,7 @@ func TestDownloadWorker(t *testing.T) {
 
 		q := sqltestx.Metadatabase(t)
 		d := discovered(srv.URL + "/a.mp3")
-		w := ddisc.NewDownloadWorker(http.DefaultClient, q, fsx.DirVirtual(t.TempDir()), ddisc.NewTransfers())
+		w := ddisc.NewDownloadWorker(q, ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())))
 		wq := eqtestx.NewQueue()
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, d))
 
@@ -156,7 +156,7 @@ func TestDownloadWorker(t *testing.T) {
 		cached := discovered(srv.URL + "/cached.mp3")
 		cached.CacheTTL = time.Hour
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, cached))
-		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(http.DefaultClient, q, fsx.DirVirtual(t.TempDir()), ddisc.NewTransfers())))
+		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(q, ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())))))
 
 		time.Sleep(100 * time.Millisecond)
 		finished := time.Now()
@@ -201,7 +201,7 @@ func TestDownloadWorker(t *testing.T) {
 		wq := eqtestx.NewDisk(t)
 		d := discovered(srv.URL + "/kept.mp3")
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, d))
-		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(http.DefaultClient, q, fsx.DirVirtual(t.TempDir()), ddisc.NewTransfers())))
+		require.NoError(t, wq.Consume(t.Context(), ddisc.NewDownloadWorker(q, ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())))))
 		require.Eventually(t, completed(t.Context(), q, d.ID), 10*time.Second, 10*time.Millisecond)
 
 		md, err := sqlx.ScanOne(library.MetadataSearch(t.Context(), q, library.MetadataSearchBuilder().Limit(1)))

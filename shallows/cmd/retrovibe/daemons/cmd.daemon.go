@@ -541,7 +541,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore)),
 	)
 
-	if err := mediadownloads.Consume(gctx.Context, ddisc.NewDownloadWorker(discoveryclient, db, mediastore, discoverytransfers), eq.ConsumerOptionMaxInFlight(4)); err != nil {
+	if err := mediadownloads.Consume(gctx.Context, ddisc.NewDownloadWorker(db, discoverydl), eq.ConsumerOptionMaxInFlight(4)); err != nil {
 		return errorsx.Wrap(err, "unable to process queued downloads")
 	}
 

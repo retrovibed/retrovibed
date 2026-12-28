@@ -4,26 +4,23 @@ import (
 	"context"
 	"io"
 	"log"
-	"net/http"
 
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
-	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 )
 
-// DownloadEnqueue requests the download of d, media served over http (see mimex.HTTP), in the background.
+// DownloadEnqueue requests the download of d in the background.
 func DownloadEnqueue(ctx context.Context, wq eqx.Queue, d Discovered) error {
 	return eqx.Enqueue(ctx, wq, langx.Clone(d, timex.JSONSafeEncodeOption))
 }
 
-// NewDownloadWorker downloads queued requests into storage. the transfers run in x, sharing it with
-// everything else that downloads into storage is what prevents two transfers writing the same partial download.
-func NewDownloadWorker(c *http.Client, db sqlx.Queryer, storage fsx.Virtual, x *Transfers) DownloadWorker {
-	return DownloadWorker{db: db, dl: DownloadHTTP(c, storage, DownloadHTTPOptionTransfers(x))}
+// NewDownloadWorker downloads queued requests using dl.
+func NewDownloadWorker(db sqlx.Queryer, dl Downloader) DownloadWorker {
+	return DownloadWorker{db: db, dl: dl}
 }
 
 // DownloadWorker processes queued downloads. downloads which outlast the queue's redelivery timeout are
