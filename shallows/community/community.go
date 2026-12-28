@@ -7,9 +7,12 @@ import (
 	"strings"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
+	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
 	"github.com/retrovibed/retrovibed/shallows/internal/envx"
+	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/squirrelx"
@@ -38,6 +41,28 @@ func CommunityDomainFromURL(uri string) string {
 	}
 
 	return langx.FirstNonZero(strings.Split(u.Host, ".")...)
+}
+
+// CommunityFromDeeppool converts a deeppool Community proto to the local DB model.
+// Sync-only fields (AutoDownload, NextSyncAt, SyncFeedAt, SyncCursorPublishedContent)
+// are left as zero values — they come from local state, not deeppool.
+func CommunityFromDeeppool(c *deeppool.Community) Community {
+	return Community{
+		ID:                 c.Id,
+		AccountID:          stringsx.First(c.AccountId, uuidx.Nil().String()),
+		CreatedAt:          errorsx.Zero(grpcx.DecodeTime(c.CreatedAt)),
+		UpdatedAt:          errorsx.Zero(grpcx.DecodeTime(c.UpdatedAt)),
+		Mimetype:           c.Mimetype,
+		Description:        c.Description,
+		Entropy:            c.Entropy,
+		Bytes:              int64(c.Bytes),
+		DefaultPublishMode: int32(c.DefaultPublishMode),
+		Hidden:             c.Hidden,
+		URL:                c.Url,
+		Adult:              c.Adult,
+		DefaultTTL:         int64(c.DefaultTtl),
+		DefaultLanguage:    c.DefaultLanguage,
+	}
 }
 
 func CommunitySearch(ctx context.Context, q sqlx.Queryer, b squirrel.SelectBuilder) CommunityScanner {

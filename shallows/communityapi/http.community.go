@@ -108,7 +108,7 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 	}
 	req.Limit = numericx.Min(req.Limit, 100)
 
-	client := NewDeeppoolCommunity(t.httpc)
+	client := deeppool.NewCommunities(t.httpc)
 	resp, err := client.Search(r.Context(), req.Query, req.Offset, req.Limit)
 	if cause, ok := httpx.Errored(err); ok {
 		log.Println(errorsx.Wrap(err, "unable to search communities"))
@@ -125,7 +125,7 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 			local community.Community
 		)
 
-		if err := community.CommunityInsertWithDefaults(r.Context(), t.q, CommunityFromDeeppool(c)).Scan(&local); err != nil {
+		if err := community.CommunityInsertWithDefaults(r.Context(), t.q, community.CommunityFromDeeppool(c)).Scan(&local); err != nil {
 			log.Println(errorsx.Wrap(err, "unable to upsert community"))
 			continue
 		}
@@ -145,7 +145,7 @@ func (t *HTTP) subscribe(w http.ResponseWriter, r *http.Request) {
 		cid      = mux.Vars(r)["id"]
 	)
 
-	client := NewDeeppoolCommunity(t.httpc)
+	client := deeppool.NewCommunities(t.httpc)
 	com, err := client.Find(r.Context(), cid)
 	if cause, ok := httpx.Errored(err); ok {
 		log.Println(errorsx.Wrapf(err, "unable to find community from deeppool - %s", cid))
@@ -157,7 +157,7 @@ func (t *HTTP) subscribe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := community.CommunityInsertWithDefaults(r.Context(), t.q, CommunityFromDeeppool(com)).Scan(&existing); err != nil {
+	if err := community.CommunityInsertWithDefaults(r.Context(), t.q, community.CommunityFromDeeppool(com)).Scan(&existing); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to upsert community"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
 		return

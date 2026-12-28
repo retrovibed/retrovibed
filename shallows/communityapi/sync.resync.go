@@ -16,12 +16,12 @@ import (
 func ResyncOne(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid string) (*community.Community, error) {
 	var existing community.Community
 
-	com, err := NewDeeppoolCommunity(httpc).Find(ctx, cid)
+	com, err := deeppool.NewCommunities(httpc).Find(ctx, cid)
 	if err != nil {
 		return nil, errorsx.Wrapf(err, "unable to find community from deeppool - %s", cid)
 	}
 
-	if err := community.CommunityInsertWithDefaults(ctx, q, CommunityFromDeeppool(com)).Scan(&existing); err != nil {
+	if err := community.CommunityInsertWithDefaults(ctx, q, community.CommunityFromDeeppool(com)).Scan(&existing); err != nil {
 		return nil, errorsx.Wrap(err, "unable to refresh community metadata")
 	}
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
@@ -17,12 +18,12 @@ import (
 // and — if not already subscribed — marks it subscribed and registers its RSS feed.
 // Idempotent: calling it again for an already-subscribed community is a no-op.
 func SubscribeCommunity(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid string) (existing community.Community, err error) {
-	com, err := NewDeeppoolCommunity(httpc).Find(ctx, cid)
+	com, err := deeppool.NewCommunities(httpc).Find(ctx, cid)
 	if err != nil {
 		return existing, errorsx.Wrapf(err, "unable to find community from deeppool - %s", cid)
 	}
 
-	if err := community.CommunityInsertWithDefaults(ctx, q, CommunityFromDeeppool(com)).Scan(&existing); err != nil {
+	if err := community.CommunityInsertWithDefaults(ctx, q, community.CommunityFromDeeppool(com)).Scan(&existing); err != nil {
 		return existing, errorsx.Wrap(err, "unable to upsert community")
 	}
 
