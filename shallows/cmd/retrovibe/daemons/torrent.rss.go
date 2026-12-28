@@ -150,7 +150,13 @@ func DiscoverFromRSSFeedsOnce(
 		).Bytes()
 
 		for _, item := range items {
-			uri := slicesx.FirstOrDefault(rss.ItemToEnclosure(item, mimex.Bittorrent), rss.FindBittorrentEnclosures(item)...)
+			torrents := rss.FindBittorrentEnclosures(item)
+			if len(torrents) == 0 && len(rss.FindMediaEnclosures(item)) > 0 {
+				// an episode, its link is a web page.
+				continue
+			}
+
+			uri := slicesx.FirstOrDefault(rss.ItemToEnclosure(item, mimex.Bittorrent), torrents...)
 			if uri.URL == "" {
 				continue
 			}
@@ -158,7 +164,7 @@ func DiscoverFromRSSFeedsOnce(
 			meta, err := importer.Import(
 				fctx,
 				uri.URL,
-				tracking.MetadataOptionMimetype(stringsx.First(channel.Retrovibed.Mimetype, uri.Mimetype)),
+				tracking.MetadataOptionMimetype(channel.Retrovibed.MimetypeFor(uri)),
 				tracking.MetadataOptionDescriptionDefault(item.Title),
 				tracking.MetadataOptionKnownMediaID(uuidx.Max().String()),
 				tracking.MetadataOptionAutoEntropySeed(encryptionseed),

@@ -2,9 +2,13 @@ package rss
 
 import (
 	"encoding/xml"
+	"log"
 	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
+	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 )
 
 // Root represents the schema of an RSS feed
@@ -93,8 +97,10 @@ func (t *xmlTime) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
 	}
 	ts, err := parseTimestamp(encoded)
 	if err != nil {
+		// a timestamp we can't read is unknown, it must not discard the rest of the feed.
+		log.Println("ignoring unreadable timestamp", encoded)
 		*t = xmlTime{hasValue: false}
-		return err
+		return nil
 	}
 	*t = xmlTime{value: ts, hasValue: true}
 	return nil
@@ -131,6 +137,11 @@ type Item struct {
 	Enclosures  []Enclosure // attached media objects
 }
 
+// PublishedSince reports if the item was published after ts. unknown publish dates never are.
+func (t Item) PublishedSince(ts time.Time) bool {
+	return !timex.Inf().Equal(t.PublishDate) && t.PublishDate.After(ts)
+}
+
 type Source struct {
 	XMLName     xml.Name `xml:"source"`
 	Description string
@@ -140,6 +151,20 @@ type Source struct {
 type Retrovibed struct {
 	Entropy  string `xml:"entropy,attr,omitempty"`
 	Mimetype string `xml:"mimetype,attr,omitempty"`
+}
+
+// MimetypeFor resolves the mimetype of an enclosure in the channel. the channel decides, unless all it
+// provides is a category (e.g. audio) while the enclosure knows what the content is.
+func (t Retrovibed) MimetypeFor(e Enclosure) string {
+	if stringsx.Blank(t.Mimetype) {
+		return e.Mimetype
+	}
+
+	if mimex.Category(t.Mimetype) == t.Mimetype && stringsx.Present(e.Mimetype) && e.Mimetype != mimex.Bittorrent {
+		return e.Mimetype
+	}
+
+	return t.Mimetype
 }
 
 type Enclosure struct {

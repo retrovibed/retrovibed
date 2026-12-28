@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -22,6 +23,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/rss"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -478,5 +480,31 @@ func TestDiscoverFromRSSFeeds(t *testing.T) {
 			assert.WithinDuration(t, time.Now(), hiddenAt, time.Second)
 			assert.EqualValues(t, 14266525, bytes)
 		})
+	})
+
+	t.Run("ignores episodes unless they have a torrent", func(t *testing.T) {
+		q := sqltestx.Metadatabase(t)
+		tclient := torrenttestx.QuickClient(t)
+		vfs := fsx.DirVirtual(t.TempDir())
+		require.NoError(t, fsx.MkDirs(0700, vfs.Path("torrent")))
+
+		episode := rss.Enclosure{URL: "https://example.com/1.mp3", Mimetype: "audio/mpeg"}
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_ = rss.Generator().Generate(w, rss.Channel{Title: "test", TTL: 1}, slices.Values([]rss.Item{
+				{Title: "episode", Link: "magnet:?xt=urn:btih:0000000000000000000000000000000000000001&dn=page", Enclosures: []rss.Enclosure{episode}},
+				{Title: "torrent", Enclosures: []rss.Enclosure{episode, {URL: "magnet:?xt=urn:btih:0000000000000000000000000000000000000002&dn=torrent", Mimetype: mimex.Bittorrent}}},
+			}))
+		}))
+		defer srv.Close()
+
+		feed := langx.Clone(tracking.RSS{}, tracking.RSSOptionDefaultFeeds(tracking.RSS{
+			Description: t.Name(),
+			URL:         srv.URL,
+		}), tracking.RSSOptionDefaultEncryptionSeed)
+		require.NoError(t, tracking.RSSInsertDefaultFeed(t.Context(), q, feed).Scan(&feed))
+
+		require.NoError(t, daemons.DiscoverFromRSSFeedsOnce(t.Context(), q, http.DefaultClient, vfs, library.QueryCleanerNoop(), tclient, blockcache.NewTorrentFromVirtualFS(vfs), asyncx.NewWakeup(t.Context())))
+		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata"))
+		require.Equal(t, "torrent", sqltestx.String(t, q, "SELECT description FROM torrents_metadata"))
 	})
 }
