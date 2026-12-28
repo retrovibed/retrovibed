@@ -275,6 +275,11 @@ func NewMetadata(md *int160.T, options ...func(*Metadata)) (m Metadata) {
 	return r
 }
 
+// MetadataUntouched reports if the torrent has never been started, completed, paused, or removed.
+func MetadataUntouched(md Metadata) bool {
+	return timex.Inf().Equal(timex.Min(md.InitiatedAt, md.CompletedAt, md.PausedAt, md.TombstonedAt))
+}
+
 func MetadataQueryNotInitiated() squirrel.Sqlizer {
 	return squirrel.Expr("torrents_metadata.initiated_at = 'infinity'")
 }
