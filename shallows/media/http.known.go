@@ -25,6 +25,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	meta "github.com/retrovibed/retrovibed/shallows/meta"
@@ -249,10 +250,19 @@ func (t *HTTPKnown) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	contentmd5 := md5x.Digest(known.Description + known.Summary)
-	uidmd5 := uuidx.FromBytesOrNil(contentmd5.Sum(nil))
+	localid := uuidx.NewV7()
+	uid := ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, localid)
+	uidmd5 := uuidx.FromBytesOrNil(md5x.Digest(known.Description + known.Summary).Sum(nil))
 
-	if err := library.KnownFindByMd5(r.Context(), t.q, uidmd5.String()).Scan(&meta); err == nil {
+	if stringsx.Present(req.ContentId) {
+		// the content identifies the record, so the uid is derived from it and the insert updates the existing record.
+		if uidmd5 = uuidx.FromStringOrNil(req.ContentId); uuidx.IsMinMax(uidmd5) {
+			log.Println("content_id is invalid", req.ContentId)
+			errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
+			return
+		}
+		uid = ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, uidmd5)
+	} else if err := library.KnownFindByMd5(r.Context(), t.q, uidmd5.String()).Scan(&meta); err == nil {
 		if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &KnownCreateResponse{
 			Known: new(
 				langx.Clone(
@@ -265,9 +275,6 @@ func (t *HTTPKnown) create(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-
-	localid := uuidx.NewV7()
-	uid := ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, localid)
 
 	meta = library.Known{
 		ID:              localid.String(),

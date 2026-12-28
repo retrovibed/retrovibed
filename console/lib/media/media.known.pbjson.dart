@@ -165,13 +165,14 @@ const KnownCreateRequest$json = {
   '1': 'KnownCreateRequest',
   '2': [
     {'1': 'known', '3': 1, '4': 1, '5': 11, '6': '.media.Known', '10': 'known'},
+    {'1': 'content_id', '3': 2, '4': 1, '5': 9, '10': 'content_id'},
   ],
 };
 
 /// Descriptor for `KnownCreateRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List knownCreateRequestDescriptor = $convert.base64Decode(
     'ChJLbm93bkNyZWF0ZVJlcXVlc3QSIgoFa25vd24YASABKAsyDC5tZWRpYS5Lbm93blIFa25vd2'
-    '4=');
+    '4SHgoKY29udGVudF9pZBgCIAEoCVIKY29udGVudF9pZA==');
 
 @$core.Deprecated('Use knownCreateResponseDescriptor instead')
 const KnownCreateResponse$json = {

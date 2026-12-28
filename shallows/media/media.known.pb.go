@@ -545,8 +545,11 @@ func (x *KnownDownloadResponse) GetKnown() *Known {
 }
 
 type KnownCreateRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Known         *Known                 `protobuf:"bytes,1,opt,name=known,proto3" json:"known,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Known *Known                 `protobuf:"bytes,1,opt,name=known,proto3" json:"known,omitempty"`
+	// md5 of the bytes of the media being described, i.e. the library id. there is one record per
+	// content, creating it again updates the record. when empty records are matched by title and summary.
+	ContentId     string `protobuf:"bytes,2,opt,name=content_id,proto3" json:"content_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -586,6 +589,13 @@ func (x *KnownCreateRequest) GetKnown() *Known {
 		return x.Known
 	}
 	return nil
+}
+
+func (x *KnownCreateRequest) GetContentId() string {
+	if x != nil {
+		return x.ContentId
+	}
+	return ""
 }
 
 type KnownCreateResponse struct {
@@ -1230,9 +1240,12 @@ const file_media_media_known_proto_rawDesc = "" +
 	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\"\x16\n" +
 	"\x14KnownDownloadRequest\";\n" +
 	"\x15KnownDownloadResponse\x12\"\n" +
-	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\"8\n" +
+	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\"X\n" +
 	"\x12KnownCreateRequest\x12\"\n" +
-	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\"9\n" +
+	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\x12\x1e\n" +
+	"\n" +
+	"content_id\x18\x02 \x01(\tR\n" +
+	"content_id\"9\n" +
 	"\x13KnownCreateResponse\x12\"\n" +
 	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\"\xf6\x01\n" +
 	"\x12KnownLatestRequest\x12+\n" +
