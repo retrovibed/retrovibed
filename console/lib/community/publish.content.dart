@@ -4,18 +4,19 @@ import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/library.dart' as lib;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'content.typography.dart';
+import 'publish.item.dart';
 
 // selects the library content to publish, files uploaded here are reported so they can be selected.
 class PublishContent extends StatelessWidget {
-  // ids of the selected media.
-  final Set<String> selected;
+  // the selected content.
+  final List<PublishItem> items;
   final void Function(media.Media) onToggle;
   final void Function(media.Media) onUploaded;
   final VoidCallback onContinue;
 
   const PublishContent({
     super.key,
-    required this.selected,
+    required this.items,
     required this.onToggle,
     required this.onUploaded,
     required this.onContinue,
@@ -27,9 +28,9 @@ class PublishContent extends StatelessWidget {
     final action = Padding(
       padding: defaults.padding / 2,
       child: ElevatedButton.icon(
-        onPressed: selected.isEmpty ? null : onContinue,
+        onPressed: items.isEmpty ? null : onContinue,
         icon: const Icon(Icons.check),
-        label: Text(selected.isEmpty ? 'Continue' : 'Continue (${selected.length})'),
+        label: Text(items.isEmpty ? 'Continue' : 'Continue (${items.length})'),
       ),
     );
 
@@ -48,7 +49,7 @@ class PublishContent extends StatelessWidget {
                 v.description,
                 mimetype: v.mimetype,
                 leading: [
-                  Checkbox(value: selected.contains(v.id), onChanged: (_) => onToggle(v)),
+                  Checkbox(value: items.any((i) => i.media.id == v.id), onChanged: (_) => onToggle(v)),
                 ],
               ),
             ),

@@ -20,6 +20,8 @@ class PublishItem {
 
   // the metadata being edited.
   Known known = Known();
+  // the recorded metadata has been requested.
+  bool requested = false;
   // known has been populated and can be edited.
   bool loaded = false;
   // known came from, or has been written to, the server.
@@ -28,6 +30,8 @@ class PublishItem {
   bool edited = false;
   // known is recorded and linked to the media.
   bool saved = false;
+  // was missing a title when last submitted.
+  bool invalid = false;
 
   PublishMode publishMode;
   // the account to cross post to, blank when not cross posting.

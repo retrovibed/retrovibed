@@ -36,17 +36,19 @@ class PublishMetadata extends StatefulWidget {
 }
 
 class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.LoadingState {
-  // ids of the items that were missing a title when last submitted.
-  Set<String> _invalid = {};
-  // ids of the items whose metadata has been requested.
-  final Set<String> _requested = {};
-
   static bool _identified(String id) => id.isNotEmpty && !uuidx.isMinMax(uuidx.fromString(id));
 
   @override
   void initState() {
     super.initState();
     loading = false;
+    for (final item in widget.items) {
+      item.invalid = false;
+      if (item.loaded) continue;
+      // lookups are abandoned when leaving this step, start them again.
+      item.requested = false;
+      item.cause = ds.Cause.zero;
+    }
     ds.postframe(_load);
   }
 
@@ -59,7 +61,10 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
 
   void _load() {
     if (!mounted) return;
-    widget.items.where((i) => !i.loaded && _requested.add(i.media.id)).forEach(_lookup);
+    for (final item in widget.items.where((i) => !i.loaded && !i.requested)) {
+      item.requested = true;
+      _lookup(item);
+    }
   }
 
   void _defaults(PublishItem item) {
@@ -103,9 +108,12 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
 
   Future<void> _submit() async {
     final items = widget.items.toList();
-    final invalid = items.where((i) => i.known.description.trim().isEmpty).map((i) => i.media.id).toSet();
-    setState(() => _invalid = invalid);
-    if (invalid.isNotEmpty) return;
+    setState(() {
+      for (final item in items) {
+        item.invalid = item.known.description.trim().isEmpty;
+      }
+    });
+    if (items.any((i) => i.invalid)) return;
 
     final options = [context.authz.meta.request];
     final apimedia = context.apimedia;
@@ -169,18 +177,17 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
   Widget _row(BuildContext context, PublishItem item) {
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
-    final invalid = _invalid.contains(item.media.id);
 
     return ds.TableRow.single(
       // rebuilt when it becomes invalid so that it expands.
-      key: ValueKey((item.media.id, invalid)),
+      key: ValueKey((item.media.id, item.invalid)),
       cause: item.cause,
-      autoexpand: invalid,
+      autoexpand: item.invalid,
       ContentTypography(
         item.title,
         mimetype: item.media.mimetype,
         subtitle: [
-          if (invalid)
+          if (item.invalid)
             Text(
               'a title is required',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),

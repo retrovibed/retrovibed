@@ -142,7 +142,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
       const Text('Select Content'),
       const Text('Library'),
       (s) => PublishContent(
-        selected: s._items.map((i) => i.media.id).toSet(),
+        items: s._items,
         onToggle: s._toggle,
         onUploaded: s._uploaded,
         onContinue: () => s.navigate(1),
