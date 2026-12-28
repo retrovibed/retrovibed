@@ -1,11 +1,14 @@
 package communityapi
 
 import (
+	"bytes"
 	"context"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/coder/websocket"
 	"github.com/go-playground/form/v4"
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
@@ -14,6 +17,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/formx"
 	"github.com/retrovibed/retrovibed/retroapi/httpauth"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
+	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/shallows/community"
@@ -26,6 +30,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
+	"github.com/retrovibed/retrovibed/shallows/internal/websocketx"
 )
 
 type HTTPOption func(*HTTP)
@@ -41,6 +46,13 @@ func HTTPOptionJWTSecret(j jwtx.SecretSource) HTTPOption {
 func HTTPOptionHTTPClient(c *http.Client) HTTPOption {
 	return func(t *HTTP) {
 		t.httpc = c
+	}
+}
+
+// HTTPOptionDiscover sets where communities unknown to this device are found.
+func HTTPOptionDiscover(strategies ...community.DiscoverStrategy) HTTPOption {
+	return func(t *HTTP) {
+		t.strategies = strategies
 	}
 }
 
@@ -68,6 +80,7 @@ type HTTP struct {
 	decoder       *form.Decoder
 	httpc         *http.Client
 	lucene        lucenex.Driver
+	strategies    []community.DiscoverStrategy
 	communitysync *asyncx.Wakeup
 }
 
@@ -80,6 +93,13 @@ func (t *HTTP) Bind(r *mux.Router) {
 		httpauth.AuthenticateWithToken(t.jwtsecret),
 		httpx.Timeout10s(),
 	).ThenFunc(t.search))
+
+	r.Path("/discover").Methods(http.MethodGet).Handler(alice.New(
+		httpx.ContextBufferPool512(),
+		httpx.ParseForm,
+		httpauth.AuthenticateWithToken(t.jwtsecret),
+		httpx.Timeout2s(),
+	).ThenFunc(t.discover))
 
 	r.Path("/{id}/subscribe").Methods(http.MethodPost).Handler(alice.New(
 		httpx.ContextBufferPool512(),
@@ -148,6 +168,63 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &resp); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
+	}
+}
+
+// discover streams the communities found by the strategies as they arrive, they are stored and can be subscribed to.
+// the close status is an error when a strategy failed, what the others found is still streamed.
+func (t *HTTP) discover(w http.ResponseWriter, r *http.Request) {
+	c, err := websocket.Accept(w, r, nil)
+	if err != nil {
+		log.Println("failed to accept websocket", err)
+		return
+	}
+	defer func() {
+		errorsx.Log(c.Close(websocket.StatusNormalClosure, ""))
+	}()
+
+	var req = deeppool.CommunitySearchRequest{
+		Limit: 100,
+	}
+	if err := t.decoder.Decode(&req, r.Form); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to decode discover request"))
+		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(http.StatusBadRequest), "invalid request"), "failed to close websocket"))
+		return
+	}
+	req.Limit = numericx.Min(req.Limit, 100)
+
+	ctx := c.CloseRead(context.Background())
+	// the socket outlives the deadline, to report it.
+	dctx, done := context.WithTimeout(ctx, 30*time.Second)
+	defer done()
+
+	buf := bytes.NewBuffer(nil)
+	found := community.Discover(dctx, t.q, &req, t.strategies...)
+	for v := range found.Each(dctx) {
+		buf.Reset()
+		if err := jsonx.MarshalWrite(buf, NewCommunity(CommunityOptionFromDB(langx.Clone(v, timex.JSONSafeEncodeOption)))); err != nil {
+			log.Println(errorsx.Wrap(err, "unable to encode community"))
+			continue
+		}
+
+		if err := c.Write(ctx, websocket.MessageBinary, buf.Bytes()); err != nil {
+			log.Println(errorsx.Wrap(err, "unable to write community"))
+			return
+		}
+	}
+
+	if ctx.Err() != nil {
+		return // the client left.
+	}
+
+	if err := found.Err(); err != nil {
+		code := http.StatusBadGateway
+		if cause, ok := httpx.Errored(err); ok {
+			code = cause.Code
+		}
+
+		log.Println(errorsx.Wrap(err, "unable to discover communities"))
+		errorsx.Log(errorsx.Wrap(c.Close(websocketx.PrivateStatus(code), "discover failed"), "failed to close websocket"))
 	}
 }
 
