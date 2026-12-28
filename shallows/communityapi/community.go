@@ -1,6 +1,8 @@
 package communityapi
 
 import (
+	"time"
+
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
@@ -36,6 +38,8 @@ func CommunityOptionFromDB(c community.Community) func(*deeppool.Community) {
 		p.DefaultLanguage = c.DefaultLanguage
 		p.NextSyncAt = grpcx.EncodeTime(c.NextSyncAt)
 		p.Genres = c.Genres
+		p.AutodownloadWindow = uint64(c.AutodownloadWindow / time.Second)
+		p.CacheTtl = uint64(c.CacheTTL / time.Second)
 	}
 }
 

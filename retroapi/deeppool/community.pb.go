@@ -90,7 +90,11 @@ type Community struct {
 	// private fields for retrovibed use only, not populated by clients.
 	NextSyncAt string `protobuf:"bytes,1000,opt,name=next_sync_at,proto3" json:"next_sync_at,omitempty"`
 	// the genres of the community, a bloom filter formatted as a uuid. see ddiscapi.GenreSet.
-	Genres        string `protobuf:"bytes,1001,opt,name=genres,proto3" json:"genres,omitempty"`
+	Genres string `protobuf:"bytes,1001,opt,name=genres,proto3" json:"genres,omitempty"`
+	// how far back from now content is automatically downloaded, in seconds.
+	AutodownloadWindow uint64 `protobuf:"varint,1002,opt,name=autodownload_window,proto3" json:"autodownload_window,omitempty"`
+	// how long downloaded content is kept, in seconds. zero is until deleted.
+	CacheTtl      uint64 `protobuf:"varint,1003,opt,name=cache_ttl,proto3" json:"cache_ttl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -242,6 +246,20 @@ func (x *Community) GetGenres() string {
 		return x.Genres
 	}
 	return ""
+}
+
+func (x *Community) GetAutodownloadWindow() uint64 {
+	if x != nil {
+		return x.AutodownloadWindow
+	}
+	return 0
+}
+
+func (x *Community) GetCacheTtl() uint64 {
+	if x != nil {
+		return x.CacheTtl
+	}
+	return 0
 }
 
 type CommunitySearchRequest struct {
@@ -934,7 +952,7 @@ var File_community_community_proto protoreflect.FileDescriptor
 
 const file_community_community_proto_rawDesc = "" +
 	"\n" +
-	"\x19community/community.proto\x12\x14retrovibed.community\"\xbf\x04\n" +
+	"\x19community/community.proto\x12\x14retrovibed.community\"\x91\x05\n" +
 	"\tCommunity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\n" +
@@ -959,7 +977,9 @@ const file_community_community_proto_rawDesc = "" +
 	"\vdefault_ttl\x18\x10 \x01(\x04R\vdefault_ttl\x12*\n" +
 	"\x10default_language\x18\x11 \x01(\tR\x10default_language\x12#\n" +
 	"\fnext_sync_at\x18\xe8\a \x01(\tR\fnext_sync_at\x12\x17\n" +
-	"\x06genres\x18\xe9\a \x01(\tR\x06genresJ\x04\b\a\x10\bJ\x05\b\x12\x10\xe8\a\"\x9b\x01\n" +
+	"\x06genres\x18\xe9\a \x01(\tR\x06genres\x121\n" +
+	"\x13autodownload_window\x18\xea\a \x01(\x04R\x13autodownload_window\x12\x1d\n" +
+	"\tcache_ttl\x18\xeb\a \x01(\x04R\tcache_ttlJ\x04\b\a\x10\bJ\x05\b\x12\x10\xe8\a\"\x9b\x01\n" +
 	"\x16CommunitySearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x14\n" +

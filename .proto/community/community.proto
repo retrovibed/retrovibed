@@ -30,6 +30,10 @@ message Community {
   string next_sync_at = 1000 [ json_name = "next_sync_at" ];
   // the genres of the community, a bloom filter formatted as a uuid. see ddiscapi.GenreSet.
   string genres = 1001 [ json_name = "genres" ];
+  // how far back from now content is automatically downloaded, in seconds.
+  uint64 autodownload_window = 1002 [ json_name = "autodownload_window" ];
+  // how long downloaded content is kept, in seconds. zero is until deleted.
+  uint64 cache_ttl = 1003 [ json_name = "cache_ttl" ];
 }
 
 message CommunitySearchRequest {
