@@ -900,7 +900,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Overlay'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('outside')), kind: PointerDeviceKind.touch);
+      await tester.tap(find.byKey(const Key('outside')), kind: PointerDeviceKind.touch, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.text('Overlay'), findsNothing);
       expect(tester.takeException(), isNull);
