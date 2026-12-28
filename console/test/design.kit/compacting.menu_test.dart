@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/designkit.dart' as ds;
+import 'package:retrovibed/design.kit/cached.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 Widget buildMenu({
@@ -174,6 +175,46 @@ void main() {
 
       expect(find.text('pinned'), findsNothing);
       expect(find.text('menu item'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('pinned items keep their state while the menu is open', (tester) async {
+      var tapped = 0;
+      await tester.pumpApp(
+        buildMenu(
+          trailing: [
+            const Text('menu item'),
+            ds.CompactingMenu.pinned(
+              Cached<int>(
+                initial: 0,
+                builder: (context, v, set) => TextButton(
+                  onPressed: () {
+                    tapped++;
+                    set(v + 1);
+                  },
+                  child: Text('count $v'),
+                ),
+              ),
+            ),
+          ],
+        ),
+        physicalSize: const Size(300, 600),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('count 0'));
+      await tester.pumpAndSettle();
+      final position = tester.getCenter(find.text('count 1'));
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('count 1'), findsNothing);
+      await tester.tapAt(position);
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('count 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
