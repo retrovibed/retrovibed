@@ -20,6 +20,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/metaapi"
 	"github.com/stretchr/testify/require"
@@ -323,5 +324,43 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, err)
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusTooManyRequests, resp.Code)
+	})
+
+	t.Run("custom communities have their feed checked without contacting deeppool", func(t *testing.T) {
+		var (
+			ctx, done = testx.Context(t)
+			q         = sqltestx.Metadatabase(t)
+			p         meta.Profile
+			v         meta.Authz
+			sub       community.Community
+		)
+		defer done()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), URL: "https://example.com/podcast.xml", NextSyncAt: timex.Inf()}).Scan(&sub))
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTP(
+			q,
+			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+		token := httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)
+
+		sub.NextContentAt = time.Now().Add(time.Hour)
+		require.NoError(t, community.CommunityUpdateNextContentAt(ctx, q, sub).Scan(&sub))
+
+		resp, req, err := httptestx.BuildRequestBytes(http.MethodPost, "/c/"+sub.ID+"/resync", nil, httptestx.RequestOptionAuthorization(token))
+		require.NoError(t, err)
+		routes.ServeHTTP(resp, req)
+		require.Equal(t, http.StatusOK, resp.Code)
+
+		require.NoError(t, community.CommunityFindByID(ctx, q, sub.ID).Scan(&sub))
+		require.False(t, sub.NextContentAt.After(time.Now()))
+		require.False(t, sub.NextSyncAt.Before(timex.Inf()))
 	})
 }

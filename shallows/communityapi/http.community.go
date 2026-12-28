@@ -152,26 +152,16 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 }
 
 func (t *HTTP) subscribe(w http.ResponseWriter, r *http.Request) {
-	var (
-		existing community.Community
-		cid      = mux.Vars(r)["id"]
-	)
+	cid := mux.Vars(r)["id"]
 
-	client := deeppool.NewCommunities(t.httpc)
-	com, err := client.Find(r.Context(), cid)
+	existing, err := refresh(r.Context(), t.q, t.httpc, cid)
 	if cause, ok := httpx.Errored(err); ok {
-		log.Println(errorsx.Wrapf(err, "unable to find community from deeppool - %s", cid))
+		log.Println(errorsx.Wrap(err, "unable to refresh community"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, cause.Code))
 		return
 	} else if err != nil {
-		log.Println(errorsx.Wrapf(err, "unable to find community from deeppool - %s", cid))
-		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
-		return
-	}
-
-	if err := community.CommunityInsertWithDefaults(r.Context(), t.q, community.CommunityFromDeeppool(com)).Scan(&existing); err != nil {
-		log.Println(errorsx.Wrap(err, "unable to upsert community"))
-		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		log.Println(errorsx.Wrap(err, "unable to refresh community"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadGateway))
 		return
 	}
 
@@ -209,11 +199,6 @@ func (t *HTTP) subscribe(w http.ResponseWriter, r *http.Request) {
 
 func (t *HTTP) resync(w http.ResponseWriter, r *http.Request) {
 	cid := mux.Vars(r)["id"]
-
-	if t.httpc == nil {
-		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusServiceUnavailable))
-		return
-	}
 
 	existing, err := ResyncOne(r.Context(), t.q, t.httpc, cid)
 	if cause, ok := httpx.Errored(err); ok {
