@@ -25,7 +25,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
-	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	meta "github.com/retrovibed/retrovibed/shallows/meta"
@@ -254,14 +253,11 @@ func (t *HTTPKnown) create(w http.ResponseWriter, r *http.Request) {
 	uid := ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, localid)
 	uidmd5 := uuidx.FromBytesOrNil(md5x.Digest(known.Description + known.Summary).Sum(nil))
 
-	if stringsx.Present(req.ContentId) {
-		// the content identifies the record, so the uid is derived from it and the insert updates the existing record.
-		if uidmd5 = uuidx.FromStringOrNil(req.ContentId); uuidx.IsMinMax(uidmd5) {
-			log.Println("content_id is invalid", req.ContentId)
-			errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
-			return
-		}
-		uid = ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, uidmd5)
+	if contentid := uuidx.FromStringOrNil(known.Id); !uuidx.IsMinMax(contentid) {
+		// the id is the md5 of the media being described, i.e. the library id. the uid is derived from it
+		// so that there is one record per content and creating it again updates the record.
+		uidmd5 = contentid
+		uid = ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, contentid)
 	} else if err := library.KnownFindByMd5(r.Context(), t.q, uidmd5.String()).Scan(&meta); err == nil {
 		if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &KnownCreateResponse{
 			Known: new(

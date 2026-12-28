@@ -139,7 +139,8 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
     if (!item.existing || item.edited) {
       final created = await httpx.withRetry(
         () => widget.knownCreate(
-          KnownCreateRequest(known: item.known, contentId: item.media.id),
+          // identified by its content, the library id is the md5 of the bytes.
+          KnownCreateRequest(known: item.known.deepCopy()..id = item.media.id),
           options: [httpx.Accept.json, httpx.Content.json, ...options],
         ),
       );

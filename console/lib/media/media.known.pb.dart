@@ -725,11 +725,9 @@ class KnownDownloadResponse extends $pb.GeneratedMessage {
 class KnownCreateRequest extends $pb.GeneratedMessage {
   factory KnownCreateRequest({
     Known? known,
-    $core.String? contentId,
   }) {
     final result = KnownCreateRequest._();
     if (known != null) result.known = known;
-    if (contentId != null) result.contentId = contentId;
     return result;
   }
 
@@ -748,7 +746,6 @@ class KnownCreateRequest extends $pb.GeneratedMessage {
       createEmptyInstance: KnownCreateRequest.$_createMessage)
     ..aOM<Known>(1, _omitFieldNames ? '' : 'known',
         subBuilder: Known.$_createMessage)
-    ..aOS(2, _omitFieldNames ? '' : 'content_id')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -783,17 +780,6 @@ class KnownCreateRequest extends $pb.GeneratedMessage {
   void clearKnown() => $_clearField(1);
   @$pb.TagNumber(1)
   Known ensureKnown() => $_ensure(0);
-
-  /// md5 of the bytes of the media being described, i.e. the library id. there is one record per
-  /// content, creating it again updates the record. when empty records are matched by title and summary.
-  @$pb.TagNumber(2)
-  $core.String get contentId => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set contentId($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasContentId() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearContentId() => $_clearField(2);
 }
 
 class KnownCreateResponse extends $pb.GeneratedMessage {
