@@ -133,7 +133,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.NoError(t, community.CommunityFindByID(ctx, q, goodID).Scan(&sub))
 		require.Equal(t, goodID, sub.ID)
 		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM community"))
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 
 	t.Run("responds service unavailable when no deeppool client is configured", func(t *testing.T) {

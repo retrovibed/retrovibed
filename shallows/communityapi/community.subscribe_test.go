@@ -12,7 +12,7 @@ import (
 )
 
 func TestSubscribeCommunity(t *testing.T) {
-	t.Run("subscribes and registers an rss feed", func(t *testing.T) {
+	t.Run("subscribes without registering an rss feed", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 
@@ -23,7 +23,7 @@ func TestSubscribeCommunity(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, communityID, sub.ID)
 		require.True(t, sub.SubscribedAt.Before(timex.Inf()))
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
+		require.Zero(t, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 
 	t.Run("is idempotent for an already subscribed community", func(t *testing.T) {
@@ -36,11 +36,9 @@ func TestSubscribeCommunity(t *testing.T) {
 
 		_, err := communityapi.SubscribeCommunity(ctx, q, client, communityID)
 		require.NoError(t, err)
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 
 		sub, err := communityapi.SubscribeCommunity(ctx, q, client, communityID)
 		require.NoError(t, err)
 		require.Equal(t, communityID, sub.ID)
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 }

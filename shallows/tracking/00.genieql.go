@@ -343,23 +343,9 @@ func RSSDeleteByID(
 	gql = gql.Query(`DELETE FROM torrents_feed_rss WHERE "id" = {id} RETURNING ` + RSSScannerStaticColumns)
 }
 
-func RSSDeleteByURL(
-	gql genieql.Function,
-	pattern func(ctx context.Context, q sqlx.Queryer, url string) NewRSSScannerStaticRow,
-) {
-	gql = gql.Query(`DELETE FROM torrents_feed_rss WHERE "url" = {url} RETURNING ` + RSSScannerStaticColumns)
-}
-
 func RSSFindByID(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer, id string) NewRSSScannerStaticRow,
 ) {
 	gql = gql.Query(`SELECT ` + RSSScannerStaticColumns + ` FROM torrents_feed_rss WHERE "id" = {id}`)
-}
-
-func RSSFindByURL(
-	gql genieql.Function,
-	pattern func(ctx context.Context, q sqlx.Queryer, url string) NewRSSScannerStaticRow,
-) {
-	gql = gql.Query(`SELECT ` + RSSScannerStaticColumns + ` FROM torrents_feed_rss WHERE "url" = {url}`)
 }

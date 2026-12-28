@@ -26,7 +26,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
-	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
 type HTTPOption func(*HTTP)
@@ -182,15 +181,6 @@ func (t *HTTP) subscribe(w http.ResponseWriter, r *http.Request) {
 		// already subscribed — toggle off
 		if err = community.CommunityUnsubscribe(r.Context(), t.q, cid).Scan(&existing); err != nil {
 			log.Println(errorsx.Wrap(err, "unable to unsubscribe"))
-			errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
-			return
-		}
-
-		var (
-			feed tracking.RSS
-		)
-		if err = tracking.RSSDeleteByURL(r.Context(), t.q, existing.URL).Scan(&feed); sqlx.IgnoreNoRows(err) != nil {
-			log.Println(errorsx.Wrap(err, "unable to delete rss feed"))
 			errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
 			return
 		}

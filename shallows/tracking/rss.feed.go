@@ -59,40 +59,6 @@ func RSSOptionDefaultEncryptionSeed(r *RSS) {
 	)
 }
 
-func RSSOptionAutoID(r *RSS) {
-	r.ID = langx.FirstNonZero(r.ID, md5x.FormatUUID(md5x.Digest(r.URL)))
-}
-
-func RSSOptionURL(s string) RSSOption {
-	return func(r *RSS) {
-		r.URL = s
-	}
-}
-
-func RSSOptionDescription(s string) RSSOption {
-	return func(r *RSS) {
-		r.Description = s
-	}
-}
-
-func RSSOptionEncryptionSeed(s string) RSSOption {
-	return func(r *RSS) {
-		r.EncryptionSeed = s
-	}
-}
-
-func RSSOptionAutodownload(v bool) RSSOption {
-	return func(r *RSS) {
-		r.Autodownload = v
-	}
-}
-
-func RSSOptionAutoarchive(v bool) RSSOption {
-	return func(r *RSS) {
-		r.Autoarchive = v
-	}
-}
-
 func RSSOptionDefaultFeeds(m RSS) RSSOption {
 	// provides the values for default feeds
 	return func(r *RSS) {

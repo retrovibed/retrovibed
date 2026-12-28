@@ -2,12 +2,10 @@ package communityapi_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
@@ -25,7 +23,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/metaapi"
-	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
 )
 
@@ -93,8 +90,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		)
 		require.NoError(t, err)
 
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &got))
@@ -103,15 +98,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.Equal(t, communityID, sub.ID)
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
-		feedURL := "https://community.community.retrovibe.space"
-		var feed tracking.RSS
-		require.NoError(t, tracking.RSSFindByURL(ctx, q, feedURL).Scan(&feed))
-		require.Equal(t, fmt.Sprintf("community - %s", communityID), feed.Description)
-		require.Equal(t, uuidx.WithSuffix(1), feed.EncryptionSeed)
-		require.WithinDuration(t, time.Now(), feed.NextCheck, time.Second)
-		require.True(t, feed.Autodownload)
 	})
 
 	t.Run("toggle unsubscribes", func(t *testing.T) {
@@ -141,7 +127,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
 		token := httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 		// subscribe
 		resp, req, err := httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -157,8 +142,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, communityID, got.Community.Id)
 		require.NotEqual(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		// unsubscribe
 		resp, req, err = httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -175,7 +158,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.True(t, sub.SubscribedAt.Equal(timex.Inf()), "expected subscribed_at to be infinity after unsubscribe")
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 
 	t.Run("resubscribe after unsubscribe", func(t *testing.T) {
@@ -221,8 +203,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, communityID, got.Community.Id)
 		require.NotEqual(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		// unsubscribe
 		resp, req, err = httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -239,8 +219,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.Equal(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.True(t, sub.SubscribedAt.Equal(timex.Inf()), "expected subscribed_at to be infinity after unsubscribe")
-		require.Equal(t, 0, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
-
 		// resubscribe
 		resp, req, err = httptestx.BuildRequestBytes(
 			http.MethodPost,
@@ -257,7 +235,6 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.NotEqual(t, unsubscribed, got.Community.SubscribedAt)
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&sub))
 		require.Equal(t, communityID, sub.ID)
-		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_feed_rss"))
 	})
 
 	t.Run("forwards deeppool 402 status", func(t *testing.T) {
