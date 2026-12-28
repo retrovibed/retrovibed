@@ -14,12 +14,16 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/egdaemon/wasinet/wasinet/wnetruntime"
+	"github.com/egdaemon/wasinet/wazeronet"
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/internal/langx"
 	"github.com/retrovibed/retrovibed/retroapi/internal/stringsx"
 	"github.com/retrovibed/retrovibed/retroapi/iterx"
 	"github.com/tetratelabs/wazero"
+	"github.com/tetratelabs/wazero/api"
+	"github.com/tetratelabs/wazero/experimental"
 	"github.com/tetratelabs/wazero/sys"
 )
 
@@ -184,6 +188,28 @@ func (r *Registry) runSearchJob(ctx context.Context, j workload) error {
 	log.Println("running search plugin", j.path)
 
 	go func() {
+		// guests must not share an instance of wasinet, it hands them addresses in their own memory.
+		host, err := wazeronet.Module(r.runtime, r.sock).Compile(ctx)
+		if err != nil {
+			stdoutw.CloseWithError(errorsx.Wrap(err, "unable to compile wasinet"))
+			return
+		}
+		defer host.Close(ctx)
+
+		wasinet, err := r.runtime.InstantiateModule(ctx, host, wazero.NewModuleConfig().WithName(""))
+		if err != nil {
+			stdoutw.CloseWithError(errorsx.Wrap(err, "unable to instantiate wasinet"))
+			return
+		}
+		defer wasinet.Close(ctx)
+
+		ctx := experimental.WithImportResolver(ctx, func(name string) api.Module {
+			if name == wnetruntime.Namespace {
+				return wasinet
+			}
+			return nil
+		})
+
 		mod, err := r.runtime.InstantiateModule(ctx, j.compiled, cfg)
 		if mod != nil {
 			errorsx.Log(mod.Close(ctx))

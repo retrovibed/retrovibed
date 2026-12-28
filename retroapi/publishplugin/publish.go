@@ -10,10 +10,14 @@ import (
 	"strings"
 
 	"github.com/davecgh/go-spew/spew"
+	"github.com/egdaemon/wasinet/wasinet/wnetruntime"
+	"github.com/egdaemon/wasinet/wazeronet"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/fsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/tetratelabs/wazero"
+	"github.com/tetratelabs/wazero/api"
+	"github.com/tetratelabs/wazero/experimental"
 	"github.com/tetratelabs/wazero/sys"
 )
 
@@ -265,6 +269,26 @@ func (r *Registry) invoke(ctx context.Context, path string, compiled wazero.Comp
 	}
 
 	log.Println("running publish plugin", path, strings.Join(inv.args, " "))
+
+	// guests must not share an instance of wasinet, it hands them addresses in their own memory.
+	host, err := wazeronet.Module(r.runtime, r.sock).Compile(ctx)
+	if err != nil {
+		return nil, errorsx.Wrap(err, "unable to compile wasinet")
+	}
+	defer host.Close(ctx)
+
+	wasinet, err := r.runtime.InstantiateModule(ctx, host, wazero.NewModuleConfig().WithName(""))
+	if err != nil {
+		return nil, errorsx.Wrap(err, "unable to instantiate wasinet")
+	}
+	defer wasinet.Close(ctx)
+
+	ctx = experimental.WithImportResolver(ctx, func(name string) api.Module {
+		if name == wnetruntime.Namespace {
+			return wasinet
+		}
+		return nil
+	})
 
 	mod, runErr := r.runtime.InstantiateModule(ctx, compiled, cfg)
 	if mod != nil {

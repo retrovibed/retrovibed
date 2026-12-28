@@ -16,7 +16,6 @@ import (
 	"sync"
 
 	"github.com/egdaemon/wasinet/wasinet/wnetruntime"
-	"github.com/egdaemon/wasinet/wazeronet"
 	"github.com/retrovibed/retrovibed/retroapi/asynccompute"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/fsx"
@@ -66,6 +65,8 @@ const ErrNotLoaded = errorsx.String("publish plugin not loaded")
 // it.
 type Registry struct {
 	runtime wazero.Runtime
+	// sock is the network of every plugin invocation.
+	sock wnetruntime.Socket
 	// sslCertDir is the host's real (symlink-resolved) TLS trust store
 	// directory, mounted read-only into every plugin invocation so guest
 	// TLS verification (system cert lookup via SSL_CERT_DIR) works -
@@ -147,11 +148,12 @@ func defaultSocket() wnetruntime.Socket {
 	return wnetruntime.Virtual(&net.Dialer{}, &net.ListenConfig{}, net.DefaultResolver, wnetruntime.PublicFirewall())
 }
 
-// newRegistry builds the wazero runtime + WASI + wasinet wiring for sock
+// newRegistry builds the wazero runtime + WASI wiring for sock
 // without starting the publish.d directory watch, so tests can Load plugins
 // directly without touching the real, hardcoded plugin directory.
 func newRegistry(ctx context.Context, sock wnetruntime.Socket, options ...Option) (*Registry, error) {
 	r := langx.Clone(Registry{
+		sock: sock,
 		sslCertDir: langx.FirstNonZero(
 			fsx.LocatePhysicalPath(
 				"/etc/ssl/certs",
@@ -189,10 +191,6 @@ func newRegistry(ctx context.Context, sock wnetruntime.Socket, options ...Option
 
 	if _, err := wasi_snapshot_preview1.Instantiate(ctx, runtime); err != nil {
 		return nil, errorsx.Wrap(err, "unable to instantiate wasi")
-	}
-
-	if _, err := wazeronet.Module(runtime, sock).Instantiate(ctx); err != nil {
-		return nil, errorsx.Wrap(err, "unable to instantiate wasinet")
 	}
 
 	r.runtime = runtime
