@@ -237,6 +237,18 @@ func TestSyncContent(t *testing.T) {
 			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata"))
 		})
 
+		t.Run("downloads content the subscription sync already recorded", func(t *testing.T) {
+			var requests atomic.Int32
+			q := sqltestx.Metadatabase(t)
+			c := subscribe(t, q, CommunityURLFromDomain("example"))
+			item := published(c, 1, time.Now())
+			require.NoError(t, SyncPublishedContentItem(t.Context(), q, item, false))
+			require.Zero(t, started(t, q))
+
+			require.NoError(t, hosted(q, &requests, item).Message(t.Context(), []byte(c.ID)))
+			require.Equal(t, 1, started(t, q))
+		})
+
 		t.Run("does not restart paused or removed torrents", func(t *testing.T) {
 			var requests atomic.Int32
 			q := sqltestx.Metadatabase(t)
@@ -248,7 +260,7 @@ func TestSyncContent(t *testing.T) {
 			var mds []tracking.Metadata
 			require.NoError(t, sqlx.ScanInto(tracking.MetadataSearch(t.Context(), q, tracking.MetadataSearchBuilder()), &mds))
 			require.NoError(t, tracking.MetadataPausedByID(t.Context(), q, mds[0].ID).Scan(&mds[0]))
-			require.NoError(t, tracking.MetadataResetByID(t.Context(), q, mds[1].ID).Scan(&mds[1]))
+			require.NoError(t, tracking.MetadataTombstoneByID(t.Context(), q, mds[1].ID).Scan(&mds[1]))
 			require.NoError(t, tracking.MetadataDeleteByID(t.Context(), q, mds[2].ID).Scan(&mds[2]))
 
 			// receive everything again.

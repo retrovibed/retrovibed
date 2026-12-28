@@ -102,8 +102,8 @@ func (t ContentDeeppool) Message(ctx context.Context, m []byte) error {
 	return errorsx.Wrapf(CommunityInsertWithDefaults(ctx, t.q, c).Scan(&c), "unable to record the sync cursor of %s", c.ID)
 }
 
-// download the content the first time it is seen, the record of it being published is what prevents content that
-// has since been removed from being downloaded again.
+// download the content unless its torrent was already started, or removed: the record of it being published
+// outlives the torrent.
 func (t ContentDeeppool) download(ctx context.Context, pc *deeppool.PublishedContent) error {
 	magnet, err := metainfo.ParseMagnetURI(pc.MagnetUri)
 	if err != nil {
@@ -115,12 +115,13 @@ func (t ContentDeeppool) download(ctx context.Context, pc *deeppool.PublishedCon
 		return err
 	}
 
-	existing := tracking.NewMetadata(new(int160.FromByteArray(magnet.InfoHash)))
-	if err := sqlx.IgnoreNoRows(tracking.MetadataFindByID(ctx, t.q, existing.ID).Scan(&existing)); err != nil {
+	var existing tracking.Metadata
+	if err := sqlx.IgnoreNoRows(tracking.MetadataFindByID(ctx, t.q, tracking.NewMetadata(new(int160.FromByteArray(magnet.InfoHash))).ID).Scan(&existing)); err != nil {
 		return err
 	}
 
-	return SyncPublishedContentItem(ctx, t.q, pc, seen.ID == "" && tracking.MetadataUntouched(existing))
+	removed := existing.ID == "" && seen.ID != ""
+	return SyncPublishedContentItem(ctx, t.q, pc, !removed && (existing.ID == "" || tracking.MetadataUntouched(existing)))
 }
 
 // NewContentRSS queues the content of custom communities in downloads. custom communities are operated by anyone,
