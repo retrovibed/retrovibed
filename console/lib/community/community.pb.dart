@@ -40,6 +40,8 @@ class Community extends $pb.GeneratedMessage {
     $core.String? defaultLanguage,
     $core.String? nextSyncAt,
     $core.String? genres,
+    $fixnum.Int64? autodownloadWindow,
+    $fixnum.Int64? cacheTtl,
   }) {
     final result = Community._();
     if (id != null) result.id = id;
@@ -60,6 +62,9 @@ class Community extends $pb.GeneratedMessage {
     if (defaultLanguage != null) result.defaultLanguage = defaultLanguage;
     if (nextSyncAt != null) result.nextSyncAt = nextSyncAt;
     if (genres != null) result.genres = genres;
+    if (autodownloadWindow != null)
+      result.autodownloadWindow = autodownloadWindow;
+    if (cacheTtl != null) result.cacheTtl = cacheTtl;
     return result;
   }
 
@@ -98,6 +103,12 @@ class Community extends $pb.GeneratedMessage {
     ..aOS(17, _omitFieldNames ? '' : 'default_language')
     ..aOS(1000, _omitFieldNames ? '' : 'next_sync_at')
     ..aOS(1001, _omitFieldNames ? '' : 'genres')
+    ..a<$fixnum.Int64>(
+        1002, _omitFieldNames ? '' : 'autodownload_window', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        1003, _omitFieldNames ? '' : 'cache_ttl', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -274,6 +285,26 @@ class Community extends $pb.GeneratedMessage {
   $core.bool hasGenres() => $_has(16);
   @$pb.TagNumber(1001)
   void clearGenres() => $_clearField(1001);
+
+  /// how far back from now content is automatically downloaded, in seconds.
+  @$pb.TagNumber(1002)
+  $fixnum.Int64 get autodownloadWindow => $_getI64(17);
+  @$pb.TagNumber(1002)
+  set autodownloadWindow($fixnum.Int64 value) => $_setInt64(17, value);
+  @$pb.TagNumber(1002)
+  $core.bool hasAutodownloadWindow() => $_has(17);
+  @$pb.TagNumber(1002)
+  void clearAutodownloadWindow() => $_clearField(1002);
+
+  /// how long downloaded content is kept, in seconds. zero is until deleted.
+  @$pb.TagNumber(1003)
+  $fixnum.Int64 get cacheTtl => $_getI64(18);
+  @$pb.TagNumber(1003)
+  set cacheTtl($fixnum.Int64 value) => $_setInt64(18, value);
+  @$pb.TagNumber(1003)
+  $core.bool hasCacheTtl() => $_has(18);
+  @$pb.TagNumber(1003)
+  void clearCacheTtl() => $_clearField(1003);
 }
 
 class CommunitySearchRequest extends $pb.GeneratedMessage {
