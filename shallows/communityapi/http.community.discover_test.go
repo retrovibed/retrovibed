@@ -50,7 +50,7 @@ func TestDiscoverEndpoint(t *testing.T) {
 			HTTPHeader: http.Header{"Authorization": []string{"Bearer " + httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)}},
 		})
 		require.NoError(t, err)
-		t.Cleanup(func() { c.CloseNow() })
+		t.Cleanup(func() { c.CloseNow() }) //nolint: errcheck
 		return c
 	}
 
