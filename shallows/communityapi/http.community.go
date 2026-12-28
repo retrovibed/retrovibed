@@ -23,6 +23,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
+	"github.com/retrovibed/retrovibed/shallows/metaapi"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
@@ -90,6 +91,12 @@ func (t *HTTP) Bind(r *mux.Router) {
 		httpauth.AuthenticateWithToken(t.jwtsecret),
 		httpx.Timeout10s(),
 	).ThenFunc(t.resync))
+
+	r.Path("/{id}").Methods(http.MethodDelete).Handler(alice.New(
+		httpx.ContextBufferPool512(),
+		metaapi.AuthzTokenHTTP(t.jwtsecret, metaapi.AuthzPermUsermanagement),
+		httpx.Timeout10s(),
+	).ThenFunc(t.delete))
 }
 
 func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
@@ -133,6 +140,39 @@ func (t *HTTP) search(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), resp); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to write response"))
+		return
+	}
+}
+
+func (t *HTTP) delete(w http.ResponseWriter, r *http.Request) {
+	existing := community.Community{ID: mux.Vars(r)["id"]}
+
+	if t.httpc == nil {
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusServiceUnavailable))
+		return
+	}
+
+	_, err := CommunityDelete(r.Context(), t.httpc, existing.ID)
+	if cause, ok := httpx.Errored(err); ok && cause.Code != http.StatusNotFound {
+		log.Println(errorsx.Wrap(err, "unable to delete community from deeppool"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, cause.Code))
+		return
+	} else if !ok && err != nil {
+		log.Println(errorsx.Wrap(err, "unable to delete community from deeppool"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadGateway))
+		return
+	}
+
+	if err := community.CommunityDeleteByID(r.Context(), t.q, existing.ID).Scan(&existing); sqlx.IgnoreNoRows(err) != nil {
+		log.Println(errorsx.Wrap(err, "unable to delete community"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &CommunityDeleteResponse{
+		Community: NewCommunity(CommunityOptionFromDB(langx.Clone(existing, timex.JSONSafeEncodeOption))),
+	}); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to write response"))
 		return
 	}

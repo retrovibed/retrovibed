@@ -35,7 +35,7 @@ class DeleteButton extends StatelessWidget {
       },
     ).then((confirmed) {
       if (confirmed != true) return Future.value();
-      final auth = [context.authz.cloud.request];
+      final auth = [context.authz.meta.request];
       return httpx
           .withRetry(() => context.apicommunity.communities.delete(community.id, options: auth))
           .then((v) => onDeleted?.call(v.community));

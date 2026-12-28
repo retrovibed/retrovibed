@@ -404,7 +404,7 @@ class communities {
   }) async {
     return httpx
         .delete(
-          Uri.https(httpx.metaendpoint(), "/c/$id"),
+          Uri.https(httpx.host(), "/c/$id"),
           options: [httpx.Content.json, httpx.Accept.json, ...options],
           body: jsonEncode(CommunityDeleteRequest.create().toProto3Json()),
         )
