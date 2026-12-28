@@ -33,12 +33,4 @@ func TestFilterGenres(t *testing.T) {
 		genres := ddisc.FilterGenres([]string{string(ddiscapi.GenreMusicJazz), string(ddiscapi.GenreMusicRock)}, mimex.Audio)
 		require.Equal(t, []ddiscapi.Genre{ddiscapi.GenreMusicJazz, ddiscapi.GenreMusicRock}, genres)
 	})
-
-	t.Run("genres from categories", func(t *testing.T) {
-		require.Equal(t,
-			[]ddiscapi.Genre{ddiscapi.GenreNews, ddiscapi.GenreNewsBusiness, ddiscapi.GenreVideoCrime, ddiscapi.GenreMusicJazz, ddiscapi.GenreNewsDaily},
-			ddisc.GenresFromCategories("News", "Business News", "business", " TRUE CRIME ", "jazz", "news.daily", "Leisure", ""),
-		)
-		require.Empty(t, ddisc.GenresFromCategories())
-	})
 }

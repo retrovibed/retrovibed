@@ -71,4 +71,12 @@ func TestGenres(t *testing.T) {
 		require.Equal(t, ddiscapi.GenresVideo, ddiscapi.GenresFor(mimex.RetrovibedDiscoveryTV))
 		require.Nil(t, ddiscapi.GenresFor("image/png"))
 	})
+
+	t.Run("genres from categories", func(t *testing.T) {
+		require.Equal(t,
+			[]ddiscapi.Genre{ddiscapi.GenreNews, ddiscapi.GenreNewsBusiness, ddiscapi.GenreVideoCrime, ddiscapi.GenreMusicJazz, ddiscapi.GenreNewsDaily},
+			ddiscapi.GenresFromCategories("News", "Business News", "business", " TRUE CRIME ", "jazz", "news.daily", "Leisure", ""),
+		)
+		require.Empty(t, ddiscapi.GenresFromCategories())
+	})
 }

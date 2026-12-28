@@ -167,7 +167,7 @@ func (t ContentRSS) Message(ctx context.Context, m []byte) error {
 		return errorsx.Wrapf(err, "unable to parse the feed of %s", c.ID)
 	}
 
-	if genres := ddisc.GenresFromCategories(channel.Categories()...); len(genres) > 0 && ddiscapi.NewGenreSet(genres...).String() != c.Genres {
+	if genres := ddiscapi.GenresFromCategories(channel.Categories()...); len(genres) > 0 && ddiscapi.NewGenreSet(genres...).String() != c.Genres {
 		c.Genres = ddiscapi.NewGenreSet(genres...).String()
 		if err := CommunityUpdateGenres(ctx, t.q, c).Scan(&c); err != nil {
 			return errorsx.Wrapf(err, "unable to record the genres of %s", c.ID)
