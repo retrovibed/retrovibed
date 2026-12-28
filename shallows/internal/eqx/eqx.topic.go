@@ -7,6 +7,7 @@ import (
 
 	"github.com/egdaemon/eq"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 )
 
 const (
@@ -15,21 +16,31 @@ const (
 	// are long running (publishing, backups) so it is generous.
 	InflightTimeout = 30 * time.Minute
 
-	channel = "worker"
+	defaultchannel = "default"
 )
 
+type TopicOption func(*topic)
+
+// TopicOptionChannel consume the topic through the named channel. every channel of a topic receives all of its messages.
+func TopicOptionChannel(name string) TopicOption {
+	return func(t *topic) {
+		t.channel = name
+	}
+}
+
 // NewTopic creates the topic within the broker if it doesn't exist and returns a Queue for it.
-func NewTopic(ctx context.Context, b *eq.Broker, name string) (Queue, error) {
+func NewTopic(ctx context.Context, b *eq.Broker, name string, options ...TopicOption) (Queue, error) {
 	if err := b.Create(ctx, name, eq.TopicOptionInflightTimeout(InflightTimeout)); err != nil {
 		return nil, errorsx.Wrapf(err, "unable to create queue topic: %s", name)
 	}
 
-	return topic{b: b, name: name}, nil
+	return langx.Clone(topic{b: b, name: name, channel: defaultchannel}, options...), nil
 }
 
 type topic struct {
-	b    *eq.Broker
-	name string
+	b       *eq.Broker
+	name    string
+	channel string
 }
 
 func (t topic) Enqueue(ctx context.Context, m []byte) error {
@@ -40,7 +51,7 @@ func (t topic) Enqueue(ctx context.Context, m []byte) error {
 // acknowledged, failed messages are not retried. a message whose handler was interrupted by the
 // context is not acknowledged, it is delivered again after the InflightTimeout.
 func (t topic) Consume(ctx context.Context, h Handler, options ...eq.ConsumerOption) error {
-	return errorsx.Wrapf(t.b.Connect(ctx, t.name, channel, eq.HandlerFunc(func(ctx context.Context, m *eq.Message) error {
+	return errorsx.Wrapf(t.b.Connect(ctx, t.name, t.channel, eq.HandlerFunc(func(ctx context.Context, m *eq.Message) error {
 		if err := h.Message(ctx, m.Body); err != nil {
 			log.Println("failed to process message", t.name, err)
 			return ctx.Err()
