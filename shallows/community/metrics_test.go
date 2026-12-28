@@ -130,6 +130,20 @@ func TestCommunityUpsert(t *testing.T) {
 			require.Equal(t, tc.expected, state.Genres)
 		}
 	})
+
+	t.Run("the sync cursor only moves forward", func(t *testing.T) {
+		older, newer := uuidx.NewV7().String(), uuidx.NewV7().String()
+		for _, tc := range []struct{ cursor, expected string }{
+			{cursor: older, expected: older},
+			{cursor: newer, expected: newer},
+			{cursor: older, expected: newer},
+			{cursor: uuidx.Nil().String(), expected: newer},
+		} {
+			state.SyncCursorPublishedContent = tc.cursor
+			require.NoError(t, CommunityInsertWithDefaults(ctx, q, state).Scan(&state))
+			require.Equal(t, tc.expected, state.SyncCursorPublishedContent)
+		}
+	})
 }
 
 func TestCommunityFindByID(t *testing.T) {

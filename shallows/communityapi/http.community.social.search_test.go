@@ -39,10 +39,10 @@ func TestHTTPSocialSearch(t *testing.T) {
 
 	var owned, other community.Community
 	require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-		ID: uuidx.NewV7().String(), AccountID: aid, Genres: uuidx.Nil().String(), Description: "owned by profile",
+		ID: uuidx.NewV7().String(), AccountID: aid, Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), Description: "owned by profile",
 	}).Scan(&owned))
 	require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-		ID: uuidx.NewV7().String(), AccountID: uuidx.NewV7().String(), Genres: uuidx.Nil().String(), Description: "owned by someone else",
+		ID: uuidx.NewV7().String(), AccountID: uuidx.NewV7().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), Description: "owned by someone else",
 	}).Scan(&other))
 
 	var publisher community.PluginPublisher
@@ -89,7 +89,7 @@ func TestHTTPSocialSearch(t *testing.T) {
 	t.Run("returns a community with no publishers", func(t *testing.T) {
 		var unconfigured community.Community
 		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{
-			ID: uuidx.NewV7().String(), AccountID: aid, Genres: uuidx.Nil().String(), Description: "nothing enabled yet",
+			ID: uuidx.NewV7().String(), AccountID: aid, Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), Description: "nothing enabled yet",
 		}).Scan(&unconfigured))
 
 		resp, req, err := httptestx.BuildRequestBytes(

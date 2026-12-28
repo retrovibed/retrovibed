@@ -280,7 +280,7 @@ func TestSearchEndpoint(t *testing.T) {
 
 		insert := func(t *testing.T, q sqlx.Queryer, accountID, uri, description string, genres ...ddiscapi.Genre) (c community.Community) {
 			t.Helper()
-			require.NoError(t, community.CommunityInsertWithDefaults(t.Context(), q, community.Community{ID: uuidx.NewV7().String(), AccountID: accountID, URL: uri, Description: description, Genres: ddiscapi.NewGenreSet(genres...).String()}).Scan(&c))
+			require.NoError(t, community.CommunityInsertWithDefaults(t.Context(), q, community.Community{ID: uuidx.NewV7().String(), AccountID: accountID, URL: uri, Description: description, Genres: ddiscapi.NewGenreSet(genres...).String(), SyncCursorPublishedContent: uuidx.Nil().String()}).Scan(&c))
 			return c
 		}
 

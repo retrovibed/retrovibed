@@ -49,21 +49,22 @@ func CommunityDomainFromURL(uri string) string {
 // are left as zero values — they come from local state, not deeppool.
 func CommunityFromDeeppool(c *deeppool.Community) Community {
 	return Community{
-		ID:                 c.Id,
-		AccountID:          stringsx.First(c.AccountId, uuidx.Nil().String()),
-		CreatedAt:          errorsx.Zero(grpcx.DecodeTime(c.CreatedAt)),
-		UpdatedAt:          errorsx.Zero(grpcx.DecodeTime(c.UpdatedAt)),
-		Mimetype:           c.Mimetype,
-		Description:        c.Description,
-		Entropy:            c.Entropy,
-		Bytes:              int64(c.Bytes),
-		DefaultPublishMode: int32(c.DefaultPublishMode),
-		Hidden:             c.Hidden,
-		URL:                c.Url,
-		Adult:              c.Adult,
-		DefaultTTL:         int64(c.DefaultTtl),
-		DefaultLanguage:    c.DefaultLanguage,
-		Genres:             stringsx.First(c.Genres, uuidx.Nil().String()),
+		ID:                         c.Id,
+		AccountID:                  stringsx.First(c.AccountId, uuidx.Nil().String()),
+		CreatedAt:                  errorsx.Zero(grpcx.DecodeTime(c.CreatedAt)),
+		UpdatedAt:                  errorsx.Zero(grpcx.DecodeTime(c.UpdatedAt)),
+		Mimetype:                   c.Mimetype,
+		Description:                c.Description,
+		Entropy:                    c.Entropy,
+		Bytes:                      int64(c.Bytes),
+		DefaultPublishMode:         int32(c.DefaultPublishMode),
+		Hidden:                     c.Hidden,
+		URL:                        c.Url,
+		Adult:                      c.Adult,
+		DefaultTTL:                 int64(c.DefaultTtl),
+		DefaultLanguage:            c.DefaultLanguage,
+		Genres:                     stringsx.First(c.Genres, uuidx.Nil().String()),
+		SyncCursorPublishedContent: uuidx.Nil().String(),
 	}
 }
 
