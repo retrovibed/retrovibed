@@ -11,7 +11,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpApp(
-        Management(),
+        ScopeCommunity.fake(Management()),
         theme: ThemeData().copyWith(
           extensions: [
             Defaults(desktop: false),
