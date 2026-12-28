@@ -381,6 +381,23 @@ class communities {
         });
   }
 
+  // hosted searches deeppool itself, the device doesn't have to know the communities.
+  static Future<CommunitySearchResponse> hosted(
+    CommunitySearchRequest req, {
+    List<httpx.Option> options = const [],
+  }) async {
+    return httpx
+        .get(
+          Uri.https(httpx.metaendpoint(), "/c/", jsonDecode(jsonEncode(req.toProto3Json()))),
+          options: [httpx.Content.urlencoded, httpx.Accept.json, ...options],
+        )
+        .then((v) {
+          return Future.value(
+            httpx.fromProto3JsonSafe(CommunitySearchResponse.create(), jsonDecode(v.body)),
+          );
+        });
+  }
+
   static Future<CommunityCreateResponse> create(
     CommunityCreateRequest req, {
     List<httpx.Option> options = const [],

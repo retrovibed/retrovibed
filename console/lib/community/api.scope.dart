@@ -60,6 +60,7 @@ class APISocials {
 
 class APICommunities {
   final apid.FnCommunitySearch search;
+  final apid.FnCommunitySearch hosted;
   final apid.FnCommunitiesCreate create;
   final apid.FnCommunitiesDelete delete;
   final apid.FnCommunitiesUpdate update;
@@ -69,6 +70,7 @@ class APICommunities {
 
   const APICommunities({
     this.search = apid.communities.search,
+    this.hosted = apid.communities.hosted,
     this.create = apid.communities.create,
     this.delete = apid.communities.delete,
     this.update = apid.communities.update,
@@ -79,6 +81,7 @@ class APICommunities {
 
   const APICommunities.fake({
     this.search = apifake.communities.search,
+    this.hosted = apifake.communities.empty,
     this.create = apifake.communities.create,
     this.delete = apifake.communities.delete,
     this.update = apifake.communities.update,
