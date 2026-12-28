@@ -72,6 +72,18 @@ func MetadataOptionMimetype(d string) func(*Metadata) {
 	}
 }
 
+// MetadataOptionAutoMimetype only sets the mimetype when d says something about the content, which
+// mimex.Binary doesn't.
+func MetadataOptionAutoMimetype(d string) func(*Metadata) {
+	return func(m *Metadata) {
+		if d == mimex.Binary {
+			return
+		}
+
+		m.Mimetype = stringsx.First(d, m.Mimetype)
+	}
+}
+
 func MetadataOptionDescription(d string) func(*Metadata) {
 	return func(m *Metadata) {
 		m.Description = d

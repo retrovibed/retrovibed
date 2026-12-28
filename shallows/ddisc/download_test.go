@@ -23,10 +23,12 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
+	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
+	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/library"
@@ -91,6 +93,28 @@ func TestDownloadInto(t *testing.T) {
 		require.True(t, d.Private, "a BEP 27 private torrent must stay private after resolving")
 
 		require.EqualValues(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE id = ? AND private = true", d.ID))
+	})
+
+	t.Run("describes the torrent as the candidate does", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		var md tracking.Metadata
+		q := sqltestx.Metadatabase(t)
+		entropy := uuidx.NewV4()
+		d := ddisc.NewDiscoveredFromImport(
+			&ddiscapi.Import{Uri: "magnet:?xt=urn:btih:0000000000000000000000000000000000000001", Title: "example", Bytes: 128},
+			ddisc.DiscoveredOptionMimetype("audio/mpeg"),
+			func(d *ddisc.Discovered) { d.Entropy = entropy.String() },
+		)
+
+		d, err := ddisc.DownloadInto(ctx, q, ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir()))), io.Discard, d, ddisc.AcquisitionStateDownloading)
+		require.NoError(t, err)
+		require.NoError(t, tracking.MetadataFindByID(ctx, q, torrentx.HashUID(new(int160.FromBytes(d.Infohash)))).Scan(&md))
+		require.Equal(t, "audio/mpeg", md.Mimetype)
+		require.Equal(t, "example", md.Description)
+		require.EqualValues(t, 128, md.Bytes)
+		require.Equal(t, md5x.FormatUUID(md5x.Digest(md.Infohash, entropy.Bytes())), md.EncryptionSeed)
 	})
 
 	t.Run("the resolved torrent actually downloads real bytes from a peer", func(t *testing.T) {

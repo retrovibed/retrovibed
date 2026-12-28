@@ -8,6 +8,7 @@ import (
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
+	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
@@ -93,6 +94,10 @@ func (t torrentDownloader) resolve(ctx context.Context, db sqlx.Queryer, d Disco
 		ctx,
 		d.URI,
 		tracking.MetadataOptionKnownMediaID(d.KnownMediaID),
+		tracking.MetadataOptionAutoMimetype(d.Mimetype),
+		tracking.MetadataOptionDescriptionDefault(d.Title),
+		tracking.MetadataOptionAutoBytes(d.Bytes),
+		tracking.MetadataOptionAutoEntropySeed(uuidx.FromStringOrNil(d.Entropy).Bytes()),
 		tracking.MetadataOptionAutoDescription,
 		tracking.MetadataOptionAutoHidden,
 	)
