@@ -18,10 +18,10 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
-// SyncContentFromDeeppool fetches published content for a community from deeppool
+// SyncContentFromDeeppool fetches published content for a community from deeppool, no matter which account published it,
 // and imports it into the local database. Returns the number of items synced.
 func SyncContentFromDeeppool(ctx context.Context, q sqlx.Queryer, client deeppool.Published, communityID string, autodownload bool, limit uint64) (int, error) {
-	resp, err := client.List(ctx, communityID, &deeppool.PublishedContentSearchRequest{Limit: limit})
+	resp, err := client.Sync(ctx, &deeppool.PublishedContentSearchRequest{CommunityId: communityID, Sync: uuidx.Nil().String(), Limit: limit})
 	if err != nil {
 		return 0, errorsx.Wrap(err, "failed to fetch published content from deeppool")
 	}

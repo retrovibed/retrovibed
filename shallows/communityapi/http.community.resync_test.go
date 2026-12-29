@@ -26,7 +26,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func newResyncMockClient(communityID string) *http.Client {
+func newResyncMockClient(communityID string, items ...*deeppool.PublishedContent) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		switch {
 		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/c/") && strings.Contains(req.URL.Path, communityID):
@@ -39,8 +39,8 @@ func newResyncMockClient(communityID string) *http.Client {
 				},
 			})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
-		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/p/"):
-			body, _ := jsonx.Marshal(&deeppool.PublishedContentSearchResponse{})
+		case req.Method == http.MethodGet && req.URL.Path == "/p/sync" && req.URL.Query().Get("community_id") == communityID && req.URL.Query().Get("sync") == uuidx.Nil().String():
+			body, _ := jsonx.Marshal(&deeppool.PublishedContentSearchResponse{Items: items})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
 		default:
 			return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(strings.NewReader(`{}`)), Header: make(http.Header)}
@@ -107,6 +107,56 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, community.CommunityFindByID(ctx, q, communityID).Scan(&updated))
 		require.Equal(t, "https://resynced.community.retrovibe.space", updated.URL)
 		require.True(t, updated.NextSyncAt.After(time.Now()))
+	})
+
+	t.Run("stores and returns the content published by other accounts", func(t *testing.T) {
+		var (
+			p meta.Profile
+			v meta.Authz
+		)
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+		communityID := uuidx.NewV7().String()
+
+		require.NoError(t, testx.Fake(&p, meta.ProfileOptionTestDefaults))
+		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
+		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
+		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
+
+		item := &deeppool.PublishedContent{
+			Id:          uuidx.NewV7().String(),
+			CommunityId: communityID,
+			MagnetUri:   "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
+			Title:       "published by someone else",
+		}
+
+		routes := mux.NewRouter()
+		communityapi.NewHTTP(
+			q,
+			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+			communityapi.HTTPOptionHTTPClient(newResyncMockClient(communityID, item)),
+		).Bind(routes.PathPrefix("/c").Subrouter())
+
+		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
+
+		resp, req, err := httptestx.BuildRequestBytes(
+			http.MethodPost,
+			"/c/"+communityID+"/resync",
+			nil,
+			httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)),
+		)
+		require.NoError(t, err)
+
+		routes.ServeHTTP(resp, req)
+		require.Equal(t, http.StatusOK, resp.Code)
+
+		var result deeppool.PublishedContentSearchResponse
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
+		require.Len(t, result.Items, 1)
+		require.Equal(t, item.Id, result.Items[0].Id)
+		require.Equal(t, item.Title, result.Items[0].Title)
 	})
 
 	t.Run("hands back a cursor that skips its own results", func(t *testing.T) {
