@@ -88,11 +88,6 @@ class _DiscoverButtonState extends State<DiscoverButton> with SingleTickerProvid
 
     return Tooltip(
       richMessage: WidgetSpan(child: status),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: defaults.border,
-        borderRadius: defaults.borderRadius,
-      ),
       child: FadeTransition(
         opacity: _pulse,
         child: ds.LoadingIconButton(
