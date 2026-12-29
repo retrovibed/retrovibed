@@ -5,6 +5,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/library/api.dart' as library_api;
+import 'package:retrovibed/library/api.scope.dart' as library_api;
 import 'package:retrovibed/library/known.media.form.dart';
 import 'package:retrovibed/media/api.scope.dart' as media_api;
 import 'package:retrovibed/media/media.known.pb.dart';
@@ -18,8 +19,6 @@ class PublishMetadata extends StatefulWidget {
   final VoidCallback onConfirm;
   // true while the metadata is being saved.
   final void Function(bool) onBusy;
-  final Future<KnownLookupResponse> Function(String, {List<httpx.Option> options}) knownGet;
-  final Future<KnownCreateResponse> Function(KnownCreateRequest, {List<httpx.Option> options}) knownCreate;
 
   const PublishMetadata({
     super.key,
@@ -27,8 +26,6 @@ class PublishMetadata extends StatefulWidget {
     required this.onRemove,
     required this.onConfirm,
     this.onBusy = ds.fnNoop,
-    this.knownGet = library_api.known.get,
-    this.knownCreate = library_api.known.create,
   });
 
   @override
@@ -82,8 +79,9 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
     if (!_identified(item.media.knownMediaId)) return _defaults(item);
 
     final options = [httpx.Accept.json, context.authz.meta.request];
+    final known = context.apilibrary.known;
     httpx
-        .withRetry(() => widget.knownGet(item.media.knownMediaId, options: options))
+        .withRetry(() => known.get(item.media.knownMediaId, options: options))
         .then((response) {
           setState(() {
             item.known = response.known;
@@ -117,6 +115,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
 
     final options = [context.authz.meta.request];
     final apimedia = context.apimedia;
+    final known = context.apilibrary.known;
 
     setState(() => loading = true);
     widget.onBusy(true);
@@ -125,7 +124,7 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
       if (!mounted) return;
       setState(() => item.cause = ds.Cause.zero);
       try {
-        await _save(item, apimedia, options);
+        await _save(item, known, apimedia, options);
       } catch (cause, trace) {
         setState(() {
           item.cause = ds.errors.http.auto(
@@ -143,10 +142,15 @@ class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.
     if (widget.items.every((i) => i.saved)) widget.onConfirm();
   }
 
-  Future<void> _save(PublishItem item, media_api.EndpointsMedia apimedia, List<httpx.Option> options) async {
+  Future<void> _save(
+    PublishItem item,
+    library_api.APIKnown known,
+    media_api.EndpointsMedia apimedia,
+    List<httpx.Option> options,
+  ) async {
     if (!item.existing || item.edited) {
       final created = await httpx.withRetry(
-        () => widget.knownCreate(
+        () => known.create(
           // identified by its content, the library id is the md5 of the bytes.
           KnownCreateRequest(known: item.known.deepCopy()..id = item.media.id),
           options: [httpx.Accept.json, httpx.Content.json, ...options],
