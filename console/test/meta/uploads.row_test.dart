@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/design.kit/transfers/row.dart' as transfers;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/meta/uploads.scope.dart';
 import 'package:retrovibed/meta/transfers.row.dart';
@@ -101,6 +102,28 @@ void main() {
       await tester.pump();
 
       expect(find.text('movie.mp4'), findsOneWidget);
+    });
+
+    testWidgets('unknown progress is indeterminate', (tester) async {
+      await tester.pumpApp(const transfers.Row(name: 'movie.mp4', percentage: null));
+      await tester.pump();
+
+      expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, isNull);
+      expect(find.textContaining('%'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the scope can be removed before a completed upload is cleared', (tester) async {
+      await tester.pumpApp(UploadScope(const TransfersRow(), delay: _removalDelay));
+      final state = tester.element(find.byType(TransfersRow)).uploading;
+
+      state.progress.add(_event('a', 'movie.mp4', uploaded: 100, total: 100));
+      await tester.pump();
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(_removalDelay * 2);
+
+      expect(tester.takeException(), isNull);
     });
   });
 }
