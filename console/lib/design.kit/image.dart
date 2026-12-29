@@ -17,7 +17,8 @@ class Image extends m.StatelessWidget {
   // beforehand so an expected load failure (e.g. missing cover art) doesn't
   // get dumped to the console even though errorBuilder already shows a
   // fallback widget. returns missing when current is unset, which is
-  // null unless provided.
+  // null unless provided. margin and padding only apply to a loaded image,
+  // not to missing.
   static m.Widget? precache(
     m.BuildContext context,
     String current, {
@@ -25,6 +26,8 @@ class Image extends m.StatelessWidget {
     double? width,
     double? height,
     m.BoxFit? fit,
+    m.EdgeInsets margin = m.EdgeInsets.zero,
+    m.EdgeInsets padding = m.EdgeInsets.zero,
     m.Widget? missing,
   }) {
     if (current == "") return missing;
@@ -39,6 +42,8 @@ class Image extends m.StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      margin: margin,
+      padding: padding,
       missing: missing ?? m.Icon(m.Icons.image_outlined, size: height),
     );
   }
@@ -58,6 +63,8 @@ class _CachedImage extends m.StatelessWidget {
   final double? width;
   final double? height;
   final m.BoxFit? fit;
+  final m.EdgeInsets margin;
+  final m.EdgeInsets padding;
   final m.Widget missing;
 
   const _CachedImage({
@@ -65,6 +72,8 @@ class _CachedImage extends m.StatelessWidget {
     this.width,
     this.height,
     this.fit,
+    required this.margin,
+    required this.padding,
     required this.missing,
   });
 
@@ -95,12 +104,16 @@ class _CachedImage extends m.StatelessWidget {
           },
         );
 
-        return m.Image(
-          image: provider,
-          width: width,
-          height: height,
-          fit: fit,
-          errorBuilder: (context, exception, stackTrace) => missing,
+        return m.Container(
+          margin: margin,
+          padding: padding,
+          child: m.Image(
+            image: provider,
+            width: width,
+            height: height,
+            fit: fit,
+            errorBuilder: (context, exception, stackTrace) => missing,
+          ),
         );
       },
     );
