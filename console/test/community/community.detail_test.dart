@@ -23,7 +23,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('description has no leading indent when there is no domain', (
+    testWidgets('only shows the description when there is no domain', (
       WidgetTester tester,
     ) async {
       final community = Community(
@@ -40,19 +40,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('displays description when not empty', (
-      WidgetTester tester,
-    ) async {
-      final community = Community(
-        url: 'https://example.community.retrovibe.space',
-        description: 'A test community',
-        createdAt: '2024-01-15T14:30:00Z',
+    testWidgets('the description is the title and the url is faint', (WidgetTester tester) async {
+      await tester.pumpApp(
+        CommunityDetail(
+          community: Community(
+            url: 'https://feeds.example.com/podcast.xml',
+            description: 'A test community',
+            createdAt: '2024-01-15T14:30:00Z',
+          ),
+        ),
       );
-
-      await tester.pumpApp(CommunityDetail(community: community));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('A test community'), findsOneWidget);
+      final found = find.textContaining('A test community');
+      final theme = Theme.of(tester.element(found));
+      final [title, url] = (tester.widget<Text>(found).textSpan! as TextSpan).children!.cast<TextSpan>();
+      expect(title.text, 'A test community');
+      expect(title.style, theme.textTheme.titleLarge);
+      expect(url.text, '  https://feeds.example.com/podcast.xml');
+      expect(url.style?.color, theme.disabledColor);
       expect(tester.takeException(), isNull);
     });
 

@@ -26,12 +26,14 @@ class CommunityDetail extends StatelessWidget {
                 textAlign: TextAlign.start,
                 TextSpan(
                   children: [
-                    TextSpan(text: domain, style: theme.textTheme.titleLarge),
-                    if (community.description.isNotEmpty)
-                      // only separate from the domain when there is one, otherwise the separator is a leading indent.
+                    TextSpan(
+                      text: community.description.isEmpty ? domain : community.description,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    if (community.description.isNotEmpty && domain.isNotEmpty)
                       TextSpan(
-                        text: '${domain.isEmpty ? '' : '  '}${community.description}',
-                        style: theme.textTheme.bodyMedium,
+                        text: '  $domain',
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.disabledColor),
                       ),
                   ],
                 ),
