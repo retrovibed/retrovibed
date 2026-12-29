@@ -6,6 +6,7 @@ import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
+import 'file.picker.scope.dart';
 
 class FilesEvent {
   // DropItemFile for files, DropItemDirectory for directories.
@@ -22,7 +23,7 @@ class FileDropWell extends StatefulWidget {
       child: Column(
         mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [Icon(Icons.filter_rounded), SelectableText(text)],
+        children: [Icon(Icons.filter_rounded), Text(text)],
       ),
     );
   }
@@ -52,7 +53,7 @@ class FileDropWell extends StatefulWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.filter_rounded),
-          SelectableText("Drop Files to add them to your library."),
+          Text("Drop Files to add them to your library."),
         ],
       ),
     ),
@@ -205,7 +206,8 @@ class _FileDropWell extends State<FileDropWell> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Future<void> onPress() {
-      return FileDropWell.files(mimetypes: widget.mimetypes, extensions: widget.extensions)
+      return context
+          .filepicker(mimetypes: widget.mimetypes, extensions: widget.extensions)
           .then((resolved) {
             if (resolved.files.isEmpty) return null;
             // directories have no length of their own.
@@ -264,7 +266,8 @@ class _FileDropWell extends State<FileDropWell> {
             padding: widget.padding,
             child: ds.LoadingIconButton(
               onPressed: onPress,
-              icon: widget.child,
+              // the well is a button, selectable text would take its clicks.
+              icon: SelectionContainer.disabled(child: widget.child),
               disabled: _loading,
               tooltip: widget.tooltip,
               value: _uploaded.values.fold<int>(0, (a, b) => a + b) / _total,

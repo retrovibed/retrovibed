@@ -18,26 +18,45 @@ class WireguardSetup extends StatefulWidget {
 }
 
 class _WireguardSetupState extends State<WireguardSetup> with ds.Stateful, ds.LoadingState {
+  final StreamController<httpx.UploadProgress> _progress = StreamController<httpx.UploadProgress>();
+  double _uploaded = 0.0;
+
   @override
   void initState() {
     super.initState();
     loading = false;
+    _progress.stream.listen((event) {
+      setState(() => _uploaded = ds.transfers.percentage(event.$4.toDouble(), event.$5.toDouble()));
+    });
+  }
+
+  @override
+  void dispose() {
+    _progress.close();
+    super.dispose();
   }
 
   // only the first file is uploaded; additional configs can be added under settings.
-  Future<Widget?> _upload(ds.FilesEvent v, {StreamSink<httpx.UploadProgress>? progress}) {
+  // resolves once the upload is started, the transfer icon follows it from there.
+  Future<Widget?> _upload(ds.FilesEvent v, {StreamSink<httpx.UploadProgress>? progress}) async {
+    if (loading) return ds.NullWidget;
     final auth = [context.authz.meta.request];
     final c = v.files.first;
-    return wireguard.wireguard
-        .uploadable(c.path, c.name, c.mimeType!)
+    setState(() {
+      loading = true;
+      _uploaded = 0.0;
+    });
+    wireguard.wireguard
+        .uploadable(c.path, c.name, c.mimeType!, progress: _progress.sink)
         .then((f) => context.apiwireguard.upload((req) => req..files.add(f)))
         .then((r) => context.apiwireguard.touch(r.wireguard.id, r.wireguard.nettype, options: auth))
         .then((_) => widget.onDone())
-        .then((_) => ds.NullWidget)
         .catchError((c) {
-          setState(() => cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero));
-          return ds.NullWidget;
-        });
+          cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero);
+        })
+        .whenComplete(() => setState(() => loading = false));
+
+    return ds.NullWidget;
   }
 
   @override
@@ -61,26 +80,36 @@ class _WireguardSetupState extends State<WireguardSetup> with ds.Stateful, ds.Lo
             style: theme.textTheme.bodySmall,
           ),
           const Divider(),
-          ds.loading.Guard(
+          ds.errors.Boundary(
             cause: cause,
-            loading: loading,
             // fixed height: the drop well needs bounded constraints and the
-            // ftux overlay is wrapped in a scroll view.
+            // ftux overlay is wrapped in a scroll view. full width: the well
+            // otherwise shrinks to its spinner while the file picker is open.
             SizedBox(
+              width: double.infinity,
               height: 200,
-              child: ds.FileDropWell(
-                _upload,
-                mimetypes: const [mimex.text.plain],
-                child: ds.FileDropWell.textual("drop a wireguard configuration file"),
-                shape: RoundedRectangleBorder(borderRadius: defaults.borderRadius),
+              child: AbsorbPointer(
+                absorbing: loading,
+                child: ds.FileDropWell(
+                  _upload,
+                  mimetypes: const [mimex.text.plain],
+                  child: ds.FileDropWell.textual("drop a wireguard configuration file"),
+                  shape: RoundedRectangleBorder(borderRadius: defaults.borderRadius),
+                ),
               ),
             ),
           ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.end,
             spacing: defaults.spacing,
             children: [
-              ds.LoadingButton(const Text('Continue'), onPressed: () async => widget.onDone()),
+              if (loading)
+                ds.transfers.Icon(
+                  tooltip: 'uploading',
+                  icon: const Icon(Icons.upload, size: 16),
+                  percentage: _uploaded,
+                ),
+              const Spacer(),
+              ds.LoadingButton(const Text('Continue'), disabled: loading, onPressed: () async => widget.onDone()),
             ],
           ),
         ],

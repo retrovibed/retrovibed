@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:retrovibed/designkit.dart' as ds;
@@ -71,9 +72,10 @@ abstract class wireguard {
   static Future<http.MultipartFile> uploadable(
     String path,
     String name,
-    String mimetype,
-  ) {
-    return File(path).length().then((total) => httpx.uploadable(path, name, mimetype, total));
+    String mimetype, {
+    StreamSink<httpx.UploadProgress>? progress,
+  }) {
+    return File(path).length().then((total) => httpx.uploadable(path, name, mimetype, total, progress: progress));
   }
 
   static Future<WireguardUploadResponse> upload(

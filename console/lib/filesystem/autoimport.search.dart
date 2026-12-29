@@ -247,7 +247,7 @@ class _AutoImportListingState extends State<_AutoImportListing> with ds.Stateful
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(mimex.icofolder),
-              SelectableText("Drop a directory to monitor it for automatic import."),
+              Text("Drop a directory to monitor it for automatic import."),
             ],
           ),
         ),

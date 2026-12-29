@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
+import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 
 void main() {
@@ -309,8 +312,10 @@ void main() {
       });
 
       testWidgets('fills available space in Expanded widget', (WidgetTester tester) async {
+        const column = ValueKey('column');
         await tester.pumpApp(
           Column(
+            key: column,
             children: [
               SizedBox(height: 50, child: const Text('Fixed')),
               Expanded(
@@ -325,9 +330,9 @@ void main() {
         await tester.pumpAndSettle();
 
         final fileDropWellBox = tester.getSize(find.byType(ds.FileDropWell));
-        final scaffoldSize = tester.getSize(find.byType(Scaffold));
+        final columnSize = tester.getSize(find.byKey(column));
 
-        expect(fileDropWellBox.height, scaffoldSize.height - 50);
+        expect(fileDropWellBox.height, columnSize.height - 50);
         expect(tester.takeException(), isNull);
       });
 
@@ -418,6 +423,88 @@ void main() {
 
         expect(find.byType(ds.FileDropWell), findsOneWidget);
         expect(find.text('Flex child'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    });
+
+    group('file picker', () {
+      testWidgets('opens the picker from the nearest scope and forwards its files', (WidgetTester tester) async {
+        final dropped = <ds.FilesEvent>[];
+        final requested = <List<String>>[];
+        final file = ds.FilesEvent(files: [DropItemDirectory('/tmp/inbox', const [], mimeType: mimex.directory)]);
+        var result = const ds.FilesEvent(files: []);
+
+        await tester.pumpApp(
+          ds.ScopeFilePicker(
+            SizedBox(
+              width: 200,
+              height: 200,
+              child: ds.FileDropWell(
+                (v, {StreamSink<httpx.UploadProgress>? progress}) async {
+                  dropped.add(v);
+                  return null;
+                },
+                mimetypes: const [mimex.text.plain],
+                child: const Icon(Icons.upload),
+              ),
+            ),
+            pick: ({mimetypes = const [], extensions = const []}) async {
+              requested.add(mimetypes);
+              return result;
+            },
+          ),
+        );
+
+        // cancelled, nothing was selected.
+        await tester.tap(find.byType(IconButton));
+        await tester.pumpAndSettle();
+        expect(dropped, isEmpty);
+
+        result = file;
+        await tester.tap(find.byType(IconButton));
+        await tester.pumpAndSettle();
+        expect(dropped, [file]);
+        expect(requested, [
+          [mimex.text.plain],
+          [mimex.text.plain],
+        ]);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('opens when the label is clicked', (WidgetTester tester) async {
+        var opened = 0;
+
+        await tester.pumpApp(
+          ds.ScopeFilePicker(
+            // ds.Container makes the text below it selectable.
+            ds.Container(
+              SizedBox(
+                width: 400,
+                height: 200,
+                child: ds.FileDropWell(
+                  (_, {StreamSink<httpx.UploadProgress>? progress}) async => null,
+                  child: ds.FileDropWell.textual('drop a file'),
+                ),
+              ),
+            ),
+            pick: ({mimetypes = const [], extensions = const []}) async {
+              opened++;
+              return const ds.FilesEvent(files: []);
+            },
+          ),
+        );
+
+        final label = find.text('drop a file');
+        await tester.tap(label);
+        await tester.pumpAndSettle();
+        expect(opened, 1);
+
+        await tester.tap(label, kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        expect(opened, 2);
+
+        // not selectable.
+        expect(SelectionContainer.maybeOf(tester.element(label)), isNull);
         expect(tester.takeException(), isNull);
       });
     });

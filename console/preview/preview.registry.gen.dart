@@ -6,10 +6,12 @@ import 'package:retrovibed/community/.previews.dart' as pre0;
 import 'package:retrovibed/design.kit/.previews.dart' as pre1;
 import 'package:retrovibed/discovery/.previews.dart' as pre2;
 import 'package:retrovibed/downloads/.previews.dart' as pre3;
-import 'package:retrovibed/library/.previews.dart' as pre4;
-import 'package:retrovibed/lucene/.previews.dart' as pre5;
-import 'package:retrovibed/media/.previews.dart' as pre6;
-import 'package:retrovibed/meta/.previews.dart' as pre7;
+import 'package:retrovibed/ftux/.previews.dart' as pre4;
+import 'package:retrovibed/library/.previews.dart' as pre5;
+import 'package:retrovibed/lucene/.previews.dart' as pre6;
+import 'package:retrovibed/media/.previews.dart' as pre7;
+import 'package:retrovibed/meta/.previews.dart' as pre8;
+import 'package:retrovibed/wireguard/.previews.dart' as pre9;
 
 final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Available Downloads"), content: pre3.available()),
@@ -24,14 +26,19 @@ final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Community Content Display - download fails (server error)"), content: pre0.downloadServerError()),
   () => ds.Accordion(description: Text("Community List - owned and subscribed"), content: pre0.mixed()),
   () => ds.Accordion(description: Text("Compacting Menu"), content: pre1.compactingMenu()),
-  () => ds.Accordion(description: Text("Daemon Dropdown"), content: pre7.daemonDropdown()),
-  () => ds.Accordion(description: Text("Daemon Dropdown - readonly"), content: pre7.daemonDropdownReadonly()),
+  () => ds.Accordion(description: Text("Daemon Dropdown"), content: pre8.daemonDropdown()),
+  () => ds.Accordion(description: Text("Daemon Dropdown - readonly"), content: pre8.daemonDropdownReadonly()),
   () => ds.Accordion(description: Text("Discovery - Recent carousel"), content: pre2.recentCarousel()),
   () => ds.Accordion(description: Text("Discovery - Recommendations carousel"), content: pre2.recommendationsCarousel()),
-  () => ds.Accordion(description: Text("Known Media Card"), content: pre4.card()),
-  () => ds.Accordion(description: Text("Known Media Card - highlighted"), content: pre4.highlighted()),
-  () => ds.Accordion(description: Text("Lucene Queryer"), content: pre5.queryer()),
-  () => ds.Accordion(description: Text("Player Control Resume"), content: pre6.resume()),
+  () => ds.Accordion(description: Text("FTUX Wireguard Setup"), content: pre4.wireguardSetup()),
+  () => ds.Accordion(description: Text("FTUX Wireguard Setup - file picker open"), content: pre4.wireguardSetupPicking()),
+  () => ds.Accordion(description: Text("FTUX Wireguard Setup - loading"), content: pre4.wireguardSetupLoading()),
+  () => ds.Accordion(description: Text("FTUX Wireguard Setup - slow upload"), content: pre4.wireguardSetupUploading()),
+  () => ds.Accordion(description: Text("FTUX Wireguard Setup - upload fails"), content: pre4.wireguardSetupFailure()),
+  () => ds.Accordion(description: Text("Known Media Card"), content: pre5.card()),
+  () => ds.Accordion(description: Text("Known Media Card - highlighted"), content: pre5.highlighted()),
+  () => ds.Accordion(description: Text("Lucene Queryer"), content: pre6.queryer()),
+  () => ds.Accordion(description: Text("Player Control Resume"), content: pre7.resume()),
   () => ds.Accordion(description: Text("Publish Content"), content: pre0.publish()),
   () => ds.Accordion(description: Text("Publish Content - progress"), content: pre0.publishProgress()),
   () => ds.Accordion(description: Text("Publish Content - uploading files"), content: pre0.publishUploading()),
@@ -46,5 +53,13 @@ final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Transfers Button - error"), content: pre1.transfersButtonError()),
   () => ds.Accordion(description: Text("Transfers Icon"), content: pre1.transfersIcon()),
   () => ds.Accordion(description: Text("Transfers Row"), content: pre1.transfersRow()),
-  () => ds.Accordion(description: Text("Upload Row"), content: pre7.available()),
+  () => ds.Accordion(description: Text("Upload Row"), content: pre8.available()),
+  () => ds.Accordion(description: Text("Wireguard List"), content: pre9.populated()),
+  () => ds.Accordion(description: Text("Wireguard List - empty"), content: pre9.empty()),
+  () => ds.Accordion(description: Text("Wireguard List - loading"), content: pre9.loading()),
+  () => ds.Accordion(description: Text("Wireguard List - loading then empty"), content: pre9.loadingEmpty()),
+  () => ds.Accordion(description: Text("Wireguard List - loading then peers"), content: pre9.loadingPeers()),
+  () => ds.Accordion(description: Text("Wireguard List - permission error"), content: pre9.unauthorized()),
+  () => ds.Accordion(description: Text("Wireguard List - server error"), content: pre9.failure()),
+  () => ds.Accordion(description: Text("Wireguard List - slow upload"), content: pre9.uploading()),
 ];
