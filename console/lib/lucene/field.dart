@@ -619,6 +619,9 @@ class Genre extends Field<String> {
   String get slug => options.entries.where((e) => e.value == current).map((e) => e.key).firstOrNull ?? current;
 
   @override
+  bool get available => true;
+
+  @override
   String get hint => options.keys.firstOrNull ?? '';
 
   @override
