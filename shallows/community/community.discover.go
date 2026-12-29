@@ -91,6 +91,7 @@ func (t pluginStrategy) Discover(_ context.Context, req *deeppool.CommunitySearc
 				SyncCursorPublishedContent: uuidx.Nil().String(),
 				AutodownloadWindow:         langx.FirstNonZero(time.Duration(c.AutodownloadWindow)*time.Second, AutodownloadEverything),
 				CacheTTL:                   time.Duration(c.CacheTtl) * time.Second,
+				PosterURL:                  c.PosterUrl,
 			}) {
 				return nil
 			}

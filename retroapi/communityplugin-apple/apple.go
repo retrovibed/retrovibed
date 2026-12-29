@@ -55,6 +55,7 @@ func (t *Directory) Search(_ context.Context, query string) iterx.Seq[*deeppool.
 				Publisher string   `json:"artistName"`
 				Feed      string   `json:"feedUrl"`
 				Genres    []string `json:"genres"`
+				Artwork   string   `json:"artworkUrl600"`
 			} `json:"results"`
 		}
 		if err = jsonx.UnmarshalRead(resp.Body, &found); err != nil {
@@ -73,6 +74,7 @@ func (t *Directory) Search(_ context.Context, query string) iterx.Seq[*deeppool.
 				Genres:             ddiscapi.NewGenreSet(ddiscapi.GenresFromCategories(p.Genres...)...).String(),
 				AutodownloadWindow: uint64(retention / time.Second),
 				CacheTtl:           uint64(retention / time.Second),
+				PosterUrl:          p.Artwork,
 			}) {
 				return nil
 			}

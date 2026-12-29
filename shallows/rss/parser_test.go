@@ -147,6 +147,20 @@ func TestParse(t *testing.T) {
 		require.Equal(t, []string{"Economics", "Business", "News", "Daily News"}, channel.Categories())
 	})
 
+	for name, tc := range map[string]struct{ images, expected string }{
+		"none":                   {},
+		"plain":                  {images: `<image><url> https://example.com/1.jpg </url><title>a</title></image>`, expected: "https://example.com/1.jpg"},
+		"itunes":                 {images: `<itunes:image href="https://example.com/2.jpg"/>`, expected: "https://example.com/2.jpg"},
+		"itunes over plain":      {images: `<image><url>https://example.com/1.jpg</url></image><itunes:image href="https://example.com/2.jpg"/>`, expected: "https://example.com/2.jpg"},
+		"ignores those of items": {images: `<item><title>a</title><itunes:image href="https://example.com/3.jpg"/></item>`},
+	} {
+		t.Run("poster "+name, func(t *testing.T) {
+			_, channel, _, err := rss.Parse(t.Context(), strings.NewReader(`<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>a</title>`+tc.images+`</channel></rss>`))
+			require.NoError(t, err)
+			require.Equal(t, tc.expected, channel.Poster())
+		})
+	}
+
 	t.Run("categories survive generating and parsing", func(t *testing.T) {
 		buf := new(bytes.Buffer)
 		require.NoError(t, rss.Generator().Generate(buf, rss.Channel{Title: "example", Categories: []string{"News", "Health & Fitness"}}, iterx.From[rss.Item]()))

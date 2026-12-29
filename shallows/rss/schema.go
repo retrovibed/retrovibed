@@ -30,6 +30,23 @@ type channel struct {
 	Language      string     `xml:"language"`
 	Retrovibed    Retrovibed `xml:"metadata"`
 	Category      []category `xml:"category"`
+	Images        []image    `xml:"image"`
+}
+
+// image is either a plain image, where the url is nested, or the one podcasts use (itunes:image), where it is an attribute.
+type image struct {
+	Href string `xml:"href,attr"`
+	URL  string `xml:"url"`
+}
+
+// Poster is the url of the image of the channel, podcasts have the better one.
+func (t channel) Poster() string {
+	var podcast, plain string
+	for _, i := range t.Images {
+		podcast, plain = stringsx.First(podcast, i.Href), stringsx.First(plain, i.URL)
+	}
+
+	return strings.TrimSpace(stringsx.First(podcast, plain))
 }
 
 // category is either a plain category, where the name is the content, or the one podcasts use (itunes:category),

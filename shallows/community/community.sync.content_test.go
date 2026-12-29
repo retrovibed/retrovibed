@@ -295,6 +295,23 @@ func TestSyncContent(t *testing.T) {
 			require.Equal(t, ddiscapi.NewGenreSet(ddiscapi.GenreNewsBusiness).String(), c.Genres)
 		})
 
+		t.Run("records the poster of the feed and keeps it when the feed has none", func(t *testing.T) {
+			images := `<image><url>https://example.com/1.jpg</url></image>`
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				_, _ = io.WriteString(w, `<rss version="2.0"><channel><title>example</title>`+images+`</channel></rss>`)
+			}))
+			defer srv.Close()
+
+			q := sqltestx.Metadatabase(t)
+			c := subscribe(t, q, srv.URL)
+			for range 2 {
+				require.NoError(t, custom(q, eqtestx.NewQueue()).Message(t.Context(), []byte(c.ID)))
+				require.NoError(t, CommunityFindByID(t.Context(), q, c.ID).Scan(&c))
+				require.Equal(t, "https://example.com/1.jpg", c.PosterURL)
+				images = ""
+			}
+		})
+
 		t.Run("downloads completed episodes once", func(t *testing.T) {
 			var requests atomic.Int32
 			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()

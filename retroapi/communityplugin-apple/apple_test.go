@@ -25,7 +25,7 @@ func TestDirectory(t *testing.T) {
 			require.Equal(t, "podcast", req.URL.Query().Get("entity"))
 
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"resultCount": 3, "results": [
-				{"collectionName": "Example Money", "artistName": "Example Radio", "feedUrl": "https://example.com/1.xml", "genres": ["Business", "Podcasts", "News"]},
+				{"collectionName": "Example Money", "artistName": "Example Radio", "feedUrl": "https://example.com/1.xml", "artworkUrl600": "https://example.com/1.jpg", "genres": ["Business", "Podcasts", "News"]},
 				{"collectionName": "Without a feed", "artistName": "Example Radio"},
 				{"collectionName": "Other Money", "artistName": "Someone", "feedUrl": "https://example.com/2.xml"}
 			]}`))}
@@ -43,6 +43,8 @@ func TestDirectory(t *testing.T) {
 		require.Equal(t, ddiscapi.NewGenreSet(ddiscapi.GenreNewsBusiness, ddiscapi.GenreNews).String(), found[0].Genres)
 		require.EqualValues(t, 720*3600, found[0].AutodownloadWindow)
 		require.EqualValues(t, 720*3600, found[0].CacheTtl)
+		require.Equal(t, "https://example.com/1.jpg", found[0].PosterUrl)
+		require.Empty(t, found[1].PosterUrl)
 	})
 
 	t.Run("fails when the directory does", func(t *testing.T) {

@@ -34,6 +34,8 @@ message Community {
   uint64 autodownload_window = 1002 [ json_name = "autodownload_window" ];
   // how long downloaded content is kept, in seconds. zero is until deleted.
   uint64 cache_ttl = 1003 [ json_name = "cache_ttl" ];
+  // url of the image representing the community.
+  string poster_url = 1004 [ json_name = "poster_url" ];
 }
 
 message CommunitySearchRequest {

@@ -40,6 +40,7 @@ func CommunityOptionFromDB(c community.Community) func(*deeppool.Community) {
 		p.Genres = c.Genres
 		p.AutodownloadWindow = uint64(c.AutodownloadWindow / time.Second)
 		p.CacheTtl = uint64(c.CacheTTL / time.Second)
+		p.PosterUrl = c.PosterURL
 	}
 }
 

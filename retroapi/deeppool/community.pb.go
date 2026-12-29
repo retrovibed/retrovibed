@@ -94,7 +94,9 @@ type Community struct {
 	// how far back from now content is automatically downloaded, in seconds.
 	AutodownloadWindow uint64 `protobuf:"varint,1002,opt,name=autodownload_window,proto3" json:"autodownload_window,omitempty"`
 	// how long downloaded content is kept, in seconds. zero is until deleted.
-	CacheTtl      uint64 `protobuf:"varint,1003,opt,name=cache_ttl,proto3" json:"cache_ttl,omitempty"`
+	CacheTtl uint64 `protobuf:"varint,1003,opt,name=cache_ttl,proto3" json:"cache_ttl,omitempty"`
+	// url of the image representing the community.
+	PosterUrl     string `protobuf:"bytes,1004,opt,name=poster_url,proto3" json:"poster_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -260,6 +262,13 @@ func (x *Community) GetCacheTtl() uint64 {
 		return x.CacheTtl
 	}
 	return 0
+}
+
+func (x *Community) GetPosterUrl() string {
+	if x != nil {
+		return x.PosterUrl
+	}
+	return ""
 }
 
 type CommunitySearchRequest struct {
@@ -952,7 +961,7 @@ var File_community_community_proto protoreflect.FileDescriptor
 
 const file_community_community_proto_rawDesc = "" +
 	"\n" +
-	"\x19community/community.proto\x12\x14retrovibed.community\"\x91\x05\n" +
+	"\x19community/community.proto\x12\x14retrovibed.community\"\xb2\x05\n" +
 	"\tCommunity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\n" +
@@ -979,7 +988,10 @@ const file_community_community_proto_rawDesc = "" +
 	"\fnext_sync_at\x18\xe8\a \x01(\tR\fnext_sync_at\x12\x17\n" +
 	"\x06genres\x18\xe9\a \x01(\tR\x06genres\x121\n" +
 	"\x13autodownload_window\x18\xea\a \x01(\x04R\x13autodownload_window\x12\x1d\n" +
-	"\tcache_ttl\x18\xeb\a \x01(\x04R\tcache_ttlJ\x04\b\a\x10\bJ\x05\b\x12\x10\xe8\a\"\x9b\x01\n" +
+	"\tcache_ttl\x18\xeb\a \x01(\x04R\tcache_ttl\x12\x1f\n" +
+	"\n" +
+	"poster_url\x18\xec\a \x01(\tR\n" +
+	"poster_urlJ\x04\b\a\x10\bJ\x05\b\x12\x10\xe8\a\"\x9b\x01\n" +
 	"\x16CommunitySearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x14\n" +

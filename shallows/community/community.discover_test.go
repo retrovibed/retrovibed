@@ -105,7 +105,7 @@ func TestDiscover(t *testing.T) {
 
 	t.Run("stores custom communities, finding one again keeps its subscription and settings", func(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
-		feed := &deeppool.Community{Id: uuidx.NewV7().String(), AccountId: uuidx.NewV4().String(), Url: "https://example.com/podcast.xml", Description: "daily", Mimetype: mimex.Audio, AutodownloadWindow: 3600, CacheTtl: 60}
+		feed := &deeppool.Community{Id: uuidx.NewV7().String(), AccountId: uuidx.NewV4().String(), Url: "https://example.com/podcast.xml", Description: "daily", Mimetype: mimex.Audio, AutodownloadWindow: 3600, CacheTtl: 60, PosterUrl: "https://example.com/1.jpg"}
 
 		names, err := discover(t.Context(), q, news, finds(
 			feed,
@@ -124,17 +124,19 @@ func TestDiscover(t *testing.T) {
 		require.Equal(t, mimex.Audio, c.Mimetype)
 		require.Equal(t, time.Hour, c.AutodownloadWindow)
 		require.Equal(t, time.Minute, c.CacheTTL)
+		require.Equal(t, "https://example.com/1.jpg", c.PosterURL)
 		require.False(t, c.SubscribedAt.Before(timex.Inf()))
 		require.False(t, c.NextSyncAt.Before(timex.Inf()))
 
 		require.NoError(t, community.CommunitySubscribe(t.Context(), q, c.ID).Scan(&c))
-		feed.Description, feed.AutodownloadWindow, feed.CacheTtl = "changed", 0, 0
+		feed.Description, feed.AutodownloadWindow, feed.CacheTtl, feed.PosterUrl = "changed", 0, 0, ""
 		seq := community.Discover(t.Context(), q, news, finds(feed))
 		for c := range seq.Each(t.Context()) {
 			require.Equal(t, "changed", c.Description)
 			require.True(t, c.SubscribedAt.Before(timex.Inf()))
 			require.Equal(t, time.Hour, c.AutodownloadWindow)
 			require.Equal(t, time.Minute, c.CacheTTL)
+			require.Equal(t, "https://example.com/1.jpg", c.PosterURL)
 		}
 		require.NoError(t, seq.Err())
 	})
