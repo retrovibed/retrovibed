@@ -18,11 +18,13 @@ class CommunityDetail extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Flexible(
-              child: Text.rich(
+        SizedBox(
+          width: double.infinity,
+          // the created date moves below the title when there isn't enough space for both.
+          child: Wrap(
+            spacing: ds.Defaults.kSpacing / 2,
+            children: [
+              Text.rich(
                 textAlign: TextAlign.start,
                 TextSpan(
                   children: [
@@ -40,22 +42,24 @@ class CommunityDetail extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
-        ),
-        Row(
-          spacing: ds.Defaults.kSpacing / 2,
-          children: [
-            if (community.hidden) Icon(Icons.lock, size: 12, color: theme.colorScheme.outline),
-            // the timestamp text has no style of its own, it takes the ambient one.
-            DefaultTextStyle.merge(
-              style: theme.textTheme.bodySmall,
-              child: ds.Timestamp.iso8601(
-                community.createdAt,
-                leading: Text('Created: ', style: theme.textTheme.bodySmall),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: ds.Defaults.kSpacing / 2,
+                children: [
+                  // a wrap can't align baselines, the empty title gives both the same one.
+                  Text('', style: theme.textTheme.titleLarge),
+                  if (community.hidden) Icon(Icons.lock, size: 12, color: theme.colorScheme.outline),
+                  // the timestamp text has no style of its own, it takes the ambient one.
+                  DefaultTextStyle.merge(
+                    style: theme.textTheme.labelSmall?.copyWith(color: theme.disabledColor),
+                    child: ds.Timestamp.iso8601(community.createdAt),
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (genres.isNotEmpty)
           Wrap(
@@ -65,6 +69,7 @@ class CommunityDetail extends StatelessWidget {
                   (g) => Chip(
                     label: Text(g, style: theme.textTheme.bodySmall),
                     padding: EdgeInsets.zero,
+                    shape: const RoundedRectangleBorder(borderRadius: ds.Defaults.kBorderRadius),
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),

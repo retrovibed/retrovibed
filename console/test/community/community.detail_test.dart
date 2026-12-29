@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
@@ -95,10 +96,8 @@ void main() {
       await tester.pumpApp(CommunityDetail(community: community));
       await tester.pumpAndSettle();
 
-      // Only the url Row and timestamp should be present — no description text
-      final column = tester.widget<Column>(find.byType(Column).first);
-      // 2 children: url Row, Timestamp
-      expect(column.children.length, equals(2));
+      final title = tester.widget<Text>(find.textContaining('example'));
+      expect(title.textSpan!.toPlainText(), 'example');
       expect(tester.takeException(), isNull);
     });
 
@@ -112,9 +111,45 @@ void main() {
       await tester.pumpApp(CommunityDetail(community: community));
       await tester.pumpAndSettle();
 
-      expect(find.text('Created: '), findsOneWidget);
+      final found = find.textContaining('2024');
+      final theme = Theme.of(tester.element(found));
+      final style = tester.widget<RichText>(find.descendant(of: found, matching: find.byType(RichText))).text.style;
+      expect(find.text('Created: '), findsNothing);
+      expect(style?.color, theme.disabledColor);
+      expect(style?.fontSize, theme.textTheme.labelSmall?.fontSize);
       expect(tester.takeException(), isNull);
     });
+
+    for (final (width, inline) in [(780.0, true), (320.0, false)]) {
+      testWidgets('created is ${inline ? 'beside' : 'below'} the title at $width', (WidgetTester tester) async {
+        await tester.pumpApp(
+          Center(
+            child: SizedBox(
+              width: width,
+              child: CommunityDetail(
+                community: Community(description: 'A test community', createdAt: '2024-01-15T14:30:00Z'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final title = tester.getRect(find.textContaining('A test community'));
+        final created = tester.getRect(find.textContaining('2024'));
+        expect(created.top >= title.bottom, !inline);
+        expect(created.left >= title.right, inline);
+        if (inline) {
+          final [a, b] = ['A test community', '2024'].map((text) {
+            final p = tester.renderObject<RenderParagraph>(
+              find.descendant(of: find.textContaining(text), matching: find.byType(RichText)),
+            );
+            return p.localToGlobal(Offset(0, p.getDryBaseline(p.constraints, TextBaseline.alphabetic)!)).dy;
+          }).toList();
+          expect(b, moreOrLessEquals(a, epsilon: 0.5));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('shows lock icon when hidden', (WidgetTester tester) async {
       final community = Community(
