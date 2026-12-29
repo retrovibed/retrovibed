@@ -12,6 +12,7 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
+	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -97,7 +98,7 @@ func TestResyncEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Equal(t, communityID, result.Community.Id)
 		require.Equal(t, "https://resynced.community.retrovibe.space", result.Community.Url)
 		require.Len(t, result.Items, 1)
@@ -166,7 +167,7 @@ func TestResyncEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var resynced deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &resynced))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &resynced))
 		require.Len(t, resynced.Items, 2)
 
 		// the console assigns the resync response wholesale to its state and pages
@@ -184,7 +185,7 @@ func TestResyncEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, followup.Code)
 
 		var paged deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(followup.Body.Bytes(), &paged))
+		require.NoError(t, jsonx.Unmarshal(followup.Body.Bytes(), &paged))
 		require.Len(t, paged.Items, 2)
 	})
 
