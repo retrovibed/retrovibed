@@ -32,6 +32,17 @@ class _CardState extends State<Card> with ds.Stateful, ds.LoadingState {
   }
 
   void _fetch() {
+    // without a session there is nothing to look up, the local identity is displayed.
+    if (context.session.current.isZero) {
+      setState(() {
+        loading = false;
+        cause = ds.Cause.zero;
+        _session = authn.sessions.zero();
+        _authn = meta.Authn();
+      });
+      return;
+    }
+
     setState(() {
       loading = true;
       cause = ds.Cause.zero;

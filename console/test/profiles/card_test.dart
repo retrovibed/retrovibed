@@ -15,15 +15,18 @@ Future<authn.Session> _failSession() => Future.error(Exception('session error'))
 
 Future<meta.Authn> _failCurrent() => Future.error(Exception('current error'));
 
+authn.Session _held() => authn.Session(profile: meta.Profile(id: 'profile-1'));
+
 // installs the session lookup and the authn lookup the card reads from its scopes.
 Widget _scoped(
   Widget child, {
+  authn.Session Function() held = _held,
   Future<authn.Session> Function() session = _mockSession,
   Future<meta.Authn> Function() current = _mockCurrent,
 }) {
   return authn.SessionAPI.fake(
     authn.SessionData(
-      view: authn.SessionView(authn.sessions.zero, session, (_) {}),
+      view: authn.SessionView(held, session, (_) {}),
       child: child,
     ),
     authn: current,
@@ -192,6 +195,31 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('an unexpected problem has occurred'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('displays the guest without any requests when there is no session', (WidgetTester tester) async {
+        var requests = 0;
+
+        await tester.pumpApp(
+          _scoped(
+            profiles.Card(),
+            held: authn.sessions.zero,
+            session: () {
+              requests++;
+              return _failSession();
+            },
+            current: () {
+              requests++;
+              return _failCurrent();
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(requests, equals(0));
+        expect(find.text('an unexpected problem has occurred'), findsNothing);
+        expect(find.text('guest'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
