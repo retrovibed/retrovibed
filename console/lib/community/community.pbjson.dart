@@ -72,6 +72,7 @@ const Community$json = {
       '10': 'autodownload_window'
     },
     {'1': 'cache_ttl', '3': 1003, '4': 1, '5': 4, '10': 'cache_ttl'},
+    {'1': 'poster_url', '3': 1004, '4': 1, '5': 9, '10': 'poster_url'},
   ],
   '9': [
     {'1': 7, '2': 8},
@@ -92,7 +93,8 @@ final $typed_data.Uint8List communityDescriptor = $convert.base64Decode(
     'C2RlZmF1bHRfdHRsEioKEGRlZmF1bHRfbGFuZ3VhZ2UYESABKAlSEGRlZmF1bHRfbGFuZ3VhZ2'
     'USIwoMbmV4dF9zeW5jX2F0GOgHIAEoCVIMbmV4dF9zeW5jX2F0EhcKBmdlbnJlcxjpByABKAlS'
     'BmdlbnJlcxIxChNhdXRvZG93bmxvYWRfd2luZG93GOoHIAEoBFITYXV0b2Rvd25sb2FkX3dpbm'
-    'RvdxIdCgljYWNoZV90dGwY6wcgASgEUgljYWNoZV90dGxKBAgHEAhKBQgSEOgH');
+    'RvdxIdCgljYWNoZV90dGwY6wcgASgEUgljYWNoZV90dGwSHwoKcG9zdGVyX3VybBjsByABKAlS'
+    'CnBvc3Rlcl91cmxKBAgHEAhKBQgSEOgH');
 
 @$core.Deprecated('Use communitySearchRequestDescriptor instead')
 const CommunitySearchRequest$json = {

@@ -42,6 +42,7 @@ class Community extends $pb.GeneratedMessage {
     $core.String? genres,
     $fixnum.Int64? autodownloadWindow,
     $fixnum.Int64? cacheTtl,
+    $core.String? posterUrl,
   }) {
     final result = Community._();
     if (id != null) result.id = id;
@@ -65,6 +66,7 @@ class Community extends $pb.GeneratedMessage {
     if (autodownloadWindow != null)
       result.autodownloadWindow = autodownloadWindow;
     if (cacheTtl != null) result.cacheTtl = cacheTtl;
+    if (posterUrl != null) result.posterUrl = posterUrl;
     return result;
   }
 
@@ -109,6 +111,7 @@ class Community extends $pb.GeneratedMessage {
     ..a<$fixnum.Int64>(
         1003, _omitFieldNames ? '' : 'cache_ttl', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOS(1004, _omitFieldNames ? '' : 'poster_url')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -305,6 +308,16 @@ class Community extends $pb.GeneratedMessage {
   $core.bool hasCacheTtl() => $_has(18);
   @$pb.TagNumber(1003)
   void clearCacheTtl() => $_clearField(1003);
+
+  /// url of the image representing the community.
+  @$pb.TagNumber(1004)
+  $core.String get posterUrl => $_getSZ(19);
+  @$pb.TagNumber(1004)
+  set posterUrl($core.String value) => $_setString(19, value);
+  @$pb.TagNumber(1004)
+  $core.bool hasPosterUrl() => $_has(19);
+  @$pb.TagNumber(1004)
+  void clearPosterUrl() => $_clearField(1004);
 }
 
 class CommunitySearchRequest extends $pb.GeneratedMessage {
