@@ -2,7 +2,6 @@ package communityapi_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -181,7 +180,7 @@ func TestTombstonedEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentDeleteResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotNil(t, result.PublishedContent)
 		require.Equal(t, pc.ID, result.PublishedContent.Id)
 		require.Equal(t, lmd.ID, result.PublishedContent.LibraryId)

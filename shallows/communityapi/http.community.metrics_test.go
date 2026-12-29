@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -92,7 +93,7 @@ func TestMetricsSearchEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result communityapi.CommunityMetricsResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotNil(t, result.Summary)
 		require.Equal(t, uint32(0), result.Summary.Subscribers)
 		require.Empty(t, result.Items)
@@ -143,7 +144,7 @@ func TestMetricsSearchEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result communityapi.CommunityMetricsResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotNil(t, result.Summary)
 		require.Equal(t, uint32(42), result.Summary.Subscribers)
 	})
@@ -202,7 +203,7 @@ func TestMetricsSearchEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result communityapi.CommunityMetricsResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 1)
 		require.Equal(t, publishedContent.ID, result.Items[0].PublishedContentId)
 		require.Equal(t, uint32(5), result.Items[0].Archivers)
@@ -456,7 +457,7 @@ func TestMetricsSyncEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var progress communityapi.MetricsSyncProgress
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &progress))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &progress))
 		require.Equal(t, "completed", progress.Status)
 		require.Equal(t, int32(1), progress.CommunityMetricsCount)
 		require.Equal(t, int32(1), progress.ContentMetricsCount)

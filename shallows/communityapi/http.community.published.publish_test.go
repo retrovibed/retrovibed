@@ -8,6 +8,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
+	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -88,7 +89,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, lmd.Mimetype, result.PublishedContent.Mimetype)
 		require.Equal(t, "", result.PublishedContent.MagnetUri)
@@ -164,7 +165,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, lmd.Mimetype, result.PublishedContent.Mimetype)
 
@@ -238,7 +239,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 
 		var pc community.PublishedContent
@@ -311,7 +312,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 
 		var pc community.PublishedContent
@@ -385,7 +386,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 
 		var pc community.PublishedContent
@@ -467,7 +468,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, communityID, result.PublishedContent.CommunityId)
 		require.Equal(t, description, result.PublishedContent.Description)
@@ -542,7 +543,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Equal(t, reqKnownMediaID, result.PublishedContent.KnownMediaId)
 
 		var pc community.PublishedContent
@@ -610,7 +611,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Equal(t, lmdKnownMediaID, result.PublishedContent.KnownMediaId)
 
 		var pc community.PublishedContent
@@ -744,7 +745,7 @@ func TestPublishEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishContentResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, "", result.PublishedContent.MagnetUri)
 	})

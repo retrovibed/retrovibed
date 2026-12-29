@@ -10,6 +10,7 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/formx"
+	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -108,7 +109,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 2)
 
 		ids := []string{result.Items[0].LibraryId, result.Items[1].LibraryId}
@@ -191,7 +192,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 1)
 		require.Equal(t, lmd1.ID, result.Items[0].LibraryId)
 	})
@@ -272,7 +273,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 2)
 		require.Equal(t, lmd2.ID, result.Items[0].LibraryId) // newer published_at first
 		require.Equal(t, lmd1.ID, result.Items[1].LibraryId)
@@ -359,7 +360,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Len(t, result.Items, 1)
 		require.Equal(t, lmd1.ID, result.Items[0].LibraryId)
 	})
@@ -431,7 +432,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Empty(t, result.Items)
 	})
 
@@ -476,7 +477,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Empty(t, result.Items)
 	})
 
@@ -547,7 +548,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.Equal(t, http.StatusOK, resp.Code)
 
 			var result deeppool.PublishedContentSearchResponse
-			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+			require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 			require.Len(t, result.Items, 1, "page %d", page)
 			require.Equal(t, expectedOrder[page], result.Items[0].LibraryId, "page %d", page)
 			seen = append(seen, result.Items[0].LibraryId)
@@ -569,7 +570,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.Code)
 
 		var result deeppool.PublishedContentSearchResponse
-		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result))
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.Empty(t, result.Items)
 	})
 
@@ -661,7 +662,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
 			var result deeppool.PublishedContentSearchResponse
-			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+			require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 
 			ids := make([]string, 0, len(result.Items))
 			for _, item := range result.Items {
@@ -759,7 +760,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
 			var result deeppool.PublishedContentSearchResponse
-			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+			require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 
 			ids := make([]string, 0, len(result.Items))
 			for _, item := range result.Items {
@@ -854,7 +855,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
 			var result deeppool.PublishedContentSearchResponse
-			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+			require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 
 			ids := make([]string, 0, len(result.Items))
 			for _, item := range result.Items {
@@ -927,7 +928,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.Equal(t, http.StatusOK, resp.Code, tc.name)
 
 			var result deeppool.PublishedContentSearchResponse
-			require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &result), tc.name)
+			require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result), tc.name)
 			require.Len(t, result.Items, 1, tc.name)
 			require.Equal(t, pc.ID, result.Items[0].Id, tc.name)
 		}
