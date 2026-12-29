@@ -13,7 +13,7 @@ class CommunityDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final domain = api.communities.domain(community.url);
-    final genres = lucene.genreset.slugs(community.genres);
+    final genres = lucene.genreset.slugs(community.genres).expand((g) => g.split('.')).toSet();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

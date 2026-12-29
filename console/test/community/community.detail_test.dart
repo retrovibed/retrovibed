@@ -74,7 +74,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(tester.widgetList<Chip>(find.byType(Chip)).map((c) => (c.label as Text).data), ['news', 'news.business']);
+      expect(tester.widgetList<Chip>(find.byType(Chip)).map((c) => (c.label as Text).data), ['news', 'business']);
       expect(tester.takeException(), isNull);
     });
 
