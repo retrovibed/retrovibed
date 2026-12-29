@@ -46,7 +46,7 @@ func main() {
 			),
 			console.BuildDevDarwin,
 			// flutter run re-runs hook/build.dart, and RunDev builds its runtime from a
-			// bare shell.Runtime(), so without this it inherits flutterRuntimev2's
+			// bare shell.Runtime(), so without this it inherits flutterDevRuntime's
 			// dev.native.libs/example.so defaults instead of the darwin ones.
 			console.RunDev(
 				"flutter run -d macos --use-application-binary=build/macos/Build/Products/Debug/retrovibed.app",

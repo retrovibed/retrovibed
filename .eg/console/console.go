@@ -27,12 +27,19 @@ func flutterRuntimev2(v shell.Command) shell.Command {
 		EnvironFrom(eggolang.Env()...).
 		Environ("GOTMPDIR", egenv.DirectoryWorkload(".eg", "golang")).
 		Environ("PUB_CACHE", egenv.DirectoryCache(".eg", "dart")).
+		Environ("RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY", egenv.DirectoryWorkload("native.libs")).
+		Environ("NIX_RETROVIBED_SHARED_NATIVE_LIBS", egenv.DirectoryWorkload("native.libs", "example.so"))
+}
+
+// flutterDevRuntime is flutterRuntimev2 with the native libraries of local development.
+func flutterDevRuntime(v shell.Command) shell.Command {
+	return flutterRuntimev2(v).
 		Environ("RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY", egenv.DirectoryCache("dev.native.libs")).
 		Environ("NIX_RETROVIBED_SHARED_NATIVE_LIBS", egenv.DirectoryCache("dev.native.libs", "example.so"))
 }
 
 func Tests(ctx context.Context, _ eg.Op) error {
-	runtime := flutterRuntimev2(shell.Runtime())
+	runtime := flutterDevRuntime(shell.Runtime())
 	return shell.Run(
 		ctx,
 		runtime.New("mkdir -p ${GOTMPDIR}"),
@@ -50,7 +57,7 @@ func Linting(ctx context.Context, _ eg.Op) error {
 }
 
 func GenerateTestBinding(ctx context.Context, _ eg.Op) error {
-	runtime := flutterRuntimev2(shell.Runtime())
+	runtime := flutterDevRuntime(shell.Runtime())
 	return shell.Run(
 		ctx,
 		runtime.New("go -C retrovibedbind build -buildmode=c-shared -buildvcs=true --tags duckdb_use_lib -o ${RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY}/libretrovibed.so ./...").

@@ -31,7 +31,7 @@ func main() {
 			egenv.DirectoryCache("dev.native.libs"),
 			egenv.DirectoryCache("dev.native.libs"),
 		),
-		console.BuildLinux,
+		console.BuildDevLinux,
 	)
 
 	if err != nil {

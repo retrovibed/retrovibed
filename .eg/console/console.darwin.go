@@ -24,7 +24,7 @@ func DarwinLibDir() string {
 
 // darwinRuntime applies flutterRuntimev2's defaults and then re-asserts the native-libs
 // directory on top, the same way androidRuntime does: flutterRuntimev2 unconditionally
-// points both variables at its own dev.native.libs default, so it has to be applied first.
+// points both variables at its own default, so it has to be applied first.
 func darwinRuntime(runtime shell.Command) shell.Command {
 	dir := DarwinLibDir()
 	return flutterRuntimev2(runtime).

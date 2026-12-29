@@ -6,10 +6,10 @@ import (
 	"github.com/egdaemon/eg/runtime/wasi/shell"
 )
 
-// devRuntime applies flutterRuntimev2's defaults and the environment shared by every
+// devRuntime applies flutterDevRuntime's defaults and the environment shared by every
 // local development run of the console.
 func devRuntime(rt shell.Command) shell.Command {
-	return flutterRuntimev2(rt).
+	return flutterDevRuntime(rt).
 		Environ("RETROVIBED_TORRENT_AUTO_DISCOVERY", true).
 		Environ("RETROVIBED_METADATA_AUTODOWNLOAD", false).
 		Environ("RETROVIBED_DDISC_INDEX_RATIO", 99).

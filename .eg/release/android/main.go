@@ -22,7 +22,7 @@ import (
 // androidruntime does not set the native-libs directory itself —
 // console.BuildAndroidAPK/BuildAndroidBundle apply that after
 // flutterRuntimev2, since flutterRuntimev2 unconditionally overrides it
-// with its own dev.native.libs default and would clobber it if set here
+// with its own default and would clobber it if set here
 // first.
 func androidruntime() shell.Command {
 	return shell.Env().

@@ -55,6 +55,7 @@ func EnsureDuckDBSource(duckdbsrc, duckdbinet, duckdbvss string) eg.OpFn {
 func baseIOSRuntime() shell.Command {
 	return flutterRuntimev2(shell.Runtime()).
 		Debug().
+		Environ("RETROVIBED_SHARED_NATIVE_LIBS_DIRECTORY", egenv.DirectoryCache("dev.native.libs")).
 		Environ("IOSENV", egenv.DirectoryCache("ios.compile.env")).
 		Environ("LANG", "en_US.UTF-8")
 }

@@ -26,7 +26,7 @@ func main() {
 		),
 		egbug.Log("GENERATE COMPLETED"),
 		eg.Parallel(
-			eg.Sequential(console.GenerateTestBinding, console.BuildLinux),
+			eg.Sequential(console.GenerateTestBinding, console.BuildDevLinux),
 			shallows.Compile(),
 		),
 		egbug.Log("BUILD COMPLETED"),

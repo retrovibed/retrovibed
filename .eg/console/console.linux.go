@@ -30,3 +30,13 @@ func BuildLinux(ctx context.Context, _ eg.Op) error {
 			Timeout(egenv.TTL()),
 	)
 }
+
+// BuildDevLinux is BuildLinux using the native libraries of local development.
+func BuildDevLinux(ctx context.Context, _ eg.Op) error {
+	runtime := flutterDevRuntime(shell.Runtime())
+	return shell.Run(
+		ctx,
+		runtime.New("flutter build linux -v --release lib/main.dart").
+			Timeout(egenv.TTL()),
+	)
+}
