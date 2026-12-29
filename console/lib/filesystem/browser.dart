@@ -144,7 +144,13 @@ class _FilesystemBrowser extends State<Browser> with ds.Stateful, ds.LoadingStat
                           ..files.add(v),
                       ),
                     )
-                    .catchError((_) => media.MediaUploadResponse(), test: httpx.ErrorsTest.aborted);
+                    .catchError((_) => media.MediaUploadResponse(), test: httpx.ErrorsTest.aborted)
+                    .catchError((cause) {
+                      setState(() {
+                        this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
+                      });
+                      return media.MediaUploadResponse();
+                    });
               }),
             )
             .then((_) => refresh(_res.next))

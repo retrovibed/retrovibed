@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/media/media.pb.dart';
-import 'package:retrovibed/media/media.known.pb.dart';
 import 'package:retrovibed/community/community.pb.dart';
 import 'package:retrovibed/community/publish.content.dart';
 import 'package:retrovibed/community/publish.metadata.dart';
 import 'package:retrovibed/community/publish.confirmation.dart';
+import 'package:retrovibed/community/publish.item.dart';
 
 class _StepIndicator extends StatelessWidget {
   final List<(Widget, Widget, Widget Function(_PublishContainerState))> steps;
@@ -83,26 +83,53 @@ class PublishContainer extends StatefulWidget {
 
 class _PublishContainerState extends State<PublishContainer> with ds.Stateful, ds.LoadingState {
   int _step = 0;
-  Download? _download;
-  Known? _known;
-  Community? _community;
+  // the items being published, in the order they were selected.
+  List<PublishItem> _items = [];
+  // the items are being saved or published, so they and the step cannot be changed.
+  bool _locked = false;
 
   @override
   void initState() {
     super.initState();
     loading = false;
-    _community = widget.community;
-  }
-
-  void _mutate(void Function(_PublishContainerState) fn) {
-    setState(() {
-      fn(this);
-    });
   }
 
   void navigate(int delta) {
-    _mutate((s) {
-      s._step = (s._step + delta).clamp(0, _steps.length - 1);
+    setState(() {
+      _step = (_step + delta).clamp(0, _steps.length - 1);
+    });
+  }
+
+  PublishItem? _selected(Media media) => _items.where((i) => i.media.id == media.id).firstOrNull;
+
+  PublishItem _create(Media media) =>
+      PublishItem(media, publishMode: widget.community?.defaultPublishMode ?? PublishMode.UNLISTED);
+
+  void _toggle(Media media) {
+    final upd = _selected(media) == null ? _create(media) : null;
+    setState(() {
+      _items = ds.fnOnChangeOrInsert(_items, upd, (i) => i.media.id == media.id);
+    });
+  }
+
+  // uploads can complete after moving on from the first step.
+  void _uploaded(Media media) {
+    final confirming = _step == _steps.length - 1;
+    // already publishing, the upload is available in the library.
+    if (confirming && _locked) return;
+    // uploading a file that is already selected results in the same media, keep its edits.
+    final upd = _selected(media) ?? _create(media);
+    setState(() {
+      _items = ds.fnOnChangeOrInsert(_items, upd, (i) => i.media.id == media.id);
+      // it still has to be described.
+      if (confirming) _step = 1;
+    });
+  }
+
+  void _remove(PublishItem item) {
+    setState(() {
+      _items = ds.fnOnChange(_items, null, (i) => i.media.id == item.media.id);
+      if (_items.isEmpty) _step = 0;
     });
   }
 
@@ -111,30 +138,29 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
       const Text('Select Content'),
       const Text('Library'),
       (s) => PublishContent(
-        onSelect: (item) => s._mutate((state) {
-          state._download = item;
-          state._step = 1;
-        }),
+        items: s._items,
+        onToggle: s._toggle,
+        onUploaded: s._uploaded,
+        onContinue: () => s.navigate(1),
       ),
     ),
     (
       const Text('Media Info'),
       const Text('Media'),
       (s) => PublishMetadata(
-        download: s._download,
-        onConfirm: (known) => s._mutate((state) {
-          state._known = known;
-          state._step = 2;
-        }),
+        items: s._items,
+        onRemove: s._remove,
+        onBusy: (busy) => s.setState(() => s._locked = busy),
+        onConfirm: () => s.navigate(1),
       ),
     ),
     (
       const Text('Confirm Publishing'),
       const Text('Confirm'),
       (s) => PublishConfirmation(
-        download: s._download,
-        community: s._community,
-        knownMedia: s._known,
+        items: s._items,
+        community: s.widget.community ?? Community(),
+        onStarted: () => s.setState(() => s._locked = true),
         onPublished: s.widget.onPublished,
       ),
     ),
@@ -145,7 +171,6 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
     final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
     final (title, _, builder) = _steps[_step];
-    final content = builder(this);
 
     return ds.Container(
       padding: defaults.padding / 2,
@@ -157,7 +182,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (_step > 0) IconButton(onPressed: () => navigate(-1), icon: Icon(Icons.arrow_back)),
+              if (_step > 0) IconButton(onPressed: _locked ? null : () => navigate(-1), icon: Icon(Icons.arrow_back)),
               DefaultTextStyle(
                 style: theme.textTheme.headlineSmall!,
                 textAlign: TextAlign.center,
@@ -168,11 +193,7 @@ class _PublishContainerState extends State<PublishContainer> with ds.Stateful, d
           ),
           _StepIndicator(steps: _steps, current: _step),
           SizedBox(height: defaults.spacing * 2),
-          Expanded(
-            child: SingleChildScrollView(
-              child: ds.errors.Boundary(content, cause: cause),
-            ),
-          ),
+          Expanded(child: builder(this)),
         ],
       ),
     );

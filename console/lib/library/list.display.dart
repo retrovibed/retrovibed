@@ -20,6 +20,8 @@ class AvailableListDisplay extends StatefulWidget {
   // rendered before and after the rows.
   final List<Widget> leading;
   final List<Widget> trailing;
+  // called with the media created by each completed upload.
+  final void Function(media.Media) onUploaded;
   const AvailableListDisplay({
     super.key,
     this.controller,
@@ -28,6 +30,7 @@ class AvailableListDisplay extends StatefulWidget {
     this.mimetypes = const [],
     this.leading = const [],
     this.trailing = const [],
+    this.onUploaded = ds.fnNoop,
   });
 
   @override
@@ -104,6 +107,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.Stateful
                           setState(() {
                             _res.items.add(uploaded.media);
                           });
+                          widget.onUploaded(uploaded.media);
                         })
                         .catchError((_) {}, test: httpx.ErrorsTest.aborted)
                         .catchError((cause) {
@@ -172,7 +176,7 @@ class _AvailableListDisplay extends State<AvailableListDisplay> with ds.Stateful
               ),
             ],
           ),
-          meta.TransfersRow(margin: defaults.margin.copyWith(top: 0, bottom: 0) * 2),
+          meta.TransfersRow(),
           ...widget.leading,
         ],
       ),

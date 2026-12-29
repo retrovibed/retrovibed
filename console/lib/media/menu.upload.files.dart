@@ -17,6 +17,7 @@ Future<void> uploadfiles(
 }) {
   final apiupload = context.apimedia.media.upload;
   final progress = context.uploading.progress;
+  final messenger = ScaffoldMessenger.of(context);
   return FileDropWell.files(mimetypes: mimetypes).then((evt) {
     return Future.wait(
       evt.files.map((c) {
@@ -28,7 +29,12 @@ Future<void> uploadfiles(
                 (method, url) => http.AbortableMultipartRequest(method, url, abortTrigger: abort.future)..files.add(v),
               );
             })
-            .catchError((_) => api.MediaUploadResponse(), test: httpx.ErrorsTest.aborted);
+            .catchError((_) => api.MediaUploadResponse(), test: httpx.ErrorsTest.aborted)
+            .catchError((cause) {
+              debugPrint("unable to upload ${c.name}: $cause");
+              messenger.showSnackBar(SnackBar(content: Text("unable to upload ${c.name}")));
+              return api.MediaUploadResponse();
+            });
       }),
     ).then((_) {
       final freshNext = search.value.next.clone();

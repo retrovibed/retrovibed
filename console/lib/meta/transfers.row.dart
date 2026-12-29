@@ -82,7 +82,9 @@ class _UploadRowState extends State<_UploadRow> {
 
     return ds.transfers.Row(
       name: name,
-      percentage: ds.transfers.percentage(uploaded.toDouble(), total.toDouble()),
+      percentage: total == httpx.unknownFileSize
+          ? null
+          : ds.transfers.percentage(uploaded.toDouble(), total.toDouble()),
       // a finished upload is no longer moving bytes.
       rate: completed ? 0 : _rate,
       help: ds.Hint.multiline([

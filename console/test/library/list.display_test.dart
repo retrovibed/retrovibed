@@ -1,6 +1,9 @@
+import 'dart:io';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/library/list.display.dart';
+import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/uuidx.dart' as uuidx;
@@ -189,6 +192,35 @@ void main() {
         physicalSize: const Size(300, 600),
       );
       await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reports completed uploads', (WidgetTester tester) async {
+      final uploaded = <String>[];
+      final dir = Directory.systemTemp.createTempSync('retrovibed_upload_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/upload.mp4')..writeAsStringSync('content');
+
+      await tester.pumpApp(
+        media.ScopeMedia.fake(
+          AvailableListDisplay(onUploaded: (m) => uploaded.add(m.id)),
+          media: media.APIMedia.fake(search: _mockSearchWithItems, upload: _mockUpload),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final well = tester.widget<ds.FileDropWell>(find.byType(ds.FileDropWell).first);
+      await tester.runAsync(
+        () => well.onDropped(
+          ds.FilesEvent(
+            files: [DropItemFile(file.path, name: 'upload.mp4', mimeType: 'video/mp4')],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(uploaded, equals([uuidx.withSuffix(99)]));
+      expect(find.text('Uploaded Media'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

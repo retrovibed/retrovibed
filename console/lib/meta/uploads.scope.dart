@@ -47,6 +47,8 @@ class _UploadState extends State<UploadScope> {
       });
       if (event.$4 == event.$5) {
         Future.delayed(widget.delay).then((_) {
+          // the scope can be removed before the completed upload is cleared.
+          if (!mounted) return;
           setState(() {
             _uploading.removeWhere((id, evt) => evt.$4 == evt.$5);
           });

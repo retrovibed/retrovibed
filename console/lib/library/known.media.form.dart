@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/media/media.known.pb.dart';
+import 'package:retrovibed/timex.dart' as timex;
 
 class KnownMediaForm extends StatefulWidget {
   final void Function(KnownCreateRequest) onChange;
@@ -27,7 +28,7 @@ class _KnownMediaFormState extends State<KnownMediaForm> {
         widget.initial ??
         KnownCreateRequest(
           known: Known(
-            released: DateTime.now().toIso8601String().split('T').first,
+            released: timex.formatISO8601(timex.now()),
             adult: false,
           ),
         );
@@ -88,13 +89,13 @@ class _KnownMediaFormState extends State<KnownMediaForm> {
           ),
           forms.Field(
             label: Text('Release Date'),
-            input: TextFormField(
-              initialValue: known.released,
-              decoration: InputDecoration(
-                hintText: 'YYYY-MM-DD',
-                border: OutlineInputBorder(),
+            input: Align(
+              alignment: Alignment.centerLeft,
+              child: ds.inputs.temporal.Instance(
+                value: timex.iso8601(known.released, empty: timex.now()),
+                layout: timex.Layout.date,
+                onChanged: (v) => _update((k) => k.released = timex.formatISO8601(v)),
               ),
-              onChanged: (v) => _update((k) => k.released = v),
             ),
           ),
           forms.Checkbox(

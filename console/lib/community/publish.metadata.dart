@@ -1,26 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
-import 'package:retrovibed/design.kit/forms.dart' as forms;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
+import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/library/api.dart' as library_api;
+import 'package:retrovibed/library/api.scope.dart' as library_api;
+import 'package:retrovibed/library/known.media.form.dart';
 import 'package:retrovibed/media/api.scope.dart' as media_api;
-import 'package:retrovibed/media/media.pb.dart';
 import 'package:retrovibed/media/media.known.pb.dart';
+import 'content.typography.dart';
+import 'publish.item.dart';
 
+// describes each item being published, then records the descriptions.
 class PublishMetadata extends StatefulWidget {
-  final Download? download;
-  final void Function(Known) onConfirm;
-  final Future<KnownLookupResponse> Function(String, {List<httpx.Option> options}) knownGet;
-  final Future<KnownCreateResponse> Function(KnownCreateRequest, {List<httpx.Option> options}) knownCreate;
+  final List<PublishItem> items;
+  final void Function(PublishItem) onRemove;
+  final VoidCallback onConfirm;
+  // true while the metadata is being saved.
+  final void Function(bool) onBusy;
 
   const PublishMetadata({
     super.key,
-    required this.download,
+    required this.items,
+    required this.onRemove,
     required this.onConfirm,
-    this.knownGet = library_api.known.get,
-    this.knownCreate = library_api.known.create,
+    this.onBusy = ds.fnNoop,
   });
 
   @override
@@ -28,239 +33,219 @@ class PublishMetadata extends StatefulWidget {
 }
 
 class _PublishMetadataState extends State<PublishMetadata> with ds.Stateful, ds.LoadingState {
-  Known _formData = Known(
-    released: DateTime.now().toIso8601String().split('T').first,
-    adult: false,
-  );
-  String _dirty = uuidx.min();
-  bool _hasExistingMetadata = false;
+  static bool _identified(String id) => id.isNotEmpty && !uuidx.isMinMax(uuidx.fromString(id));
 
   @override
   void initState() {
     super.initState();
     loading = false;
-    _initializeForm();
-  }
-
-  void _initializeForm() {
-    final media = widget.download?.media ?? Media();
-    final knownMediaId = media.knownMediaId;
-    if (knownMediaId.isEmpty || uuidx.isMinMax(uuidx.fromString(knownMediaId))) {
-      setState(() {
-        _formData = Known(
-          description: media.description,
-          released: media.createdAt,
-          adult: false,
-        );
-        _dirty = uuidx.random();
-      });
-      return;
+    for (final item in widget.items) {
+      item.invalid = false;
+      if (item.loaded) continue;
+      // lookups are abandoned when leaving this step, start them again.
+      item.requested = false;
+      item.cause = ds.Cause.zero;
     }
-
-    setState(() {
-      loading = true;
-      cause = ds.Cause.zero;
-    });
-
-    ds.postframe(() {
-      final authOptions = [context.authz.meta.request];
-      widget
-          .knownGet(knownMediaId, options: [httpx.Accept.json, ...authOptions])
-          .then((response) {
-            setState(() {
-              _formData = response.known;
-              _hasExistingMetadata = true;
-              _dirty = uuidx.random();
-            });
-          })
-          .catchError((cause) {
-            setState(() {
-              _formData = Known(
-                description: media.description,
-                released: media.createdAt,
-                adult: false,
-              );
-              _dirty = uuidx.random();
-            });
-          })
-          .whenComplete(() {
-            setState(() {
-              loading = false;
-            });
-          });
-    });
+    ds.postframe(_load);
   }
 
-  void _update(void Function(Known) fn) {
-    fn(_formData);
-    setState(() {});
+  @override
+  void didUpdateWidget(PublishMetadata old) {
+    super.didUpdateWidget(old);
+    // an upload can complete after leaving the previous step.
+    ds.postframe(_load);
   }
 
-  bool _hasTorrent() {
-    return !uuidx.isMinMax(
-      uuidx.fromString(widget.download?.media.torrentId ?? uuidx.min()),
-    );
-  }
-
-  void _sync(Known known) {
-    if (!_hasTorrent()) {
-      widget.onConfirm(known);
-      return;
+  void _load() {
+    if (!mounted) return;
+    for (final item in widget.items.where((i) => !i.loaded && !i.requested)) {
+      item.requested = true;
+      _lookup(item);
     }
+  }
 
+  void _defaults(PublishItem item) {
     setState(() {
-      loading = true;
-      cause = ds.Cause.zero;
+      item.known = Known(
+        description: item.media.description,
+        released: timex.formatISO8601(timex.iso8601(item.media.createdAt, empty: timex.now())),
+        adult: false,
+      );
+      item.loaded = true;
     });
+  }
 
-    final authOptions = [context.authz.meta.request];
-    final updatedMedia = widget.download!.media..knownMediaId = known.uid;
+  void _lookup(PublishItem item) {
+    if (!_identified(item.media.knownMediaId)) return _defaults(item);
 
+    final options = [httpx.Accept.json, context.authz.meta.request];
+    final known = context.apilibrary.known;
     httpx
-        .withRetry(
-          () => context.apimedia.discovered.metadatasync(
-            widget.download!.media.torrentId,
-            updatedMedia,
-            options: authOptions,
-          ),
-        )
-        .then((_) => widget.onConfirm(known))
-        .catchError((cause) {
+        .withRetry(() => known.get(item.media.knownMediaId, options: options))
+        .then((response) {
           setState(() {
-            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
+            item.known = response.known;
+            item.existing = true;
+            item.loaded = true;
           });
         })
-        .whenComplete(() {
+        .catchError((_) => _defaults(item), test: httpx.ErrorsTest.err404)
+        .catchError((cause) {
+          // saving replaces what is recorded, so never fall back to the defaults when the lookup itself failed.
           setState(() {
-            loading = false;
+            item.cause = ds.errors.http.auto(
+              cause,
+              onTap: () {
+                setState(() => item.cause = ds.Cause.zero);
+                _lookup(item);
+              },
+            );
           });
         });
   }
 
-  void _submit() {
-    if (_formData.description.isEmpty) {
-      setState(() {
-        cause = ds.errors.cause.unknown('Title is required', onTap: () => this.cause = ds.Cause.zero);
-      });
-      return;
-    }
-
-    if (_hasExistingMetadata) {
-      _sync(_formData);
-      return;
-    }
-
+  Future<void> _submit() async {
+    final items = widget.items.toList();
     setState(() {
-      loading = true;
-      cause = ds.Cause.zero;
+      for (final item in items) {
+        item.invalid = item.known.description.trim().isEmpty;
+      }
     });
+    if (items.any((i) => i.invalid)) return;
 
-    final authOptions = [context.authz.meta.request];
-    final req = KnownCreateRequest(known: _formData);
+    final options = [context.authz.meta.request];
+    final apimedia = context.apimedia;
+    final known = context.apilibrary.known;
 
-    widget
-        .knownCreate(
-          req,
-          options: [httpx.Accept.json, httpx.Content.json, ...authOptions],
-        )
-        .then((response) => _sync(response.known))
-        .catchError((cause) {
-          setState(() {
-            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
-          });
-        })
-        .whenComplete(() {
-          setState(() {
-            loading = false;
-          });
+    setState(() => loading = true);
+    widget.onBusy(true);
+
+    for (final item in items.where((i) => !i.saved)) {
+      if (!mounted) return;
+      setState(() => item.cause = ds.Cause.zero);
+      try {
+        await _save(item, known, apimedia, options);
+      } catch (cause, trace) {
+        setState(() {
+          item.cause = ds.errors.http.auto(
+            cause,
+            trace: trace,
+            onTap: () => setState(() => item.cause = ds.Cause.zero),
+          );
         });
+      }
+    }
+
+    if (!mounted) return;
+    setState(() => loading = false);
+    widget.onBusy(false);
+    if (widget.items.every((i) => i.saved)) widget.onConfirm();
+  }
+
+  Future<void> _save(
+    PublishItem item,
+    library_api.APIKnown known,
+    media_api.EndpointsMedia apimedia,
+    List<httpx.Option> options,
+  ) async {
+    if (!item.existing || item.edited) {
+      final created = await httpx.withRetry(
+        () => known.create(
+          // identified by its content, the library id is the md5 of the bytes.
+          KnownCreateRequest(known: item.known.deepCopy()..id = item.media.id),
+          options: [httpx.Accept.json, httpx.Content.json, ...options],
+        ),
+      );
+      library_api.known.cache.remove(created.known.uid);
+      item.known = created.known;
+      item.existing = true;
+      item.edited = false;
+    }
+
+    final updated = item.media.deepCopy()..knownMediaId = item.known.uid;
+    if (_identified(updated.torrentId)) {
+      await httpx.withRetry(
+        () => apimedia.discovered.metadatasync(updated.torrentId, updated, options: options),
+      );
+    }
+
+    // without the link publishing the media again would start over from its filename.
+    if (updated.knownMediaId != item.media.knownMediaId) {
+      await httpx.withRetry(() => apimedia.media.metadatasync(updated.id, updated, options: options));
+    }
+
+    item.media = updated;
+    item.saved = true;
+  }
+
+  Widget _row(BuildContext context, PublishItem item) {
+    final theme = Theme.of(context);
+    final defaults = ds.Defaults.of(context);
+
+    return ds.TableRow.single(
+      // rebuilt when it becomes invalid so that it expands.
+      key: ValueKey((item.media.id, item.invalid)),
+      cause: item.cause,
+      autoexpand: item.invalid,
+      ContentTypography(
+        item.title,
+        mimetype: item.media.mimetype,
+        subtitle: [
+          if (item.invalid)
+            Text(
+              'a title is required',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+            )
+          else if (item.title != item.media.description)
+            Text(item.media.description, style: theme.textTheme.bodySmall),
+        ],
+        trailing: [
+          if (!item.loaded && item.cause == ds.Cause.zero) ds.loading.Sized(width: 24, height: 24),
+          ds.LoadingIconButton.delete(
+            tooltip: 'remove',
+            disabled: loading,
+            onPressed: () async => widget.onRemove(item),
+          ),
+        ],
+      ),
+      expanded: !item.loaded
+          ? ds.Empty
+          : Padding(
+              padding: defaults.padding / 2,
+              child: AbsorbPointer(
+                absorbing: loading,
+                child: KnownMediaForm(
+                  initial: KnownCreateRequest(known: item.known),
+                  onChange: (req) => setState(() {
+                    item.known = req.known;
+                    item.edited = true;
+                    item.saved = false;
+                  }),
+                ),
+              ),
+            ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final defaults = ds.Defaults.of(context);
-    final isLoading = loading;
-    return forms.Container(
-      padding: EdgeInsets.zero,
-      decoration: BoxDecoration(borderRadius: defaults.borderRadius),
-      cause: cause,
-      loading: isLoading,
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: defaults.spacing,
-        children: [
-          Text(
-            _hasExistingMetadata ? 'Review' : 'Metadata',
-            style: theme.textTheme.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-          Column(
-            key: ValueKey(_dirty),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              forms.Field(
-                label: Text('Title'),
-                input: TextFormField(
-                  initialValue: _formData.description,
-                  decoration: InputDecoration(
-                    hintText: 'Content title',
-                    border: OutlineInputBorder(),
-                  ),
-                  onChanged: (v) => _update((k) => k.description = v),
-                ),
-              ),
-              forms.Field(
-                label: Text('Summary'),
-                input: TextFormField(
-                  initialValue: _formData.summary,
-                  decoration: InputDecoration(
-                    hintText: 'Content summary',
-                    border: OutlineInputBorder(),
-                  ),
-                  maxLines: 3,
-                  onChanged: (v) => _update((k) => k.summary = v),
-                ),
-              ),
-              forms.Field(
-                label: Text('Image URL (optional)'),
-                input: TextFormField(
-                  initialValue: _formData.image,
-                  decoration: InputDecoration(
-                    hintText: 'https://example.com/image.jpg',
-                    border: OutlineInputBorder(),
-                  ),
-                  onChanged: (v) => _update((k) => k.image = v),
-                ),
-              ),
-              forms.Field(
-                label: Text('Release Date'),
-                input: TextFormField(
-                  initialValue: _formData.released.split('T').first,
-                  decoration: InputDecoration(
-                    hintText: 'YYYY-MM-DD',
-                    border: OutlineInputBorder(),
-                  ),
-                  onChanged: (v) => _update((k) => k.released = v),
-                ),
-              ),
-              forms.Checkbox(
-                Text('Adult content'),
-                value: _formData.adult,
-                onChanged: (v) => _update((k) => k.adult = v ?? false),
-                description: Text('Mark if this content is for adults only'),
-              ),
-            ],
-          ),
-          Center(
-            child: ElevatedButton.icon(
-              onPressed: isLoading ? null : _submit,
-              icon: Icon(Icons.check),
-              label: Text('Continue'),
-            ),
-          ),
-        ],
+    final ready = !loading && widget.items.every((i) => i.loaded);
+    final action = Padding(
+      padding: defaults.padding / 2,
+      child: ElevatedButton.icon(
+        onPressed: ready ? _submit : null,
+        icon: loading ? ds.loading.Sized(width: 20, height: 20) : const Icon(Icons.check),
+        label: const Text('Continue'),
       ),
+    );
+
+    return ds.Table<PublishItem>(
+      ds.Table.expanded<PublishItem>((item) => _row(context, item)),
+      children: widget.items,
+      // compact layouts are flipped, the leading widget is the one at the bottom.
+      leading: defaults.isCompact ? action : const SizedBox(),
+      trailing: defaults.isCompact ? const SizedBox() : action,
     );
   }
 }

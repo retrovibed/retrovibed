@@ -300,6 +300,7 @@ Widget transfersRow() {
         ds.transfers.Row(name: 'queued.iso'),
         ds.transfers.Row(name: 'in.progress.iso', percentage: 0.42, rate: 3 * 1024 * 1024, peers: 12),
         ds.transfers.Row(name: 'unknown.peers.iso', percentage: 0.8, rate: 512 * 1024),
+        ds.transfers.Row(name: 'unknown.progress.iso', percentage: null),
         ds.transfers.Row(name: 'complete.iso', percentage: 1.0, peers: 3),
       ],
     ),

@@ -49,7 +49,7 @@ extension type const RowNamespace(int _) {
   Widget call({
     Key? key,
     required String name,
-    double percentage = 0.0,
+    double? percentage = 0.0,
     int rate = 0,
     int? peers,
     List<Widget> trailing = const [],
