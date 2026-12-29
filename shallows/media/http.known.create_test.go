@@ -85,4 +85,47 @@ func TestKnownCreate(t *testing.T) {
 
 		require.Equal(t, http.StatusBadRequest, resp.Result().StatusCode)
 	})
+
+	create := func(t *testing.T, known *media.Known) *media.Known {
+		known.Released = grpcx.EncodeTime(time.Now())
+		resp, req, err := httptestx.BuildRequestBytes(
+			http.MethodPost,
+			"/",
+			errorsx.Must(jsonx.Marshal(&media.KnownCreateRequest{Known: known})),
+			httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(claims, httpauthtest.UnsafeJWTSecretSource)),
+		)
+		require.NoError(t, err)
+
+		routes.ServeHTTP(resp, req)
+		require.Equal(t, http.StatusOK, resp.Result().StatusCode)
+
+		var result media.KnownCreateResponse
+		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &result))
+		return result.Known
+	}
+
+	t.Run("different content sharing a title has its own record", func(t *testing.T) {
+		a := create(t, &media.Known{Id: uuidx.NewV4().String(), Description: "Shared Title"})
+		b := create(t, &media.Known{Id: uuidx.NewV4().String(), Description: "Shared Title"})
+		require.NotEqual(t, a.Uid, b.Uid)
+	})
+
+	t.Run("creating the same content again updates its record", func(t *testing.T) {
+		id := uuidx.NewV4().String()
+		a := create(t, &media.Known{Id: id, Description: "Original", Image: "https://example.com/a.jpg"})
+		b := create(t, &media.Known{Id: id, Description: "Updated", Image: "https://example.com/b.jpg", Adult: true})
+		require.Equal(t, a.Uid, b.Uid)
+		require.Equal(t, "Updated", b.Description)
+		require.Equal(t, "https://example.com/b.jpg", b.Image)
+		require.True(t, b.Adult)
+	})
+
+	t.Run("without a usable id records are matched by title and summary", func(t *testing.T) {
+		a := create(t, &media.Known{Description: "Matched", Summary: "by its text", Image: "https://example.com/a.jpg"})
+		for _, id := range []string{"", "invalid", uuidx.Nil().String(), uuidx.Max().String()} {
+			b := create(t, &media.Known{Id: id, Description: "Matched", Summary: "by its text", Image: "https://example.com/b.jpg"})
+			require.Equal(t, a.Uid, b.Uid)
+			require.Equal(t, a.Image, b.Image, "the existing record is returned as is")
+		}
+	})
 }

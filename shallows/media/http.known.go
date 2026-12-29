@@ -249,10 +249,16 @@ func (t *HTTPKnown) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	contentmd5 := md5x.Digest(known.Description + known.Summary)
-	uidmd5 := uuidx.FromBytesOrNil(contentmd5.Sum(nil))
+	localid := uuidx.NewV7()
+	uid := ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, localid)
+	uidmd5 := uuidx.FromBytesOrNil(md5x.Digest(known.Description + known.Summary).Sum(nil))
 
-	if err := library.KnownFindByMd5(r.Context(), t.q, uidmd5.String()).Scan(&meta); err == nil {
+	if contentid := uuidx.FromStringOrNil(known.Id); !uuidx.IsMinMax(contentid) {
+		// the id is the md5 of the media being described, i.e. the library id. the uid is derived from it
+		// so that there is one record per content and creating it again updates the record.
+		uidmd5 = contentid
+		uid = ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, contentid)
+	} else if err := library.KnownFindByMd5(r.Context(), t.q, uidmd5.String()).Scan(&meta); err == nil {
 		if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &KnownCreateResponse{
 			Known: new(
 				langx.Clone(
@@ -265,9 +271,6 @@ func (t *HTTPKnown) create(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-
-	localid := uuidx.NewV7()
-	uid := ddiscapi.ImportedMediaUUID(ddiscapi.SourceUnspecified, localid)
 
 	meta = library.Known{
 		ID:              localid.String(),
