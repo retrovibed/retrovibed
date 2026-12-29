@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retrovibed/caching.dart' as caching;
+import 'package:retrovibed/design.kit/image.cache.dart' as imagecache;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/community/community.detail.dart';
 import 'package:retrovibed/community/community.pb.dart';
@@ -60,6 +64,38 @@ void main() {
       expect(title.style, theme.textTheme.titleLarge);
       expect(url.text, '  https://feeds.example.com/podcast.xml');
       expect(url.style?.color, theme.disabledColor);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('displays the poster', (WidgetTester tester) async {
+      final tmp = Directory.systemTemp.createTempSync('community_detail_test_');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      Directory('${tmp.path}/images').createSync();
+      caching.setglobal(caching.DirsWellKnown(cache: tmp.path));
+
+      const url = 'https://example.com/poster.png';
+      const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      final cached = await tester.runAsync(() => imagecache.cached(url, () async => base64Decode(pixel)));
+
+      await tester.pumpApp(
+        CommunityDetail(
+          community: Community(description: 'A test community', posterUrl: url, createdAt: '2024-01-15T14:30:00Z'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect((tester.widget<Image>(find.byType(Image)).image as FileImage).file.path, cached!.path);
+      expect(tester.getSize(find.byType(Image)), const Size(48, 48));
+      expect(find.byIcon(Icons.image_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('is blank when there is no poster', (WidgetTester tester) async {
+      await tester.pumpApp(CommunityDetail(community: Community(createdAt: '2024-01-15T14:30:00Z')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.byIcon(Icons.image_outlined), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

@@ -14,6 +14,7 @@ import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/timex.dart' as timex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/downloads/downloading.scope.dart';
+import 'community.detail.dart';
 import 'content.display.dart';
 import 'list.display.dart';
 import 'api.dart';
@@ -57,6 +58,19 @@ Widget mixed() {
       ),
     ),
     current: (context, {host}) => meta.authz.fake(),
+  );
+}
+
+// the poster is the image of npr's feed, without a network the icon is shown.
+@Preview(name: 'Community Detail - poster', wrapper: wrapper)
+Widget poster() {
+  return CommunityDetail(
+    community: apifake.data.community()
+      ..description = 'NPR News Now'
+      ..url = 'https://feeds.npr.org/500005/podcast.xml'
+      ..genres = '00042014-0010-0692-0c00-00000400a008'
+      ..posterUrl =
+          'https://media.npr.org/assets/img/2023/01/24/npr-news-now_tile_sq-2334a5fd44563fa94cdcdb27384b0f05987c2d15.jpg?s=1400&c=66&f=jpg',
   );
 }
 
