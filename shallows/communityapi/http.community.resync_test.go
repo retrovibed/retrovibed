@@ -1,7 +1,6 @@
 package communityapi_test
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -31,7 +30,7 @@ func newResyncMockClient(communityID string) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		switch {
 		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/c/") && strings.Contains(req.URL.Path, communityID):
-			body, _ := json.Marshal(&deeppool.CommunityFindResponse{
+			body, _ := jsonx.Marshal(&deeppool.CommunityFindResponse{
 				Community: &deeppool.Community{
 					Id:          communityID,
 					Description: communityID,
@@ -41,7 +40,7 @@ func newResyncMockClient(communityID string) *http.Client {
 			})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
 		case req.Method == http.MethodGet && strings.HasPrefix(req.URL.Path, "/p/"):
-			body, _ := json.Marshal(&deeppool.PublishedContentSearchResponse{})
+			body, _ := jsonx.Marshal(&deeppool.PublishedContentSearchResponse{})
 			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body))), Header: make(http.Header)}
 		default:
 			return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(strings.NewReader(`{}`)), Header: make(http.Header)}

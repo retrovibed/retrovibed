@@ -1,7 +1,6 @@
 package communityapi_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"strconv"
 	"testing"
@@ -77,7 +76,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 
 		// Publish two items to the same community.
 		for _, lid := range []string{lmd1.ID, lmd2.ID} {
-			body, err := json.Marshal(&deeppool.PublishContentRequest{
+			body, err := jsonx.Marshal(&deeppool.PublishContentRequest{
 				PublishedContent: &deeppool.PublishedContent{LibraryId: lid},
 			})
 			require.NoError(t, err)
@@ -329,7 +328,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			{lmd1.ID, "alpha video"},
 			{lmd2.ID, "beta video"},
 		} {
-			body, err := json.Marshal(&deeppool.PublishContentRequest{
+			body, err := jsonx.Marshal(&deeppool.PublishContentRequest{
 				PublishedContent: &deeppool.PublishedContent{LibraryId: item.lid, Title: item.title},
 			})
 			require.NoError(t, err)
@@ -402,7 +401,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
 		token := "Bearer " + httpauthtest.UnsafeToken(claims, httpauthtest.UnsafeJWTSecretSource)
 
-		body, err := json.Marshal(&deeppool.PublishContentRequest{
+		body, err := jsonx.Marshal(&deeppool.PublishContentRequest{
 			PublishedContent: &deeppool.PublishedContent{LibraryId: lmd1.ID, Title: "specific title"},
 		})
 		require.NoError(t, err)

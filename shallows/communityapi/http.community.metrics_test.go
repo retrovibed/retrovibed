@@ -1,7 +1,6 @@
 package communityapi_test
 
 import (
-	"encoding/json"
 	"io"
 	"net/http"
 	"strconv"
@@ -28,7 +27,7 @@ import (
 func newMetricsMockClient(communityID string, resp *communityapi.MetricsSyncResponse) *http.Client {
 	return httptestx.NewTestClient(func(req *http.Request) *http.Response {
 		if req.Method == http.MethodGet && strings.Contains(req.URL.Path, communityID) {
-			body, _ := json.Marshal(resp)
+			body, _ := jsonx.Marshal(resp)
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Body:       io.NopCloser(strings.NewReader(string(body))),
