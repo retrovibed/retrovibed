@@ -37,6 +37,10 @@ class _CommunityPickerState extends State<CommunityPicker> with ds.Stateful, ds.
           });
         })
         .catchError((cause) {
+          // nothing to do when offline
+          _subscribe();
+        }, test: ds.errors.network.offline)
+        .catchError((cause) {
           setState(() {
             this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
