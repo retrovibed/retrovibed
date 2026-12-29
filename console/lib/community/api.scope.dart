@@ -65,7 +65,6 @@ class APICommunities {
   final apid.FnCommunitiesCreate create;
   final apid.FnCommunitiesDelete delete;
   final apid.FnCommunitiesUpdate update;
-  final apid.FnCommunitiesPublished published;
   final apid.FnCommunitiesSubscribe subscribe;
   final apid.FnCommunitiesResync resync;
 
@@ -76,7 +75,6 @@ class APICommunities {
     this.create = apid.communities.create,
     this.delete = apid.communities.delete,
     this.update = apid.communities.update,
-    this.published = apid.communities.published,
     this.subscribe = apid.communities.subscribe,
     this.resync = apid.communities.resync,
   });
@@ -88,7 +86,6 @@ class APICommunities {
     this.create = apifake.communities.create,
     this.delete = apifake.communities.delete,
     this.update = apifake.communities.update,
-    this.published = apifake.communities.published,
     this.subscribe = apifake.communities.subscribe,
     this.resync = apifake.communities.resync,
   });

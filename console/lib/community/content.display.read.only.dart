@@ -69,7 +69,7 @@ class _ContentDisplayReadOnlyState extends State<ContentDisplayReadOnly> with ds
   }
 
   Future<void> _refresh(api.PublishedContentSearchRequest req) => _load(
-    () => context.apicommunity.communities.published(
+    () => context.apicommunity.publishing.search(
       widget.community.id,
       req: req,
       options: [context.authz.meta.request],

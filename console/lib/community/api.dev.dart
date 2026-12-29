@@ -299,19 +299,6 @@ class communities {
     return Future.syncValue(CommunityUpdateResponse(community: req.community));
   }
 
-  static Future<PublishedContentSearchResponse> published(
-    String cid, {
-    List<httpx.Option> options = const [],
-    PublishedContentSearchRequest? req,
-  }) {
-    return Future.syncValue(
-      PublishedContentSearchResponse(
-        next: req,
-        items: List.generate(3, (_) => data.content(communityId: cid)),
-      ),
-    );
-  }
-
   static Future<CommunitySubscribeResponse> subscribe(
     String id, {
     List<httpx.Option> options = const [],

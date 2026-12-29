@@ -5,7 +5,6 @@ import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:http/http.dart' as http;
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/timex.dart' as timex;
-import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'community.pb.dart';
 import 'community.metrics.pb.dart';
 import 'community.publish.pb.dart';
@@ -71,13 +70,6 @@ typedef FnCommunitiesUpdate =
       String id,
       CommunityUpdateRequest req, {
       List<httpx.Option> options,
-    });
-
-typedef FnCommunitiesPublished =
-    Future<PublishedContentSearchResponse> Function(
-      String cid, {
-      List<httpx.Option> options,
-      PublishedContentSearchRequest? req,
     });
 
 typedef FnCommunitiesSubscribe = FnSubscribe;
@@ -487,32 +479,6 @@ class communities {
         .then((v) {
           return Future.value(
             httpx.fromProto3JsonSafe(CommunityUpdateResponse.create(), jsonDecode(v.body)),
-          );
-        });
-  }
-
-  static Future<PublishedContentSearchResponse> published(
-    String cid, {
-    List<httpx.Option> options = const [],
-    PublishedContentSearchRequest? req,
-  }) async {
-    req ??= PublishedContentSearchRequest();
-    req.communityId = cid;
-    req.sync = uuidx.min();
-    if (req.limit.isZero) req.limit = fixnum.Int64(100);
-
-    return httpx
-        .get(
-          Uri.https(
-            httpx.metaendpoint(),
-            "/p/sync",
-            httpx.params(req.toProto3Json()),
-          ),
-          options: [httpx.Content.urlencoded, httpx.Accept.json, ...options],
-        )
-        .then((v) {
-          return Future.value(
-            httpx.fromProto3JsonSafe(PublishedContentSearchResponse.create(), jsonDecode(v.body)),
           );
         });
   }

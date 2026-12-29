@@ -98,7 +98,7 @@ void main() {
           physicalSize: entry.value,
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _noop),
+            publishing: APIPublishing.fake(search: _noop),
           ),
         );
         await tester.pump();
@@ -114,7 +114,7 @@ void main() {
           physicalSize: entry.value,
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _empty),
+            publishing: APIPublishing.fake(search: _empty),
           ),
         );
         await tester.pumpAndSettle();
@@ -131,7 +131,7 @@ void main() {
           physicalSize: entry.value,
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _withContent),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -147,7 +147,7 @@ void main() {
           physicalSize: entry.value,
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _withLongContent),
+            publishing: APIPublishing.fake(search: _withLongContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -165,7 +165,7 @@ void main() {
             height: 480,
             child: ScopeCommunity.fake(
               ContentDisplayReadOnly(community: _testCommunity()),
-              communities: APICommunities.fake(published: _withContent),
+              publishing: APIPublishing.fake(search: _withContent),
             ),
           ),
         );
@@ -182,7 +182,7 @@ void main() {
             height: 480,
             child: ScopeCommunity.fake(
               ContentDisplayReadOnly(community: _testCommunity()),
-              communities: APICommunities.fake(published: _empty),
+              publishing: APIPublishing.fake(search: _empty),
             ),
           ),
         );
@@ -200,7 +200,7 @@ void main() {
           SingleChildScrollView(
             child: ScopeCommunity.fake(
               ContentDisplayReadOnly(community: _testCommunity()),
-              communities: APICommunities.fake(published: _withContent),
+              publishing: APIPublishing.fake(search: _withContent),
             ),
           ),
         );
@@ -215,7 +215,7 @@ void main() {
           SingleChildScrollView(
             child: ScopeCommunity.fake(
               ContentDisplayReadOnly(community: _testCommunity()),
-              communities: APICommunities.fake(published: _empty),
+              publishing: APIPublishing.fake(search: _empty),
             ),
           ),
         );
@@ -232,7 +232,7 @@ void main() {
           physicalSize: const Size(1280, 720),
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _withContent),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -247,7 +247,7 @@ void main() {
           physicalSize: const Size(1280, 720),
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _withContent),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -261,7 +261,7 @@ void main() {
           physicalSize: const Size(1280, 720),
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _withContent),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -275,7 +275,7 @@ void main() {
           physicalSize: const Size(1280, 720),
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _withContent),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -292,7 +292,7 @@ void main() {
           physicalSize: const Size(1280, 720),
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _withContent),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -314,7 +314,7 @@ void main() {
           physicalSize: const Size(1280, 720),
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity()),
-            communities: APICommunities.fake(published: _404),
+            publishing: APIPublishing.fake(search: _404),
           ),
         );
         await tester.pumpAndSettle();
@@ -325,15 +325,15 @@ void main() {
     });
 
     group('staleness / auto-resync', () {
-      testWidgets('stale community triggers apiresync on mount, not apipublished', (tester) async {
-        bool apipublishedCalled = false;
-        Future<PublishedContentSearchResponse> failPublished(
+      testWidgets('stale community triggers apiresync on mount, not apisearch', (tester) async {
+        bool apisearchCalled = false;
+        Future<PublishedContentSearchResponse> failSearch(
           String id, {
           List<httpx.Option> options = const [],
           PublishedContentSearchRequest? req,
         }) async {
-          apipublishedCalled = true;
-          throw StateError('apipublished should not be called for a stale community');
+          apisearchCalled = true;
+          throw StateError('apisearch should not be called for a stale community');
         }
 
         await tester.pumpApp(
@@ -344,17 +344,18 @@ void main() {
                 nextSyncAt: DateTime.now().toUtc().subtract(const Duration(hours: 1)).toIso8601String(),
               ),
             ),
-            communities: APICommunities.fake(published: failPublished, resync: _withContent),
+            communities: APICommunities.fake(resync: _withContent),
+            publishing: APIPublishing.fake(search: failSearch),
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(apipublishedCalled, isFalse);
+        expect(apisearchCalled, isFalse);
         expect(find.text('Movie One'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('fresh community calls apipublished, not apiresync', (tester) async {
+      testWidgets('fresh community calls apisearch, not apiresync', (tester) async {
         bool apiresyncCalled = false;
         Future<PublishedContentSearchResponse> failResync(
           String id, {
@@ -373,7 +374,8 @@ void main() {
                 nextSyncAt: DateTime.now().toUtc().add(const Duration(minutes: 50)).toIso8601String(),
               ),
             ),
-            communities: APICommunities.fake(published: _withContent, resync: failResync),
+            communities: APICommunities.fake(resync: failResync),
+            publishing: APIPublishing.fake(search: _withContent),
           ),
         );
         await tester.pumpAndSettle();
@@ -398,7 +400,8 @@ void main() {
           physicalSize: const Size(1280, 720),
           ScopeCommunity.fake(
             ContentDisplayReadOnly(community: _testCommunity(nextSyncAt: '')),
-            communities: APICommunities.fake(published: _noop, resync: captureResync),
+            communities: APICommunities.fake(resync: captureResync),
+            publishing: APIPublishing.fake(search: _noop),
           ),
         );
         await tester.pumpAndSettle();
