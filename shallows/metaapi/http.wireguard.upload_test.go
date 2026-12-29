@@ -117,11 +117,12 @@ func TestHTTPWireguardCreate(t *testing.T) {
 
 	claims = jwtx.NewJWTClaims(uuidx.Nil().String(), jwtx.ClaimsOptionAuthnExpiration())
 
+	body := testx.IOBytes(buf)
 	resp, req, err := httptestx.BuildRequestContextBytes(
 		ctx,
 		http.MethodPost,
 		"/",
-		testx.IOBytes(buf),
+		body,
 		httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)),
 		httptestx.RequestOptionHeader("Content-Type", mimetype),
 	)
@@ -139,4 +140,26 @@ func TestHTTPWireguardCreate(t *testing.T) {
 	require.Equal(t, md5x.FormatUUID(d), result.Wireguard.Id)
 	require.Equal(t, "example.bin", result.Wireguard.Description)
 	require.FileExists(t, tmpdir.Path(md5x.FormatUUID(d)))
+
+	t.Run("uploading the same configuration again returns the existing record", func(t *testing.T) {
+		var again metaapi.WireguardUploadResponse
+
+		resp, req, err := httptestx.BuildRequestContextBytes(
+			ctx,
+			http.MethodPost,
+			"/",
+			body,
+			httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)),
+			httptestx.RequestOptionHeader("Content-Type", mimetype),
+		)
+		require.NoError(t, err)
+
+		routes.ServeHTTP(resp, req)
+
+		require.NoError(t, httpx.ErrorCode(resp.Result()))
+		require.NoError(t, jsonx.UnmarshalRead(resp.Body, &again))
+		require.Equal(t, result.Wireguard.Id, again.Wireguard.Id)
+		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM meta_wireguard"))
+		require.FileExists(t, tmpdir.Path(result.Wireguard.Id))
+	})
 }

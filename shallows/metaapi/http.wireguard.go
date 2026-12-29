@@ -218,7 +218,7 @@ func (t *HTTPWireguard) create(w http.ResponseWriter, r *http.Request) {
 	wg = meta.NewWireguard(md5x.FormatUUID(mhash), meta.WireguardOptionDescription(fh.Filename))
 
 	if err = meta.WireguardInsertWithDefaults(r.Context(), t.q, wg).Scan(&wg); err != nil {
-		log.Println(errorsx.Wrap(err, "unable to create temporary file"))
+		log.Println(errorsx.Wrap(err, "unable to record wireguard configuration"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
 		return
 	}

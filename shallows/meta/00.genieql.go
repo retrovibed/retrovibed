@@ -215,7 +215,7 @@ func WireguardInsertWithDefaults(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a Wireguard) NewWireguardScannerStaticRow,
 ) {
-	gql.Into("meta_wireguard").Default("created_at", "updated_at")
+	gql.Into("meta_wireguard").Default("created_at", "updated_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT")
 }
 
 func WireguardDeleteByID(
