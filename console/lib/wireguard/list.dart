@@ -54,7 +54,7 @@ class _ListDisplay extends State<ListDisplay> with ds.Stateful, ds.LoadingState 
         }, test: httpx.ErrorsTest.unauthorized)
         .catchError((e) {
           setState(() {
-            cause = ds.errors.cause.unknown(e, onTap: () => this.cause = ds.Cause.zero);
+            cause = ds.errors.http.auto(e, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });
@@ -104,12 +104,19 @@ class _ListDisplay extends State<ListDisplay> with ds.Stateful, ds.LoadingState 
                           )
                           .then((uploaded) {
                             setState(() {
-                              _res.items.add(uploaded.wireguard);
+                              _res = api.WireguardSearchResponse(
+                                items: ds.fnOnChangeOrInsert(
+                                  _res.items,
+                                  uploaded.wireguard,
+                                  (wg) => wg.id == uploaded.wireguard.id,
+                                ),
+                                next: _res.next,
+                              );
                             });
                           })
                           .catchError((c) {
                             setState(() {
-                              cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero);
+                              cause = ds.errors.http.auto(c, onTap: () => this.cause = ds.Cause.zero);
                             });
                           });
                     });

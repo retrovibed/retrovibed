@@ -573,5 +573,18 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    for (final code in const [400, 401, 402, 403, 404, 405, 409, 429, 502, 503, 504]) {
+      testWidgets('$code from a streamed response is a known error', (WidgetTester tester) async {
+        final resp = http.StreamedResponse(const Stream.empty(), code);
+        expect(httpx.ErrorsTest.httpauto(resp), isTrue);
+
+        await tester.pumpApp(SizedBox(width: 300, height: 100, child: ds.errors.http.auto(resp)));
+        await tester.pumpAndSettle();
+
+        expect(find.text('an unexpected problem has occurred'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

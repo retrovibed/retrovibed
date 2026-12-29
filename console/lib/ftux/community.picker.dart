@@ -42,7 +42,7 @@ class _CommunityPickerState extends State<CommunityPicker> with ds.Stateful, ds.
         }, test: ds.errors.network.offline)
         .catchError((cause) {
           setState(() {
-            this.cause = ds.errors.cause.unknown(cause, onTap: () => this.cause = ds.Cause.zero);
+            this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
             loading = false;
           });
         });

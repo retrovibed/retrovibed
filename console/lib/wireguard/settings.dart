@@ -27,7 +27,7 @@ class Settings extends StatefulWidget {
           key: ValueKey(snapshot.data?.id ?? uuidx.min()),
           onChange: onChange,
         ),
-        cause: snapshot.hasError ? ds.errors.cause.unknown(snapshot.error!) : ds.Cause.zero,
+        cause: snapshot.hasError ? ds.errors.http.auto(snapshot.error!) : ds.Cause.zero,
       );
     });
   }

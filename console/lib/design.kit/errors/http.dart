@@ -10,6 +10,8 @@ class HttpErrors {
     final t = trace ?? StackTrace.current;
     final code = httpx.ErrorsTest.statusCode(obj);
     switch (code) {
+      case 400:
+        return c.text("the request was rejected as invalid", trace: t, onTap: onTap);
       case 401:
       case 403:
         return c.unauthorized(obj, trace: t, onTap: onTap);

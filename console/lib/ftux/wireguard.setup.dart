@@ -52,7 +52,7 @@ class _WireguardSetupState extends State<WireguardSetup> with ds.Stateful, ds.Lo
         .then((r) => context.apiwireguard.touch(r.wireguard.id, r.wireguard.nettype, options: auth))
         .then((_) => widget.onDone())
         .catchError((c) {
-          cause = ds.errors.cause.unknown(c, onTap: () => this.cause = ds.Cause.zero);
+          cause = ds.errors.http.auto(c, onTap: () => this.cause = ds.Cause.zero);
         })
         .whenComplete(() => setState(() => loading = false));
 

@@ -174,7 +174,7 @@ class ErrorsTest {
   static bool aborted(Object obj) => obj is http.RequestAbortedException;
 
   static int statusCode(Object obj) {
-    if (obj is http.Response) return obj.statusCode;
+    if (obj is http.BaseResponse) return obj.statusCode;
     if (obj is HttpClientResponse) return obj.statusCode;
     return 0;
   }
@@ -182,7 +182,7 @@ class ErrorsTest {
   // test for common errors.
   static bool httpauto(Object obj) {
     final code = statusCode(obj);
-    return const [401, 402, 403, 404, 405, 409, 429, 502, 503, 504].contains(code);
+    return const [400, 401, 402, 403, 404, 405, 409, 429, 502, 503, 504].contains(code);
   }
 
   static bool badrequest(Object obj) {
