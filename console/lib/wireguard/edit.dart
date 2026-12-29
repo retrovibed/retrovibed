@@ -46,6 +46,11 @@ class _EditState extends State<Edit> with Stateful, LoadingState {
     }
   }
 
+  bool _endpoint(String v) {
+    final uri = Uri.tryParse(v.trim());
+    return v.trim().isEmpty || (uri != null && uri.isScheme('https') && uri.host.isNotEmpty);
+  }
+
   void _onChange(api.Wireguard updated) {
     setState(() {
       loading = true;
@@ -151,6 +156,27 @@ class _EditState extends State<Edit> with Stateful, LoadingState {
                 if (port != null) {
                   _onChange(current..port = port);
                 }
+              },
+            ),
+          ),
+          forms.Field(
+            padding: defaults.padding,
+            label: Text("dns over https"),
+            help: ds.Hint(
+              Text("the endpoint used to resolve hostnames inside the tunnel, empty uses the dns servers of the vpn"),
+            ),
+            input: TextFormField(
+              decoration: const InputDecoration(
+                hintText: "https://1.1.1.1/dns-query",
+                helperText: "empty uses the dns servers of the vpn",
+              ),
+              initialValue: current.dnsOverHttps,
+              keyboardType: TextInputType.url,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (v) => _endpoint(v ?? '') ? null : "must be a https url",
+              onChanged: (v) {
+                if (!_endpoint(v)) return;
+                _onChange(current..dnsOverHttps = v.trim());
               },
             ),
           ),

@@ -65,6 +65,7 @@ const Wireguard$json = {
     },
     {'1': 'autoheal_expiry', '3': 12, '4': 1, '5': 3, '10': 'autoheal_expiry'},
     {'1': 'autoheal_max', '3': 13, '4': 1, '5': 3, '10': 'autoheal_max'},
+    {'1': 'dns_over_https', '3': 14, '4': 1, '5': 9, '10': 'dns_over_https'},
   ],
 };
 
@@ -78,7 +79,7 @@ final $typed_data.Uint8List wireguardDescriptor = $convert.base64Decode(
     'V0Ym91bmQYCSABKA1SE3JhdGVfbGltaXRfb3V0Ym91bmQSEAoDZGh0GAogASgIUgNkaHQSLgoS'
     'cmF0ZV9saW1pdF9pbmJvdW5kGAsgASgNUhJyYXRlX2xpbWl0X2luYm91bmQSKAoPYXV0b2hlYW'
     'xfZXhwaXJ5GAwgASgDUg9hdXRvaGVhbF9leHBpcnkSIgoMYXV0b2hlYWxfbWF4GA0gASgDUgxh'
-    'dXRvaGVhbF9tYXg=');
+    'dXRvaGVhbF9tYXgSJgoOZG5zX292ZXJfaHR0cHMYDiABKAlSDmRuc19vdmVyX2h0dHBz');
 
 @$core.Deprecated('Use wireguardSearchRequestDescriptor instead')
 const WireguardSearchRequest$json = {

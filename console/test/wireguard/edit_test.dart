@@ -129,6 +129,36 @@ void main() {
         expect(changed, isNull);
       });
 
+      testWidgets('only accepts https urls for dns over https', (WidgetTester tester) async {
+        final changed = <String>[];
+
+        await tester.pumpApp(
+          _host(
+            Edit(
+              _wireguard()..dnsOverHttps = 'https://192.0.2.1/dns-query',
+              onChange: (o, wg) async => changed.add(wg.dnsOverHttps),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final field = find.widgetWithText(TextFormField, 'https://192.0.2.1/dns-query');
+        final state = tester.state(field);
+        for (final v in ['http://192.0.2.2/dns-query', '192.0.2.2', 'https://']) {
+          await tester.enterText(find.byWidget(state.widget), v);
+          await tester.pumpAndSettle();
+          expect(find.text('must be a https url'), findsOneWidget);
+        }
+        expect(changed, isEmpty);
+
+        await tester.enterText(find.byWidget(state.widget), 'https://192.0.2.2/dns-query');
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byWidget(state.widget), '');
+        await tester.pumpAndSettle();
+        expect(find.text('must be a https url'), findsNothing);
+        expect(changed, ['https://192.0.2.2/dns-query', '']);
+      });
+
       testWidgets('handles default onChange', (WidgetTester tester) async {
         await tester.pumpApp(_host(Edit(_wireguard())));
         await tester.pumpAndSettle();

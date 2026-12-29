@@ -34,6 +34,7 @@ class Wireguard extends $pb.GeneratedMessage {
     $core.int? rateLimitInbound,
     $fixnum.Int64? autohealExpiry,
     $fixnum.Int64? autohealMax,
+    $core.String? dnsOverHttps,
   }) {
     final result = Wireguard._();
     if (id != null) result.id = id;
@@ -50,6 +51,7 @@ class Wireguard extends $pb.GeneratedMessage {
     if (rateLimitInbound != null) result.rateLimitInbound = rateLimitInbound;
     if (autohealExpiry != null) result.autohealExpiry = autohealExpiry;
     if (autohealMax != null) result.autohealMax = autohealMax;
+    if (dnsOverHttps != null) result.dnsOverHttps = dnsOverHttps;
     return result;
   }
 
@@ -84,6 +86,7 @@ class Wireguard extends $pb.GeneratedMessage {
         fieldType: $pb.PbFieldType.OU3)
     ..aInt64(12, _omitFieldNames ? '' : 'autoheal_expiry')
     ..aInt64(13, _omitFieldNames ? '' : 'autoheal_max')
+    ..aOS(14, _omitFieldNames ? '' : 'dns_over_https')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -222,6 +225,15 @@ class Wireguard extends $pb.GeneratedMessage {
   $core.bool hasAutohealMax() => $_has(12);
   @$pb.TagNumber(13)
   void clearAutohealMax() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $core.String get dnsOverHttps => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set dnsOverHttps($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasDnsOverHttps() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearDnsOverHttps() => $_clearField(14);
 }
 
 class WireguardSearchRequest extends $pb.GeneratedMessage {
