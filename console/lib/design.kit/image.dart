@@ -16,8 +16,8 @@ class Image extends m.StatelessWidget {
   // builds a disk-cached network image, attaching a silent error listener
   // beforehand so an expected load failure (e.g. missing cover art) doesn't
   // get dumped to the console even though errorBuilder already shows a
-  // fallback widget. returns null when current is unset -- callers should
-  // fall back with `precache(...) ?? fallback`.
+  // fallback widget. returns missing when current is unset, which is
+  // null unless provided.
   static m.Widget? precache(
     m.BuildContext context,
     String current, {
@@ -27,7 +27,7 @@ class Image extends m.StatelessWidget {
     m.BoxFit? fit,
     m.Widget? missing,
   }) {
-    if (current == "") return null;
+    if (current == "") return missing;
 
     final pending = imagecache.cached(current, () {
       final options = (headers ?? const {}).entries.map((e) => httpx.Request.header(e.key, e.value)).toList();
