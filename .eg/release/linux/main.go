@@ -29,7 +29,7 @@ func main() {
 		shallows.NeuralsBuild(),
 		console.GenerateFlutter,
 		console.CompileBinding,
-		console.BuildLinux,
+		console.BuildLinuxRelease,
 		shallows.Compile(),
 		dist.Linux(),
 		eg.Parallel(
