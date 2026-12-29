@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retrovibed/caching.dart' as caching;
 import 'package:retrovibed/design.kit/image.cache.dart' as imagecache;
+import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/testing/widget_tester_extensions.dart';
 import 'package:retrovibed/community/community.detail.dart';
 import 'package:retrovibed/community/community.pb.dart';
@@ -85,7 +86,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect((tester.widget<Image>(find.byType(Image)).image as FileImage).file.path, cached!.path);
-      expect(tester.getSize(find.byType(Image)), const Size(48, 48));
+      final poster = tester.getRect(find.byType(Image));
+      expect(poster.size, const Size(48, 48));
+      expect(tester.getRect(find.textContaining('A test community')).left - poster.right, ds.Defaults.kSpacing);
       expect(find.byIcon(Icons.image_outlined), findsNothing);
       expect(tester.takeException(), isNull);
     });

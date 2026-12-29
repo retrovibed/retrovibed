@@ -24,6 +24,10 @@ import 'publish.confirmation.dart';
 import 'publish.container.dart';
 import 'publish.item.dart';
 
+// the image of npr's news now feed.
+const _poster =
+    'https://media.npr.org/assets/img/2023/01/24/npr-news-now_tile_sq-2334a5fd44563fa94cdcdb27384b0f05987c2d15.jpg?s=1400&c=66&f=jpg';
+
 Widget wrapper(Widget child) {
   return MaterialApp(home: Material(child: child));
 }
@@ -39,8 +43,12 @@ Widget mixed() {
   );
   const genres = '00042014-0010-0692-0c00-00000400a008'; // news and news.business
   final items = [
-    apifake.data.community(accountId: me)..genres = genres,
-    apifake.data.community(accountId: faker.guid.guid(), subscribed: true)..genres = genres,
+    apifake.data.community(accountId: me)
+      ..genres = genres
+      ..posterUrl = _poster,
+    apifake.data.community(accountId: faker.guid.guid(), subscribed: true)
+      ..genres = genres
+      ..posterUrl = _poster,
     apifake.data.community(accountId: me),
     apifake.data.community(accountId: faker.guid.guid(), subscribed: true),
     apifake.data.community(accountId: faker.guid.guid()),
@@ -61,7 +69,7 @@ Widget mixed() {
   );
 }
 
-// the poster is the image of npr's feed, without a network the icon is shown.
+// without a network the poster is blank.
 @Preview(name: 'Community Detail - poster', wrapper: wrapper)
 Widget poster() {
   return CommunityDetail(
@@ -69,8 +77,7 @@ Widget poster() {
       ..description = 'NPR News Now'
       ..url = 'https://feeds.npr.org/500005/podcast.xml'
       ..genres = '00042014-0010-0692-0c00-00000400a008'
-      ..posterUrl =
-          'https://media.npr.org/assets/img/2023/01/24/npr-news-now_tile_sq-2334a5fd44563fa94cdcdb27384b0f05987c2d15.jpg?s=1400&c=66&f=jpg',
+      ..posterUrl = _poster,
   );
 }
 

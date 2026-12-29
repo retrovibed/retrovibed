@@ -16,20 +16,17 @@ class CommunityDetail extends StatelessWidget {
     final genres = lucene.genreset.slugs(community.genres).expand((g) => g.split('.')).toSet();
 
     return Row(
-      spacing: ds.Defaults.kSpacing,
       children: [
-        ClipRRect(
-          borderRadius: ds.Defaults.kBorderRadius,
-          child: SizedBox.square(
-            dimension: 48,
-            child: ds.Image.precache(
+        ds.Image.precache(
               context,
               community.posterUrl,
               fit: BoxFit.cover,
               missing: ds.Empty,
-            ),
-          ),
-        ),
+              width: 56,
+              height: 56,
+              margin: const EdgeInsets.only(right: ds.Defaults.kSpacing),
+            ) ??
+            ds.Empty,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
