@@ -85,6 +85,7 @@ type Wireguard struct {
 	RateLimitInbound   uint32                 `protobuf:"varint,11,opt,name=rate_limit_inbound,proto3" json:"rate_limit_inbound,omitempty"`
 	AutohealExpiry     int64                  `protobuf:"varint,12,opt,name=autoheal_expiry,proto3" json:"autoheal_expiry,omitempty"` // nanoseconds, a time.Duration
 	AutohealMax        int64                  `protobuf:"varint,13,opt,name=autoheal_max,proto3" json:"autoheal_max,omitempty"`       // nanoseconds, a time.Duration
+	DnsOverHttps       string                 `protobuf:"bytes,14,opt,name=dns_over_https,proto3" json:"dns_over_https,omitempty"`    // endpoint url, empty uses the dns servers of the wireguard configuration
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -208,6 +209,13 @@ func (x *Wireguard) GetAutohealMax() int64 {
 		return x.AutohealMax
 	}
 	return 0
+}
+
+func (x *Wireguard) GetDnsOverHttps() string {
+	if x != nil {
+		return x.DnsOverHttps
+	}
+	return ""
 }
 
 type WireguardSearchRequest struct {
@@ -774,7 +782,7 @@ var File_wireguard_meta_wireguard_proto protoreflect.FileDescriptor
 
 const file_wireguard_meta_wireguard_proto_rawDesc = "" +
 	"\n" +
-	"\x1ewireguard/meta.wireguard.proto\x12\x04meta\"\xc7\x03\n" +
+	"\x1ewireguard/meta.wireguard.proto\x12\x04meta\"\xef\x03\n" +
 	"\tWireguard\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\n" +
@@ -793,7 +801,8 @@ const file_wireguard_meta_wireguard_proto_rawDesc = "" +
 	" \x01(\bR\x03dht\x12.\n" +
 	"\x12rate_limit_inbound\x18\v \x01(\rR\x12rate_limit_inbound\x12(\n" +
 	"\x0fautoheal_expiry\x18\f \x01(\x03R\x0fautoheal_expiry\x12\"\n" +
-	"\fautoheal_max\x18\r \x01(\x03R\fautoheal_max\"\\\n" +
+	"\fautoheal_max\x18\r \x01(\x03R\fautoheal_max\x12&\n" +
+	"\x0edns_over_https\x18\x0e \x01(\tR\x0edns_over_https\"\\\n" +
 	"\x16WireguardSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x14\n" +

@@ -53,6 +53,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/internal/wireguardx"
@@ -573,8 +574,8 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		log.Println("------------------------------------", cfg.Port, wgcfg.Port, "------------------------------------")
 		t._dnscache.Store(
 			dnscache.New(
-				// hostnames are resolved over https inside the tunnel, the tracker and peer lookups are not sent in the clear.
-				dnscache.NewDoH(envx.String(dnscache.DefaultDoHEndpoint, env.TorrentDoHEndpoint), wgnet),
+				// hostnames are resolved inside the tunnel, the configuration takes precedence over the environment.
+				wireguardx.TunnelResolver(wgnet, wcfg, stringsx.First(wgcfg.DNSOverHTTPS, envx.String("", env.TorrentDoHEndpoint))),
 				dnscache.CacheOptionRateLimit(wgcfg.RateLimitDNS),
 			),
 		)

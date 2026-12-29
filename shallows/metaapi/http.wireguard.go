@@ -8,6 +8,7 @@ import (
 	"log"
 	"mime/multipart"
 	"net/http"
+	"net/url"
 	"os"
 
 	"github.com/Masterminds/squirrel"
@@ -30,6 +31,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/internal/wireguardx"
 	"github.com/retrovibed/retrovibed/shallows/meta"
@@ -313,6 +315,12 @@ func (t *HTTPWireguard) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	wg.ID = id
+
+	if uri, err := url.Parse(wg.DNSOverHTTPS); err != nil || (stringsx.Present(wg.DNSOverHTTPS) && (uri.Scheme != "https" || uri.Hostname() == "")) {
+		log.Println("dns over https endpoint must be a https url", wg.DNSOverHTTPS)
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
+		return
+	}
 
 	if err = meta.WireguardUpdate(r.Context(), t.q, wg).Scan(&wg); err != nil {
 		log.Println(errorsx.Wrap(err, "failed to update record"))

@@ -23,6 +23,8 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/dnscache"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
+	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"golang.org/x/text/encoding/unicode"
 	"golang.zx2c4.com/wireguard/device"
 	"golang.zx2c4.com/wireguard/tun"
@@ -46,6 +48,20 @@ func DefaultResolver(d netx.Dialer) *net.Resolver {
 		PreferGo: true,
 		Dial:     d.DialContext,
 	}
+}
+
+// TunnelResolver resolves hosts inside the tunnel using the dns over https endpoint, without one the queries are sent to
+// the dns servers of the configuration for the address families the tunnel has.
+func TunnelResolver(d netx.Dialer, c *Config, doh string) dnscache.Endpoint {
+	if stringsx.Blank(doh) && len(c.Interface.DNS) > 0 {
+		return dnscache.NewDNS(
+			d,
+			slicesx.MapTransform(func(a netip.Addr) string { return a.String() }, c.Interface.DNS...),
+			dnscache.DNSOptionInterfaces(c.Interface.Addresses...),
+		)
+	}
+
+	return dnscache.NewDoH(stringsx.First(doh, dnscache.DefaultDoHEndpoint), d)
 }
 
 type ParseError struct {

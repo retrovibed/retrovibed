@@ -22,6 +22,7 @@ message Wireguard {
   uint32 rate_limit_inbound = 11 [ json_name = "rate_limit_inbound" ];
   int64 autoheal_expiry = 12 [ json_name = "autoheal_expiry" ]; // nanoseconds, a time.Duration
   int64 autoheal_max = 13 [ json_name = "autoheal_max" ]; // nanoseconds, a time.Duration
+  string dns_over_https = 14 [ json_name = "dns_over_https" ]; // endpoint url, empty uses the dns servers of the wireguard configuration
 }
 
 message WireguardSearchRequest {

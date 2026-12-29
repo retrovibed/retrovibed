@@ -72,6 +72,7 @@ func TestHTTPWireguardUpdate(t *testing.T) {
 				RateLimitOutbound:  10,
 				RateLimitInbound:   20,
 				Dht:                false,
+				DnsOverHttps:       "https://192.0.2.53/dns-query",
 			},
 		}
 
@@ -89,5 +90,32 @@ func TestHTTPWireguardUpdate(t *testing.T) {
 		require.Equal(t, uint32(10), result.Wireguard.RateLimitOutbound)
 		require.Equal(t, uint32(20), result.Wireguard.RateLimitInbound)
 		require.False(t, result.Wireguard.Dht)
+		require.Equal(t, "https://192.0.2.53/dns-query", result.Wireguard.DnsOverHttps)
 	})
+
+	for _, endpoint := range []string{"http://192.0.2.53/dns-query", "192.0.2.53", "https://", "https://%zz"} {
+		t.Run("rejects dns over https endpoint "+endpoint, func(t *testing.T) {
+			ctx, done := testx.Context(t)
+			defer done()
+
+			var wg meta.Wireguard
+			q := sqltestx.Metadatabase(t)
+			require.NoError(t, meta.WireguardInsertWithDefaults(ctx, q, meta.NewWireguard(uuidx.NewV4().String())).Scan(&wg))
+
+			routes := mux.NewRouter()
+			metaapi.NewHTTPWireguard(
+				t.TempDir(),
+				q,
+				metaapi.HTTPWireguardOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+			).Bind(routes.PathPrefix("/").Subrouter())
+
+			claims := jwtx.NewJWTClaims(uuidx.Nil().String(), jwtx.ClaimsOptionAuthnExpiration())
+			resp, req, err := httptestx.BuildRequestContextBytes(ctx, http.MethodPatch, "/"+wg.ID, testx.Must(json.Marshal(&metaapi.WireguardUpdateRequest{
+				Wireguard: &metaapi.Wireguard{Id: wg.ID, DnsOverHttps: endpoint},
+			}))(t), httptestx.RequestOptionAuthorization(httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)))
+			require.NoError(t, err)
+			routes.ServeHTTP(resp, req)
+			require.Equal(t, http.StatusBadRequest, resp.Code)
+		})
+	}
 }
