@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"time"
 
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
@@ -55,7 +56,10 @@ func (t knowndetect) run(ctx context.Context, in io.Reader, db sqlx.Queryer, cle
 			return err
 		}
 
-		log.Println("result", result.UID, result.Title)
+		log.Printf(
+			"result %s relevance: %.3f title: %q subtitle: %q collation: %q release: %q\n",
+			result.UID, result.Relevance, result.Title, result.Subtitle, library.KnownCollationString(result.Collation), result.Released.Format(time.DateOnly),
+		)
 	}
 
 	if err := seq.Err(); err != nil {
