@@ -42,7 +42,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final text = tester.widget<Text>(find.textContaining('grant.biz'));
-      expect(text.textSpan!.toPlainText(), 'grant.biz');
+      expect(text.data, 'grant.biz');
       expect(tester.takeException(), isNull);
     });
 
@@ -60,10 +60,10 @@ void main() {
 
       final found = find.textContaining('A test community');
       final theme = Theme.of(tester.element(found));
-      final [title, url] = (tester.widget<Text>(found).textSpan! as TextSpan).children!.cast<TextSpan>();
-      expect(title.text, 'A test community');
+      final title = tester.widget<Text>(found);
+      final url = tester.widget<Text>(find.text('https://feeds.example.com/podcast.xml'));
+      expect(title.data, 'A test community');
       expect(title.style, theme.textTheme.titleLarge);
-      expect(url.text, '  https://feeds.example.com/podcast.xml');
       expect(url.style?.color, theme.disabledColor);
       expect(tester.takeException(), isNull);
     });
@@ -87,7 +87,7 @@ void main() {
 
       expect((tester.widget<Image>(find.byType(Image)).image as FileImage).file.path, cached!.path);
       final poster = tester.getRect(find.byType(Image));
-      expect(poster.size, const Size(48, 48));
+      expect(poster.size, const Size(56, 56));
       expect(tester.getRect(find.textContaining('A test community')).left - poster.right, ds.Defaults.kSpacing);
       expect(find.byIcon(Icons.image_outlined), findsNothing);
       expect(tester.takeException(), isNull);
@@ -136,7 +136,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final title = tester.widget<Text>(find.textContaining('example'));
-      expect(title.textSpan!.toPlainText(), 'example');
+      expect(title.data, 'example');
       expect(tester.takeException(), isNull);
     });
 
