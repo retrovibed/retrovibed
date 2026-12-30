@@ -11,6 +11,7 @@ import (
 
 	"github.com/egdaemon/eq"
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
+	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
@@ -134,6 +135,28 @@ func TestDownloadWorker(t *testing.T) {
 		require.NoError(t, tracking.MetadataCompleteByID(t.Context(), q, md.ID, 0, 1, 1, 1).Scan(&md))
 		require.NoError(t, w.Message(t.Context(), wq.Snapshot()[0]))
 		require.True(t, completed(t.Context(), q, d.ID)())
+	})
+
+	t.Run("resumes only the downloads which haven't completed", func(t *testing.T) {
+		q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
+		store := func(name string, state ddisc.AcquisitionState, tombstoned time.Time) string {
+			d := discovered("https://example.com/" + name)
+			d.AcquisitionState, d.TombstonedAt = int32(state), tombstoned
+			require.NoError(t, ddisc.DiscoveredInsertWithDefaults(t.Context(), q, d).Scan(&d))
+			return d.ID
+		}
+
+		downloading := store("downloading.mp3", ddisc.AcquisitionStateDownloading, timex.Inf())
+		store("ephemeral.mp3", ddisc.AcquisitionStateEphemeral, timex.Inf())
+		store("available.mp3", ddisc.AcquisitionStateAvailable, timex.Inf())
+		store("completed.mp3", ddisc.AcquisitionStateCompleted, timex.Inf())
+		store("removed.mp3", ddisc.AcquisitionStateDownloading, time.Now().Add(-time.Minute))
+
+		require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+		require.Equal(t, 1, wq.Len())
+		var d ddisc.Discovered
+		require.NoError(t, jsonx.Unmarshal(wq.Snapshot()[0], &d))
+		require.Equal(t, downloading, d.ID)
 	})
 
 	t.Run("follows the running transfer when delivered again", func(t *testing.T) {

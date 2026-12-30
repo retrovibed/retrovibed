@@ -5,6 +5,7 @@ import (
 	"io"
 	"log"
 
+	"github.com/Masterminds/squirrel"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
@@ -16,6 +17,21 @@ import (
 // DownloadEnqueue requests the download of d in the background.
 func DownloadEnqueue(ctx context.Context, wq eqx.Queue, d Discovered) error {
 	return eqx.Enqueue(ctx, wq, langx.Clone(d, timex.JSONSafeEncodeOption))
+}
+
+// DownloadResume requests the downloads which haven't completed again.
+func DownloadResume(ctx context.Context, q sqlx.Queryer, wq eqx.Queue) error {
+	downloading := sqlx.Scan(DiscoveredSearch(ctx, q, DiscoveredSearchBuilder().Where(squirrel.And{
+		DiscoveredQueryAcquisitionState(AcquisitionStateDownloading),
+		DiscoveredQueryNotTombstoned(),
+	})))
+	for d := range downloading.Iter() {
+		if err := DownloadEnqueue(ctx, wq, d); err != nil {
+			return errorsx.Wrapf(err, "unable to queue %s", d.ID)
+		}
+	}
+
+	return downloading.Err()
 }
 
 // NewDownloadWorker downloads queued requests using dl.

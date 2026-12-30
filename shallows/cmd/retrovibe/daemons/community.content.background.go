@@ -8,6 +8,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/community"
+	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
@@ -28,6 +29,7 @@ func SyncContent(ctx context.Context, q sqlx.Queryer, deepjwt, c *http.Client, h
 
 	return timex.NowAndEvery(ctx, 5*time.Minute, func(ctx context.Context) error {
 		errorsx.Log(errorsx.Wrap(community.EnqueueContentSync(ctx, q, hosted), "unable to queue communities"))
+		errorsx.Log(errorsx.Wrap(ddisc.DownloadResume(ctx, q, downloads), "unable to resume downloads"))
 		return nil
 	})
 }
