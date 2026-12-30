@@ -193,6 +193,36 @@ func TestDiscoveredInsertWithDefaults(t *testing.T) {
 		require.False(t, reinserted.Private, "the most recent write's private value wins, even to clear it")
 	})
 
+	t.Run("on conflict the furthest acquisition state is kept", func(t *testing.T) {
+		for _, tc := range []struct {
+			name                       string
+			stored, incoming, expected ddisc.AcquisitionState
+		}{
+			{"search results become available", ddisc.AcquisitionStateEphemeral, ddisc.AcquisitionStateAvailable, ddisc.AcquisitionStateAvailable},
+			{"available media starts downloading", ddisc.AcquisitionStateAvailable, ddisc.AcquisitionStateDownloading, ddisc.AcquisitionStateDownloading},
+			{"downloading media completes", ddisc.AcquisitionStateDownloading, ddisc.AcquisitionStateCompleted, ddisc.AcquisitionStateCompleted},
+			{"downloading media found again keeps downloading", ddisc.AcquisitionStateDownloading, ddisc.AcquisitionStateEphemeral, ddisc.AcquisitionStateDownloading},
+			{"downloading media synced again keeps downloading", ddisc.AcquisitionStateDownloading, ddisc.AcquisitionStateAvailable, ddisc.AcquisitionStateDownloading},
+			{"completed media marked for download stays completed", ddisc.AcquisitionStateCompleted, ddisc.AcquisitionStateDownloading, ddisc.AcquisitionStateCompleted},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				ctx, done := testx.Context(t)
+				defer done()
+
+				q := sqltestx.Metadatabase(t)
+
+				id := int160.Random()
+				d := ddisc.NewDiscovered(&id, ddisc.DiscoveredOptionAutoMagnet, ddisc.DiscoveredOptionAcquisitionState(tc.stored))
+				require.NoError(t, ddisc.DiscoveredInsertWithDefaults(ctx, q, d).Scan(&d))
+				require.Equal(t, int32(tc.stored), d.AcquisitionState)
+
+				d.AcquisitionState = int32(tc.incoming)
+				require.NoError(t, ddisc.DiscoveredInsertWithDefaults(ctx, q, d).Scan(&d))
+				require.Equal(t, int32(tc.expected), d.AcquisitionState)
+			})
+		}
+	})
+
 	t.Run("rejects corrupted titles from syncing instead of failing the insert", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
