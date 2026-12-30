@@ -17,6 +17,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -27,6 +28,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
 )
@@ -70,6 +72,59 @@ func TestHTTPDiscoveryDownload(t *testing.T) {
 
 		require.Equal(t, disc.ID, result.Discovery.Id)
 		require.Equal(t, 1, testx.Must(sqlx.Count(ctx, q, "SELECT COUNT(*) FROM torrents_metadata WHERE initiated_at <= NOW()"))(t))
+	})
+
+	t.Run("returns the download of the torrent, or of the discovery for http content", func(t *testing.T) {
+		ctx, done := testx.Context(t)
+		defer done()
+
+		q := sqltestx.Metadatabase(t)
+
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = w.Write([]byte("episode"))
+		}))
+		defer srv.Close()
+
+		// discoveries of published content have the id of the content, not of their torrent.
+		id := int160.Random()
+		torrent := ddisc.NewDiscovered(&id, ddisc.DiscoveredOptionAutoMagnet)
+		torrent.ID = uuidx.NewV7().String()
+		require.NoError(t, ddisc.DiscoveredInsertWithDefaults(ctx, q, torrent).Scan(&torrent))
+
+		episodeid := int160.Random()
+		episode := ddisc.NewDiscovered(&episodeid)
+		episode.URI, episode.Contentmime = srv.URL+"/episode.mp3", mimex.HTTP
+		require.NoError(t, ddisc.DiscoveredInsertWithDefaults(ctx, q, episode).Scan(&episode))
+
+		routes := mux.NewRouter()
+		ddiscapi.NewHTTPDiscovery(
+			q,
+			searchplugin.Unimplemented{},
+			nil,
+			ddisc.NewDownloader(ddisc.DownloadHTTP(http.DefaultClient, fsx.DirVirtual(t.TempDir())), ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir())))),
+			ddiscapi.HTTPDiscoveryOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+		).Bind(routes.PathPrefix("/").Subrouter())
+
+		claims := jwtx.NewJWTClaims(torrent.ID, jwtx.ClaimsOptionAuthnExpiration())
+		token := httpauthtest.UnsafeClaimsToken(&claims, httpauthtest.UnsafeJWTSecretSource)
+
+		for discovered, expected := range map[string]string{torrent.ID: torrentx.HashUID(&id), episode.ID: episode.ID} {
+			var result ddiscapi.DiscoveryDownloadResponse
+
+			body := testx.Must(json.Marshal(ddiscapi.DiscoveryDownloadRequest{
+				Discovery:    &ddiscapi.Discovery{Id: discovered},
+				Autodownload: true,
+			}))(t)
+			resp, req, err := httptestx.BuildRequestBytes(http.MethodPost, "/download", body, httptestx.RequestOptionAuthorization(token))
+			require.NoError(t, err)
+
+			routes.ServeHTTP(resp, req)
+
+			require.NoError(t, httpx.ErrorCode(resp.Result()))
+			require.NoError(t, jsonx.UnmarshalRead(resp.Body, &result))
+			require.Equal(t, expected, result.Download.Media.Id)
+			require.Equal(t, discovered == episode.ID, result.Download.Media.Mimetype == mimex.HTTP)
+		}
 	})
 
 	t.Run("proto3-json encoded uint64 fields (bytes as string) decode successfully", func(t *testing.T) {

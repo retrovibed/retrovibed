@@ -9,6 +9,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
+	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 )
 
@@ -73,14 +74,20 @@ func DownloadOptionCompleted(at time.Time) DownloadOption {
 	}
 }
 
-// DownloadOptionFromDiscovered describes an in-flight http download, which has no torrent metadata.
+// DownloadOptionFromDiscovered describes a download from its discovery.
 // progress is unknown, so downloaded stays zero, see DownloadOptionProgress.
 func DownloadOptionFromDiscovered(d ddisc.Discovered) DownloadOption {
 	return func(c *Download) {
+		id := d.ID
+		// torrents are followed and tuned by their torrent, discoveries of published content have the id of the content.
+		if d.Contentmime != mimex.HTTP {
+			id = torrentx.HashUID(new(int160.FromBytes(d.Infohash)))
+		}
+
 		c.Media = &Media{
-			Id:          d.ID,
+			Id:          id,
 			Description: d.Title,
-			Mimetype:    string(mimex.HTTP),
+			Mimetype:    d.Contentmime,
 			CreatedAt:   grpcx.EncodeTime(d.CreatedAt),
 			UpdatedAt:   grpcx.EncodeTime(d.UpdatedAt),
 		}

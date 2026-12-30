@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:retrovibed/ddisc/api.scope.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/authn.dart' as authn;
-import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'api.dart' as api;
 import 'content.detail.dart';
@@ -42,13 +42,14 @@ class ContentRow extends StatelessWidget {
           ds.transfers.Button(
             tooltip: 'download',
             percentage: (d) => d.bytes.toInt() > 0 ? d.downloaded.toInt() / d.bytes.toInt() : 0.0,
-            onPressed: () => context.apimedia.discovered
-                .magnet(
-                  media.MagnetCreateRequest(uri: item.uri),
-                  options: [context.authz.meta.request],
-                )
+            // the discovery recorded for published content shares its id.
+            onPressed: () => context.apiddisc
+                .download(item.id, options: [context.authz.meta.request])
                 .then((r) {
-                  context.downloading.autopeer(r.download.media.id, options: [context.authz.meta.request]);
+                  // the default peers only serve the content of hosted communities.
+                  if ((Uri.tryParse(community.url)?.host ?? '').endsWith('.community.retrovibe.space')) {
+                    context.downloading.autopeer(r.download.media.id, options: [context.authz.meta.request]);
+                  }
                   return r.download;
                 })
                 .catchError((e, s) {

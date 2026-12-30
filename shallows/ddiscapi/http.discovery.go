@@ -216,6 +216,7 @@ func (t *HTTPDiscovery) download(w http.ResponseWriter, r *http.Request) {
 
 	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), DiscoveryDownloadResponse{
 		Discovery: NewDiscoveryFromDiscovered(disc),
+		Download:  new(langx.Clone(media.Download{}, media.DownloadOptionFromDiscovered(disc))),
 	}); err != nil {
 		log.Println(errorsx.Wrap(err, "unable to find response"))
 		return

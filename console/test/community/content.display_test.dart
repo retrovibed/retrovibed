@@ -2,9 +2,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:retrovibed/ddisc.dart';
 import 'package:retrovibed/downloads/downloading.scope.dart';
 import 'package:retrovibed/httpx.dart' as httpx;
 import 'package:retrovibed/media.dart' as media;
+import 'package:retrovibed/mimex.dart' as mimex;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/community/content.detail.dart';
 import 'package:retrovibed/community/content.display.dart';
@@ -627,24 +629,37 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('pressing download requests the magnet uri of that row', (WidgetTester tester) async {
+      testWidgets('pressing download follows and autopeers the torrent of that row', (WidgetTester tester) async {
         final requested = <String>[];
+        final watched = <String>[];
+        final peered = <String>[];
 
         await tester.pumpApp(
           media.ScopeMedia.fake(
             discovered: media.APIDiscovered.fake(
-              magnet: (req, {options = const []}) async {
-                requested.add(req.uri);
-                return media.MagnetCreateResponse();
-              },
               // one update on an open stream, the default ticks every 100ms for 30s and leaves timers pending past the test.
-              watch: (id, {options = const [], endpoint = httpx.host}) async =>
-                  (StreamController<media.Download>()..add(media.Download())).stream,
+              watch: (id, {options = const [], endpoint = httpx.host}) async {
+                watched.add(id);
+                return (StreamController<media.Download>()..add(media.Download())).stream;
+              },
             ),
-            DownloadingScope(
-              ScopeCommunity.fake(
-                CommunityContentDisplay(community: _testCommunity()),
-                publishing: APIPublishing.fake(search: _withContent),
+            ScopeDDisc.fake(
+              ddisc: APIDiscoveryNet.fake(
+                download: (id, {discovery, autodownload = true, options = const []}) async {
+                  requested.add(id);
+                  return DiscoveryDownloadResponse(
+                    download: media.Download(
+                      media: media.Media(id: 'torrent-2', mimetype: 'video/mp4'),
+                    ),
+                  );
+                },
+              ),
+              DownloadingScope(
+                autopeer: (id, {options = const []}) async => peered.add(id),
+                ScopeCommunity.fake(
+                  CommunityContentDisplay(community: _testCommunity()),
+                  publishing: APIPublishing.fake(search: _withContent),
+                ),
               ),
             ),
           ),
@@ -654,8 +669,54 @@ void main() {
         await tester.tap(find.byIcon(Icons.download).last);
         await tester.pumpAndSettle();
 
-        expect(requested, ['magnet:?xt=urn:btih:def456']);
+        expect(requested, ['pc-2']);
+        // the scope also follows whatever the fake reports as currently downloading.
+        expect(watched, contains('torrent-2'));
+        expect(peered, ['torrent-2']);
         expect(find.textContaining('An error occurred'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('custom communities are not autopeered', (WidgetTester tester) async {
+        final watched = <String>[];
+        final peered = <String>[];
+
+        await tester.pumpApp(
+          media.ScopeMedia.fake(
+            ScopeDDisc.fake(
+              ddisc: APIDiscoveryNet.fake(
+                download: (id, {discovery, autodownload = true, options = const []}) async {
+                  return DiscoveryDownloadResponse(
+                    download: media.Download(
+                      media: media.Media(id: id, mimetype: mimex.http),
+                    ),
+                  );
+                },
+                // one update on an open stream, the default leaves timers pending past the test.
+                watch: (id, {options = const [], endpoint = httpx.host}) async {
+                  watched.add(id);
+                  return (StreamController<media.Download>()..add(media.Download())).stream;
+                },
+              ),
+              DownloadingScope(
+                autopeer: (id, {options = const []}) async => peered.add(id),
+                ScopeCommunity.fake(
+                  CommunityContentDisplay(
+                    community: _testCommunity()..url = 'https://example.com/podcast.xml',
+                  ),
+                  publishing: APIPublishing.fake(search: _withContent),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.download).first);
+        await tester.pumpAndSettle();
+
+        expect(watched, ['pc-1']);
+        expect(peered, isEmpty);
         expect(tester.takeException(), isNull);
       });
 
@@ -665,17 +726,19 @@ void main() {
 
           await tester.pumpApp(
             media.ScopeMedia.fake(
-              discovered: media.APIDiscovered.fake(
-                magnet: (req, {options = const []}) {
-                  requested.add(req.uri);
-                  return Future.error(http.Response('boom', 500));
-                },
-              ),
-              Scaffold(
-                body: DownloadingScope(
-                  ScopeCommunity.fake(
-                    CommunityContentDisplay(community: _testCommunity()),
-                    publishing: APIPublishing.fake(search: _withContent),
+              ScopeDDisc.fake(
+                ddisc: APIDiscoveryNet.fake(
+                  download: (id, {discovery, autodownload = true, options = const []}) {
+                    requested.add(id);
+                    return Future.error(http.Response('boom', 500));
+                  },
+                ),
+                Scaffold(
+                  body: DownloadingScope(
+                    ScopeCommunity.fake(
+                      CommunityContentDisplay(community: _testCommunity()),
+                      publishing: APIPublishing.fake(search: _withContent),
+                    ),
                   ),
                 ),
               ),
@@ -686,7 +749,7 @@ void main() {
           await tester.tap(find.byIcon(Icons.download).first);
           await tester.pumpAndSettle();
 
-          expect(requested, ['magnet:?xt=urn:btih:abc123']);
+          expect(requested, ['pc-1']);
           expect(find.textContaining('An error occurred'), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
@@ -694,14 +757,17 @@ void main() {
         testWidgets('unauthorized shows the error', (WidgetTester tester) async {
           await tester.pumpApp(
             media.ScopeMedia.fake(
-              discovered: media.APIDiscovered.fake(
-                magnet: (req, {options = const []}) => Future.error(http.Response('denied', 401)),
-              ),
-              Scaffold(
-                body: DownloadingScope(
-                  ScopeCommunity.fake(
-                    CommunityContentDisplay(community: _testCommunity()),
-                    publishing: APIPublishing.fake(search: _withContent),
+              ScopeDDisc.fake(
+                ddisc: APIDiscoveryNet.fake(
+                  download: (id, {discovery, autodownload = true, options = const []}) =>
+                      Future.error(http.Response('denied', 401)),
+                ),
+                Scaffold(
+                  body: DownloadingScope(
+                    ScopeCommunity.fake(
+                      CommunityContentDisplay(community: _testCommunity()),
+                      publishing: APIPublishing.fake(search: _withContent),
+                    ),
                   ),
                 ),
               ),
@@ -721,21 +787,30 @@ void main() {
 
           await tester.pumpApp(
             media.ScopeMedia.fake(
-              discovered: media.APIDiscovered.fake(
-                magnet: (req, {options = const []}) {
-                  attempts++;
-                  if (attempts == 1) return Future.error(http.Response('slow down', 429));
-                  return Future.value(media.MagnetCreateResponse());
-                },
-                // one update on an open stream, the default ticks every 100ms for 30s and leaves timers pending past the test.
-                watch: (id, {options = const [], endpoint = httpx.host}) async =>
-                    (StreamController<media.Download>()..add(media.Download())).stream,
-              ),
-              Scaffold(
-                body: DownloadingScope(
-                  ScopeCommunity.fake(
-                    CommunityContentDisplay(community: _testCommunity()),
-                    publishing: APIPublishing.fake(search: _withContent),
+              ScopeDDisc.fake(
+                ddisc: APIDiscoveryNet.fake(
+                  download: (id, {discovery, autodownload = true, options = const []}) {
+                    attempts++;
+                    if (attempts == 1) return Future.error(http.Response('slow down', 429));
+                    return Future.value(
+                      DiscoveryDownloadResponse(
+                        download: media.Download(
+                          media: media.Media(id: id, mimetype: mimex.http),
+                        ),
+                      ),
+                    );
+                  },
+                  // one update on an open stream, the default leaves timers pending past the test.
+                  watch: (id, {options = const [], endpoint = httpx.host}) async =>
+                      (StreamController<media.Download>()..add(media.Download())).stream,
+                ),
+                Scaffold(
+                  body: DownloadingScope(
+                    autopeer: (id, {options = const []}) async {},
+                    ScopeCommunity.fake(
+                      CommunityContentDisplay(community: _testCommunity()),
+                      publishing: APIPublishing.fake(search: _withContent),
+                    ),
                   ),
                 ),
               ),
