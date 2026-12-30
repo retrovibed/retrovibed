@@ -164,6 +164,7 @@ class Confirmation extends StatelessWidget {
                       onTap: onCancel == null ? null : () => onCancel!(context),
                       mouseCursor: SystemMouseCursors.click,
                       borderRadius: defaults.borderRadius,
+                      focusColor: defaults.highlight,
                       child: Ink(
                         padding: defaults.padding,
                         decoration: BoxDecoration(
@@ -180,16 +181,14 @@ class Confirmation extends StatelessWidget {
                       onTap: onConfirm == null ? null : () => onConfirm!(context),
                       mouseCursor: SystemMouseCursors.click,
                       borderRadius: defaults.borderRadius,
+                      focusColor: defaults.highlight,
                       child: Ink(
                         padding: defaults.padding,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
                           borderRadius: defaults.borderRadius,
                         ),
                         child: DefaultTextStyle(
-                          style: (theme.textTheme.labelMedium ?? TextStyle()).copyWith(
-                            color: theme.colorScheme.onPrimary,
-                          ),
+                          style: theme.textTheme.labelMedium ?? TextStyle(),
                           child: confirmation,
                         ),
                       ),

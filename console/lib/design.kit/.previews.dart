@@ -280,6 +280,21 @@ Widget temporalRange() {
   );
 }
 
+// no starts focused, tab moves the highlight between the buttons.
+@Preview(name: 'Confirmation')
+Widget confirmation() {
+  return Theme(
+    data: ThemeData.dark(),
+    child: Material(
+      child: ds.Confirmation.yesNo(
+        content: const Text('Delete record?'),
+        onConfirm: (_) => print('confirmation: yes'),
+        onCancel: (_) => print('confirmation: no'),
+      ),
+    ),
+  );
+}
+
 @Preview(name: 'Transfers Icon')
 Widget transfersIcon() {
   return Material(
