@@ -16,10 +16,11 @@ class Causes {
     EdgeInsetsGeometry? padding,
     EdgeInsetsGeometry? margin,
     BoxConstraints? constraints,
+    double? width = double.infinity,
   }) => Cause(
     child: LayoutBuilder(
       builder: (context, constraints) => SizedBox(
-        width: constraints.hasBoundedWidth ? double.infinity : null,
+        width: constraints.hasBoundedWidth ? width : null,
         child: Text(
           text,
           textAlign: TextAlign.center,

@@ -62,7 +62,7 @@ class _DiscoverButtonState extends State<DiscoverButton> with SingleTickerProvid
         .discover(widget.search.value.next, options: [context.authz.meta.request])
         .listen(
           widget.discovered.add,
-          onError: (cause) => _idle(ds.errors.http.auto(cause)),
+          onError: (cause) => _idle(ds.errors.http.auto(cause, width: null)),
           onDone: () => _idle(ds.Cause.zero),
           cancelOnError: true,
         );

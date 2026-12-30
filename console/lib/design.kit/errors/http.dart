@@ -5,20 +5,20 @@ import 'cause.dart';
 class HttpErrors {
   const HttpErrors();
 
-  Cause auto(Object obj, {StackTrace? trace, void Function()? onTap}) {
+  Cause auto(Object obj, {StackTrace? trace, void Function()? onTap, double? width = double.infinity}) {
     const c = Causes();
     final t = trace ?? StackTrace.current;
     final code = httpx.ErrorsTest.statusCode(obj);
     switch (code) {
       case 400:
-        return c.text("the request was rejected as invalid", trace: t, onTap: onTap);
+        return c.text("the request was rejected as invalid", trace: t, onTap: onTap, width: width);
       case 401:
       case 403:
         return c.unauthorized(obj, trace: t, onTap: onTap);
       case 402:
         return c.paymentrequired(obj, trace: t, onTap: onTap);
       case 404:
-        return c.text("not found", trace: t, onTap: onTap);
+        return c.text("not found", trace: t, onTap: onTap, width: width);
       case 405:
         return c.notallowed(obj, trace: t, onTap: onTap);
       case 409:
