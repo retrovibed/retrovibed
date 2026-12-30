@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log"
+	"time"
 
 	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
@@ -129,11 +130,16 @@ func (t torrentDownloader) resolve(ctx context.Context, db sqlx.Queryer, d Disco
 
 // download marks the torrent for auto-download and leaves it to the normal
 // download/resume machinery (see daemons.ResumeDownloads) - same as every other
-// ingestion path (RSS, Locate, etc.).
+// ingestion path (RSS, Locate, etc.). d is completed once its torrent is.
 func (t torrentDownloader) download(ctx context.Context, db sqlx.Queryer, d Discovered, _ io.Writer) error {
 	var lmd tracking.Metadata
 	if err := tracking.MetadataAutoDownloadByID(ctx, db, torrentx.HashUID(new(int160.FromBytes(d.Infohash)))).Scan(&lmd); err != nil {
 		return errorsx.Wrapf(err, "unable to mark torrent for download from uri %s", d.ID)
+	}
+
+	if lmd.CompletedAt.Before(time.Now()) {
+		completed := langx.Clone(d, DiscoveredOptionAcquisitionState(AcquisitionStateCompleted))
+		return errorsx.Wrapf(DiscoveredIndexed(ctx, db, completed).Scan(&completed), "unable to mark %s completed", d.ID)
 	}
 
 	log.Println("marked for download", lmd.ID, lmd.Description)

@@ -20,6 +20,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
+	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
 )
 
@@ -112,6 +113,27 @@ func TestDownloadWorker(t *testing.T) {
 		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, last))
 		require.Eventually(t, completed(t.Context(), q, last.ID), 10*time.Second, 10*time.Millisecond)
 		require.Never(t, func() bool { return requests.Load() > 2 }, 250*time.Millisecond, 10*time.Millisecond)
+	})
+
+	t.Run("completes media once its torrent has", func(t *testing.T) {
+		q := sqltestx.Metadatabase(t)
+		d := ddisc.NewDiscoveredFromImport(
+			&ddiscapi.Import{Uri: "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33&dn=example", Title: "example", Uritype: mimex.Bittorrent},
+			ddisc.DiscoveredOptionTestDefaults,
+		)
+		wq := eqtestx.NewQueue()
+		require.NoError(t, ddisc.DownloadEnqueue(t.Context(), wq, d))
+		w := ddisc.NewDownloadWorker(q, ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir()))))
+
+		require.NoError(t, w.Message(t.Context(), wq.Snapshot()[0]))
+		require.NoError(t, w.Message(t.Context(), wq.Snapshot()[0]))
+		require.False(t, completed(t.Context(), q, d.ID)(), "still downloading")
+
+		md, err := sqlx.ScanOne(tracking.MetadataSearch(t.Context(), q, tracking.MetadataSearchBuilder()))
+		require.NoError(t, err)
+		require.NoError(t, tracking.MetadataCompleteByID(t.Context(), q, md.ID, 0, 1, 1, 1).Scan(&md))
+		require.NoError(t, w.Message(t.Context(), wq.Snapshot()[0]))
+		require.True(t, completed(t.Context(), q, d.ID)())
 	})
 
 	t.Run("follows the running transfer when delivered again", func(t *testing.T) {
