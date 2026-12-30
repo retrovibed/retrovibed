@@ -13,6 +13,8 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/library"
 )
 
+// IdentifyLibraryMedia matches the records awaiting identification against the known media
+// and names them from the result.
 func IdentifyLibraryMedia(ctx context.Context, db sqlx.Queryer, mc library.QueryCleaner, options ...func(*library.KnownIdentifier)) error {
 	q := library.MetadataSearchBuilder().Where(
 		squirrel.And{
@@ -29,34 +31,27 @@ func IdentifyLibraryMedia(ctx context.Context, db sqlx.Queryer, mc library.Query
 	identifier := library.NewKnownIdentifier(db, mc, options...)
 
 	for md := range iter.Iter() {
-		var (
-			err   error
-			known library.KnownScored
-		)
-
-		if known, err = identifier.Identify(ctx, mimex.Category(stringsx.First(md.Mimetype, mimex.Binary)), md.Description); err != nil {
+		known, desc, auto, err := identifier.Describe(ctx, stringsx.First(md.Mimetype, mimex.Binary), md.Description, md.Description)
+		if err != nil {
 			log.Println("unable to detect known media for library media", md.ID, md.Description, "|", err)
 			continue
 		}
 
-		if uuidx.FromStringOrNil(known.UID).IsZero() {
-			log.Println("no match for library media", md.ID, md.Description)
-			updated := md
-			updated.KnownMediaID = uuidx.Nil().String()
-			if err = library.MetadataUpdate(ctx, db, md.ID, updated).Scan(&md); err != nil {
-				log.Println("unable to mark library media as unidentifiable", md.ID, err)
-			}
+		// nil marks the record as unidentifiable.
+		kid := stringsx.First(known.UID, uuidx.Nil().String())
+		previous := md.Description
+
+		if err = library.MetadataUpdateReindexByID(ctx, db, md.ID, desc, auto, kid).Scan(&md); err != nil {
+			log.Println("unable to identify library media", md.ID, kid, err)
 			continue
 		}
 
-		updated := md
-		updated.KnownMediaID = known.UID
-		if err = library.MetadataUpdate(ctx, db, md.ID, updated).Scan(&md); err != nil {
-			log.Println("unable to assign known media id to library media", md.ID, known.UID, err)
+		if uuidx.FromStringOrNil(kid).IsZero() {
+			log.Println("no match for library media", md.ID, previous, "->", md.Description)
 			continue
 		}
 
-		log.Println("matched", md.ID, "->", known.UID, md.Description, "->", known.Title)
+		log.Println("matched", md.ID, "->", kid, previous, "->", md.Description)
 	}
 
 	return errorsx.Wrap(iter.Err(), "failed to identify library media")

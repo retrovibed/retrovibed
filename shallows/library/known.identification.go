@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
+	"github.com/retrovibed/retrovibed/retroapi/unsafepretty"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/duckdbx"
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
@@ -49,10 +51,51 @@ type KnownIdentifier struct {
 	Explicit     bool
 }
 
+// Identification is what was read from an input and the known media it matched.
+type Identification struct {
+	KnownScored // Unknown() on a miss.
+	Parsed      struct {
+		Title, Subtitle, Release, Collation string // title and subtitle have hallucinations stripped
+	}
+	Confidence, Garbled float32
+	Modified            bool // the cleaner succeeded and changed the input.
+}
+
+// Description names the media: the known record, else confident model output, else fallback.
+func (t Identification) Description(fallback string) string {
+	collation := strings.ToUpper(t.Parsed.Collation)
+
+	// the search returns the nearest episode, only an exact one may name the file.
+	// both are blank for movies and a show's own row.
+	if !uuidx.FromStringOrNil(t.UID).IsZero() && KnownCollationString(t.Collation) == collation {
+		return stringsx.CompactWhitespace(stringsx.Join(" ", t.Title, collation, t.Known.Subtitle, t.Parsed.Release))
+	}
+
+	// a negative confidence means the model does not report one.
+	confident := t.Garbled < 0.5 && (t.Confidence < 0 || t.Confidence*(1-t.Garbled) >= 0.8)
+	if !t.Modified || !confident || stringsx.Blank(t.Parsed.Title) {
+		return fallback
+	}
+
+	return stringsx.CompactWhitespace(stringsx.Join(" ", t.Parsed.Title, collation, t.Parsed.Subtitle, t.Parsed.Release))
+}
+
+// Describe identifies the input and names it, using fallback when nothing better is available.
+func (t KnownIdentifier) Describe(ctx context.Context, mimetype, input, fallback string) (res Identification, desc, auto string, err error) {
+	if res, err = t.Identify(ctx, mimex.Category(mimetype), input); err != nil {
+		return res, fallback, NormalizedDescription(fallback), err
+	}
+
+	desc = res.Description(fallback)
+
+	return res, desc, NormalizedDescription(desc), nil
+}
+
 // Identify the known media for the input, mimetype restricts candidates to a mimetype category, blank does not restrict.
-func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string) (res KnownScored, err error) {
+func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string) (res Identification, err error) {
 	var (
 		cleaned, query, subquery, release, collation string
+		confidence, garbled                          float32
 		task                                         *trace.Task
 	)
 
@@ -62,17 +105,26 @@ func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string
 	trace.Logf(ctx, "input", "%q", i)
 
 	// a miss is the unknown media.
-	res = KnownScored{Known: Unknown()}
+	res.KnownScored = KnownScored{Known: Unknown()}
 
-	if cleaned, _, _, err = t.cleaner.Clean(ctx, i); err != nil {
+	if cleaned, confidence, garbled, err = t.cleaner.Clean(ctx, i); err != nil {
 		log.Println("unable to clean query", err)
 		query = i
 	} else {
 		query, subquery, release, collation = ParseReleaseCollation(cleaned)
+		res.Modified = cleaned != i
 	}
+
+	log.Println("unmodified", unsafepretty.Print(i, unsafepretty.OptionNewlineRunes('|')))
+	log.Println("neural scores confidence", confidence, "garbled", garbled)
+	log.Println("neural result", unsafepretty.Print(i, unsafepretty.OptionNewlineRunes('|')), "->", unsafepretty.Print(cleaned, unsafepretty.OptionNewlineRunes('|')))
+	log.Println("neural parsed", query, "|", collation, "|", subquery, "|", release)
 
 	squery := StripHallucinations(i, query)
 	ssubquery := StripHallucinations(i, subquery)
+
+	res.Confidence, res.Garbled = confidence, garbled
+	res.Parsed.Title, res.Parsed.Subtitle, res.Parsed.Release, res.Parsed.Collation = squery, ssubquery, release, collation
 
 	terms := strings.ReplaceAll(stringsx.CompactWhitespace(lucenex.Clean(query)), " ", " OR ")
 
@@ -112,7 +164,7 @@ func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string
 
 			// only candidates exceeding the minimum relevance can be identified.
 			if cur.Relevance > max(res.Relevance, t.MinRelevance) {
-				res = cur
+				res.KnownScored = cur
 			}
 		}
 

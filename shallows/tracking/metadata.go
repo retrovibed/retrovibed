@@ -535,6 +535,7 @@ func DownloadInto(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, mc libra
 	defer log.Println("content transfer to library completed", t.Metadata().ID.String())
 
 	archive, op := detectImportStrategy(t, bcache, torrentvfs, mediavfs)
+	identifier := library.NewKnownIdentifier(q, mc)
 
 	for tx, cause := range library.ImportFilesystem(ctx, op, archive, ".") {
 		if cause != nil {
@@ -543,8 +544,12 @@ func DownloadInto(ctx context.Context, q sqlx.Queryer, vfs fsx.Virtual, mc libra
 			continue
 		}
 
-		o, desc, auto := GenerateDescription(tx.Path, md)
-		log.Println("------------------------------------------- cleaned", o, "->", md.Description, tx.Path)
+		fallback := GenerateDescription(tx.Path, md)
+		_, desc, auto, cause := identifier.Describe(ctx, tx.Mimetype.String(), IdentificationInput(md, tx.Path), fallback)
+		if cause != nil {
+			log.Println("unable to identify", tx.Path, cause)
+		}
+		log.Println("------------------------------------------- cleaned", desc, "->", md.Description, tx.Path)
 
 		lmd := library.NewMetadata(
 			md5x.FormatUUID(tx.MD5),
@@ -598,6 +603,19 @@ func DescriptionFromPath(md *Metadata, path string) string {
 	}
 
 	return tmp
+}
+
+// IdentificationInput is "{torrent name}\u00a0{file name}", the form the cleaner reads.
+// A non-breaking space survives stringsx.CompactWhitespace and displays as a space.
+func IdentificationInput(md *Metadata, path string) string {
+	const separator = "\u00a0"
+
+	// only the separator may be a non-breaking space.
+	name := stringsx.CompactWhitespace(strings.ReplaceAll(md.Description, separator, " "))
+	file := stringsx.CompactWhitespace(strings.ReplaceAll(DescriptionFromPath(md, path), separator, " "))
+
+	// trims the separator when either part is missing.
+	return strings.TrimSpace(stringsx.Join(separator, name, file))
 }
 
 func DownloadProgress(ctx context.Context, q sqlx.Queryer, md *Metadata, dl torrent.Torrent) {
@@ -757,7 +775,8 @@ func ImportSymlink(id int160.T, srcvfs, vfs fsx.Virtual) library.ImportOp {
 	}
 }
 
-func GenerateDescription(path string, md *Metadata) (o string, desc string, auto string) {
+// GenerateDescription names a file from the torrent and file names alone.
+func GenerateDescription(path string, md *Metadata) string {
 	pathdesc := DescriptionFromPath(md, path)
 	metadesc := md.Description
 
@@ -765,18 +784,8 @@ func GenerateDescription(path string, md *Metadata) (o string, desc string, auto
 	// small ratio to determine if the metadata desc is repeated within the filename.
 	// improvements to this should happen upstream in the cleaning functions.
 	if r := float64(float64(n) / float64(len(metadesc))); r > 0.4 {
-		desc = stringsx.CompactWhitespace(pathdesc)
-		auto = library.NormalizedDescription(desc)
-		return pathdesc, desc, auto
+		return stringsx.CompactWhitespace(pathdesc)
 	}
 
-	o = stringsx.Join(
-		" ",
-		md.Description,
-		DescriptionFromPath(md, path),
-	)
-
-	desc = stringsx.CompactWhitespace(o)
-	auto = library.NormalizedDescription(desc)
-	return o, desc, auto
+	return stringsx.CompactWhitespace(stringsx.Join(" ", md.Description, pathdesc))
 }

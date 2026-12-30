@@ -8,7 +8,6 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
-	"github.com/retrovibed/retrovibed/retroapi/unsafepretty"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
@@ -35,12 +34,10 @@ func (t reindex) Run(gctx *cmdopts.Global) (err error) {
 	}
 	defer db.Close()
 
-	cleaner := library.NewQueryerCleanerAuto()
-
-	return t.run(gctx.Context, db, cleaner, fsx.DirVirtual(env.MediaDir()))
+	return t.run(gctx.Context, db, fsx.DirVirtual(env.MediaDir()))
 }
 
-func (t reindex) run(ctx context.Context, db *sql.DB, c library.QueryCleaner, mediastore fsx.Virtual) (err error) {
+func (t reindex) run(ctx context.Context, db *sql.DB, mediastore fsx.Virtual) (err error) {
 	var (
 		missing squirrel.Sqlizer = squirrelx.Noop{}
 	)
@@ -91,22 +88,19 @@ func (t reindex) run(ctx context.Context, db *sql.DB, c library.QueryCleaner, me
 			continue
 		}
 
-		o, desc, auto := tracking.GenerateDescription(finfo.Path, &tmd)
-		neuraled, _, _, _ := c.Clean(ctx, o)
-		title, subtitle, release, collation := library.ParseReleaseCollation(neuraled)
+		// keeps both parts so identification can read them from the record.
+		desc := tracking.IdentificationInput(&tmd, finfo.Path)
+		auto := library.NormalizedDescription(desc)
 		log.Println("---------------------------------------------")
-		log.Println("unmodified", o)
 		log.Println("resetting description", md.ID, md.Description, "->", desc)
 		log.Println("resetting autodescription", md.ID, md.AutoDescription, "->", auto)
-		log.Println("neural result", o, "->", unsafepretty.Print(neuraled, unsafepretty.OptionNewlineRunes('|')))
-		log.Println("neural parsed", title, "|", collation, "|", subtitle, "|", release)
 		log.Println("---------------------------------------------")
 
 		if t.DryRun {
 			continue
 		}
 
-		if err = library.MetadataUpdateReindexByID(ctx, db, md.ID, desc, library.NormalizedDescription(md.Description), stringsx.First(kid, md.KnownMediaID)).Scan(&md); err != nil {
+		if err = library.MetadataUpdateReindexByID(ctx, db, md.ID, desc, auto, stringsx.First(kid, md.KnownMediaID)).Scan(&md); err != nil {
 			return err
 		}
 	}
