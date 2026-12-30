@@ -37,21 +37,9 @@ class CommunityDetail extends StatelessWidget {
                 child: Wrap(
                   spacing: ds.Defaults.kSpacing / 2,
                   children: [
-                    Text.rich(
-                      textAlign: TextAlign.start,
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: community.description.isEmpty ? domain : community.description,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                          if (community.description.isNotEmpty && domain.isNotEmpty)
-                            TextSpan(
-                              text: '  $domain',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.disabledColor),
-                            ),
-                        ],
-                      ),
+                    Text(
+                      community.description,
+                      style: theme.textTheme.titleLarge,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -68,6 +56,14 @@ class CommunityDetail extends StatelessWidget {
                         DefaultTextStyle.merge(
                           style: theme.textTheme.labelSmall?.copyWith(color: theme.disabledColor),
                           child: ds.Timestamp.iso8601(community.createdAt),
+                        ),
+                        Flexible(
+                          child: Text(
+                            domain,
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.disabledColor),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
