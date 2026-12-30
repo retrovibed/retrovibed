@@ -33,6 +33,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/duckdbx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
@@ -1026,6 +1027,12 @@ func (t *HTTPDiscovered) delete(w http.ResponseWriter, r *http.Request) {
 		return
 	} else if err != nil {
 		log.Println(errorsx.Wrap(err, "delete failed"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	if err := sqlx.Discard(sqlx.Scan(ddisc.DiscoveredTombstoneDownloading(r.Context(), t.q, uh.Infohash))); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to tombstone discovered media"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
 		return
 	}

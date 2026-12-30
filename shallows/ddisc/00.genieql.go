@@ -51,6 +51,14 @@ func DiscoveredDeleteByID(
 	gql = gql.Query(`DELETE FROM ddisc_media WHERE "id" = {id} RETURNING ` + DiscoveredScannerStaticColumns)
 }
 
+// DiscoveredTombstoneDownloading tombstones the media being downloaded from the torrent, so its download is never resumed.
+func DiscoveredTombstoneDownloading(
+	gql genieql.Function,
+	pattern func(ctx context.Context, q sqlx.Queryer, infohash []byte) NewDiscoveredScannerStatic,
+) {
+	gql = gql.Query(`UPDATE ddisc_media SET updated_at = NOW(), tombstoned_at = NOW() WHERE infohash = {infohash} AND acquisition_state = 3 RETURNING ` + DiscoveredScannerStaticColumns)
+}
+
 func DiscoveredFindByNextCheckAt(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer) NewDiscoveredScannerStaticRow,

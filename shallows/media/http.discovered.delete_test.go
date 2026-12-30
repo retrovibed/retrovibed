@@ -4,13 +4,16 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/james-lawrence/torrent/dht/int160"
 	"github.com/james-lawrence/torrent/storage"
 	"github.com/james-lawrence/torrent/torrenttestx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
+	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/httpauthtest"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/atomicx"
@@ -46,6 +49,9 @@ func TestDiscoveredDelete(t *testing.T) {
 		require.NoError(t, testx.Fake(&tmd, tracking.MetadataOptionTestDefaults))
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, tmd).Scan(&tmd))
 
+		disc := ddisc.NewDiscovered(new(int160.FromBytes(tmd.Infohash)), ddisc.DiscoveredOptionAutoMagnet, ddisc.DiscoveredOptionAcquisitionState(ddisc.AcquisitionStateDownloading))
+		require.NoError(t, ddisc.DiscoveredInsertWithDefaults(ctx, q, disc).Scan(&disc))
+
 		vfs := fsx.DirVirtual(t.TempDir())
 
 		routes := mux.NewRouter()
@@ -78,6 +84,10 @@ func TestDiscoveredDelete(t *testing.T) {
 		// confirm the download is no longer in the database
 		var deleted tracking.Metadata
 		require.Error(t, tracking.MetadataFindByID(ctx, q, tmd.ID).Scan(&deleted))
+
+		// and is never resumed.
+		require.NoError(t, ddisc.DiscoveredFindByID(ctx, q, disc.ID).Scan(&disc))
+		require.False(t, disc.TombstonedAt.After(time.Now()))
 	})
 
 	t.Run("should return 404 when download does not exist", func(t *testing.T) {
