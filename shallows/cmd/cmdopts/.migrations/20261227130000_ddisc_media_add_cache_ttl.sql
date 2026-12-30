@@ -1,8 +1,9 @@
 -- +goose Up
 -- +goose StatementBegin
-ALTER TABLE ddisc_media ADD COLUMN cache_ttl INTERVAL DEFAULT INTERVAL '0 second';
+ALTER TABLE ddisc_media ADD COLUMN IF NOT EXISTS cache_ttl INTERVAL DEFAULT INTERVAL '0 second';
 -- +goose StatementEnd
 -- +goose StatementBegin
+COMMIT; BEGIN;
 ALTER TABLE ddisc_media ALTER COLUMN cache_ttl SET NOT NULL;
 -- +goose StatementEnd
 -- +goose StatementBegin

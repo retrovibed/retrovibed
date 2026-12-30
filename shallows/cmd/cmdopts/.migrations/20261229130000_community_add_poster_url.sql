@@ -3,6 +3,7 @@
 ALTER TABLE community ADD COLUMN IF NOT EXISTS poster_url TEXT DEFAULT '';
 -- +goose StatementEnd
 -- +goose StatementBegin
+COMMIT; BEGIN;
 ALTER TABLE community ALTER COLUMN poster_url SET NOT NULL;
 -- +goose StatementEnd
 

@@ -1,8 +1,9 @@
 -- +goose Up
 -- +goose StatementBegin
-ALTER TABLE ddisc_media ADD COLUMN entropy TEXT DEFAULT '';
+ALTER TABLE ddisc_media ADD COLUMN IF NOT EXISTS entropy TEXT DEFAULT '';
 -- +goose StatementEnd
 -- +goose StatementBegin
+COMMIT; BEGIN;
 ALTER TABLE ddisc_media ALTER COLUMN entropy SET NOT NULL;
 -- +goose StatementEnd
 -- +goose StatementBegin

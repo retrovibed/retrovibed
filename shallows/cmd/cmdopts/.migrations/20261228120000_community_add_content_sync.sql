@@ -5,6 +5,7 @@
 ALTER TABLE community ADD COLUMN IF NOT EXISTS autodownload_window INTERVAL DEFAULT INTERVAL '2562047 hours';
 -- +goose StatementEnd
 -- +goose StatementBegin
+COMMIT; BEGIN;
 ALTER TABLE community ALTER COLUMN autodownload_window SET NOT NULL;
 -- +goose StatementEnd
 -- +goose StatementBegin
@@ -12,12 +13,14 @@ ALTER TABLE community ALTER COLUMN autodownload_window SET NOT NULL;
 ALTER TABLE community ADD COLUMN IF NOT EXISTS cache_ttl INTERVAL DEFAULT INTERVAL '0 second';
 -- +goose StatementEnd
 -- +goose StatementBegin
+COMMIT; BEGIN;
 ALTER TABLE community ALTER COLUMN cache_ttl SET NOT NULL;
 -- +goose StatementEnd
 -- +goose StatementBegin
 ALTER TABLE community ADD COLUMN IF NOT EXISTS next_content_at TIMESTAMPTZ DEFAULT '-infinity';
 -- +goose StatementEnd
 -- +goose StatementBegin
+COMMIT; BEGIN;
 ALTER TABLE community ALTER COLUMN next_content_at SET NOT NULL;
 -- +goose StatementEnd
 
