@@ -87,7 +87,8 @@ func (t pluginStrategy) Discover(_ context.Context, req *deeppool.CommunitySearc
 				Adult:                      c.Adult,
 				DefaultLanguage:            c.DefaultLanguage,
 				Genres:                     stringsx.First(c.Genres, uuidx.Nil().String()),
-				NextSyncAt:                 timex.Inf(), // unknown to deeppool.
+				SyncMimetype:               mimex.RSS,
+				NextSyncAt:                 timex.NegInf(), // due: the feed hasn't been read yet.
 				SyncCursorPublishedContent: uuidx.Nil().String(),
 				AutodownloadWindow:         langx.FirstNonZero(time.Duration(c.AutodownloadWindow)*time.Second, AutodownloadEverything),
 				CacheTTL:                   time.Duration(c.CacheTtl) * time.Second,

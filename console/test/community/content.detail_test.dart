@@ -21,7 +21,7 @@ PublishedContent _item({
   title: title,
   description: description,
   mimetype: mimetype,
-  magnetUri: magnetUri,
+  uri: magnetUri,
   publishedAt: publishedAt,
   bytes: bytes ?? Int64(1500000000),
 );

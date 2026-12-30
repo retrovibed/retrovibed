@@ -166,7 +166,7 @@ func TestPublishPluginTorrentImport(t *testing.T) {
 		require.NoError(t, community.SyncPublishedContentItem(t.Context(), q, community.Community{}, &deeppool.PublishedContent{
 			Id:          id,
 			CommunityId: uuidx.NewV7().String(),
-			MagnetUri:   fmt.Sprintf("magnet:?xt=urn:btih:%s&dn=plugin.wasm", md.ID.String()),
+			Uri:         fmt.Sprintf("magnet:?xt=urn:btih:%s&dn=plugin.wasm", md.ID.String()),
 			Title:       "plugin.wasm",
 			Mimetype:    mimex.RetrovibedPublishModule,
 		}, false))

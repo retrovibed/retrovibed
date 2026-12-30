@@ -34,7 +34,7 @@ func (t cmdCommunityAdd) Run(gctx *cmdopts.Global, dpc cmdopts.DeeppoolClient) (
 	client := deeppool.NewPublished(httpc)
 	pc := &deeppool.PublishedContent{
 		KnownMediaId: t.KnownMediaID,
-		MagnetUri:    t.MagnetURI,
+		Uri:          t.MagnetURI,
 		ArchivedId:   t.ArchivedID,
 	}
 

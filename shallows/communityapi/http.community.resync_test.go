@@ -13,6 +13,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/community"
@@ -128,7 +129,7 @@ func TestResyncEndpoint(t *testing.T) {
 		item := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: communityID,
-			MagnetUri:   "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
+			Uri:         "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
 			Title:       "published by someone else",
 		}
 
@@ -390,12 +391,16 @@ func TestResyncEndpoint(t *testing.T) {
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
-		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), URL: "https://example.com/podcast.xml", NextSyncAt: timex.Inf()}).Scan(&sub))
+		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), URL: "https://example.com/podcast.xml", SyncMimetype: mimex.RSS, NextSyncAt: timex.NegInf()}).Scan(&sub))
 
 		routes := mux.NewRouter()
 		communityapi.NewHTTP(
 			q,
 			communityapi.HTTPOptionJWTSecret(httpauthtest.UnsafeJWTSecretSource),
+			communityapi.HTTPOptionFeedClient(httptestx.NewTestClient(func(req *http.Request) *http.Response {
+				body := `<rss version="2.0"><channel><title>example</title><item><guid>1</guid><title>Episode 1</title><pubDate>Mon, 02 Jan 2006 15:04:05 GMT</pubDate><enclosure url="https://example.com/1.mp3" type="audio/mpeg" length="6"/></item></channel></rss>`
+				return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header), Request: req}
+			})),
 		).Bind(routes.PathPrefix("/c").Subrouter())
 
 		claims := metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v)))
@@ -409,8 +414,13 @@ func TestResyncEndpoint(t *testing.T) {
 		routes.ServeHTTP(resp, req)
 		require.Equal(t, http.StatusOK, resp.Code)
 
+		var result deeppool.PublishedContentSearchResponse
+		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
+		require.Len(t, result.Items, 1)
+		require.Equal(t, "https://example.com/1.mp3", result.Items[0].Uri)
+
 		require.NoError(t, community.CommunityFindByID(ctx, q, sub.ID).Scan(&sub))
 		require.False(t, sub.NextContentAt.After(time.Now()))
-		require.False(t, sub.NextSyncAt.Before(timex.Inf()))
+		require.True(t, sub.NextSyncAt.After(time.Now()))
 	})
 }

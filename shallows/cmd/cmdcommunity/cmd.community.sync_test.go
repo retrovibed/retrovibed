@@ -32,7 +32,7 @@ func TestCommunitySync(t *testing.T) {
 			p.Id = publishedContentID
 			p.CommunityId = communityID
 			p.KnownMediaId = knownMediaID
-			p.MagnetUri = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33&dn=testfile.txt"
+			p.Uri = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33&dn=testfile.txt"
 			p.LibraryId = libraryID
 			p.OauthGoogleId = uuidx.Nil().String()
 			p.LineageId = uuidx.Nil().String()
@@ -75,7 +75,7 @@ func TestCommunitySync(t *testing.T) {
 				p.Id = uuidx.NewV7().String()
 				p.CommunityId = communityID
 				p.KnownMediaId = uuidx.NewV7().String()
-				p.MagnetUri = magnet
+				p.Uri = magnet
 				p.LibraryId = uuidx.NewV7().String()
 				p.OauthGoogleId = uuidx.Nil().String()
 				p.LineageId = uuidx.Nil().String()
@@ -107,7 +107,7 @@ func TestCommunitySync(t *testing.T) {
 			p.Id = publishedContentID
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
-			p.MagnetUri = "magnet:?xt=urn:btih:4444444444444444444444444444444444444444&dn=duplicate.txt"
+			p.Uri = "magnet:?xt=urn:btih:4444444444444444444444444444444444444444&dn=duplicate.txt"
 			p.LibraryId = libraryID
 			p.OauthGoogleId = uuidx.Nil().String()
 			p.LineageId = uuidx.Nil().String()
@@ -123,7 +123,7 @@ func TestCommunitySync(t *testing.T) {
 			p.Id = uuidx.NewV7().String()
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
-			p.MagnetUri = "magnet:?xt=urn:btih:4444444444444444444444444444444444444444&dn=duplicate.txt"
+			p.Uri = "magnet:?xt=urn:btih:4444444444444444444444444444444444444444&dn=duplicate.txt"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
 			p.LineageId = uuidx.Nil().String()
@@ -146,7 +146,7 @@ func TestCommunitySync(t *testing.T) {
 			p.Id = uuidx.NewV7().String()
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
-			p.MagnetUri = "not-a-valid-magnet-uri"
+			p.Uri = "not-a-valid-magnet-uri"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
 			p.LineageId = uuidx.Nil().String()
@@ -154,7 +154,7 @@ func TestCommunitySync(t *testing.T) {
 
 		err := community.SyncPublishedContentItem(ctx, db, community.Community{ID: communityID}, &pc, false)
 		require.Error(t, err)
-		require.Contains(t, err.Error(), "failed to parse magnet URI")
+		require.Contains(t, err.Error(), "unsupported content uri")
 	})
 
 	t.Run("syncs with autodownload enabled", func(t *testing.T) {
@@ -171,7 +171,7 @@ func TestCommunitySync(t *testing.T) {
 			p.Id = uuidx.NewV7().String()
 			p.CommunityId = communityID
 			p.KnownMediaId = uuidx.NewV7().String()
-			p.MagnetUri = "magnet:?xt=urn:btih:5555555555555555555555555555555555555555&dn=autodownload.txt"
+			p.Uri = "magnet:?xt=urn:btih:5555555555555555555555555555555555555555&dn=autodownload.txt"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
 			p.LineageId = uuidx.Nil().String()
@@ -201,7 +201,7 @@ func TestCommunitySync(t *testing.T) {
 			p.Id = publishedContentID
 			p.CommunityId = communityID
 			p.KnownMediaId = knownMediaID
-			p.MagnetUri = "magnet:?xt=urn:btih:6666666666666666666666666666666666666666&dn=knownmedia.txt"
+			p.Uri = "magnet:?xt=urn:btih:6666666666666666666666666666666666666666&dn=knownmedia.txt"
 			p.LibraryId = uuidx.NewV7().String()
 			p.OauthGoogleId = uuidx.Nil().String()
 			p.LineageId = uuidx.Nil().String()

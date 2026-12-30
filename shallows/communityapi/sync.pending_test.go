@@ -37,7 +37,7 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -69,7 +69,7 @@ func TestSyncPendingToDeeppool(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))

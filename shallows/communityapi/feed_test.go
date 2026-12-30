@@ -133,7 +133,7 @@ func TestFeedGeneration(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc1, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = known.UID
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33&dn=Test+Movie"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33&dn=Test+Movie"
 			p.LibraryID = lmd1.ID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
@@ -143,7 +143,7 @@ func TestFeedGeneration(t *testing.T) {
 		var pc2 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc2, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = "magnet:?xt=urn:btih:1234567890abcdef1234567890abcdef12345678&dn=Unknown+Media"
+			p.URI = "magnet:?xt=urn:btih:1234567890abcdef1234567890abcdef12345678&dn=Unknown+Media"
 			p.LibraryID = lmd2.ID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -206,7 +206,7 @@ func TestFeedGeneration(t *testing.T) {
 		var pc1 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc1, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = lmd1.ID
 			p.PublishMode = int32(deeppool.PublishMode_UNLISTED)
 		}))
@@ -216,7 +216,7 @@ func TestFeedGeneration(t *testing.T) {
 		var pc2 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc2, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = "magnet:?xt=urn:btih:1234567890abcdef1234567890abcdef12345678"
+			p.URI = "magnet:?xt=urn:btih:1234567890abcdef1234567890abcdef12345678"
 			p.LibraryID = lmd2.ID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
@@ -266,7 +266,7 @@ func TestFeedGeneration(t *testing.T) {
 		var pc1 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc1, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = lmd1.ID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
@@ -279,7 +279,7 @@ func TestFeedGeneration(t *testing.T) {
 		var pc2 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc2, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = lmd2.ID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
@@ -328,7 +328,7 @@ func TestFeedGeneration(t *testing.T) {
 		var pc1 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc1, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = lmd1.ID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
@@ -340,7 +340,7 @@ func TestFeedGeneration(t *testing.T) {
 		var pc2 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc2, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = lmd2.ID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))

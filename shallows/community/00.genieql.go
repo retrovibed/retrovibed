@@ -27,7 +27,7 @@ func PublishedContentInsertWithDefaults(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a PublishedContent) NewPublishedContentScannerStaticRow,
 ) {
-	gql.Into("published_content").Default("id", "created_at", "updated_at", "tombstoned_at", "failed_at").Conflict("ON CONFLICT (community_id, library_id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), known_media_id = EXCLUDED.known_media_id, publish_mode = EXCLUDED.publish_mode, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = DEFAULT, failed_at = DEFAULT, updated_at = DEFAULT")
+	gql.Into("published_content").Default("id", "created_at", "updated_at", "tombstoned_at", "failed_at").Conflict("ON CONFLICT (community_id, library_id) DO UPDATE SET uri = COALESCE(NULLIF(EXCLUDED.uri, ''), published_content.uri), contentmime = EXCLUDED.contentmime, known_media_id = EXCLUDED.known_media_id, publish_mode = EXCLUDED.publish_mode, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = DEFAULT, failed_at = DEFAULT, updated_at = DEFAULT")
 }
 
 // PublishedContentSyncWithID stores content using the provided id and updates the existing row
@@ -38,7 +38,7 @@ func PublishedContentSyncWithID(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a PublishedContent) NewPublishedContentScannerStaticRow,
 ) {
-	gql.Into("published_content").Default("created_at", "updated_at", "tombstoned_at", "failed_at").Conflict("ON CONFLICT (id) DO UPDATE SET magnet_uri = COALESCE(NULLIF(EXCLUDED.magnet_uri, ''), published_content.magnet_uri), title = EXCLUDED.title, description = EXCLUDED.description, mimetype = EXCLUDED.mimetype, known_media_id = EXCLUDED.known_media_id, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_content.published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = LEAST(published_content.tombstoned_at, EXCLUDED.tombstoned_at), updated_at = DEFAULT")
+	gql.Into("published_content").Default("created_at", "updated_at", "tombstoned_at", "failed_at").Conflict("ON CONFLICT (id) DO UPDATE SET uri = COALESCE(NULLIF(EXCLUDED.uri, ''), published_content.uri), contentmime = EXCLUDED.contentmime, title = EXCLUDED.title, description = EXCLUDED.description, mimetype = EXCLUDED.mimetype, known_media_id = EXCLUDED.known_media_id, oauth_google_id = EXCLUDED.oauth_google_id, lineage_id = EXCLUDED.lineage_id, bytes = EXCLUDED.bytes, published_at = COALESCE(NULLIF(published_content.published_at, 'infinity'), EXCLUDED.published_at), tombstoned_at = LEAST(published_content.tombstoned_at, EXCLUDED.tombstoned_at), updated_at = DEFAULT")
 }
 
 func PublishedContentFindByID(
@@ -48,18 +48,18 @@ func PublishedContentFindByID(
 	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "id" = {id}`)
 }
 
-func PublishedContentFindByMagnetURI(
+func PublishedContentFindByURI(
 	gql genieql.Function,
-	pattern func(ctx context.Context, q sqlx.Queryer, magnetURI string) NewPublishedContentScannerStaticRow,
+	pattern func(ctx context.Context, q sqlx.Queryer, uri string) NewPublishedContentScannerStaticRow,
 ) {
-	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "magnet_uri" = {magnetURI}`)
+	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "uri" = {uri}`)
 }
 
-func PublishedContentSearchByMagnetPrefix(
+func PublishedContentSearchByURIPrefix(
 	gql genieql.Function,
-	pattern func(ctx context.Context, q sqlx.Queryer, magnetPrefix string) NewPublishedContentScannerStatic,
+	pattern func(ctx context.Context, q sqlx.Queryer, prefix string) NewPublishedContentScannerStatic,
 ) {
-	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "magnet_uri" LIKE {magnetPrefix}`)
+	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "uri" LIKE {prefix}`)
 }
 
 func PublishedContentDeleteByID(
@@ -121,11 +121,11 @@ func PublishedContentFindByCommunityIDForFeed(
 	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "community_id" = {communityID} AND publish_mode > 0 AND published_at < 'infinity' AND tombstoned_at = 'infinity' ORDER BY published_at DESC`)
 }
 
-func PublishedContentUpdateMagnetURI(
+func PublishedContentUpdateURI(
 	gql genieql.Function,
-	pattern func(ctx context.Context, q sqlx.Queryer, id string, magnetURI string) NewPublishedContentScannerStaticRow,
+	pattern func(ctx context.Context, q sqlx.Queryer, id string, uri string) NewPublishedContentScannerStaticRow,
 ) {
-	gql = gql.Query(`UPDATE published_content SET magnet_uri = {magnetURI}, updated_at = now() WHERE id = {id} RETURNING ` + PublishedContentScannerStaticColumns)
+	gql = gql.Query(`UPDATE published_content SET uri = {uri}, updated_at = now() WHERE id = {id} RETURNING ` + PublishedContentScannerStaticColumns)
 }
 
 func CommunityMetric(gql genieql.Structure) {
@@ -207,7 +207,7 @@ func CommunityUpdateFromFeed(
 	gql genieql.Function,
 	pattern func(ctx context.Context, q sqlx.Queryer, c Community) NewCommunityScannerStaticRow,
 ) {
-	gql = gql.Query(`UPDATE community SET genres = {c.Genres}, poster_url = {c.PosterURL}, updated_at = now() WHERE id = {c.ID} RETURNING ` + CommunityScannerStaticColumns)
+	gql = gql.Query(`UPDATE community SET genres = {c.Genres}, poster_url = {c.PosterURL}, entropy = {c.Entropy}, updated_at = now() WHERE id = {c.ID} RETURNING ` + CommunityScannerStaticColumns)
 }
 
 func CommunityDeleteByID(
@@ -221,7 +221,7 @@ func CommunityUpdateNextSyncAt(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, c Community) NewCommunityScannerStaticRow,
 ) {
-	gql.Into("community").Default("created_at", "updated_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "poster_url", "next_content_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, next_sync_at = EXCLUDED.next_sync_at")
+	gql.Into("community").Default("created_at", "updated_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "poster_url", "next_content_at", "sync_mimetype").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, next_sync_at = EXCLUDED.next_sync_at")
 }
 
 func CommunityUpdateNextContentAt(
@@ -249,14 +249,14 @@ func CommunityUpsertAutoDownload(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a Community) NewCommunityScannerStaticRow,
 ) {
-	gql.Into("community").Default("created_at", "updated_at", "sync_feed_at", "next_sync_at", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "poster_url", "next_content_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, auto_download = EXCLUDED.auto_download")
+	gql.Into("community").Default("created_at", "updated_at", "sync_feed_at", "next_sync_at", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "poster_url", "next_content_at", "sync_mimetype").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, auto_download = EXCLUDED.auto_download")
 }
 
 func CommunityRequestFeedSync(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a Community) NewCommunityScannerStaticRow,
 ) {
-	gql.Into("community").Default("created_at", "updated_at", "next_sync_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "poster_url", "next_content_at").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, sync_feed_at = EXCLUDED.sync_feed_at")
+	gql.Into("community").Default("created_at", "updated_at", "next_sync_at", "auto_download", "account_id", "sync_cursor_published_content", "subscribed_at", "genres", "autodownload_window", "cache_ttl", "poster_url", "next_content_at", "sync_mimetype").Conflict("ON CONFLICT (id) DO UPDATE SET updated_at = DEFAULT, sync_feed_at = EXCLUDED.sync_feed_at")
 }
 
 func CommunityLookupFeedSyncRequests(

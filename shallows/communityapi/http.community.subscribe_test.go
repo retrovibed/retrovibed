@@ -12,6 +12,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/jwtx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/community"
@@ -353,7 +354,7 @@ func TestSubscribeEndpoint(t *testing.T) {
 		require.NoError(t, meta.ProfileInsertWithDefaults(ctx, q, p).Scan(&p))
 		require.NoError(t, testx.Fake(&v, meta.AuthzOptionProfileID(p.ID), meta.AuthzOptionAdmin))
 		require.NoError(t, meta.AuthzInsertWithDefaults(ctx, q, v).Scan(&v))
-		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), URL: "https://example.com/podcast.xml", NextSyncAt: timex.Inf()}).Scan(&sub))
+		require.NoError(t, community.CommunityInsertWithDefaults(ctx, q, community.Community{ID: uuidx.NewV7().String(), AccountID: uuidx.Nil().String(), Genres: uuidx.Nil().String(), SyncCursorPublishedContent: uuidx.Nil().String(), URL: "https://example.com/podcast.xml", SyncMimetype: mimex.RSS, NextSyncAt: timex.Inf()}).Scan(&sub))
 
 		routes := mux.NewRouter()
 		communityapi.NewHTTP(

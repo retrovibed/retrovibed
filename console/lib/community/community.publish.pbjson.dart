@@ -22,7 +22,7 @@ const PublishedContent$json = {
     {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
     {'1': 'community_id', '3': 2, '4': 1, '5': 9, '10': 'community_id'},
     {'1': 'known_media_id', '3': 3, '4': 1, '5': 9, '10': 'known_media_id'},
-    {'1': 'magnet_uri', '3': 4, '4': 1, '5': 9, '10': 'magnet_uri'},
+    {'1': 'uri', '3': 4, '4': 1, '5': 9, '10': 'uri'},
     {'1': 'published_at', '3': 5, '4': 1, '5': 9, '10': 'published_at'},
     {'1': 'created_at', '3': 6, '4': 1, '5': 9, '10': 'created_at'},
     {'1': 'updated_at', '3': 7, '4': 1, '5': 9, '10': 'updated_at'},
@@ -41,6 +41,7 @@ const PublishedContent$json = {
       '5': 9,
       '10': 'oauth_google_id'
     },
+    {'1': 'contentmime', '3': 1002, '4': 1, '5': 9, '10': 'contentmime'},
   ],
   '9': [
     {'1': 15, '2': 1000},
@@ -51,14 +52,15 @@ const PublishedContent$json = {
 final $typed_data.Uint8List publishedContentDescriptor = $convert.base64Decode(
     'ChBQdWJsaXNoZWRDb250ZW50Eg4KAmlkGAEgASgJUgJpZBIiCgxjb21tdW5pdHlfaWQYAiABKA'
     'lSDGNvbW11bml0eV9pZBImCg5rbm93bl9tZWRpYV9pZBgDIAEoCVIOa25vd25fbWVkaWFfaWQS'
-    'HgoKbWFnbmV0X3VyaRgEIAEoCVIKbWFnbmV0X3VyaRIiCgxwdWJsaXNoZWRfYXQYBSABKAlSDH'
-    'B1Ymxpc2hlZF9hdBIeCgpjcmVhdGVkX2F0GAYgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRf'
-    'YXQYByABKAlSCnVwZGF0ZWRfYXQSIAoLYXJjaGl2ZWRfaWQYCCABKAlSC2FyY2hpdmVkX2lkEh'
-    'QKBXRpdGxlGAkgASgJUgV0aXRsZRIgCgtkZXNjcmlwdGlvbhgKIAEoCVILZGVzY3JpcHRpb24S'
-    'GgoIbWltZXR5cGUYCyABKAlSCG1pbWV0eXBlEigKD2VuY3J5cHRpb25fc2VlZBgMIAEoCVIPZW'
-    '5jcnlwdGlvbl9zZWVkEhQKBWJ5dGVzGA0gASgEUgVieXRlcxIeCgpsaW5lYWdlX2lkGA4gASgJ'
-    'UgpsaW5lYWdlX2lkEh8KCmxpYnJhcnlfaWQY6AcgASgJUgpsaWJyYXJ5X2lkEikKD29hdXRoX2'
-    'dvb2dsZV9pZBjpByABKAlSD29hdXRoX2dvb2dsZV9pZEoFCA8Q6Ac=');
+    'EAoDdXJpGAQgASgJUgN1cmkSIgoMcHVibGlzaGVkX2F0GAUgASgJUgxwdWJsaXNoZWRfYXQSHg'
+    'oKY3JlYXRlZF9hdBgGIAEoCVIKY3JlYXRlZF9hdBIeCgp1cGRhdGVkX2F0GAcgASgJUgp1cGRh'
+    'dGVkX2F0EiAKC2FyY2hpdmVkX2lkGAggASgJUgthcmNoaXZlZF9pZBIUCgV0aXRsZRgJIAEoCV'
+    'IFdGl0bGUSIAoLZGVzY3JpcHRpb24YCiABKAlSC2Rlc2NyaXB0aW9uEhoKCG1pbWV0eXBlGAsg'
+    'ASgJUghtaW1ldHlwZRIoCg9lbmNyeXB0aW9uX3NlZWQYDCABKAlSD2VuY3J5cHRpb25fc2VlZB'
+    'IUCgVieXRlcxgNIAEoBFIFYnl0ZXMSHgoKbGluZWFnZV9pZBgOIAEoCVIKbGluZWFnZV9pZBIf'
+    'CgpsaWJyYXJ5X2lkGOgHIAEoCVIKbGlicmFyeV9pZBIpCg9vYXV0aF9nb29nbGVfaWQY6QcgAS'
+    'gJUg9vYXV0aF9nb29nbGVfaWQSIQoLY29udGVudG1pbWUY6gcgASgJUgtjb250ZW50bWltZUoF'
+    'CA8Q6Ac=');
 
 @$core.Deprecated('Use publishContentRequestDescriptor instead')
 const PublishContentRequest$json = {

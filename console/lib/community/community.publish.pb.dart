@@ -25,7 +25,7 @@ class PublishedContent extends $pb.GeneratedMessage {
     $core.String? id,
     $core.String? communityId,
     $core.String? knownMediaId,
-    $core.String? magnetUri,
+    $core.String? uri,
     $core.String? publishedAt,
     $core.String? createdAt,
     $core.String? updatedAt,
@@ -38,12 +38,13 @@ class PublishedContent extends $pb.GeneratedMessage {
     $core.String? lineageId,
     $core.String? libraryId,
     $core.String? oauthGoogleId,
+    $core.String? contentmime,
   }) {
     final result = PublishedContent._();
     if (id != null) result.id = id;
     if (communityId != null) result.communityId = communityId;
     if (knownMediaId != null) result.knownMediaId = knownMediaId;
-    if (magnetUri != null) result.magnetUri = magnetUri;
+    if (uri != null) result.uri = uri;
     if (publishedAt != null) result.publishedAt = publishedAt;
     if (createdAt != null) result.createdAt = createdAt;
     if (updatedAt != null) result.updatedAt = updatedAt;
@@ -56,6 +57,7 @@ class PublishedContent extends $pb.GeneratedMessage {
     if (lineageId != null) result.lineageId = lineageId;
     if (libraryId != null) result.libraryId = libraryId;
     if (oauthGoogleId != null) result.oauthGoogleId = oauthGoogleId;
+    if (contentmime != null) result.contentmime = contentmime;
     return result;
   }
 
@@ -76,7 +78,7 @@ class PublishedContent extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'community_id')
     ..aOS(3, _omitFieldNames ? '' : 'known_media_id')
-    ..aOS(4, _omitFieldNames ? '' : 'magnet_uri')
+    ..aOS(4, _omitFieldNames ? '' : 'uri')
     ..aOS(5, _omitFieldNames ? '' : 'published_at')
     ..aOS(6, _omitFieldNames ? '' : 'created_at')
     ..aOS(7, _omitFieldNames ? '' : 'updated_at')
@@ -90,6 +92,7 @@ class PublishedContent extends $pb.GeneratedMessage {
     ..aOS(14, _omitFieldNames ? '' : 'lineage_id')
     ..aOS(1000, _omitFieldNames ? '' : 'library_id')
     ..aOS(1001, _omitFieldNames ? '' : 'oauth_google_id')
+    ..aOS(1002, _omitFieldNames ? '' : 'contentmime')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -142,13 +145,13 @@ class PublishedContent extends $pb.GeneratedMessage {
   void clearKnownMediaId() => $_clearField(3);
 
   @$pb.TagNumber(4)
-  $core.String get magnetUri => $_getSZ(3);
+  $core.String get uri => $_getSZ(3);
   @$pb.TagNumber(4)
-  set magnetUri($core.String value) => $_setString(3, value);
+  set uri($core.String value) => $_setString(3, value);
   @$pb.TagNumber(4)
-  $core.bool hasMagnetUri() => $_has(3);
+  $core.bool hasUri() => $_has(3);
   @$pb.TagNumber(4)
-  void clearMagnetUri() => $_clearField(4);
+  void clearUri() => $_clearField(4);
 
   @$pb.TagNumber(5)
   $core.String get publishedAt => $_getSZ(4);
@@ -260,6 +263,16 @@ class PublishedContent extends $pb.GeneratedMessage {
   $core.bool hasOauthGoogleId() => $_has(15);
   @$pb.TagNumber(1001)
   void clearOauthGoogleId() => $_clearField(1001);
+
+  /// how the uri is retrieved, blank means bittorrent.
+  @$pb.TagNumber(1002)
+  $core.String get contentmime => $_getSZ(16);
+  @$pb.TagNumber(1002)
+  set contentmime($core.String value) => $_setString(16, value);
+  @$pb.TagNumber(1002)
+  $core.bool hasContentmime() => $_has(16);
+  @$pb.TagNumber(1002)
+  void clearContentmime() => $_clearField(1002);
 }
 
 class PublishContentRequest extends $pb.GeneratedMessage {

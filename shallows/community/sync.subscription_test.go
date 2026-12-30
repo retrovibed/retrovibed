@@ -44,7 +44,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
-			MagnetUri:   "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+			Uri:         "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
 			Title:       "Test Title",
 			Description: "a detailed description of the content",
 		}
@@ -65,7 +65,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		pc := &deeppool.PublishedContent{
 			Id:            uuidx.NewV7().String(),
 			CommunityId:   uuidx.NewV7().String(),
-			MagnetUri:     "magnet:?xt=urn:btih:2beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a35",
+			Uri:           "magnet:?xt=urn:btih:2beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a35",
 			Title:         "Test Title",
 			Description:   "a detailed description of the content",
 			OauthGoogleId: uuidx.NewV7().String(),
@@ -82,7 +82,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		PublishedContentOptionFromDB(stored)(roundtripped)
 
 		require.Equal(t, pc.CommunityId, roundtripped.CommunityId)
-		require.Equal(t, pc.MagnetUri, roundtripped.MagnetUri)
+		require.Equal(t, pc.Uri, roundtripped.Uri)
 		require.Equal(t, pc.Title, roundtripped.Title)
 		require.Equal(t, pc.Description, roundtripped.Description)
 		require.Equal(t, pc.OauthGoogleId, roundtripped.OauthGoogleId)
@@ -101,13 +101,13 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		pc1 := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: communityID,
-			MagnetUri:   "magnet:?xt=urn:btih:3beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a36",
+			Uri:         "magnet:?xt=urn:btih:3beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a36",
 			Title:       "Test Title 1",
 		}
 		pc2 := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: communityID,
-			MagnetUri:   "magnet:?xt=urn:btih:4beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a37",
+			Uri:         "magnet:?xt=urn:btih:4beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a37",
 			Title:       "Test Title 2",
 		}
 
@@ -130,7 +130,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			Id:           uuidx.NewV7().String(),
 			CommunityId:  c.ID,
 			KnownMediaId: uuidx.NewV7().String(),
-			MagnetUri:    "magnet:?xt=urn:btih:5beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a38&dn=lemmy.wasm",
+			Uri:          "magnet:?xt=urn:btih:5beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a38&dn=lemmy.wasm",
 			Title:        "lemmy.wasm",
 			Mimetype:     mimex.RetrovibedPublishModule,
 			Bytes:        128,
@@ -142,7 +142,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		var d ddisc.Discovered
 		require.NoError(t, ddisc.DiscoveredFindByID(ctx, q, pc.Id).Scan(&d))
 		require.Equal(t, int32(ddisc.AcquisitionStateAvailable), d.AcquisitionState)
-		require.Equal(t, pc.MagnetUri, d.URI)
+		require.Equal(t, pc.Uri, d.URI)
 		require.Equal(t, pc.Title, d.Title)
 		require.Equal(t, pc.Mimetype, d.Mimetype)
 		require.Equal(t, pc.KnownMediaId, d.KnownMediaID)
@@ -165,7 +165,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
-			MagnetUri:   "magnet:?xt=urn:btih:6beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a39&dn=lemmy.wasm",
+			Uri:         "magnet:?xt=urn:btih:6beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a39&dn=lemmy.wasm",
 			Title:       "lemmy.wasm",
 			Mimetype:    mimex.RetrovibedPublishModule,
 		}
@@ -197,7 +197,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			CommunityID:  communityID,
 			LibraryID:    uuidx.NewV7().String(),
 			KnownMediaID: uuidx.Max().String(),
-			MagnetURI:    magnet,
+			URI:          magnet,
 			Title:        "hello.world.txt",
 		})
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, local).Scan(&local))
@@ -206,7 +206,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		synced := &deeppool.PublishedContent{
 			Id:          local.ID,
 			CommunityId: communityID,
-			MagnetUri:   magnet,
+			Uri:         magnet,
 			Title:       "hello.world.txt",
 		}
 		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, synced, false))
@@ -230,7 +230,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			CommunityID:  communityID,
 			LibraryID:    uuidx.NewV7().String(),
 			KnownMediaID: uuidx.Max().String(),
-			MagnetURI:    magnet,
+			URI:          magnet,
 			Title:        "hello.world.txt",
 		})
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, local).Scan(&local))
@@ -242,7 +242,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, &deeppool.PublishedContent{
 			Id:          local.ID,
 			CommunityId: communityID,
-			MagnetUri:   magnet,
+			Uri:         magnet,
 			Title:       "hello.world.txt",
 		}, false))
 
@@ -259,8 +259,8 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		q := sqltestx.Metadatabase(t)
 
 		magnet := "magnet:?xt=urn:btih:9beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a42&dn=hello.world.txt"
-		pc1 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
-		pc2 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
+		pc1 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), Uri: magnet, Title: "hello.world.txt"}
+		pc2 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), Uri: magnet, Title: "hello.world.txt"}
 
 		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc1, false))
 		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc2, false))
@@ -281,12 +281,12 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		pc := &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: uuidx.NewV7().String(),
-			MagnetUri:   "magnet:?xt=urn:btih:7beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a40&dn=noop.wasm",
+			Uri:         "magnet:?xt=urn:btih:7beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a40&dn=noop.wasm",
 			Title:       "noop.wasm",
 			Mimetype:    mimex.RetrovibedPublishModule,
 		}
 
-		magnet, err := metainfo.ParseMagnetURI(pc.MagnetUri)
+		magnet, err := metainfo.ParseMagnetURI(pc.Uri)
 		require.NoError(t, err)
 
 		// the row an earlier sync left behind, before the published mimetype was

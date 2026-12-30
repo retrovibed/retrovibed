@@ -194,7 +194,7 @@ func TestPublishedCASMetricPerContentSearch(t *testing.T) {
 			p.ID = uuidx.NewV4().String()
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV4().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:contentA"
+			p.URI = "magnet:?xt=urn:btih:contentA"
 			p.LibraryID = uuidx.NewV4().String()
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pcA).Scan(&pcA))
@@ -250,7 +250,7 @@ func TestPublishedContentMultipleCommunities(t *testing.T) {
 		require.NoError(t, testx.Fake(&pcA, PublishedContentOptionTestDefaults, func(p *PublishedContent) {
 			p.CommunityID = communityA
 			p.KnownMediaID = knownMediaID
-			p.MagnetURI = "magnet:?xt=urn:btih:abc123"
+			p.URI = "magnet:?xt=urn:btih:abc123"
 			p.LibraryID = libraryID
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pcA).Scan(&pcA))
@@ -260,7 +260,7 @@ func TestPublishedContentMultipleCommunities(t *testing.T) {
 		require.NoError(t, testx.Fake(&pcB, PublishedContentOptionTestDefaults, func(p *PublishedContent) {
 			p.CommunityID = communityB
 			p.KnownMediaID = knownMediaID
-			p.MagnetURI = "magnet:?xt=urn:btih:abc123"
+			p.URI = "magnet:?xt=urn:btih:abc123"
 			p.LibraryID = libraryID
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pcB).Scan(&pcB))
@@ -294,7 +294,7 @@ func TestPublishedContentRepublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, PublishedContentOptionTestDefaults, func(p *PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = knownMediaID
-			p.MagnetURI = "magnet:?xt=urn:btih:original"
+			p.URI = "magnet:?xt=urn:btih:original"
 			p.LibraryID = libraryID
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
@@ -305,16 +305,16 @@ func TestPublishedContentRepublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc2, PublishedContentOptionTestDefaults, func(p *PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = knownMediaID
-			p.MagnetURI = "magnet:?xt=urn:btih:updated"
+			p.URI = "magnet:?xt=urn:btih:updated"
 			p.LibraryID = libraryID
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pc2).Scan(&pc2))
 		require.Equal(t, originalID, pc2.ID)
-		require.Equal(t, "magnet:?xt=urn:btih:updated", pc2.MagnetURI)
+		require.Equal(t, "magnet:?xt=urn:btih:updated", pc2.URI)
 
 		var found PublishedContent
 		require.NoError(t, PublishedContentFindByID(ctx, q, originalID).Scan(&found))
-		require.Equal(t, "magnet:?xt=urn:btih:updated", found.MagnetURI)
+		require.Equal(t, "magnet:?xt=urn:btih:updated", found.URI)
 	})
 
 	t.Run("republishing updates known_media_id", func(t *testing.T) {
@@ -332,7 +332,7 @@ func TestPublishedContentRepublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, PublishedContentOptionTestDefaults, func(p *PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = knownMediaIDOriginal
-			p.MagnetURI = "magnet:?xt=urn:btih:abc123"
+			p.URI = "magnet:?xt=urn:btih:abc123"
 			p.LibraryID = libraryID
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
@@ -342,7 +342,7 @@ func TestPublishedContentRepublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc2, PublishedContentOptionTestDefaults, func(p *PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = knownMediaIDUpdated
-			p.MagnetURI = "magnet:?xt=urn:btih:abc123"
+			p.URI = "magnet:?xt=urn:btih:abc123"
 			p.LibraryID = libraryID
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pc2).Scan(&pc2))
@@ -369,7 +369,7 @@ func TestPublishedCASMetricAggregateSearch(t *testing.T) {
 			p.ID = uuidx.NewV4().String()
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV4().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:contentA"
+			p.URI = "magnet:?xt=urn:btih:contentA"
 			p.LibraryID = uuidx.NewV4().String()
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pcA).Scan(&pcA))
@@ -379,7 +379,7 @@ func TestPublishedCASMetricAggregateSearch(t *testing.T) {
 			p.ID = uuidx.NewV4().String()
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV4().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:contentB"
+			p.URI = "magnet:?xt=urn:btih:contentB"
 			p.LibraryID = uuidx.NewV4().String()
 		}))
 		require.NoError(t, PublishedContentInsertWithDefaults(ctx, q, pcB).Scan(&pcB))

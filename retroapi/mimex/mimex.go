@@ -20,6 +20,7 @@ const (
 	HTTP                      = "application/x-http-url" // content fetched directly over http(s), not via bittorrent.
 	RSS                       = "application/rss+xml"
 	ISO9660                   = "application/x-iso9660-image"
+	RetrovibedCommunity       = "application/vnd.retrovibed.community" // a community synced from deeppool.
 	RetrovibedMediaArchive    = "application/vnd.retrovibed.media.archive"
 	RetrovibedNeural          = "application/vnd.retrovibed.neural"
 	RetrovibedMetaBackup      = "application/vnd.retrovibed.meta.backup"             // an encrypted duckdb snapshot of meta.db.

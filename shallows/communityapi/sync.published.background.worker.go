@@ -123,9 +123,9 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 		return errorsx.Wrap(err, "failed to ensure torrent")
 	}
 
-	decoded.MagnetURI = magnetURI(tmd, lmd.Description)
-	if err := community.PublishedContentUpdateMagnetURI(ctx, t.q, decoded.ID, decoded.MagnetURI).Scan(&decoded); err != nil {
-		return errorsx.Wrap(err, "failed to update magnet_uri")
+	decoded.URI = magnetURI(tmd, lmd.Description)
+	if err := community.PublishedContentUpdateURI(ctx, t.q, decoded.ID, decoded.URI).Scan(&decoded); err != nil {
+		return errorsx.Wrap(err, "failed to update uri")
 	}
 
 	if decoded.KnownMediaID != "" {
@@ -154,7 +154,7 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 			Description: stringsx.First(t.render(cp.TemplateDescription, decoded, known, lmd), decoded.Title, known.Title, lmd.Description),
 			Mimetype:    stringsx.First(decoded.Mimetype, known.Mimetype, lmd.Mimetype),
 			CommunityID: decoded.CommunityID,
-			Magnet:      decoded.MagnetURI,
+			Magnet:      decoded.URI,
 			Adult:       known.Adult,
 		}
 
@@ -206,7 +206,7 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 			Id:             decoded.ID,
 			CommunityId:    decoded.CommunityID,
 			KnownMediaId:   decoded.KnownMediaID,
-			MagnetUri:      decoded.MagnetURI,
+			Uri:            decoded.URI,
 			Title:          stringsx.First(known.Title, lmd.Description),
 			Mimetype:       stringsx.First(known.Mimetype, lmd.Mimetype),
 			Description:    known.Overview,

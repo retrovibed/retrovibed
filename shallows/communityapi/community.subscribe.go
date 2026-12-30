@@ -7,6 +7,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/shallows/community"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
@@ -19,7 +20,7 @@ func refresh(ctx context.Context, q sqlx.Queryer, httpc *http.Client, cid string
 		return existing, errorsx.Wrap(err, "unable to lookup community")
 	}
 
-	if existing.ID != "" && !existing.NextSyncAt.Before(timex.Inf()) {
+	if existing.SyncMimetype == mimex.RSS {
 		return existing, nil
 	}
 

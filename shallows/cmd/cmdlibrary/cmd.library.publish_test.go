@@ -338,7 +338,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 				c.CommunityID = communityID
 				c.LibraryID = uuidx.NewV7().String()
-				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+				c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			}))
 			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
 		}
@@ -384,7 +384,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&before, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 			c.CommunityID = communityID
 			c.LibraryID = uuidx.NewV7().String()
-			c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, before).Scan(&before))
 
@@ -426,7 +426,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 			c.CommunityID = communityID
 			c.LibraryID = uuidx.NewV7().String()
-			c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 		require.NoError(t, community.PublishedContentTombstone(ctx, q, pc.ID).Scan(&pc))
@@ -467,7 +467,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 				c.CommunityID = communityID
 				c.LibraryID = uuidx.NewV7().String()
-				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+				c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			}))
 			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
 		}

@@ -39,7 +39,12 @@ func TestSyncContent(t *testing.T) {
 
 	subscribe := func(t *testing.T, q sqlx.Queryer, uri string) (c Community) {
 		t.Helper()
+		kind := mimex.RetrovibedCommunity
+		if !Hosted(uri) {
+			kind = mimex.RSS
+		}
 		require.NoError(t, CommunityInsertWithDefaults(t.Context(), q, Community{
+			SyncMimetype:               kind,
 			ID:                         uuidx.NewV7().String(),
 			AccountID:                  uuidx.NewV7().String(),
 			Genres:                     uuidx.Nil().String(),
@@ -51,12 +56,6 @@ func TestSyncContent(t *testing.T) {
 		_, err := q.ExecContext(t.Context(), "UPDATE community SET subscribed_at = '2025-01-01' WHERE id = ?", c.ID)
 		require.NoError(t, err)
 		return c
-	}
-
-	narrow := func(t *testing.T, q sqlx.Queryer, c Community) {
-		t.Helper()
-		_, err := q.ExecContext(t.Context(), "UPDATE community SET autodownload_window = INTERVAL '30 days' WHERE id = ?", c.ID)
-		require.NoError(t, err)
 	}
 
 	started := func(t *testing.T, q sqlx.Queryer) int {
@@ -85,7 +84,7 @@ func TestSyncContent(t *testing.T) {
 		return &deeppool.PublishedContent{
 			Id:          uuidx.NewV7().String(),
 			CommunityId: c.ID,
-			MagnetUri:   magnet(n),
+			Uri:         magnet(n),
 			Title:       fmt.Sprintf("item.%d", n),
 			PublishedAt: grpcx.EncodeTime(ts),
 		}
@@ -167,7 +166,14 @@ func TestSyncContent(t *testing.T) {
 		require.NoError(t, dq.Consume(ctx, NewContentDeeppool(q, deeppool.NewPublished(deepjwt), downloads)))
 		require.NoError(t, cq.Consume(ctx, NewContentRSS(q, http.DefaultClient, downloads)))
 		require.NoError(t, EnqueueContentSync(ctx, q, dq))
-		require.Eventually(t, func() bool { return downloads.Len() == 2 }, 10*time.Second, 50*time.Millisecond)
+		// each consumer resumes everything marked, so an item can be queued more than once.
+		require.Eventually(t, func() bool {
+			ids := map[string]bool{}
+			for _, d := range queued(t, downloads) {
+				ids[d.ID] = true
+			}
+			return len(ids) == 2
+		}, 10*time.Second, 50*time.Millisecond)
 		require.EqualValues(t, 1, requests.Load())
 	})
 
@@ -463,19 +469,66 @@ func TestSyncContent(t *testing.T) {
 			require.Equal(t, 1, wq.Len())
 		})
 
-		t.Run("everything is downloaded unless the window is narrowed", func(t *testing.T) {
+		t.Run("only downloads content published since subscribing", func(t *testing.T) {
+			var requests atomic.Int32
+			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
+			c := subscribe(t, q, feed(t, &requests, episode(1, time.Now()), episode(2, time.Now().Add(-60*day))))
+			_, err := q.ExecContext(t.Context(), "UPDATE community SET subscribed_at = now() - INTERVAL '1 hour' WHERE id = ?", c.ID)
+			require.NoError(t, err)
+
+			require.NoError(t, custom(q, wq).Message(t.Context(), []byte(c.ID)))
+			require.Equal(t, 2, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content"), "still listed")
+			require.Equal(t, 1, wq.Len())
+			require.Equal(t, "Episode 1", queued(t, wq)[0].Title)
+		})
+
+		t.Run("skips content without a title or published date", func(t *testing.T) {
 			var requests atomic.Int32
 			q := sqltestx.Metadatabase(t)
-			c := subscribe(t, q, feed(t, &requests, episode(1, time.Now()), episode(2, time.Now().Add(-60*day)), episode(3, time.Time{})))
+			untitled := episode(2, time.Now())
+			untitled.Title = ""
+			c := subscribe(t, q, feed(t, &requests, episode(1, time.Now()), untitled, episode(3, time.Time{})))
 
-			wq := eqtestx.NewQueue()
-			require.NoError(t, custom(q, wq).Message(t.Context(), []byte(c.ID)))
-			require.Equal(t, 3, wq.Len())
+			synced, err := SyncContentFromRSS(t.Context(), q, http.DefaultClient, c.ID, false)
+			require.NoError(t, err)
+			require.Equal(t, 1, synced)
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content"))
+		})
 
-			narrow(t, q, c)
-			wq = eqtestx.NewQueue()
-			require.NoError(t, custom(q, wq).Message(t.Context(), []byte(c.ID)))
-			require.Equal(t, 1, wq.Len())
+		t.Run("lists torrents and direct downloads without downloading them", func(t *testing.T) {
+			var requests atomic.Int32
+			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
+			item := episode(1, time.Now())
+			item.Link = "https://example.com/episodes/1"
+			c := subscribe(t, q, feed(t, &requests, item, torrent(2, time.Now())))
+			require.NoError(t, CommunityUnsubscribe(t.Context(), q, c.ID).Scan(&c))
+
+			synced, err := SyncContentFromRSS(t.Context(), q, http.DefaultClient, c.ID, false)
+			require.NoError(t, err)
+			require.Equal(t, 2, synced)
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content WHERE uri = 'https://example.com/1.mp3' AND contentmime = ?", mimex.HTTP))
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content WHERE uri = ? AND contentmime = ?", magnet(2), mimex.Bittorrent))
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content p JOIN ddisc_media d ON d.id = p.id WHERE d.source_url = ?", item.Link))
+
+			synced, err = SyncContentFromRSS(t.Context(), q, http.DefaultClient, c.ID, false)
+			require.NoError(t, err)
+			require.Zero(t, synced, "already recorded")
+
+			require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+			require.Zero(t, wq.Len())
+		})
+
+		t.Run("the subscription sync leaves feeds alone", func(t *testing.T) {
+			var requests atomic.Int32
+			q := sqltestx.Metadatabase(t)
+			subscribe(t, q, feed(t, &requests, episode(1, time.Now())))
+			_, err := q.ExecContext(t.Context(), "UPDATE community SET next_sync_at = '-infinity'")
+			require.NoError(t, err)
+
+			require.Zero(t, sqltestx.Count(t, q, "SELECT COUNT(*) FROM community WHERE next_sync_at < NOW() AND sync_mimetype != ?", mimex.RSS))
+			w := hosted(q, eqtestx.NewQueue(), &requests)
+			require.NoError(t, syncSubscriptions(t.Context(), q, backoffx.Constant(time.Hour), w.client))
+			require.Zero(t, requests.Load())
 		})
 
 		t.Run("prefers torrents and does not restart them once removed", func(t *testing.T) {
@@ -492,6 +545,7 @@ func TestSyncContent(t *testing.T) {
 			md, err := sqlx.ScanOne(tracking.MetadataSearch(t.Context(), q, tracking.MetadataSearchBuilder()))
 			require.NoError(t, err)
 			require.NoError(t, tracking.MetadataDeleteByID(t.Context(), q, md.ID).Scan(&md))
+			require.NoError(t, sqlx.Discard(sqlx.Scan(ddisc.DiscoveredTombstoneDownloading(t.Context(), q, md.Infohash))))
 			require.NoError(t, custom(q, wq).Message(t.Context(), []byte(c.ID)))
 			require.Equal(t, 1, wq.Len())
 			require.Zero(t, started(t, q))

@@ -25,7 +25,7 @@ func TestCommunityAdd(t *testing.T) {
 		expected := &deeppool.PublishedContent{
 			Id:           "published-id",
 			CommunityId:  "test-community",
-			MagnetUri:    "magnet:?xt=urn:btih:abc123",
+			Uri:          "magnet:?xt=urn:btih:abc123",
 			KnownMediaId: "known-media-123",
 		}
 
@@ -117,7 +117,7 @@ func TestCommunityAdd(t *testing.T) {
 		err := cmd.Run(gctx, dpc)
 		require.NoError(t, err)
 
-		require.Equal(t, "magnet:?xt=urn:btih:xyz789", receivedReq.PublishedContent.MagnetUri)
+		require.Equal(t, "magnet:?xt=urn:btih:xyz789", receivedReq.PublishedContent.Uri)
 		require.Equal(t, "tmdb-12345", receivedReq.PublishedContent.KnownMediaId)
 		require.Equal(t, "archive-abc", receivedReq.PublishedContent.ArchivedId)
 	})

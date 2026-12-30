@@ -91,11 +91,11 @@ func TestPublishEndpoint(t *testing.T) {
 		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
 		require.Equal(t, lmd.Mimetype, result.PublishedContent.Mimetype)
-		require.Equal(t, "", result.PublishedContent.MagnetUri)
+		require.Equal(t, "", result.PublishedContent.Uri)
 
 		var pc community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, result.PublishedContent.Id).Scan(&pc))
-		require.Equal(t, "", pc.MagnetURI)
+		require.Equal(t, "", pc.URI)
 		require.Equal(t, libraryID, pc.LibraryID)
 		require.Equal(t, lmd.Mimetype, pc.Mimetype)
 		require.Equal(t, lmd.Bytes, pc.Bytes)
@@ -746,7 +746,7 @@ func TestPublishEndpoint(t *testing.T) {
 		var result deeppool.PublishContentResponse
 		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotEmpty(t, result.PublishedContent.Id)
-		require.Equal(t, "", result.PublishedContent.MagnetUri)
+		require.Equal(t, "", result.PublishedContent.Uri)
 	})
 
 	t.Run("re-publishing the same library item does not clobber a synced magnet uri", func(t *testing.T) {
@@ -781,7 +781,7 @@ func TestPublishEndpoint(t *testing.T) {
 			CommunityID: communityID,
 			LibraryID:   libraryID,
 			Title:       lmd.Description,
-			MagnetURI:   "magnet:?xt=urn:btih:deadbeef",
+			URI:         "magnet:?xt=urn:btih:deadbeef",
 		})
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, existing).Scan(&existing))
 
@@ -820,6 +820,6 @@ func TestPublishEndpoint(t *testing.T) {
 
 		var pc community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, existing.ID).Scan(&pc))
-		require.Equal(t, "magnet:?xt=urn:btih:deadbeef", pc.MagnetURI)
+		require.Equal(t, "magnet:?xt=urn:btih:deadbeef", pc.URI)
 	})
 }

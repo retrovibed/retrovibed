@@ -6,6 +6,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/ducktype"
 	"github.com/retrovibed/retrovibed/shallows/internal/grpcx"
@@ -25,12 +26,13 @@ func NewPublishedContent(prototype PublishedContent, options ...PublishedContent
 	prototype.OAuthGoogleID = langx.FirstNonZero(prototype.OAuthGoogleID, uuidx.Nil().String())
 	prototype.LineageID = langx.FirstNonZero(prototype.LineageID, uuidx.Nil().String())
 	prototype.PublishedAt = langx.FirstNonZero(prototype.PublishedAt, timex.Inf())
+	prototype.Contentmime = langx.FirstNonZero(prototype.Contentmime, mimex.Bittorrent)
 	return prototype
 }
 
 // PublishedContentOptionTestDefaults normalizes the identifier/temporal fields
 // to valid, deterministic values for tests. Combine with testx.Fake so free-form
-// fields (Title, Description, MagnetURI, ...) are populated with non-empty fakes
+// fields (Title, Description, URI, ...) are populated with non-empty fakes
 // rather than Go zero values, which would otherwise trip the title CHECK constraint.
 func PublishedContentOptionTestDefaults(t *PublishedContent) {
 	t.ID = uuidx.Nil().String()
@@ -54,7 +56,8 @@ func PublishedContentOptionFromDB(pc PublishedContent) func(*deeppool.PublishedC
 		p.CommunityId = pc.CommunityID
 		p.KnownMediaId = pc.KnownMediaID
 		p.Mimetype = pc.Mimetype
-		p.MagnetUri = pc.MagnetURI
+		p.Uri = pc.URI
+		p.Contentmime = pc.Contentmime
 		p.LibraryId = pc.LibraryID
 		p.LineageId = pc.LineageID
 		p.OauthGoogleId = pc.OAuthGoogleID
@@ -73,7 +76,8 @@ func PublishedContentOptionFromProto(pc *deeppool.PublishedContent) func(*Publis
 		p.Title = pc.Title
 		p.Description = pc.Description
 		p.CommunityID = pc.CommunityId
-		p.MagnetURI = pc.MagnetUri
+		p.URI = pc.Uri
+		p.Contentmime = pc.Contentmime
 		p.LineageID = pc.LineageId
 		p.OAuthGoogleID = pc.OauthGoogleId
 		p.Bytes = pc.Bytes

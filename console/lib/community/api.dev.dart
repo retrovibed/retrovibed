@@ -47,7 +47,7 @@ class data {
       description: faker.lorem.sentence(),
       mimetype: faker.randomGenerator.element([...mimex.audios, ...mimex.videos]),
       bytes: Int64(faker.randomGenerator.integer(2000000000, min: 1000000)),
-      magnetUri: "magnet:?xt=urn:btih:${faker.guid.guid().replaceAll('-', '')}&dn=${contentID}",
+      uri: "magnet:?xt=urn:btih:${faker.guid.guid().replaceAll('-', '')}&dn=${contentID}",
     );
   }
 

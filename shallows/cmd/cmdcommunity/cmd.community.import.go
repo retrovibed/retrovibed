@@ -58,13 +58,14 @@ func (t cmdCommunityImport) Run(gctx *cmdopts.Global) (err error) {
 		if t.DryRun {
 			err = enc.Encode(&pc)
 		} else {
-			dbpc := community.PublishedContent{
+			dbpc := community.NewPublishedContent(community.PublishedContent{
 				CommunityID:  pc.CommunityId,
 				KnownMediaID: pc.KnownMediaId,
-				MagnetURI:    pc.MagnetUri,
+				URI:          pc.Uri,
+				Contentmime:  pc.Contentmime,
 				LibraryID:    stringsx.First(pc.LibraryId, uuidx.Nil().String()), OAuthGoogleID: uuidx.Nil().String(),
 				PublishedAt: timex.Inf(),
-			}
+			})
 			err = community.PublishedContentInsertWithDefaults(gctx.Context, db, dbpc).Scan(&dbpc)
 		}
 

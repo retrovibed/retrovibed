@@ -699,6 +699,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		envx.Toggle(communityapi.HTTPOptionNoop, communityapi.HTTPOptionHTTPClient(deepjwt), t.AutoArchive),
 		communityapi.HTTPOptionCommunitySync(communitysync),
 		communityapi.HTTPOptionDiscover(communities...),
+		communityapi.HTTPOptionFeedClient(discoveryclient),
 	).Bind(httpmux.PathPrefix("/c").Subrouter())
 
 	communityapi.NewHTTPSocial(db).Bind(httpmux.PathPrefix("/c/social").Subrouter())

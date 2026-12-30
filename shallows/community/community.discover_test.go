@@ -126,7 +126,8 @@ func TestDiscover(t *testing.T) {
 		require.Equal(t, time.Minute, c.CacheTTL)
 		require.Equal(t, "https://example.com/1.jpg", c.PosterURL)
 		require.False(t, c.SubscribedAt.Before(timex.Inf()))
-		require.False(t, c.NextSyncAt.Before(timex.Inf()))
+		require.Equal(t, mimex.RSS, c.SyncMimetype)
+		require.True(t, c.NextSyncAt.Before(time.Now()), "due, the feed hasn't been read")
 
 		require.NoError(t, community.CommunitySubscribe(t.Context(), q, c.ID).Scan(&c))
 		feed.Description, feed.AutodownloadWindow, feed.CacheTtl, feed.PosterUrl = "changed", 0, 0, ""

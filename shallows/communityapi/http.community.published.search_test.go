@@ -599,7 +599,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 				c.CommunityID = communityID
 				c.LibraryID = uuidx.NewV7().String()
-				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+				c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			}))
 			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
 			_, err := q.ExecContext(ctx, "UPDATE published_content SET created_at = $1 WHERE id = $2", now.Add(-time.Duration(3-i)*24*time.Hour), pc.ID)
@@ -697,7 +697,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 				c.CommunityID = communityID
 				c.LibraryID = uuidx.NewV7().String()
-				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+				c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			}))
 			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
 		}
@@ -793,7 +793,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 			require.NoError(t, testx.Fake(pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 				c.CommunityID = communityID
 				c.LibraryID = uuidx.NewV7().String()
-				c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+				c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			}))
 			require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, *pc).Scan(pc))
 			time.Sleep(5 * time.Millisecond)
@@ -886,7 +886,7 @@ func TestPublishedListEndpoint(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(c *community.PublishedContent) {
 			c.CommunityID = communityID
 			c.LibraryID = uuidx.NewV7().String()
-			c.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			c.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 		}))
 		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
 

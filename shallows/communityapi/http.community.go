@@ -49,6 +49,14 @@ func HTTPOptionHTTPClient(c *http.Client) HTTPOption {
 	}
 }
 
+// HTTPOptionFeedClient sets the client used to read the feeds of custom communities. they're operated by anyone,
+// it must not carry credentials.
+func HTTPOptionFeedClient(c *http.Client) HTTPOption {
+	return func(t *HTTP) {
+		t.feedc = c
+	}
+}
+
 // HTTPOptionDiscover sets where communities unknown to this device are found.
 func HTTPOptionDiscover(strategies ...community.DiscoverStrategy) HTTPOption {
 	return func(t *HTTP) {
@@ -69,6 +77,7 @@ func NewHTTP(q sqlx.Queryer, options ...HTTPOption) *HTTP {
 		decoder:       formx.NewDecoder(),
 		lucene:        duckdbx.NewLucene(),
 		communitysync: asyncx.NewWakeup(context.Background()),
+		feedc:         httpx.NewFixedStatusClient(http.StatusServiceUnavailable),
 	}, options...)
 
 	return &svc
@@ -79,6 +88,7 @@ type HTTP struct {
 	jwtsecret     jwtx.SecretSource
 	decoder       *form.Decoder
 	httpc         *http.Client
+	feedc         *http.Client
 	lucene        lucenex.Driver
 	strategies    []community.DiscoverStrategy
 	communitysync *asyncx.Wakeup
@@ -110,7 +120,7 @@ func (t *HTTP) Bind(r *mux.Router) {
 	r.Path("/{id}/resync").Methods(http.MethodPost).Handler(alice.New(
 		httpx.ContextBufferPool512(),
 		httpauth.AuthenticateWithToken(t.jwtsecret),
-		httpx.Timeout10s(),
+		httpx.Timeout(time.Minute), // the first read of a long feed records every item.
 	).ThenFunc(t.resync))
 }
 
@@ -264,7 +274,7 @@ func (t *HTTP) subscribe(w http.ResponseWriter, r *http.Request) {
 func (t *HTTP) resync(w http.ResponseWriter, r *http.Request) {
 	cid := mux.Vars(r)["id"]
 
-	existing, err := ResyncOne(r.Context(), t.q, t.httpc, cid)
+	existing, err := ResyncOne(r.Context(), t.q, t.httpc, t.feedc, cid)
 	if cause, ok := httpx.Errored(err); ok {
 		log.Println(errorsx.Wrap(err, "unable to resync community"))
 		errorsx.Log(httpx.WriteEmptyJSON(w, cause.Code))

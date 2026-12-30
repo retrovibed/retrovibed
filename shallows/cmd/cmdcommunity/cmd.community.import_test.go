@@ -22,8 +22,8 @@ func TestCommunityImport(t *testing.T) {
 		defer cancel()
 
 		input := `{"id":"550e8400-e29b-41d4-a716-446655440000","domain":"testcommunity"}
-{"known_media_id":"550e8400-e29b-41d4-a716-446655440001","magnet_uri":"magnet:?xt=urn:btih:abc123"}
-{"known_media_id":"550e8400-e29b-41d4-a716-446655440002","magnet_uri":"magnet:?xt=urn:btih:def456"}
+{"known_media_id":"550e8400-e29b-41d4-a716-446655440001","uri":"magnet:?xt=urn:btih:abc123"}
+{"known_media_id":"550e8400-e29b-41d4-a716-446655440002","uri":"magnet:?xt=urn:btih:def456"}
 `
 		require.NoError(t, os.WriteFile(inputPath, []byte(input), 0644))
 
@@ -45,7 +45,7 @@ func TestCommunityImport(t *testing.T) {
 		require.NoError(t, err)
 		defer outFile.Close()
 
-		require.Equal(t, "eeb5c509-fa5f-5600-0241-aec899a97032", testx.IOMD5(outFile))
+		require.Equal(t, "31a11a89-5ef5-826c-aef0-e058df064ae6", testx.IOMD5(outFile))
 	})
 
 	t.Run("fails on invalid json", func(t *testing.T) {

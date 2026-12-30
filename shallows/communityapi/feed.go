@@ -82,19 +82,19 @@ func buildFeedItems(ctx context.Context, q sqlx.Queryer, c *deeppool.Community) 
 			continue
 		}
 
-		if pc.MagnetURI == "" {
+		if pc.URI == "" {
 			continue
 		}
 
 		items = append(items, rss.Item{
 			Guid:        pc.ID,
 			Title:       stringsx.First(known.Title, known.OriginalTitle, lmd.Description),
-			Link:        pc.MagnetURI,
+			Link:        pc.URI,
 			PublishDate: pc.PublishedAt,
 			Description: known.Overview,
 			Enclosures: []rss.Enclosure{
 				{
-					URL:      pc.MagnetURI,
+					URL:      pc.URI,
 					Mimetype: lmd.Mimetype,
 					Length:   lmd.Bytes,
 				},

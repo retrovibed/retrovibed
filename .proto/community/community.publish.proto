@@ -9,7 +9,7 @@ message PublishedContent {
   string id = 1 [ json_name = "id" ];
   string community_id = 2 [ json_name = "community_id" ];
   string known_media_id = 3 [ json_name = "known_media_id" ];
-  string magnet_uri = 4 [ json_name = "magnet_uri" ];
+  string uri = 4 [ json_name = "uri" ];
   string published_at = 5 [ json_name = "published_at" ];
   string created_at = 6 [ json_name = "created_at" ];
   string updated_at = 7 [ json_name = "updated_at" ];
@@ -27,6 +27,8 @@ message PublishedContent {
   // private fields for retrovibed use only, not populated by clients.
   string library_id = 1000 [ json_name = "library_id" ];
   string oauth_google_id = 1001 [ json_name = "oauth_google_id" ];
+  // how the uri is retrieved, blank means bittorrent.
+  string contentmime = 1002 [ json_name = "contentmime" ];
 }
 
 message PublishContentRequest {

@@ -11,6 +11,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
+	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/internal/env"
 	"github.com/retrovibed/retrovibed/shallows/internal/envx"
@@ -76,6 +77,7 @@ func CommunityFromDeeppool(c *deeppool.Community) Community {
 		DefaultLanguage:            c.DefaultLanguage,
 		Genres:                     stringsx.First(c.Genres, uuidx.Nil().String()),
 		PosterURL:                  c.PosterUrl,
+		SyncMimetype:               mimex.RetrovibedCommunity,
 		SyncCursorPublishedContent: uuidx.Nil().String(),
 		AutodownloadWindow:         AutodownloadEverything,
 	}
@@ -89,8 +91,9 @@ func CommunitySearchBuilder() squirrel.SelectBuilder {
 	return squirrelx.PSQL.Select(sqlx.Columns(CommunityScannerStaticColumns)...).From("community")
 }
 
+// CommunityQueryNeedsSync matches the communities due to be synced from deeppool.
 func CommunityQueryNeedsSync() squirrel.Sqlizer {
-	return squirrel.Expr("community.next_sync_at < NOW()")
+	return squirrel.Expr("community.next_sync_at < NOW() AND community.sync_mimetype != ?", mimex.RSS)
 }
 
 // CommunityQueryNeedsContent matches the subscribed communities whose content is due to be checked.

@@ -94,7 +94,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -133,7 +133,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -186,7 +186,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -199,11 +199,11 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		require.Contains(t, feeds.feeds, communityID)
 		require.Len(t, mock.published, 1)
-		require.True(t, strings.HasPrefix(mock.published[0].PublishedContent.MagnetUri, "magnet:?"))
+		require.True(t, strings.HasPrefix(mock.published[0].PublishedContent.Uri, "magnet:?"))
 
 		var updated community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
-		require.True(t, strings.HasPrefix(updated.MagnetURI, "magnet:?"))
+		require.True(t, strings.HasPrefix(updated.URI, "magnet:?"))
 	})
 
 	t.Run("full async flow: publish without torrent then sync generates and archives", func(t *testing.T) {
@@ -236,7 +236,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -252,7 +252,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		var afterFirstSync community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&afterFirstSync))
-		require.True(t, strings.HasPrefix(afterFirstSync.MagnetURI, "magnet:?"))
+		require.True(t, strings.HasPrefix(afterFirstSync.URI, "magnet:?"))
 
 		archiveID := uuidx.NewV7().String()
 		require.NoError(t, library.MetadataArchivedByID(ctx, q, libraryID, archiveID, 0).Scan(&lmd))
@@ -265,7 +265,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.Contains(t, feeds.feeds, communityID)
 		require.Len(t, mock.published, 1)
 		require.Equal(t, archiveID, mock.published[0].PublishedContent.ArchivedId)
-		require.True(t, strings.HasPrefix(mock.published[0].PublishedContent.MagnetUri, "magnet:?"))
+		require.True(t, strings.HasPrefix(mock.published[0].PublishedContent.Uri, "magnet:?"))
 
 		var finalPC community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&finalPC))
@@ -317,7 +317,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -333,7 +333,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		var updated community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
-		require.Contains(t, updated.MagnetURI, "aabbccddeeff00112233445566778899aabbccdd")
+		require.Contains(t, updated.URI, "aabbccddeeff00112233445566778899aabbccdd")
 	})
 
 	t.Run("skips unlisted content", func(t *testing.T) {
@@ -359,7 +359,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_UNLISTED)
 		}))
@@ -434,7 +434,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -481,7 +481,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -497,7 +497,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		var afterFirst community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&afterFirst))
-		require.NotEmpty(t, afterFirst.MagnetURI)
+		require.NotEmpty(t, afterFirst.URI)
 
 		worker = NewSyncPublishedBackgroundWorker(q, http.DefaultClient, mock, feeds, publishplugin.Unimplemented{}, nil, mvfs, tvfs)
 		encoded, err = jsonx.Marshal(langx.Clone(afterFirst, timex.JSONSafeEncodeOption))
@@ -506,7 +506,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		var afterSecond community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&afterSecond))
-		require.Equal(t, afterFirst.MagnetURI, afterSecond.MagnetURI)
+		require.Equal(t, afterFirst.URI, afterSecond.URI)
 		require.True(t, afterSecond.UpdatedAt.After(afterFirst.UpdatedAt))
 	})
 
@@ -558,7 +558,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		var afterFirst community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&afterFirst))
-		require.NotEmpty(t, afterFirst.MagnetURI)
+		require.NotEmpty(t, afterFirst.URI)
 
 		require.NoError(t, library.MetadataUpdateDescriptionByID(ctx, q, libraryID, "description beta").Scan(&lmd))
 
@@ -572,8 +572,8 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		var afterSecond community.PublishedContent
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&afterSecond))
-		require.NotEmpty(t, afterSecond.MagnetURI)
-		require.NotEqual(t, afterFirst.MagnetURI, afterSecond.MagnetURI)
+		require.NotEmpty(t, afterSecond.URI)
+		require.NotEqual(t, afterFirst.URI, afterSecond.URI)
 	})
 
 	t.Run("syncs listed content without metrics publish", func(t *testing.T) {
@@ -597,7 +597,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
@@ -647,7 +647,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = known.UID
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -689,7 +689,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -727,7 +727,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -778,7 +778,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
 			p.KnownMediaID = uuidx.NewV7().String()
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = libraryID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))
@@ -835,7 +835,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		var pc1 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc1, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = lmd1.ID
 			p.PublishMode = int32(deeppool.PublishMode_LISTED)
 		}))
@@ -856,7 +856,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		var pc2 community.PublishedContent
 		require.NoError(t, testx.Fake(&pc2, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
 			p.CommunityID = communityID
-			p.MagnetURI = ""
+			p.URI = ""
 			p.LibraryID = lmd2.ID
 			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
 		}))

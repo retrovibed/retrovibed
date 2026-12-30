@@ -32,7 +32,7 @@ class PublishedContentDetail extends StatelessWidget {
           ],
         ),
         SelectableText(
-          item.magnetUri,
+          item.uri,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.outline,
           ),

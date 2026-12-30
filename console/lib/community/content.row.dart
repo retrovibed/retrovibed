@@ -44,7 +44,7 @@ class ContentRow extends StatelessWidget {
             percentage: (d) => d.bytes.toInt() > 0 ? d.downloaded.toInt() / d.bytes.toInt() : 0.0,
             onPressed: () => context.apimedia.discovered
                 .magnet(
-                  media.MagnetCreateRequest(uri: item.magnetUri),
+                  media.MagnetCreateRequest(uri: item.uri),
                   options: [context.authz.meta.request],
                 )
                 .then((r) {

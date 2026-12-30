@@ -2,24 +2,15 @@ package community
 
 import (
 	"context"
-	"log"
 	"net/http"
 	"time"
 
-	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
-	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
-	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
-	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
-	"github.com/retrovibed/retrovibed/shallows/internal/slicesx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
-	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
-	"github.com/retrovibed/retrovibed/shallows/internal/timex"
-	"github.com/retrovibed/retrovibed/shallows/rss"
 )
 
 // EnqueueContentSync requests the content of the communities which are due.
@@ -57,7 +48,7 @@ func (t ContentDeeppool) Message(ctx context.Context, m []byte) error {
 		return sqlx.IgnoreNoRows(err)
 	}
 
-	if c.SubscribedAt.After(time.Now()) || !Hosted(c.URL) {
+	if c.SubscribedAt.After(time.Now()) || c.SyncMimetype == mimex.RSS {
 		return nil
 	}
 
@@ -87,91 +78,13 @@ func (t ContentRSS) Message(ctx context.Context, m []byte) error {
 		return sqlx.IgnoreNoRows(err)
 	}
 
-	if c.SubscribedAt.After(time.Now()) || Hosted(c.URL) {
+	if c.SubscribedAt.After(time.Now()) || c.SyncMimetype != mimex.RSS {
 		return nil
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL, nil)
-	if err != nil {
-		return errorsx.Wrapf(err, "unable to build feed request for %s", c.ID)
+	if _, err := SyncContentFromRSS(ctx, t.q, t.c, c.ID, false); err != nil {
+		return err
 	}
 
-	resp, err := httpx.AsError(t.c.Do(req))
-	if err != nil {
-		return errorsx.Wrapf(err, "unable to retrieve the feed of %s", c.ID)
-	}
-	defer resp.Body.Close()
-
-	_, channel, items, err := rss.Parse(ctx, resp.Body)
-	if err != nil {
-		return errorsx.Wrapf(err, "unable to parse the feed of %s", c.ID)
-	}
-
-	genres, poster := c.Genres, stringsx.First(channel.Poster(), c.PosterURL)
-	if found := ddiscapi.GenresFromCategories(channel.Categories()...); len(found) > 0 {
-		genres = ddiscapi.NewGenreSet(found...).String()
-	}
-
-	if genres != c.Genres || poster != c.PosterURL {
-		c.Genres, c.PosterURL = genres, poster
-		if err := CommunityUpdateFromFeed(ctx, t.q, c).Scan(&c); err != nil {
-			return errorsx.Wrapf(err, "unable to record the genres and poster of %s", c.ID)
-		}
-	}
-
-	since := time.Now().Add(-c.AutodownloadWindow)
-	for _, item := range items {
-		if c.AutodownloadWindow < AutodownloadEverything && !item.PublishedSince(since) {
-			continue
-		}
-
-		if err := t.download(ctx, c, channel.Retrovibed, item); err != nil {
-			log.Println("unable to download content", c.ID, item.Title, err)
-		}
-	}
-
-	return nil
-}
-
-// download the torrent of the item, otherwise the audio or video attached to it. items are identified by their
-// community and guid, once started they're never downloaded again even when they've expired or been removed.
-func (t ContentRSS) download(ctx context.Context, c Community, channel rss.Retrovibed, item rss.Item) error {
-	uritype := mimex.Bittorrent
-	enclosure, ok := slicesx.First(rss.FindBittorrentEnclosures(item)...)
-	if !ok {
-		uritype = mimex.HTTP
-		if enclosure, ok = slicesx.First(rss.FindMediaEnclosures(item)...); !ok {
-			return nil
-		}
-	}
-
-	d := ddisc.NewDiscoveredFromImport(
-		&ddiscapi.Import{
-			Source:    "retrovibed.community." + c.ID,
-			SourceUrl: item.Link,
-			Uri:       enclosure.URL,
-			Uritype:   uritype,
-			Title:     item.Title,
-			Overview:  item.Description,
-			Bytes:     enclosure.Length,
-		},
-		ddisc.DiscoveredOptionMimetype(channel.MimetypeFor(enclosure)),
-		func(d *ddisc.Discovered) {
-			d.ID = md5x.FormatUUID(md5x.Digest(c.ID, stringsx.First(item.Guid, enclosure.URL)))
-			d.TombstonedAt = timex.Inf()
-			d.CacheTTL = c.CacheTTL
-			d.Entropy = uuidx.FirstNonNil(uuidx.FromStringOrNil(c.Entropy), uuidx.FromStringOrNil(channel.Entropy)).String()
-		},
-	)
-
-	var seen ddisc.Discovered
-	if err := sqlx.IgnoreNoRows(ddisc.DiscoveredFindByID(ctx, t.q, d.ID).Scan(&seen)); err != nil {
-		return errorsx.Wrapf(err, "unable to lookup %s", d.ID)
-	}
-
-	if seen.AcquisitionState > int32(ddisc.AcquisitionStateAvailable) {
-		return nil
-	}
-
-	return ddisc.DownloadEnqueue(ctx, t.downloads, d)
+	return ddisc.DownloadResume(ctx, t.q, t.downloads)
 }
