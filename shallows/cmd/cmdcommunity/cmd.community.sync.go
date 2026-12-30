@@ -48,7 +48,7 @@ func (t cmdCommunitySync) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID) (err e
 	defer db.Close()
 
 	client := deeppool.NewPublished(httpc)
-	synced, err := community.SyncContentFromDeeppool(gctx.Context, db, client, t.Community, t.Autodownload, 0)
+	synced, err := community.SyncContentFromDeeppool(gctx.Context, db, client, t.Community, t.Autodownload)
 	if err != nil {
 		return err
 	}

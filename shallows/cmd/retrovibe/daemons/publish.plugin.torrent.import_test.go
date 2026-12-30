@@ -3,6 +3,8 @@ package daemons_test
 import (
 	"bytes"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"testing"
@@ -18,6 +20,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/retrovibe/daemons"
 	"github.com/retrovibed/retrovibed/shallows/community"
+	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
@@ -156,23 +159,28 @@ func TestPublishPluginTorrentImport(t *testing.T) {
 		_, err = cache.WriteAt(content, 0)
 		require.NoError(t, err)
 
-		// the torrent row a community subscription writes, rather than one built
+		// the torrent row downloading a community's content writes, rather than one built
 		// here with the mimetype already set - that is the difference between a
 		// module that installs itself and one that downloads and then sits there.
-		require.NoError(t, community.SyncPublishedContentItem(t.Context(), q, &deeppool.PublishedContent{
-			Id:          uuidx.NewV7().String(),
+		id := uuidx.NewV7().String()
+		require.NoError(t, community.SyncPublishedContentItem(t.Context(), q, community.Community{}, &deeppool.PublishedContent{
+			Id:          id,
 			CommunityId: uuidx.NewV7().String(),
 			MagnetUri:   fmt.Sprintf("magnet:?xt=urn:btih:%s&dn=plugin.wasm", md.ID.String()),
 			Title:       "plugin.wasm",
 			Mimetype:    mimex.RetrovibedPublishModule,
 		}, false))
+		var d ddisc.Discovered
+		require.NoError(t, ddisc.DiscoveredFindByID(t.Context(), q, id).Scan(&d))
+		_, err = ddisc.DownloadInto(t.Context(), q, ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, tvfs)), io.Discard, d, ddisc.AcquisitionStateDownloading)
+		require.NoError(t, err)
 
 		var lmd tracking.Metadata
 		require.NoError(t, tracking.MetadataCompleteByID(t.Context(), q, torrentx.HashUID(new(md.ID)), 0, uint64(len(content)), uint64(len(content)), uint64(len(content))).Scan(&lmd))
 
 		require.NoError(t, daemons.PublishPluginTorrentImport(t.Context(), q, plugindir, tvfs, tstore))
 
-		id := md5x.FormatUUID(md5x.Digest(string(content)))
+		id = md5x.FormatUUID(md5x.Digest(string(content)))
 		written, err := os.ReadFile(filepath.Join(plugindir, id+".wasm"))
 		require.NoError(t, err)
 		require.Equal(t, content, written)

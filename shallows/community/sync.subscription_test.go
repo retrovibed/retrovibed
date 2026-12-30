@@ -16,16 +16,25 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/ddisc"
+	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/httptestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
-	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
 )
 
 func TestSyncPublishedContentItem(t *testing.T) {
+	download := func(t *testing.T, q sqlx.Queryer, id string) {
+		t.Helper()
+		var d ddisc.Discovered
+		require.NoError(t, ddisc.DiscoveredFindByID(t.Context(), q, id).Scan(&d))
+		_, err := ddisc.DownloadInto(t.Context(), q, ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir()))), io.Discard, d, ddisc.AcquisitionStateDownloading)
+		require.NoError(t, err)
+	}
+
 	t.Run("propagates description to the stored published content", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
@@ -40,7 +49,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			Description: "a detailed description of the content",
 		}
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc, false))
 
 		stored, err := sqlx.ScanOne(PublishedContentSearch(ctx, q, PublishedContentSearchBuilder().Where(PublishedContentQueryCommunityID(pc.CommunityId))))
 		require.NoError(t, err)
@@ -64,7 +73,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			Mimetype:      "video/mp4",
 		}
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc, false))
 
 		stored, err := sqlx.ScanOne(PublishedContentSearch(ctx, q, PublishedContentSearchBuilder().Where(PublishedContentQueryCommunityID(pc.CommunityId))))
 		require.NoError(t, err)
@@ -102,44 +111,52 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			Title:       "Test Title 2",
 		}
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc1, false))
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc2, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc1, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc2, false))
 
 		var stored []PublishedContent
 		require.NoError(t, sqlx.ScanInto(PublishedContentSearch(ctx, q, PublishedContentSearchBuilder().Where(PublishedContentQueryCommunityID(communityID))), &stored))
 		require.Len(t, stored, 2, "items with distinct magnet URIs should be stored separately even without a local library association")
 	})
 
-	t.Run("carries the published mimetype onto the torrent row", func(t *testing.T) {
+	t.Run("records the content as available without creating a torrent", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 
 		q := sqltestx.Metadatabase(t)
 
+		c := Community{ID: uuidx.NewV7().String(), Entropy: uuidx.NewV4().String()}
 		pc := &deeppool.PublishedContent{
-			Id:          uuidx.NewV7().String(),
-			CommunityId: uuidx.NewV7().String(),
-			MagnetUri:   "magnet:?xt=urn:btih:5beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a38&dn=lemmy.wasm",
-			Title:       "lemmy.wasm",
-			Mimetype:    mimex.RetrovibedPublishModule,
+			Id:           uuidx.NewV7().String(),
+			CommunityId:  c.ID,
+			KnownMediaId: uuidx.NewV7().String(),
+			MagnetUri:    "magnet:?xt=urn:btih:5beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a38&dn=lemmy.wasm",
+			Title:        "lemmy.wasm",
+			Mimetype:     mimex.RetrovibedPublishModule,
+			Bytes:        128,
 		}
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, c, pc, false))
+		require.Zero(t, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata"))
 
-		// resolved the same way SyncPublishedContentItem derives the row's identity.
-		magnet, err := metainfo.ParseMagnetURI(pc.MagnetUri)
+		var d ddisc.Discovered
+		require.NoError(t, ddisc.DiscoveredFindByID(ctx, q, pc.Id).Scan(&d))
+		require.Equal(t, int32(ddisc.AcquisitionStateAvailable), d.AcquisitionState)
+		require.Equal(t, pc.MagnetUri, d.URI)
+		require.Equal(t, pc.Title, d.Title)
+		require.Equal(t, pc.Mimetype, d.Mimetype)
+		require.Equal(t, pc.KnownMediaId, d.KnownMediaID)
+		require.Equal(t, pc.Bytes, d.Bytes)
+		require.Equal(t, c.Entropy, d.Entropy)
+		require.Equal(t, timex.Inf(), d.TombstonedAt)
+		require.Equal(t, timex.Inf(), d.NextCheckAt, "there is nothing to identify")
+
+		stored, err := sqlx.ScanOne(PublishedContentSearch(ctx, q, PublishedContentSearchBuilder().Where(PublishedContentQueryCommunityID(c.ID))))
 		require.NoError(t, err)
-
-		var tmd tracking.Metadata
-		require.NoError(t, tracking.MetadataFindByID(ctx, q, torrentx.HashUID(new(int160.FromByteArray(magnet.InfoHash)))).Scan(&tmd))
-
-		require.Equal(t, mimex.RetrovibedPublishModule, tmd.Mimetype)
-		// a publish module is machinery, not media; MetadataOptionAutoHidden keeps it
-		// out of the media listings, but only when it can see the real mimetype.
-		require.NotEqual(t, timex.Inf(), tmd.HiddenAt)
+		require.Equal(t, pc.KnownMediaId, stored.KnownMediaID)
 	})
 
-	t.Run("is visible to the publish module import selector", func(t *testing.T) {
+	t.Run("downloads publish modules as machinery the import can select", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 
@@ -152,14 +169,18 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			Title:       "lemmy.wasm",
 			Mimetype:    mimex.RetrovibedPublishModule,
 		}
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc, false))
+		download(t, q, pc.Id)
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc, false))
+		// the predicate PublishPluginTorrentImport selects on; a module that misses it never reaches publish.d.
+		stored, err := sqlx.ScanOne(tracking.MetadataSearch(ctx, q, tracking.MetadataSearchBuilder().Where(tracking.MetadataQueryPublishModule())))
+		require.NoError(t, err)
+		require.NotEqual(t, timex.Inf(), stored.HiddenAt, "a publish module is not media")
 
-		// the predicate PublishPluginTorrentImport selects on; a synced module that
-		// misses it never reaches publish.d.
-		var stored []tracking.Metadata
-		require.NoError(t, sqlx.ScanInto(tracking.MetadataSearch(ctx, q, tracking.MetadataSearchBuilder().Where(tracking.MetadataQueryPublishModule())), &stored))
-		require.Len(t, stored, 1)
+		var d ddisc.Discovered
+		require.NoError(t, ddisc.DiscoveredFindByID(ctx, q, pc.Id).Scan(&d))
+		require.Equal(t, int32(ddisc.AcquisitionStateDownloading), d.AcquisitionState)
+		require.False(t, d.Private, "shared with peers once downloaded")
 	})
 
 	t.Run("does not duplicate content already published from this device", func(t *testing.T) {
@@ -188,7 +209,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 			MagnetUri:   magnet,
 			Title:       "hello.world.txt",
 		}
-		require.NoError(t, SyncPublishedContentItem(ctx, q, synced, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, synced, false))
 
 		var stored []PublishedContent
 		require.NoError(t, sqlx.ScanInto(PublishedContentSearch(ctx, q, PublishedContentSearchBuilder().Where(PublishedContentQueryCommunityID(communityID))), &stored))
@@ -218,7 +239,7 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		require.NoError(t, PublishedContentTombstone(ctx, q, local.ID).Scan(&local))
 		require.NotEqual(t, timex.Inf(), local.TombstonedAt)
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, &deeppool.PublishedContent{
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, &deeppool.PublishedContent{
 			Id:          local.ID,
 			CommunityId: communityID,
 			MagnetUri:   magnet,
@@ -241,8 +262,8 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		pc1 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
 		pc2 := &deeppool.PublishedContent{Id: uuidx.NewV7().String(), CommunityId: uuidx.NewV7().String(), MagnetUri: magnet, Title: "hello.world.txt"}
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc1, false))
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc2, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc1, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc2, false))
 
 		for _, cid := range []string{pc1.CommunityId, pc2.CommunityId} {
 			var stored []PublishedContent
@@ -269,14 +290,15 @@ func TestSyncPublishedContentItem(t *testing.T) {
 		require.NoError(t, err)
 
 		// the row an earlier sync left behind, before the published mimetype was
-		// carried onto it. resyncing is the only repair path a user has, so the
+		// carried onto it. downloading it is the only repair path a user has, so the
 		// insert has to correct the existing row rather than leave it as media.
 		stale := tracking.NewMetadata(new(int160.FromByteArray(magnet.InfoHash)), tracking.MetadataOptionFromMagnet(&magnet))
 		require.NoError(t, tracking.MetadataInsertWithDefaults(ctx, q, stale).Scan(&stale))
 		require.Equal(t, mimex.Bittorrent, stale.Mimetype)
 		require.Equal(t, timex.Inf(), stale.HiddenAt)
 
-		require.NoError(t, SyncPublishedContentItem(ctx, q, pc, false))
+		require.NoError(t, SyncPublishedContentItem(ctx, q, Community{}, pc, false))
+		download(t, q, pc.Id)
 
 		var updated tracking.Metadata
 		require.NoError(t, tracking.MetadataFindByID(ctx, q, stale.ID).Scan(&updated))

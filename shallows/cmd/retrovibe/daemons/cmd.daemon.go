@@ -591,7 +591,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	go func() {
-		errorsx.Log(errorsx.Wrap(contextx.IgnoreCancelled(SyncContent(gctx.Context, db, deepjwt, discoveryclient, contenthosted, contentcustom, mediadownloads, resume)), "community content sync failed"))
+		errorsx.Log(errorsx.Wrap(contextx.IgnoreCancelled(SyncContent(gctx.Context, db, deepjwt, discoveryclient, contenthosted, contentcustom, mediadownloads)), "community content sync failed"))
 	}()
 
 	log.Println("checkpoint - http service")

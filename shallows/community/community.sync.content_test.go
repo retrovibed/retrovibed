@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/ddiscapi"
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
-	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqtestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/eqx"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
@@ -48,6 +48,8 @@ func TestSyncContent(t *testing.T) {
 			URL:                        uri,
 		}).Scan(&c))
 		require.NoError(t, CommunitySubscribe(t.Context(), q, c.ID).Scan(&c))
+		_, err := q.ExecContext(t.Context(), "UPDATE community SET subscribed_at = '2025-01-01' WHERE id = ?", c.ID)
+		require.NoError(t, err)
 		return c
 	}
 
@@ -63,7 +65,7 @@ func TestSyncContent(t *testing.T) {
 	}
 
 	// serves the items of a community the way deeppool does, newest first.
-	hosted := func(q sqlx.Queryer, requests *atomic.Int32, items ...*deeppool.PublishedContent) ContentDeeppool {
+	hosted := func(q sqlx.Queryer, downloads eqx.Queue, requests *atomic.Int32, items ...*deeppool.PublishedContent) ContentDeeppool {
 		return NewContentDeeppool(q, deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
 			requests.Add(1)
 			params := req.URL.Query()
@@ -76,7 +78,7 @@ func TestSyncContent(t *testing.T) {
 			}
 			body, _ := jsonx.Marshal(msg)
 			return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}
-		})), asyncx.NewWakeup(context.Background()))
+		})), downloads)
 	}
 
 	published := func(c Community, n int, ts time.Time) *deeppool.PublishedContent {
@@ -162,10 +164,10 @@ func TestSyncContent(t *testing.T) {
 			return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}
 		})
 
-		require.NoError(t, dq.Consume(ctx, NewContentDeeppool(q, deeppool.NewPublished(deepjwt), asyncx.NewWakeup(ctx))))
+		require.NoError(t, dq.Consume(ctx, NewContentDeeppool(q, deeppool.NewPublished(deepjwt), downloads)))
 		require.NoError(t, cq.Consume(ctx, NewContentRSS(q, http.DefaultClient, downloads)))
 		require.NoError(t, EnqueueContentSync(ctx, q, dq))
-		require.Eventually(t, func() bool { return started(t, q) == 1 && downloads.Len() == 1 }, 10*time.Second, 50*time.Millisecond)
+		require.Eventually(t, func() bool { return downloads.Len() == 2 }, 10*time.Second, 50*time.Millisecond)
 		require.EqualValues(t, 1, requests.Load())
 	})
 
@@ -186,90 +188,226 @@ func TestSyncContent(t *testing.T) {
 		for _, uri := range []string{CommunityURLFromDomain("example"), feed(t, &requests)} {
 			c := subscribe(t, q, uri)
 			require.NoError(t, CommunityUnsubscribe(t.Context(), q, c.ID).Scan(&c))
-			require.NoError(t, hosted(q, &requests).Message(t.Context(), []byte(c.ID)))
+			require.NoError(t, hosted(q, eqtestx.NewQueue(), &requests).Message(t.Context(), []byte(c.ID)))
 			require.NoError(t, custom(q, eqtestx.NewQueue()).Message(t.Context(), []byte(c.ID)))
 		}
-		require.NoError(t, hosted(q, &requests).Message(t.Context(), []byte(uuidx.NewV7().String())), "deleted communities")
+		require.NoError(t, hosted(q, eqtestx.NewQueue(), &requests).Message(t.Context(), []byte(uuidx.NewV7().String())), "deleted communities")
 		require.Zero(t, requests.Load())
 	})
 
 	t.Run("hosted", func(t *testing.T) {
 		t.Run("downloads every page", func(t *testing.T) {
 			var requests atomic.Int32
-			q := sqltestx.Metadatabase(t)
+			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
 			c := subscribe(t, q, CommunityURLFromDomain("example"))
 			items := make([]*deeppool.PublishedContent, 0, 257)
 			for n := range cap(items) {
 				items = append(items, published(c, n, time.Now().Add(-time.Duration(n)*day)))
 			}
 
-			require.NoError(t, hosted(q, &requests, items...).Message(t.Context(), []byte(c.ID)))
+			require.NoError(t, hosted(q, wq, &requests, items...).Message(t.Context(), []byte(c.ID)))
 			require.EqualValues(t, 2, requests.Load())
-			require.Equal(t, len(items), started(t, q))
+			require.Equal(t, len(items), wq.Len())
+			require.Zero(t, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata"), "the queue creates the torrents")
 		})
 
 		t.Run("only requests content after the cursor", func(t *testing.T) {
 			var requests atomic.Int32
-			q := sqltestx.Metadatabase(t)
+			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
 			c := subscribe(t, q, CommunityURLFromDomain("example"))
 			older, newer := published(c, 1, time.Now().Add(-day)), published(c, 2, time.Now())
 			older.Id, newer.Id = "019b0000-0000-7000-8000-000000000001", "019b0000-0000-7000-8000-000000000002"
 
-			require.NoError(t, hosted(q, &requests, older).Message(t.Context(), []byte(c.ID)))
+			require.NoError(t, hosted(q, wq, &requests, older).Message(t.Context(), []byte(c.ID)))
 			require.NoError(t, CommunityFindByID(t.Context(), q, c.ID).Scan(&c))
 			require.Equal(t, older.Id, c.SyncCursorPublishedContent)
 
 			// a full sync would import this one, it is before the cursor.
 			before := published(c, 3, time.Now())
 			before.Id = "019b0000-0000-7000-8000-000000000000"
-			require.NoError(t, hosted(q, &requests, newer, before, older).Message(t.Context(), []byte(c.ID)))
+			require.NoError(t, hosted(q, wq, &requests, newer, before, older).Message(t.Context(), []byte(c.ID)))
 			require.NoError(t, CommunityFindByID(t.Context(), q, c.ID).Scan(&c))
 			require.Equal(t, newer.Id, c.SyncCursorPublishedContent)
-			require.Equal(t, 2, started(t, q))
+
+			ids := make([]string, 0, 3)
+			for _, d := range queued(t, wq) {
+				ids = append(ids, d.ID)
+			}
+			require.Equal(t, older.Id, ids[0])
+			require.NotContains(t, ids, before.Id)
+			require.Contains(t, ids[1:], newer.Id)
 		})
 
-		t.Run("ignores content outside the window", func(t *testing.T) {
+		t.Run("the subscription sync only marks the content of subscribed communities for download", func(t *testing.T) {
 			var requests atomic.Int32
-			q := sqltestx.Metadatabase(t)
+			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
 			c := subscribe(t, q, CommunityURLFromDomain("example"))
-			narrow(t, q, c)
+			w := hosted(q, wq, &requests, published(c, 1, time.Now()))
+			sync := func() {
+				_, err := q.ExecContext(t.Context(), "UPDATE community SET next_sync_at = '-infinity'")
+				require.NoError(t, err)
+				require.NoError(t, syncSubscriptions(t.Context(), q, backoffx.Constant(time.Hour), w.client))
+			}
 
-			require.NoError(t, hosted(q, &requests, published(c, 1, time.Now()), published(c, 2, time.Now().Add(-60*day))).Message(t.Context(), []byte(c.ID)))
-			require.Equal(t, 1, started(t, q))
-			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata"))
+			require.NoError(t, CommunityUnsubscribe(t.Context(), q, c.ID).Scan(&c))
+			sync()
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content"), "still listed")
+			require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+			require.Zero(t, wq.Len())
+
+			require.NoError(t, CommunitySubscribe(t.Context(), q, c.ID).Scan(&c))
+			require.NoError(t, w.Message(t.Context(), []byte(c.ID)))
+			require.Zero(t, wq.Len(), "listed before subscribing")
+
+			w = hosted(q, wq, &requests, published(c, 2, time.Now()))
+			sync()
+			require.NoError(t, w.Message(t.Context(), []byte(c.ID)))
+			require.Equal(t, 1, wq.Len())
+			require.Equal(t, "item.2", queued(t, wq)[0].Title)
 		})
 
-		t.Run("downloads content the subscription sync already recorded", func(t *testing.T) {
+		t.Run("only downloads content published since subscribing", func(t *testing.T) {
+			var requests atomic.Int32
+			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
+			c := subscribe(t, q, CommunityURLFromDomain("example"))
+			older, newer := published(c, 1, time.Now()), published(c, 2, time.Now())
+			older.Id = uuidx.NewV7AtTime(time.Now().Add(-day)).String()
+			_, err := q.ExecContext(t.Context(), "UPDATE community SET subscribed_at = now() - INTERVAL '1 hour' WHERE id = ?", c.ID)
+			require.NoError(t, err)
+
+			require.NoError(t, hosted(q, wq, &requests, newer, older).Message(t.Context(), []byte(c.ID)))
+			require.Equal(t, 2, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content"), "still listed")
+			require.Equal(t, 1, wq.Len())
+			require.Equal(t, newer.Id, queued(t, wq)[0].ID)
+		})
+
+		t.Run("autodownload marks everything", func(t *testing.T) {
+			for name, prepare := range map[string]func(q sqlx.Queryer, c *Community) error{
+				"subscribed":     func(q sqlx.Queryer, c *Community) error { return CommunitySubscribe(t.Context(), q, c.ID).Scan(c) },
+				"not subscribed": func(q sqlx.Queryer, c *Community) error { return CommunityUnsubscribe(t.Context(), q, c.ID).Scan(c) },
+			} {
+				t.Run(name, func(t *testing.T) {
+					var requests atomic.Int32
+					q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
+					c := subscribe(t, q, CommunityURLFromDomain("example"))
+					require.NoError(t, prepare(q, &c))
+					older := published(c, 1, time.Now())
+					older.Id = uuidx.NewV7AtTime(time.Now().Add(-day)).String()
+
+					_, err := SyncContentFromDeeppool(t.Context(), q, hosted(q, wq, &requests, older).client, c.ID, true)
+					require.NoError(t, err)
+					require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+					require.Equal(t, 1, wq.Len())
+				})
+			}
+		})
+
+		t.Run("records the content of communities which aren't known locally", func(t *testing.T) {
 			var requests atomic.Int32
 			q := sqltestx.Metadatabase(t)
-			c := subscribe(t, q, CommunityURLFromDomain("example"))
-			item := published(c, 1, time.Now())
-			require.NoError(t, SyncPublishedContentItem(t.Context(), q, item, false))
-			require.Zero(t, started(t, q))
+			c := Community{ID: uuidx.NewV7().String()}
+			synced, err := SyncContentFromDeeppool(t.Context(), q, hosted(q, eqtestx.NewQueue(), &requests, published(c, 1, time.Now())).client, c.ID, false)
+			require.NoError(t, err)
+			require.Equal(t, 1, synced)
+			require.Zero(t, sqltestx.Count(t, q, "SELECT COUNT(*) FROM community WHERE id = ?", c.ID))
+		})
 
-			require.NoError(t, hosted(q, &requests, item).Message(t.Context(), []byte(c.ID)))
+		t.Run("resumes content marked for download until it is removed", func(t *testing.T) {
+			q := sqltestx.Metadatabase(t)
+			c := Community{ID: uuidx.NewV7().String()} // not subscribed.
+			marked := published(c, 1, time.Now())
+			require.NoError(t, SyncPublishedContentItem(t.Context(), q, c, marked, true))
+			require.NoError(t, SyncPublishedContentItem(t.Context(), q, c, published(c, 2, time.Now()), false))
+
+			wq := eqtestx.NewQueue()
+			require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+			require.Len(t, queued(t, wq), 1)
+			require.Equal(t, marked.Id, queued(t, wq)[0].ID)
+
+			dl := ddisc.NewDownloadWorker(q, ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir()))))
+			require.NoError(t, dl.Message(t.Context(), wq.Snapshot()[0]))
 			require.Equal(t, 1, started(t, q))
+			md, err := sqlx.ScanOne(tracking.MetadataSearch(t.Context(), q, tracking.MetadataSearchBuilder()))
+			require.NoError(t, err)
+
+			// what ResumeDownloads starts.
+			running := func() int {
+				return sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata WHERE initiated_at < NOW() AND completed_at = 'infinity' AND paused_at = 'infinity'")
+			}
+			require.NoError(t, dl.Message(t.Context(), wq.Snapshot()[0]))
+			require.Equal(t, 1, running())
+			require.NoError(t, tracking.MetadataPausedByID(t.Context(), q, md.ID).Scan(&md))
+			wq = eqtestx.NewQueue()
+			require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+			require.Equal(t, 1, wq.Len())
+			require.NoError(t, dl.Message(t.Context(), wq.Snapshot()[0]))
+			require.Zero(t, running(), "stopped torrents stay stopped")
+
+			// what deleting the download does.
+			require.NoError(t, tracking.MetadataDeleteByID(t.Context(), q, md.ID).Scan(&md))
+			require.NoError(t, sqlx.Discard(sqlx.Scan(ddisc.DiscoveredTombstoneDownloading(t.Context(), q, md.Infohash))))
+			require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+			require.Equal(t, 1, wq.Len())
+
+			// marking it again doesn't bring it back.
+			require.NoError(t, SyncPublishedContentItem(t.Context(), q, c, marked, true))
+			require.NoError(t, ddisc.DownloadResume(t.Context(), q, wq))
+			require.Equal(t, 1, wq.Len())
+		})
+
+		t.Run("keeps the cursor when a page fails", func(t *testing.T) {
+			q := sqltestx.Metadatabase(t)
+			c := subscribe(t, q, CommunityURLFromDomain("example"))
+			items := make([]*deeppool.PublishedContent, 0, 256)
+			for n := range cap(items) {
+				items = append(items, published(c, n, time.Now()))
+			}
+
+			client := deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
+				if req.URL.Query().Get("offset") == "1" {
+					return &http.Response{StatusCode: http.StatusBadGateway, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(nil))}
+				}
+				body, _ := jsonx.Marshal(&deeppool.PublishedContentSearchResponse{Items: items})
+				return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}
+			}))
+			_, err := SyncContentFromDeeppool(t.Context(), q, client, c.ID, false)
+			require.Error(t, err)
+			require.NoError(t, CommunityFindByID(t.Context(), q, c.ID).Scan(&c))
+			require.Equal(t, uuidx.Nil().String(), c.SyncCursorPublishedContent)
+			require.Equal(t, len(items), sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content"))
 		})
 
 		t.Run("does not restart paused or removed torrents", func(t *testing.T) {
 			var requests atomic.Int32
-			q := sqltestx.Metadatabase(t)
+			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()
 			c := subscribe(t, q, CommunityURLFromDomain("example"))
-			w := hosted(q, &requests, published(c, 1, time.Now()), published(c, 2, time.Now()), published(c, 3, time.Now()))
+			w := hosted(q, wq, &requests, published(c, 1, time.Now()), published(c, 2, time.Now()), published(c, 3, time.Now()))
 			require.NoError(t, w.Message(t.Context(), []byte(c.ID)))
+			dl := ddisc.NewDownloadWorker(q, ddisc.DownloadTorrent(tracking.NewURIImport(q, http.DefaultClient, fsx.DirVirtual(t.TempDir()))))
+			for _, m := range wq.Snapshot() {
+				require.NoError(t, dl.Message(t.Context(), m))
+			}
 			require.Equal(t, 3, started(t, q))
 
 			var mds []tracking.Metadata
 			require.NoError(t, sqlx.ScanInto(tracking.MetadataSearch(t.Context(), q, tracking.MetadataSearchBuilder()), &mds))
 			require.NoError(t, tracking.MetadataPausedByID(t.Context(), q, mds[0].ID).Scan(&mds[0]))
-			require.NoError(t, tracking.MetadataTombstoneByID(t.Context(), q, mds[1].ID).Scan(&mds[1]))
-			require.NoError(t, tracking.MetadataDeleteByID(t.Context(), q, mds[2].ID).Scan(&mds[2]))
+			for _, md := range mds[1:] {
+				require.NoError(t, tracking.MetadataDeleteByID(t.Context(), q, md.ID).Scan(&md))
+				require.NoError(t, sqlx.Discard(sqlx.Scan(ddisc.DiscoveredTombstoneDownloading(t.Context(), q, md.Infohash))))
+			}
 
 			// receive everything again.
 			_, err := q.ExecContext(t.Context(), "UPDATE community SET sync_cursor_published_content = '00000000-0000-0000-0000-000000000000' WHERE id = ?", c.ID)
 			require.NoError(t, err)
+			wq = eqtestx.NewQueue()
+			w.downloads = wq
 			require.NoError(t, w.Message(t.Context(), []byte(c.ID)))
-			require.Zero(t, started(t, q))
+			for _, m := range wq.Snapshot() {
+				require.NoError(t, dl.Message(t.Context(), m))
+			}
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata"))
+			require.Zero(t, sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata WHERE paused_at = 'infinity'"))
 		})
 	})
 
