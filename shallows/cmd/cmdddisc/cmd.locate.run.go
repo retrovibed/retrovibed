@@ -135,7 +135,7 @@ func (t cmdLocateRun) Run(gctx *cmdopts.Global) (err error) {
 		if err := tracking.MetadataFindByID(bctx, db, mdID).Scan(&lmd); err != nil {
 			return errorsx.Wrap(err, "unable to look up downloaded torrent metadata")
 		}
-		if err := t.awaitDownload(bctx, db, rootstore, tclient, tstore, lmd); err != nil {
+		if err := t.awaitDownload(bctx, db, rootstore, tclient, tstore, mc, lmd); err != nil {
 			return errorsx.Wrap(err, "unable to complete download")
 		}
 	}
@@ -147,7 +147,7 @@ func (t cmdLocateRun) Run(gctx *cmdopts.Global) (err error) {
 // daemons.ResumeDownloads, which fires the equivalent work off in a
 // goroutine for a long-running daemon to track asynchronously, this is a
 // one-shot CLI invocation and --download means "wait for it".
-func (t cmdLocateRun) awaitDownload(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, tclient *torrent.Client, tstore storage.ClientImpl, md tracking.Metadata) error {
+func (t cmdLocateRun) awaitDownload(ctx context.Context, db sqlx.Queryer, rootstore fsx.Virtual, tclient *torrent.Client, tstore storage.ClientImpl, mc library.QueryCleaner, md tracking.Metadata) error {
 	infopath := rootstore.Path(env.TorrentDirName, fmt.Sprintf("%s.torrent", metainfo.Hash(md.Infohash)))
 
 	metadata, err := torrent.New(
@@ -175,7 +175,7 @@ func (t cmdLocateRun) awaitDownload(ctx context.Context, db sqlx.Queryer, rootst
 	defer pub.Close()
 
 	log.Println("downloading", md.ID, md.Description)
-	if err := tracking.DownloadInto(ctx, db, rootstore, library.QueryCleanerNoop(), &md, tt, md5.New(), pub); err != nil {
+	if err := tracking.DownloadInto(ctx, db, rootstore, mc, &md, tt, md5.New(), pub); err != nil {
 		return errorsx.Wrap(err, "download failed")
 	}
 	log.Println("download completed", md.ID, md.Description)
