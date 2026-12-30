@@ -293,7 +293,7 @@ func TestCommunityLibraryPublish(t *testing.T) {
 		lmd := library.NewMetadata(libraryID)
 		var input bytes.Buffer
 		require.NoError(t, json.NewEncoder(&input).Encode(com))
-		require.NoError(t, jsonl.NewEncoder(&input).Encode(lmd))
+		require.NoError(t, jsonl.NewEncoder(&input).Encode(langx.Clone(lmd, timex.JSONSafeEncodeOption)))
 
 		cmd := cmdPublish{DryRun: false}
 		token := httpauthtest.UnsafeToken(metaapi.NewJWTClaim(metaapi.TokenFromRegisterClaims(jwtx.NewJWTClaims(p.ID, jwtx.ClaimsOptionAuthnExpiration()), metaapi.TokenOptionFromAuthz(v))), httpauthtest.UnsafeJWTSecretSource)
