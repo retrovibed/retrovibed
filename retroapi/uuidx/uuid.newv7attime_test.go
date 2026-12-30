@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/retrovibed/retrovibed/retroapi/internal/timex"
 	. "github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/stretchr/testify/require"
 )
@@ -27,5 +28,9 @@ func TestNewV7AtTime(t *testing.T) {
 		earlier := NewV7AtTime(time.Unix(1_600_000_000, 0))
 		later := NewV7AtTime(time.Unix(1_700_000_000, 0))
 		require.Equal(t, -1, earlier.Compare(later))
+	})
+
+	t.Run("should be the max uuid at infinity", func(t *testing.T) {
+		require.Equal(t, Max(), NewV7AtTime(timex.Inf()))
 	})
 }

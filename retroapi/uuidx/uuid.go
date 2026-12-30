@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 	"uuid"
+
+	"github.com/retrovibed/retrovibed/retroapi/internal/timex"
 )
 
 // UUID is the uuid type for the codebase. It shares its underlying type with the
@@ -36,8 +38,12 @@ func NewV7() UUID {
 	return UUID(uuid.NewV7())
 }
 
-// NewV7AtTime returns a v7 uuid whose timestamp is ts instead of the current time.
+// NewV7AtTime returns a v7 uuid whose timestamp is ts instead of the current time, the max uuid for infinity.
 func NewV7AtTime(ts time.Time) UUID {
+	if ts.Equal(timex.Inf()) {
+		return Max()
+	}
+
 	u := NewV7()
 
 	var ms [8]byte
