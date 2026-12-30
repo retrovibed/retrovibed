@@ -52,8 +52,8 @@ type KnownIdentifier struct {
 // Identify the known media for the input, mimetype restricts candidates to a mimetype category, blank does not restrict.
 func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string) (res KnownScored, err error) {
 	var (
-		cleaned, query, subquery, release, episode string
-		task                                       *trace.Task
+		cleaned, query, subquery, release, collation string
+		task                                         *trace.Task
 	)
 
 	ctx, task = trace.NewTask(ctx, "known.identify")
@@ -68,21 +68,20 @@ func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string
 		log.Println("unable to clean query", err)
 		query = i
 	} else {
-		query, subquery, release, episode = ParseReleaseEpisode(cleaned)
+		query, subquery, release, collation = ParseReleaseCollation(cleaned)
 	}
 
-	collation := KnownStringCollationEpisode(episode)
 	squery := StripHallucinations(i, query)
 	ssubquery := StripHallucinations(i, subquery)
 
 	terms := strings.ReplaceAll(stringsx.CompactWhitespace(lucenex.Clean(query)), " ", " OR ")
 
 	trace.Logf(ctx, "cleaned", "%q", cleaned)
-	trace.Logf(ctx, "parsed", "title: %q subtitle: %q episode: %q release: %q", query, subquery, episode, release)
+	trace.Logf(ctx, "parsed", "title: %q subtitle: %q collation: %q release: %q", query, subquery, collation, release)
 	trace.Logf(ctx, "lucene", "%q", terms)
 	trace.Logf(ctx, "stripped", "%q | %q", squery, ssubquery)
 
-	log.Printf("extracted mode: %T title: %q subtitle: %q episode: %q release: %q\n", t.cleaner, query, subquery, episode, release)
+	log.Printf("extracted mode: %T title: %q subtitle: %q collation: %q release: %q\n", t.cleaner, query, subquery, collation, release)
 
 	// nothing to search with (i.e. the cleaner detected a messy input), an empty lucene query would
 	// match the entire catalog.
@@ -95,7 +94,7 @@ func (t KnownIdentifier) Identify(ctx context.Context, mimetype string, i string
 		KnownQueryMimetype(mimetype),
 		lucenex.Query(duckdbx.NewLucene(), terms, lucenex.WithDefaultField("auto_description")),
 	}).
-		OrderByClause(KnownOrderCollationNearest(collation)).
+		OrderByClause(KnownOrderCollationNearest(KnownStringCollationEpisode(collation))).
 		OrderByClause(KnownOrderReleasedNearest(KnownStringRelease(release))).
 		OrderByClause(KnownOrderTitleSimilarity(squery, t.Threshold)).
 		OrderByClause(KnownOrderSubtitleSimilarity(ssubquery, t.Threshold)).

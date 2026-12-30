@@ -84,8 +84,8 @@ func (t knownanalysis) run(ctx context.Context, in io.Reader, out io.Writer) (er
 			s.Multiline++
 		}
 
-		_, _, release, episode := library.ParseReleaseEpisode(r.Output)
-		if episode != "" {
+		_, _, release, collation := library.ParseReleaseCollation(r.Output)
+		if collation != "" {
 			s.WithEpisode++
 		}
 

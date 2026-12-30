@@ -89,18 +89,18 @@ func (t QueryerCleanerV0) Clean(_ context.Context, input string) (r string, conf
 }
 
 var (
-	reEpisode = regexp.MustCompile(`(?i)^s\d+e\d+$`)
+	reCollation = regexp.MustCompile(`(?i)^s\d+e\d+$`)
 
 	reDate = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 )
 
-// ParseReleaseEpisode splits a cleaned/predicted media string, formatted as
+// ParseReleaseCollation splits a cleaned/predicted media string, formatted as
 // {input.literal}\n{media.episode}\n{input.subtitle}\n{media.release}, into
 // its parts. Empty fields are omitted from the output entirely (no blank
 // lines), so only the literal is guaranteed: it is always the first line,
-// the episode is only recognized as the line directly after it, and the
+// the collation is only recognized as the line directly after it, and the
 // release only as the last line. Whatever remains between is the subtitle.
-func ParseReleaseEpisode(input string) (remaining, subtitle, datish, episodish string) {
+func ParseReleaseCollation(input string) (remaining, subtitle, datish, collationish string) {
 	lines := strings.FieldsFunc(input, func(r rune) bool { return r == '\n' })
 	if len(lines) == 0 {
 		return "", "", "", ""
@@ -108,15 +108,15 @@ func ParseReleaseEpisode(input string) (remaining, subtitle, datish, episodish s
 
 	remaining, lines = lines[0], lines[1:]
 
-	if len(lines) > 0 && reEpisode.MatchString(lines[0]) {
-		episodish, lines = lines[0], lines[1:]
+	if len(lines) > 0 && reCollation.MatchString(lines[0]) {
+		collationish, lines = lines[0], lines[1:]
 	}
 
 	if end := len(lines) - 1; end >= 0 && reDate.MatchString(lines[end]) {
 		datish, lines = lines[end], lines[:end]
 	}
 
-	return remaining, strings.Join(lines, " "), datish, episodish
+	return remaining, strings.Join(lines, " "), datish, collationish
 }
 
 // removes any hallucinated strings from the title.
