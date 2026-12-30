@@ -2,8 +2,6 @@ package neurals
 
 import (
 	"strings"
-
-	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 )
 
 // LimitVocab removes runes whose codepoint the model's modulus encoding
@@ -13,12 +11,10 @@ import (
 // aliases them onto unrelated tokens and has been observed to derail
 // unrelated predictions later in the sequence.
 func LimitVocab(s string, numTokens int64) string {
-	stripped := strings.Map(func(r rune) rune {
+	return strings.Map(func(r rune) rune {
 		if int64(r) >= numTokens {
 			return ' '
 		}
 		return r
 	}, s)
-
-	return stringsx.CompactWhitespace(stripped)
 }
