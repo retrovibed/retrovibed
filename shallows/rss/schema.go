@@ -41,8 +41,12 @@ type image struct {
 
 // Poster is the url of the image of the channel, podcasts have the better one.
 func (t channel) Poster() string {
+	return poster(t.Images...)
+}
+
+func poster(images ...image) string {
 	var podcast, plain string
-	for _, i := range t.Images {
+	for _, i := range images {
 		podcast, plain = stringsx.First(podcast, i.Href), stringsx.First(plain, i.URL)
 	}
 
@@ -85,6 +89,7 @@ type item struct {
 	Expires     xmlTime     `xml:"https://retrovibed.com/rss/feed expires"`
 	Source      *source     `xml:"source"`
 	Enclosures  []Enclosure `xml:"enclosure"`
+	Images      []image     `xml:"image"`
 }
 
 func parseTimestamp(encoded string) (_ time.Time, err error) {
@@ -179,6 +184,7 @@ type Item struct {
 	PublishDate time.Time   // Defines the last-publication date for the item
 	Expires     time.Time   // defines when this item expires
 	Description string      // Describes the item
+	Image       string      // url of the image of the item, blank when it has none of its own.
 	Enclosures  []Enclosure // attached media objects
 }
 

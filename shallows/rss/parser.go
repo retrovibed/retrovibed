@@ -5,9 +5,11 @@ import (
 	"crypto/md5"
 	"encoding/xml"
 	"hash"
+	"html"
 	"io"
 	"log"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/davecgh/go-spew/spew"
@@ -15,6 +17,28 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/mimex"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 )
+
+var (
+	htmlhidden = regexp.MustCompile(`(?is)<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>`)
+	htmlblocks = regexp.MustCompile(`(?i)</?(p|br|div|li|ul|ol|h[1-6]|tr|blockquote)\b[^>]*>`)
+	htmltags   = regexp.MustCompile(`</?[a-zA-Z][^>]*>`)
+)
+
+// PlainText removes the html markup feeds put into their descriptions.
+func PlainText(s string) string {
+	s = htmlhidden.ReplaceAllString(s, "")
+	s = htmlblocks.ReplaceAllString(s, "\n")
+	s = html.UnescapeString(htmltags.ReplaceAllString(s, ""))
+
+	lines := make([]string, 0, strings.Count(s, "\n")+1)
+	for line := range strings.SplitSeq(s, "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			lines = append(lines, line)
+		}
+	}
+
+	return strings.Join(lines, "\n")
+}
 
 func Parse(ctx context.Context, r io.Reader) (hash.Hash, *channel, []Item, error) {
 	return parseData(r, "")
@@ -48,6 +72,7 @@ func parseData(data io.Reader, originURL string) (hash.Hash, *channel, []Item, e
 			Title:       strings.TrimSpace(item.Title),
 			Description: item.Description,
 			Link:        item.Link,
+			Image:       poster(item.Images...),
 			Enclosures:  item.Enclosures,
 			PublishDate: item.PubDate.Timestamp(timex.Inf()), // use inf to mark as unknown published dates. allows for item.Published.Before(time.Now()).
 			Expires:     item.Expires.Timestamp(timex.Inf()), // use inf to mark as unknown expires dates. allows for item.Published.Before(time.Now()).

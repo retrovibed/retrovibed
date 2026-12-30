@@ -456,6 +456,24 @@ func TestSyncContent(t *testing.T) {
 			}
 		})
 
+		t.Run("records the poster and plain text description of each episode", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				_, _ = io.WriteString(w, `<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>example</title><image><url>https://example.com/channel.jpg</url></image>`+
+					`<item><guid>1</guid><title>Own</title><pubDate>Mon, 02 Jan 2006 15:04:05 GMT</pubDate><itunes:image href="https://example.com/1.jpg"/><description><![CDATA[<p>hello <b>world</b></p>]]></description><enclosure url="https://example.com/1.mp3" type="audio/mpeg"/></item>`+
+					`<item><guid>2</guid><title>Channel</title><pubDate>Mon, 02 Jan 2006 15:04:05 GMT</pubDate><enclosure url="https://example.com/2.mp3" type="audio/mpeg"/></item>`+
+					`</channel></rss>`)
+			}))
+			defer srv.Close()
+
+			q := sqltestx.Metadatabase(t)
+			c := subscribe(t, q, srv.URL)
+			_, err := SyncContentFromRSS(t.Context(), q, http.DefaultClient, c.ID, false)
+			require.NoError(t, err)
+
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE title = 'Own' AND poster_uri = 'https://example.com/1.jpg' AND description = 'hello world'"))
+			require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM ddisc_media WHERE title = 'Channel' AND poster_uri = 'https://example.com/channel.jpg'"))
+		})
+
 		t.Run("downloads completed episodes once", func(t *testing.T) {
 			var requests atomic.Int32
 			q, wq := sqltestx.Metadatabase(t), eqtestx.NewQueue()

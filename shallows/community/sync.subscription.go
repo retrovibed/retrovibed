@@ -153,11 +153,14 @@ func SyncContentFromRSS(ctx context.Context, q sqlx.Queryer, client *http.Client
 			Contentmime: contentmime,
 			Mimetype:    channel.Retrovibed.MimetypeFor(enclosure),
 			Title:       item.Title,
-			Description: item.Description,
+			Description: rss.PlainText(item.Description),
 			Bytes:       enclosure.Length,
 			PublishedAt: grpcx.EncodeTime(item.PublishDate),
 		}
-		source := func(d *ddisc.Discovered) { d.SourceURL = item.Link }
+		source := func(d *ddisc.Discovered) {
+			d.SourceURL = item.Link
+			d.PosterURI = stringsx.First(item.Image, c.PosterURL)
+		}
 		if err := SyncPublishedContentItem(ctx, q, c, pc, autodownload || item.PublishedSince(c.SubscribedAt), source); err != nil {
 			log.Println("failed to sync published content", pc.Id, err)
 			continue
