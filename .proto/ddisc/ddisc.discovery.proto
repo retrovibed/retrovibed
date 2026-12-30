@@ -3,6 +3,7 @@ syntax = "proto3";
 package ddisc;
 
 import "meta/meta.search.proto";
+import "media/media.proto";
 
 enum AcquisitionState {
   Unknown = 0;
@@ -61,6 +62,8 @@ message DiscoveryDownloadRequest {
 }
 message DiscoveryDownloadResponse {
   Discovery discovery = 1 [ json_name = "discovery" ];
+  // the download of the discovery. torrents are identified by their torrent, http downloads by the discovery.
+  media.Download download = 2 [ json_name = "download" ];
 }
 
 message DiscoveryDeleteRequest {}

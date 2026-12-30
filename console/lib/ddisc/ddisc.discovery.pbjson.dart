@@ -208,14 +208,22 @@ const DiscoveryDownloadResponse$json = {
       '6': '.ddisc.Discovery',
       '10': 'discovery'
     },
+    {
+      '1': 'download',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.media.Download',
+      '10': 'download'
+    },
   ],
 };
 
 /// Descriptor for `DiscoveryDownloadResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List discoveryDownloadResponseDescriptor =
-    $convert.base64Decode(
-        'ChlEaXNjb3ZlcnlEb3dubG9hZFJlc3BvbnNlEi4KCWRpc2NvdmVyeRgBIAEoCzIQLmRkaXNjLk'
-        'Rpc2NvdmVyeVIJZGlzY292ZXJ5');
+final $typed_data.Uint8List discoveryDownloadResponseDescriptor = $convert.base64Decode(
+    'ChlEaXNjb3ZlcnlEb3dubG9hZFJlc3BvbnNlEi4KCWRpc2NvdmVyeRgBIAEoCzIQLmRkaXNjLk'
+    'Rpc2NvdmVyeVIJZGlzY292ZXJ5EisKCGRvd25sb2FkGAIgASgLMg8ubWVkaWEuRG93bmxvYWRS'
+    'CGRvd25sb2Fk');
 
 @$core.Deprecated('Use discoveryDeleteRequestDescriptor instead')
 const DiscoveryDeleteRequest$json = {

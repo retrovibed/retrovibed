@@ -8,6 +8,7 @@ package ddiscapi
 
 import (
 	deeppool "github.com/retrovibed/retrovibed/retroapi/deeppool"
+	media "github.com/retrovibed/retrovibed/shallows/media"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -520,8 +521,10 @@ func (x *DiscoveryDownloadRequest) GetAutodownload() bool {
 }
 
 type DiscoveryDownloadResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Discovery     *Discovery             `protobuf:"bytes,1,opt,name=discovery,proto3" json:"discovery,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Discovery *Discovery             `protobuf:"bytes,1,opt,name=discovery,proto3" json:"discovery,omitempty"`
+	// the download of the discovery. torrents are identified by their torrent, http downloads by the discovery.
+	Download      *media.Download `protobuf:"bytes,2,opt,name=download,proto3" json:"download,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -559,6 +562,13 @@ func (*DiscoveryDownloadResponse) Descriptor() ([]byte, []int) {
 func (x *DiscoveryDownloadResponse) GetDiscovery() *Discovery {
 	if x != nil {
 		return x.Discovery
+	}
+	return nil
+}
+
+func (x *DiscoveryDownloadResponse) GetDownload() *media.Download {
+	if x != nil {
+		return x.Download
 	}
 	return nil
 }
@@ -647,7 +657,7 @@ var File_ddisc_ddisc_discovery_proto protoreflect.FileDescriptor
 
 const file_ddisc_ddisc_discovery_proto_rawDesc = "" +
 	"\n" +
-	"\x1bddisc/ddisc.discovery.proto\x12\x05ddisc\x1a\x16meta/meta.search.proto\"\xf0\x03\n" +
+	"\x1bddisc/ddisc.discovery.proto\x12\x05ddisc\x1a\x16meta/meta.search.proto\x1a\x11media/media.proto\"\xf0\x03\n" +
 	"\tDiscovery\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\binfohash\x18\x02 \x01(\fR\binfohash\x12\x1a\n" +
@@ -690,9 +700,10 @@ const file_ddisc_ddisc_discovery_proto_rawDesc = "" +
 	"\tdiscovery\x18\x01 \x01(\v2\x10.ddisc.DiscoveryR\tdiscovery\"n\n" +
 	"\x18DiscoveryDownloadRequest\x12.\n" +
 	"\tdiscovery\x18\x01 \x01(\v2\x10.ddisc.DiscoveryR\tdiscovery\x12\"\n" +
-	"\fautodownload\x18\x02 \x01(\bR\fautodownload\"K\n" +
+	"\fautodownload\x18\x02 \x01(\bR\fautodownload\"x\n" +
 	"\x19DiscoveryDownloadResponse\x12.\n" +
-	"\tdiscovery\x18\x01 \x01(\v2\x10.ddisc.DiscoveryR\tdiscovery\"\x18\n" +
+	"\tdiscovery\x18\x01 \x01(\v2\x10.ddisc.DiscoveryR\tdiscovery\x12+\n" +
+	"\bdownload\x18\x02 \x01(\v2\x0f.media.DownloadR\bdownload\"\x18\n" +
 	"\x16DiscoveryDeleteRequest\"I\n" +
 	"\x17DiscoveryDeleteResponse\x12.\n" +
 	"\tdiscovery\x18\x01 \x01(\v2\x10.ddisc.DiscoveryR\tdiscovery*]\n" +
@@ -729,6 +740,7 @@ var file_ddisc_ddisc_discovery_proto_goTypes = []any{
 	(*DiscoveryDeleteRequest)(nil),    // 8: ddisc.DiscoveryDeleteRequest
 	(*DiscoveryDeleteResponse)(nil),   // 9: ddisc.DiscoveryDeleteResponse
 	(*deeppool.DateRange)(nil),        // 10: meta.DateRange
+	(*media.Download)(nil),            // 11: media.Download
 }
 var file_ddisc_ddisc_discovery_proto_depIdxs = []int32{
 	0,  // 0: ddisc.Discovery.acquisition_state:type_name -> ddisc.AcquisitionState
@@ -739,12 +751,13 @@ var file_ddisc_ddisc_discovery_proto_depIdxs = []int32{
 	1,  // 5: ddisc.DiscoveryCreateResponse.discovery:type_name -> ddisc.Discovery
 	1,  // 6: ddisc.DiscoveryDownloadRequest.discovery:type_name -> ddisc.Discovery
 	1,  // 7: ddisc.DiscoveryDownloadResponse.discovery:type_name -> ddisc.Discovery
-	1,  // 8: ddisc.DiscoveryDeleteResponse.discovery:type_name -> ddisc.Discovery
-	9,  // [9:9] is the sub-list for method output_type
-	9,  // [9:9] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	11, // 8: ddisc.DiscoveryDownloadResponse.download:type_name -> media.Download
+	1,  // 9: ddisc.DiscoveryDeleteResponse.discovery:type_name -> ddisc.Discovery
+	10, // [10:10] is the sub-list for method output_type
+	10, // [10:10] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_ddisc_ddisc_discovery_proto_init() }

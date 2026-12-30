@@ -15,6 +15,7 @@ import 'dart:core' as $core;
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
+import '../media/media.pb.dart' as $1;
 import '../meta/meta.search.pb.dart' as $0;
 import 'ddisc.discovery.pbenum.dart';
 
@@ -657,9 +658,11 @@ class DiscoveryDownloadRequest extends $pb.GeneratedMessage {
 class DiscoveryDownloadResponse extends $pb.GeneratedMessage {
   factory DiscoveryDownloadResponse({
     Discovery? discovery,
+    $1.Download? download,
   }) {
     final result = DiscoveryDownloadResponse._();
     if (discovery != null) result.discovery = discovery;
+    if (download != null) result.download = download;
     return result;
   }
 
@@ -678,6 +681,8 @@ class DiscoveryDownloadResponse extends $pb.GeneratedMessage {
       createEmptyInstance: DiscoveryDownloadResponse.$_createMessage)
     ..aOM<Discovery>(1, _omitFieldNames ? '' : 'discovery',
         subBuilder: Discovery.$_createMessage)
+    ..aOM<$1.Download>(2, _omitFieldNames ? '' : 'download',
+        subBuilder: $1.Download.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -716,6 +721,18 @@ class DiscoveryDownloadResponse extends $pb.GeneratedMessage {
   void clearDiscovery() => $_clearField(1);
   @$pb.TagNumber(1)
   Discovery ensureDiscovery() => $_ensure(0);
+
+  /// the download of the discovery. torrents are identified by their torrent, http downloads by the discovery.
+  @$pb.TagNumber(2)
+  $1.Download get download => $_getN(1);
+  @$pb.TagNumber(2)
+  set download($1.Download value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDownload() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDownload() => $_clearField(2);
+  @$pb.TagNumber(2)
+  $1.Download ensureDownload() => $_ensure(1);
 }
 
 class DiscoveryDeleteRequest extends $pb.GeneratedMessage {
