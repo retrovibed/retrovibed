@@ -135,7 +135,7 @@ func (t *knownMediaDetectSeq) Each(ctx context.Context) iter.Seq[Discovered] {
 			}
 
 			// known media stores the coarse mimetype category, see Generalize.
-			known, err := identifier.Identify(ctx, mimex.Category(Generalize(d.Mimetype)), d.Title)
+			known, err := identifier.Identify(ctx, mimex.Category(Generalize(d.Mimetype)), stringsx.CompactWhitespace(d.Title))
 			if err != nil {
 				return d, errorsx.Wrap(err, "unable to detect known media")
 			}

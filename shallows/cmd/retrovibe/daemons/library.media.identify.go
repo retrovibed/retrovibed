@@ -31,7 +31,7 @@ func IdentifyLibraryMedia(ctx context.Context, db sqlx.Queryer, mc library.Query
 	identifier := library.NewKnownIdentifier(db, mc, options...)
 
 	for md := range iter.Iter() {
-		known, desc, auto, err := identifier.Describe(ctx, stringsx.First(md.Mimetype, mimex.Binary), md.Description, md.Description)
+		known, desc, auto, err := identifier.Describe(ctx, stringsx.First(md.Mimetype, mimex.Binary), stringsx.CompactWhitespace(md.Description), md.Description)
 		if err != nil {
 			log.Println("unable to detect known media for library media", md.ID, md.Description, "|", err)
 			continue

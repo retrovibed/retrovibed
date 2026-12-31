@@ -43,6 +43,18 @@ func CompactWhitespace(s string) string {
 	return strings.TrimSpace(whitespace.ReplaceAllString(s, " "))
 }
 
+// CompactLines compacts the whitespace of each line and drops the blank ones.
+func CompactLines(s string) string {
+	lines := []string{}
+	for line := range strings.SplitSeq(s, "\n") {
+		if line = CompactWhitespace(line); Present(line) {
+			lines = append(lines, line)
+		}
+	}
+
+	return strings.Join(lines, "\n")
+}
+
 // returns the index where the strings differ.
 // or the len when they're identical
 func FirstDiff(a, b string) uint {

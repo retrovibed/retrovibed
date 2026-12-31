@@ -9,6 +9,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/media"
 )
@@ -44,7 +45,7 @@ func (t knownquery) run(ctx context.Context, in io.Reader, out io.Writer, cleane
 
 		res := result{Input: rec.Query}
 		var cerr error
-		res.Output, res.Confidence, res.Garbled, cerr = cleaner.Clean(ctx, rec.Query)
+		res.Output, res.Confidence, res.Garbled, cerr = cleaner.Clean(ctx, stringsx.CompactWhitespace(rec.Query))
 		if cerr != nil {
 			res.Error = cerr.Error()
 		}

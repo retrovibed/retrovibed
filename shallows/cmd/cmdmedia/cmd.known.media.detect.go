@@ -14,6 +14,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/internal/jsonl"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 )
 
@@ -51,7 +52,7 @@ func (t knowndetect) run(ctx context.Context, in io.Reader, db sqlx.Queryer, cle
 	for rec := range seq.Each(ctx) {
 		count++
 
-		result, err := identifier.Identify(ctx, mimex.Category(rec.Mimetype), rec.Query)
+		result, err := identifier.Identify(ctx, mimex.Category(rec.Mimetype), stringsx.CompactLines(rec.Query))
 		if err != nil {
 			return err
 		}
