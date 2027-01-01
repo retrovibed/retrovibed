@@ -128,6 +128,7 @@ class _RecentListState extends State<RecentList> with ds.Stateful, ds.LoadingSta
               return lib.KnownMediaRowDisplay.future(
                 lib.known.autodetect(
                   item.media,
+                  get: context.apilibrary.known.get,
                   host: widget.host,
                   options: [widget.authz ?? context.authz.meta.request],
                 ),

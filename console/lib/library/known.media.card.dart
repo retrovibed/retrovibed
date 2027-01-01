@@ -4,6 +4,7 @@ import 'package:retrovibed/authn.dart' as authn;
 import 'package:retrovibed/media/media.pb.dart';
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import './api.dart' as api;
+import './api.scope.dart';
 
 class KnownMediaCard extends StatelessWidget {
   final api.Known current;
@@ -87,7 +88,7 @@ class KnownMediaCard extends StatelessWidget {
     BoxConstraints constraints = const BoxConstraints(),
   }) {
     return KnownMediaCard.future(
-      api.known.autodetect(m, options: [context.authz.meta.request]),
+      api.known.autodetect(m, get: context.apilibrary.known.get, options: [context.authz.meta.request]),
       key: key ?? ValueKey(uuidx.md5x("${m.id}.${m.updatedAt}")),
       onTap: onTap,
       onDoubleTap: onDoubleTap,

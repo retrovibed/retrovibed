@@ -5,6 +5,7 @@ import 'package:retrovibed/library/known.media.dropdown.dart';
 import 'package:retrovibed/library/known.media.card.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/library/api.dart' as api;
+import 'package:retrovibed/library/api.scope.dart';
 import 'package:retrovibed/media.dart' as media;
 import 'package:retrovibed/uuidx.dart' as uuidx;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -27,7 +28,10 @@ void main() {
   group('KnownMediaDropdown', () {
     testWidgets('renders without overflow', (tester) async {
       await tester.pumpApp(
-        SingleChildScrollView(child: KnownMediaDropdown(search: _mockSearch)),
+        ScopeLibrary.fake(
+          SingleChildScrollView(child: KnownMediaDropdown()),
+          known: APIKnown.fake(search: _mockSearch),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -40,11 +44,11 @@ void main() {
         api.Known? selected;
 
         await tester.pumpApp(
-          SingleChildScrollView(
-            child: KnownMediaDropdown(
-              search: _mockSearch,
-              onChange: (k) async => selected = k,
+          ScopeLibrary.fake(
+            SingleChildScrollView(
+              child: KnownMediaDropdown(onChange: (k) async => selected = k),
             ),
+            known: APIKnown.fake(search: _mockSearch),
           ),
         );
         await tester.pumpAndSettle();
@@ -61,15 +65,17 @@ void main() {
         api.Known? selected = _knownItem;
 
         await tester.pumpApp(
-          SingleChildScrollView(
-            child: KnownMediaDropdown(
-              search: _mockSearch,
-              onChange: (k) async {
-                called = true;
-                selected = k;
-                return k;
-              },
+          ScopeLibrary.fake(
+            SingleChildScrollView(
+              child: KnownMediaDropdown(
+                onChange: (k) async {
+                  called = true;
+                  selected = k;
+                  return k;
+                },
+              ),
             ),
+            known: APIKnown.fake(search: _mockSearch),
           ),
         );
         await tester.pumpAndSettle();
@@ -105,27 +111,29 @@ void main() {
         );
 
         await tester.pumpApp(
-          media.ScopeMedia.fake(
-            ds.Node(
-              Builder(
-                builder: (ctx) => TextButton(
-                  onPressed: () => pending = KnownMediaDropdown.modal(
-                    ctx,
-                    current,
-                    search: _mockSearch,
-                    onChange: (v) => resultMedia = v,
-                  )(),
-                  child: const Text('identify'),
+          ScopeLibrary.fake(
+            media.ScopeMedia.fake(
+              ds.Node(
+                Builder(
+                  builder: (ctx) => TextButton(
+                    onPressed: () => pending = KnownMediaDropdown.modal(
+                      ctx,
+                      current,
+                      onChange: (v) => resultMedia = v,
+                    )(),
+                    child: const Text('identify'),
+                  ),
                 ),
               ),
+              media: media.APIMedia.fake(
+                metadatasync: (id, m, {options = const []}) async {
+                  syncedId = id;
+                  syncedKnownId = m.knownMediaId;
+                  return media.MediaUpdateResponse(media: m.deepCopy());
+                },
+              ),
             ),
-            media: media.APIMedia.fake(
-              metadatasync: (id, m, {options = const []}) async {
-                syncedId = id;
-                syncedKnownId = m.knownMediaId;
-                return media.MediaUpdateResponse(media: m.deepCopy());
-              },
-            ),
+            known: APIKnown.fake(search: _mockSearch),
           ),
         );
 
@@ -160,26 +168,28 @@ void main() {
         );
 
         await tester.pumpApp(
-          media.ScopeMedia.fake(
-            ds.Node(
-              Builder(
-                builder: (ctx) => TextButton(
-                  onPressed: () => pending = KnownMediaDropdown.modal(
-                    ctx,
-                    current,
-                    search: _mockSearch,
-                    onChange: (v) => resultMedia = v,
-                  )(),
-                  child: const Text('identify'),
+          ScopeLibrary.fake(
+            media.ScopeMedia.fake(
+              ds.Node(
+                Builder(
+                  builder: (ctx) => TextButton(
+                    onPressed: () => pending = KnownMediaDropdown.modal(
+                      ctx,
+                      current,
+                      onChange: (v) => resultMedia = v,
+                    )(),
+                    child: const Text('identify'),
+                  ),
                 ),
               ),
+              media: media.APIMedia.fake(
+                metadatasync: (id, m, {options = const []}) async {
+                  synced = true;
+                  return media.MediaUpdateResponse(media: m);
+                },
+              ),
             ),
-            media: media.APIMedia.fake(
-              metadatasync: (id, m, {options = const []}) async {
-                synced = true;
-                return media.MediaUpdateResponse(media: m);
-              },
-            ),
+            known: APIKnown.fake(search: _mockSearch),
           ),
         );
 
@@ -202,8 +212,9 @@ void main() {
         api.KnownSearchRequest? capturedReq;
 
         await tester.pumpApp(
-          SingleChildScrollView(
-            child: KnownMediaDropdown(
+          ScopeLibrary.fake(
+            SingleChildScrollView(child: KnownMediaDropdown()),
+            known: APIKnown.fake(
               search: (req, {options = const []}) async {
                 capturedReq = req;
                 throw Exception('boom');

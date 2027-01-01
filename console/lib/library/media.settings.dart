@@ -9,6 +9,7 @@ import 'media.download.accordian.dart';
 import 'known.media.accordian.dart';
 import 'metadata.edit.dart';
 import 'api.dart' as api;
+import 'api.scope.dart';
 
 class MediaSettings extends StatefulWidget {
   final media.Media current;
@@ -98,7 +99,7 @@ class _MediaSettingsState extends State<MediaSettings> {
               },
             ),
             KnownMediaAccordian(
-              api.known.autodetect(_modified, options: [context.authz.meta.request]),
+              api.known.autodetect(_modified, get: context.apilibrary.known.get, options: [context.authz.meta.request]),
             ),
             if (!uuidx.isMinMax(uuidx.fromString(_modified.torrentId)))
               MediaDownloadAccordian(

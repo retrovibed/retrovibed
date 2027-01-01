@@ -29,6 +29,13 @@ class known {
     return Future.syncValue(KnownSearchResponse(next: req, items: []));
   }
 
+  static Future<KnownMatchResponse> match(
+    KnownMatchRequest req, {
+    List<httpx.Option> options = const [],
+  }) {
+    return Future.syncValue(KnownMatchResponse());
+  }
+
   static Future<KnownLatestResponse> latest(
     KnownLatestRequest req, {
     List<httpx.Option> options = const [],

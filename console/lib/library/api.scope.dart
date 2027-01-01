@@ -25,11 +25,13 @@ class APIRecent {
 
 class APIKnown {
   final apid.FnKnownSearch search;
+  final apid.FnKnownMatch match;
   final apid.FnKnownGet get;
   final apid.FnKnownLatest latest;
   final apid.FnKnownCreate create;
   const APIKnown({
     this.search = apid.known.search,
+    this.match = apid.known.match,
     this.get = apid.known.get,
     this.latest = apid.known.latest,
     this.create = apid.known.create,
@@ -37,6 +39,7 @@ class APIKnown {
 
   const APIKnown.fake({
     this.search = apifake.known.search,
+    this.match = apifake.known.match,
     this.get = apifake.known.get,
     this.latest = apifake.known.latest,
     this.create = apifake.known.create,

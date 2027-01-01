@@ -13,7 +13,6 @@ import './api.dart' as api;
 import './api.scope.dart';
 
 class KnownMediaDropdown extends StatefulWidget {
-  final api.FnKnownSearch search;
   final TextEditingController? controller;
   final FocusNode? focus;
   final String current;
@@ -22,7 +21,6 @@ class KnownMediaDropdown extends StatefulWidget {
   final Future<api.Known?> Function(api.Known? k) onChange;
   const KnownMediaDropdown({
     super.key,
-    this.search = api.known.search,
     this.controller,
     this.focus,
     this.current = "",
@@ -53,7 +51,6 @@ class KnownMediaDropdown extends StatefulWidget {
     _media.Media current, {
     String mimetype = "",
     void Function(_media.Media) onChange = ds.fnNoop,
-    api.FnKnownSearch search = api.known.search,
   }) {
     return () {
       // Capture auth and the api while the caller's context is still valid (modal opening).
@@ -67,7 +64,6 @@ class KnownMediaDropdown extends StatefulWidget {
             current: current.knownMediaId,
             query: current.description,
             mimetype: mimetype,
-            search: search,
             onChange: (known) {
               return _sync(
                     authOptions,
@@ -98,10 +94,9 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
     next: api.known.request(limit: 4),
   );
   api.Known? current = null;
-  bool loaded = false;
 
   Future<void> refresh(api.KnownSearchRequest req) {
-    return widget
+    return context.apilibrary.known
         .search(req..mimetype = widget.mimetype, options: [context.authz.meta.request])
         .then((v) {
           setState(() {
@@ -133,23 +128,26 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
   Future<void> prefill() {
     if (widget.query.isEmpty) return refresh(_res.next);
 
-    return api.known
+    return context.apilibrary.known
         .match(
           api.KnownMatchRequest(query: widget.query, mimetype: widget.mimetype),
           options: [context.authz.meta.request],
         )
-        .then((v) {
-          if (!v.hasKnown() || _res.next.query.isNotEmpty) return refresh(_res.next);
-          setState(() {
-            _res.items
-              ..clear()
-              ..add(v.known);
-            loading = false;
-          });
-        }, onError: (e) {
-          print("DEBUG known match failed: ${e}");
-          return refresh(_res.next);
-        });
+        .then(
+          (v) {
+            if (!v.hasKnown() || _res.next.query.isNotEmpty) return refresh(_res.next);
+            setState(() {
+              _res.items
+                ..clear()
+                ..add(v.known);
+              loading = false;
+            });
+          },
+          onError: (e) {
+            print("DEBUG known match failed: ${e}");
+            return refresh(_res.next);
+          },
+        );
   }
 
   @override
@@ -171,7 +169,6 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
           )
           .then(
             (w) => setState(() {
-              loaded = true;
               current = w.known;
             }),
           )
@@ -197,14 +194,6 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
   }
 
   @override
-  void deactivate() {
-    if (loaded && widget.current != current?.uid) {
-      widget.onChange(current);
-    }
-    super.deactivate();
-  }
-
-  @override
   Widget build(BuildContext context) {
     if (current != null) {
       return KnownMediaTypography(
@@ -224,11 +213,11 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
 
     final defaults = ds.Defaults.of(context);
 
-    return Column(
-      spacing: defaults.spacing,
-      children: [
-        ds.Container(
-          padding: defaults.padding,
+    return ds.Container(
+      padding: defaults.padding,
+      Column(
+        verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+        children: [
           ds.SearchTray(
             input: ds.SearchTray.kInput.copyWith(hintText: "search known media"),
             controller: widget.controller,
@@ -269,32 +258,32 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
             empty: ds.Grid.int64(_res.items.length) < _res.next.limit,
             autofocus: defaults.desktop,
             tuning: ds.LoadingIconButton.close(
+              // current is null until loaded, closing early would clear the identity.
+              disabled: loading,
               onPressed: () async {
                 widget.onChange(current);
               },
             ),
           ),
-        ),
-        ds.Grid(
-          padding: EdgeInsets.zero,
-          children: _res.items,
-          loading: loading,
-          cause: cause,
-          leading: [],
-          (context, v) {
-            return KnownMediaCard(
-              v,
-              icon: const Icon(Icons.search),
-              onTap: () {
-                setState(() {
-                  current = v;
-                });
-                widget.onChange(v);
-              },
-            );
-          },
-        ),
-      ],
+          ds.Grid(
+            children: _res.items,
+            loading: loading,
+            cause: cause,
+            (context, v) {
+              return KnownMediaCard(
+                v,
+                icon: const Icon(Icons.check_circle),
+                onTap: () {
+                  setState(() {
+                    current = v;
+                  });
+                  widget.onChange(v);
+                },
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

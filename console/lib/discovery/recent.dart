@@ -91,7 +91,7 @@ class _RecentState extends State<Recent> with ds.Stateful, ds.LoadingState {
           );
         };
         return lib.KnownMediaCard.future(
-          lib.known.autodetect(item.media, options: [context.authz.meta.request]),
+          lib.known.autodetect(item.media, get: context.apilibrary.known.get, options: [context.authz.meta.request]),
           onTap: () {
             final pos = Duration(milliseconds: item.position.toInt());
             final dur = Duration(milliseconds: item.duration.toInt());

@@ -21,6 +21,12 @@ typedef FnKnownSearch =
       List<httpx.Option> options,
     });
 
+typedef FnKnownMatch =
+    Future<KnownMatchResponse> Function(
+      KnownMatchRequest req, {
+      List<httpx.Option> options,
+    });
+
 typedef FnKnownLatest =
     Future<KnownLatestResponse> Function(
       KnownLatestRequest req, {
@@ -137,6 +143,7 @@ abstract class known {
 
   static Future<Known> autodetect(
     Media m, {
+    FnKnownGet get = known.get,
     String? host,
     List<httpx.Option> options = const [],
   }) async {
@@ -156,7 +163,7 @@ abstract class known {
       return known
           .cached(
             m.knownMediaId,
-            () => known.get(
+            () => get(
               m.knownMediaId,
               host: host,
               options: options,
