@@ -41,6 +41,7 @@ final List<Widget Function()> discovered = [
   () => ds.Accordion(description: Text("Known Media Card - highlighted"), content: pre5.highlighted()),
   () => ds.Accordion(description: Text("Known Media Match"), content: pre5.matched()),
   () => ds.Accordion(description: Text("Known Media Match - failure"), content: pre5.matchfailure()),
+  () => ds.Accordion(description: Text("Known Media Match - identified"), content: pre5.identified()),
   () => ds.Accordion(description: Text("Known Media Match - none"), content: pre5.unmatched()),
   () => ds.Accordion(description: Text("Lucene Queryer"), content: pre6.queryer()),
   () => ds.Accordion(description: Text("Player Control Resume"), content: pre7.resume()),

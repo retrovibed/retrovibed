@@ -63,14 +63,14 @@ Future<api.KnownLookupResponse> _get(String id, {String? host, List<httpx.Option
 }
 
 // the card of a file, tap it to open the identify modal the way the library grid does.
-Widget _identify(String filename) {
+Widget _identify(String filename, {String? knownMediaId}) {
   return SizedBox(
     height: 800,
     child: ds.Node(
       // loosens the height, otherwise the card stretches to fill the box.
       Center(
         child: ds.Cached<media.Media>(
-          initial: media.Media(description: filename, knownMediaId: uuidx.min()),
+          initial: media.Media(description: filename, knownMediaId: knownMediaId ?? uuidx.min()),
           builder: (context, current, set) => KnownMediaCard.auto(
             context,
             current,
@@ -107,7 +107,21 @@ Widget matched() {
   );
 }
 
-// without a match the dropdown falls back to searching.
+// media that already has an identity, the menu removes it.
+@Preview(name: 'Known Media Match - identified', wrapper: wrapper)
+Widget identified() {
+  return authn.AuthzCache<authn.AuthzMeta>(
+    ScopeLibrary.fake(
+      media.ScopeMedia.fake(
+        _identify("Altered.Carbon.S01E01.1080p.WEB.x264.mkv", knownMediaId: alteredcarbon.uid),
+      ),
+      known: APIKnown.fake(search: _search, get: _get),
+    ),
+    current: (context, {host}) => meta.authz.fake(),
+  );
+}
+
+// without a match only the search bar is shown, the search glass loads the results.
 @Preview(name: 'Known Media Match - none', wrapper: wrapper)
 Widget unmatched() {
   return authn.AuthzCache<authn.AuthzMeta>(
@@ -119,7 +133,7 @@ Widget unmatched() {
   );
 }
 
-// a failed match falls back to searching, the error is shown once the search fails as well.
+// a failed match shows the search bar, the error is shown once a search fails as well.
 @Preview(name: 'Known Media Match - failure', wrapper: wrapper)
 Widget matchfailure() {
   return authn.AuthzCache<authn.AuthzMeta>(

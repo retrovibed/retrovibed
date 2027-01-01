@@ -46,7 +46,7 @@ void main() {
         await tester.pumpApp(
           ScopeLibrary.fake(
             SingleChildScrollView(
-              child: KnownMediaDropdown(onChange: (k) async => selected = k),
+              child: KnownMediaDropdown(autosearch: true, onChange: (k) async => selected = k),
             ),
             known: APIKnown.fake(search: _mockSearch),
           ),
@@ -119,6 +119,7 @@ void main() {
                     onPressed: () => pending = KnownMediaDropdown.modal(
                       ctx,
                       current,
+                      autosearch: true,
                       onChange: (v) => resultMedia = v,
                     )(),
                     child: const Text('identify'),

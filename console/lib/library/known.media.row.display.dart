@@ -49,11 +49,9 @@ class KnownMediaRowDisplay extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final defaults = ds.Defaults.of(context);
-    final poster = ClipRRect(
-      borderRadius: defaults.borderRadius,
+  static Widget poster(BuildContext context, api.Known current) {
+    return ClipRRect(
+      borderRadius: ds.Defaults.of(context).borderRadius,
       child:
           ds.Image.precache(
             context,
@@ -66,6 +64,11 @@ class KnownMediaRowDisplay extends StatelessWidget {
           ) ??
           const SizedBox(width: 32, height: 48),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final defaults = ds.Defaults.of(context);
     return ds.Help(
       ds.TableRow(
         padding: defaults.padding,
@@ -73,7 +76,7 @@ class KnownMediaRowDisplay extends StatelessWidget {
         tint: highlighted ? defaults.highlightTint : [],
         [
           ...leading,
-          poster,
+          poster(context, current),
           Expanded(child: Text(current.description, overflow: TextOverflow.ellipsis)),
           ...trailing,
         ],

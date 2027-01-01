@@ -8,7 +8,7 @@ import 'package:retrovibed/media.dart' as _media;
 import 'package:retrovibed/meta/meta.search.pb.dart' as meta;
 import 'package:retrovibed/timex.dart' as timex;
 import 'known.media.card.dart';
-import 'known.media.typography.dart';
+import 'known.media.row.display.dart';
 import './api.dart' as api;
 import './api.scope.dart';
 
@@ -18,6 +18,8 @@ class KnownMediaDropdown extends StatefulWidget {
   final String current;
   final String mimetype;
   final String query;
+  // when there's no media to show, load the search results instead of waiting to be asked.
+  final bool autosearch;
   final Future<api.Known?> Function(api.Known? k) onChange;
   const KnownMediaDropdown({
     super.key,
@@ -27,22 +29,25 @@ class KnownMediaDropdown extends StatefulWidget {
     this.onChange = ds.fnAsyncPassthrough,
     this.mimetype = "",
     this.query = "",
+    this.autosearch = false,
   });
 
   // Applies [known] to [current] and fires the library metadatasync
-  // endpoint, returning the server-updated [Media].  When [known] is null
-  // and [current] has no known-media ID to clear (deactivation with nothing
-  // ever selected), returns the unmodified [current].
+  // endpoint, returning the server-updated [Media].  When [known] doesn't
+  // change the known-media ID of [current] (closed or confirmed as is),
+  // returns the unmodified [current].
   static Future<_media.Media> _sync(
     List<httpx.Option> authOptions,
     _media.Media current,
     api.Known? known, {
     required api.FnLibraryMetadataSync libraryMetadataSync,
   }) {
-    if (known == null && uuidx.isMinMax(uuidx.fromString(current.knownMediaId))) {
+    final next = known?.uid ?? uuidx.min();
+    final cleared = uuidx.isMinMax(uuidx.fromString(next)) && uuidx.isMinMax(uuidx.fromString(current.knownMediaId));
+    if (cleared || next == current.knownMediaId) {
       return Future.value(current);
     }
-    final updated = current..knownMediaId = known?.uid ?? uuidx.min();
+    final updated = current..knownMediaId = next;
     return libraryMetadataSync(updated.id, updated, options: authOptions).then((v) => v.media);
   }
 
@@ -50,6 +55,7 @@ class KnownMediaDropdown extends StatefulWidget {
     BuildContext context,
     _media.Media current, {
     String mimetype = "",
+    bool autosearch = false,
     void Function(_media.Media) onChange = ds.fnNoop,
   }) {
     return () {
@@ -64,6 +70,7 @@ class KnownMediaDropdown extends StatefulWidget {
             current: current.knownMediaId,
             query: current.description,
             mimetype: mimetype,
+            autosearch: autosearch,
             onChange: (known) {
               return _sync(
                     authOptions,
@@ -94,6 +101,9 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
     next: api.known.request(limit: 4),
   );
   api.Known? current = null;
+  // used when the caller doesn't provide a controller.
+  final TextEditingController _input = TextEditingController();
+  TextEditingController get controller => widget.controller ?? _input;
 
   Future<void> refresh(api.KnownSearchRequest req) {
     return context.apilibrary.known
@@ -104,7 +114,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
             loading = false;
           });
           widget.focus?.requestFocus();
-          ds.textediting.refocus(widget.controller);
+          ds.textediting.refocus(controller);
         })
         .catchError((cause) {
           setState(() {
@@ -125,8 +135,15 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
         });
   }
 
+  // there's no media to show, leave the user with the search bar.
+  Future<void> unmatched() {
+    if (widget.autosearch) return refresh(_res.next);
+    setState(() => loading = false);
+    return Future.value();
+  }
+
   Future<void> prefill() {
-    if (widget.query.isEmpty) return refresh(_res.next);
+    if (widget.query.isEmpty) return unmatched();
 
     return context.apilibrary.known
         .match(
@@ -135,17 +152,15 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
         )
         .then(
           (v) {
-            if (!v.hasKnown() || _res.next.query.isNotEmpty) return refresh(_res.next);
+            if (!v.hasKnown()) return unmatched();
             setState(() {
-              _res.items
-                ..clear()
-                ..add(v.known);
+              current = v.known;
               loading = false;
             });
           },
           onError: (e) {
             print("DEBUG known match failed: ${e}");
-            return refresh(_res.next);
+            return unmatched();
           },
         );
   }
@@ -153,6 +168,8 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
   @override
   void initState() {
     super.initState();
+
+    if (controller.text.isEmpty) controller.text = widget.query;
 
     if (uuidx.isMinMax(uuidx.fromString(widget.current))) {
       ds.postframe(() {
@@ -170,14 +187,11 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
           .then(
             (w) => setState(() {
               current = w.known;
+              loading = false;
             }),
           )
-          .catchError((cause) {
-            setState(() {
-              loading = false;
-            });
-          }, test: httpx.ErrorsTest.err404)
-          .then((_) => prefill())
+          // the identity no longer exists, look for another one.
+          .catchError((cause) => prefill(), test: httpx.ErrorsTest.err404)
           .catchError((cause) {
             setState(() {
               this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
@@ -194,21 +208,118 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
   }
 
   @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (current != null) {
-      return KnownMediaTypography(
-        current!,
-        trailing: [
-          Spacer(),
-          KnownMediaTypography.removebtn(
-            context,
-            widget.current,
-            onPressed: () => setState(() {
-              current = null;
-            }),
+      final defaults = ds.Defaults.of(context);
+      final colors = Theme.of(context).colorScheme;
+      final inset = defaults.padding / 4;
+
+      // the row is a split button: pressing it keeps the media, the menu does everything else.
+      return ds.Container(
+        padding: defaults.padding,
+        // selectable text would replace the button's cursor with a text cursor.
+        SelectionContainer.disabled(
+          // the menu takes the split's width, which it only knows from its constraints.
+          child: LayoutBuilder(
+            builder: (context, row) => ds.buttons.Split(
+              constraints: BoxConstraints.tightFor(width: row.maxWidth, height: 48 + inset.vertical),
+              // help only explains the primary action, the menu still opens in help mode.
+              current: ds.Help(
+                // help loosens the constraints, expand so the button still fills the split.
+                SizedBox.expand(
+                  child: Tooltip(
+                    message: "use this media",
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: colors.onSurface,
+                        iconColor: colors.primary,
+                        padding: EdgeInsets.symmetric(horizontal: inset.left),
+                      ),
+                      onPressed: () => widget.onChange(current),
+                      child: Row(
+                        spacing: defaults.spacing,
+                        children: [
+                          KnownMediaRowDisplay.poster(context, current!),
+                          Expanded(child: Text(current!.description, overflow: TextOverflow.ellipsis)),
+                          const Icon(Icons.check_circle),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const ds.Hint(Text("use this as the media metadata")),
+              ),
+              // the items expand for the same reason as the primary action.
+              children: [
+                ds.Help(
+                  SizedBox(
+                    width: double.infinity,
+                    child: Tooltip(
+                      message: "search for different media",
+                      child: MenuItemButton(
+                        leadingIcon: const Icon(Icons.search),
+                        onPressed: () {
+                          setState(() {
+                            current = null;
+                          });
+                          refresh(_res.next);
+                        },
+                        child: const Text("search"),
+                      ),
+                    ),
+                  ),
+                  const ds.Hint(Text("look for a different media metadata")),
+                ),
+                // removing an existing identity clears it, removing a match leaves the media as is.
+                if (current!.uid == widget.current)
+                  ds.Help(
+                    SizedBox(
+                      width: double.infinity,
+                      child: Tooltip(
+                        message: "remove the media metadata",
+                        child: MenuItemButton(
+                          leadingIcon: const Icon(Icons.delete),
+                          onPressed: () => widget.onChange(null),
+                          child: const Text("remove"),
+                        ),
+                      ),
+                    ),
+                    const ds.Hint(Text("remove the media metadata")),
+                  )
+                else
+                  ds.Help(
+                    SizedBox(
+                      width: double.infinity,
+                      child: Tooltip(
+                        message: "close without using this match",
+                        child: MenuItemButton(
+                          leadingIcon: const Icon(Icons.delete),
+                          // keeps whatever identity the media already has.
+                          onPressed: () => widget.onChange(
+                            uuidx.isMinMax(uuidx.fromString(widget.current)) ? null : api.Known(uid: widget.current),
+                          ),
+                          child: const Text("remove"),
+                        ),
+                      ),
+                    ),
+                    const ds.Hint(Text("close without using this match, the media is left as it is")),
+                  ),
+              ],
+            ),
           ),
-        ],
+        ),
       );
+    }
+
+    // a row while resolving, the search only appears when there's nothing to show.
+    if (loading) {
+      return ds.loading.Guard(loading: true, KnownMediaRowDisplay(api.Known()));
     }
 
     final defaults = ds.Defaults.of(context);
@@ -220,7 +331,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
         children: [
           ds.SearchTray(
             input: ds.SearchTray.kInput.copyWith(hintText: "search known media"),
-            controller: widget.controller,
+            controller: controller,
             focus: widget.focus,
             filters: [
               lucene.DateRange.auto('released', timex.Range.everything(), (r) {
@@ -257,11 +368,13 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
             current: _res.next.offset,
             empty: ds.Grid.int64(_res.items.length) < _res.next.limit,
             autofocus: defaults.desktop,
+            // closing keeps the existing identity, removing it is explicit.
             tuning: ds.LoadingIconButton.close(
-              // current is null until loaded, closing early would clear the identity.
-              disabled: loading,
+              help: const ds.Hint(Text("close without changing the media metadata")),
               onPressed: () async {
-                widget.onChange(current);
+                widget.onChange(
+                  uuidx.isMinMax(uuidx.fromString(widget.current)) ? current : api.Known(uid: widget.current),
+                );
               },
             ),
           ),
@@ -273,6 +386,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
               return KnownMediaCard(
                 v,
                 icon: const Icon(Icons.check_circle),
+                help: const ds.Hint(Text("use this as the media metadata")),
                 onTap: () {
                   setState(() {
                     current = v;
