@@ -17,7 +17,7 @@ require (
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
 	github.com/duckdb/duckdb-go/v2 v2.10505.0
 	github.com/dustin/go-humanize v1.1.0
-	github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512
+	github.com/egdaemon/duckproxy v0.0.0-20270101214524-aeed0ac0045c
 	github.com/egdaemon/duckproxy/duckkong v0.0.0-20261209082257-74747f17e512
 	github.com/egdaemon/eq v0.0.0-20261201153724-6e2dcdafdf10
 	github.com/egdaemon/gdx v0.0.0-20261210143934-47132d1c99a5

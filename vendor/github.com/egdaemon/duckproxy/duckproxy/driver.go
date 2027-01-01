@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"io"
+	"math/big"
 	"net"
 	"reflect"
 )
@@ -309,6 +310,12 @@ func (r *rows) Next(dst []driver.Value) error {
 			if err != nil {
 				return err
 			}
+
+			// a UBIGINT above math.MaxInt64 travels as a bignum, give it back as the uint64 a direct connection returns.
+			if bi, ok := gv.(*big.Int); ok && i < len(r.typenames) && r.typenames[i] == "UBIGINT" && bi.IsUint64() {
+				gv = bi.Uint64()
+			}
+
 			dst[i] = gv
 		}
 		return nil

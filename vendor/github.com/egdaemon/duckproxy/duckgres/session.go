@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/jackc/pgx/v5/pgproto3"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // session holds the state of one client connection. Everything that
@@ -31,6 +32,17 @@ type session struct {
 	pid    uint32
 	secret uint32
 
+	// types is used only as a value<->wire-bytes codec for the handful of
+	// scalar Postgres types in decodeParam and encodeValue. It never drives SQL-level type decisions --
+	// once a parameter is decoded into a Go-native value (bool, int64, float64,
+	// string, []byte, time.Time), DuckDB's own Bind/Stmt machinery is what
+	// actually interprets and casts it.
+	//
+	// pgtype.Map lazily caches encode plans in unsynchronized maps, so every session
+	// owns its own rather than sharing one, which would crash with "concurrent map read
+	// and map write". it is only used from the session's goroutine.
+	types *pgtype.Map
+
 	tx txState
 
 	statements map[string]*preparedStatement
@@ -47,6 +59,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		server:     s,
 		conn:       conn,
 		backend:    pgproto3.NewBackend(conn, conn),
+		types:      pgtype.NewMap(),
 		statements: make(map[string]*preparedStatement),
 		portals:    make(map[string]*portal),
 	}

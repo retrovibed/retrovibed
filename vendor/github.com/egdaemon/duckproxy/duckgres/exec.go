@@ -158,7 +158,7 @@ func (s *session) runQuery(ctx context.Context, stmt *preparedStatement, args []
 			if p != nil {
 				format = p.formatFor(i)
 			}
-			b, err := encodeValue(stmt.columnOIDs[i], format, v)
+			b, err := encodeValue(s.types, stmt.columnOIDs[i], format, v)
 			if err != nil {
 				return "", err
 			}

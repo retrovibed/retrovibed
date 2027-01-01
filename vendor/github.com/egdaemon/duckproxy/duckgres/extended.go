@@ -49,7 +49,7 @@ func (s *session) handleBind(msg *pgproto3.Bind) {
 		oid := pgTextOIDFallback(stmt.paramOIDs, i)
 		format := resolveFormat(msg.ParameterFormatCodes, i)
 
-		val, err := decodeParam(oid, format, raw)
+		val, err := decodeParam(s.types, oid, format, raw)
 		if err != nil {
 			if s.tx != txIdle {
 				s.tx = txFailed

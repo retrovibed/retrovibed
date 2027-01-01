@@ -17,7 +17,7 @@ import (
 // column); decodeParam only bridges wire bytes to a Go value.
 //
 // raw == nil means SQL NULL.
-func decodeParam(oid uint32, format int16, raw []byte) (driver.Value, error) {
+func decodeParam(m *pgtype.Map, oid uint32, format int16, raw []byte) (driver.Value, error) {
 	if raw == nil {
 		return nil, nil
 	}
@@ -25,70 +25,70 @@ func decodeParam(oid uint32, format int16, raw []byte) (driver.Value, error) {
 	switch oid {
 	case pgtype.BoolOID:
 		var v bool
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return v, nil
 
 	case pgtype.Int2OID, pgtype.Int4OID, pgtype.Int8OID:
 		var v int64
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return v, nil
 
 	case pgtype.Float4OID, pgtype.Float8OID:
 		var v float64
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return v, nil
 
 	case pgtype.ByteaOID:
 		var v []byte
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return v, nil
 
 	case pgtype.DateOID:
 		var v pgtype.Date
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return v.Time, nil
 
 	case pgtype.TimeOID:
 		var v pgtype.Time
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return time.UnixMicro(v.Microseconds).UTC(), nil
 
 	case pgtype.TimestampOID:
 		var v pgtype.Timestamp
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return v.Time, nil
 
 	case pgtype.TimestamptzOID:
 		var v pgtype.Timestamptz
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return v.Time, nil
 
 	case pgtype.IntervalOID:
 		var v pgtype.Interval
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return duckdb.Interval{Days: v.Days, Months: v.Months, Micros: v.Microseconds}, nil
 
 	case pgtype.UUIDOID:
 		var v pgtype.UUID
-		if err := pgTypeMap.Scan(oid, format, raw, &v); err != nil {
+		if err := m.Scan(oid, format, raw, &v); err != nil {
 			return nil, err
 		}
 		return formatUUID(v.Bytes), nil

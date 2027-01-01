@@ -12,7 +12,7 @@ import (
 // encodeValue renders v, a value produced by duckdb's driver.Rows.Next, as
 // the wire bytes for a DataRow field of the given Postgres oid and format
 // code. A nil, nil return means SQL NULL.
-func encodeValue(oid uint32, format int16, v driver.Value) ([]byte, error) {
+func encodeValue(m *pgtype.Map, oid uint32, format int16, v driver.Value) ([]byte, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -71,7 +71,7 @@ func encodeValue(oid uint32, format int16, v driver.Value) ([]byte, error) {
 		v = float64(x)
 	}
 
-	return pgTypeMap.Encode(oid, format, v, nil)
+	return m.Encode(oid, format, v, nil)
 }
 
 func stringify(v any) string {

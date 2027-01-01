@@ -232,8 +232,8 @@ github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/edsrzf/mmap-go v1.2.0 h1:hXLYlkbaPzt1SaQk+anYwKSRNhufIDCchSPkUD6dD84=
 github.com/edsrzf/mmap-go v1.2.0/go.mod h1:19H/e8pUPLicwkyNgOykDXkJ9F0MHE+Z52B8EIth78Q=
-github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512 h1:0qMvPQV/XiRx9HcqqNGusr5n8/0ak15W7du4jQ3z7pA=
-github.com/egdaemon/duckproxy v0.0.0-20261209082257-74747f17e512/go.mod h1:HmUy4eFjC13nVTjcaPdVqAsevqazg43QN/UP07CWqRM=
+github.com/egdaemon/duckproxy v0.0.0-20270101214524-aeed0ac0045c h1:I7rTWIHtDO0gWrnmrPJ8xwaet/Wr89m+C0afibJeHQg=
+github.com/egdaemon/duckproxy v0.0.0-20270101214524-aeed0ac0045c/go.mod h1:HmUy4eFjC13nVTjcaPdVqAsevqazg43QN/UP07CWqRM=
 github.com/egdaemon/duckproxy/duckkong v0.0.0-20261209082257-74747f17e512 h1:NMWxxpZewTGTST1qSJgGXE7cTQ6Tjl5tElNxxp3mNug=
 github.com/egdaemon/duckproxy/duckkong v0.0.0-20261209082257-74747f17e512/go.mod h1:WCh0q9NaJolMbU7kdi1odM9LVBkPHHHWmpXKhZWPuYw=
 github.com/egdaemon/duckproxy/usqlx v0.0.0-20261209082257-74747f17e512 h1:3guTF14jEHakm0aQVgeEyvs9O0taJGF660jSYeG/vTk=

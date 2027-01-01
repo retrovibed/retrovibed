@@ -5,13 +5,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-// pgTypeMap is used only as a value<->wire-bytes codec for the handful of
-// scalar Postgres types below. It never drives SQL-level type decisions --
-// once a parameter is decoded into a Go-native value (bool, int64, float64,
-// string, []byte, time.Time), DuckDB's own Bind/Stmt machinery is what
-// actually interprets and casts it.
-var pgTypeMap = pgtype.NewMap()
-
 // oidForDuckType maps a DuckDB column type to the closest Postgres OID, for
 // RowDescription/ParameterDescription. DuckDB types with no clean Postgres
 // equivalent (unsigned ints wider than int4, HUGEINT/UHUGEINT/BIGNUM/
