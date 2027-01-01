@@ -25,6 +25,7 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/numericx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqlx"
+	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	meta "github.com/retrovibed/retrovibed/shallows/meta"
@@ -38,22 +39,30 @@ func HTTPKnownOptionJWTSecret(j jwtx.SecretSource) HTTPKnownOption {
 	}
 }
 
+func HTTPKnownOptionIdentifier(i *library.KnownIdentifier) HTTPKnownOption {
+	return func(t *HTTPKnown) {
+		t.identifier = i
+	}
+}
+
 func NewHTTPKnown(q sqlx.Queryer, options ...HTTPKnownOption) *HTTPKnown {
 	svc := langx.Clone(HTTPKnown{
-		q:         q,
-		jwtsecret: env.JWTSecret,
-		decoder:   formx.NewDecoder(),
-		fts:       duckdbx.NewLucene(),
+		q:          q,
+		jwtsecret:  env.JWTSecret,
+		decoder:    formx.NewDecoder(),
+		fts:        duckdbx.NewLucene(),
+		identifier: library.NewKnownIdentifier(q, library.QueryCleanerNoop()),
 	}, options...)
 
 	return &svc
 }
 
 type HTTPKnown struct {
-	q         sqlx.Queryer
-	jwtsecret jwtx.SecretSource
-	decoder   *form.Decoder
-	fts       lucenex.Driver
+	q          sqlx.Queryer
+	jwtsecret  jwtx.SecretSource
+	decoder    *form.Decoder
+	fts        lucenex.Driver
+	identifier *library.KnownIdentifier
 }
 
 func (t *HTTPKnown) Bind(r *mux.Router) {
@@ -79,12 +88,52 @@ func (t *HTTPKnown) Bind(r *mux.Router) {
 		httpx.Timeout2s(),
 	).ThenFunc(t.latest))
 
+	r.Path("/match").Methods(http.MethodGet).Handler(alice.New(
+		httpx.ContextBufferPool1024(),
+		httpx.ParseForm,
+		httpauth.AuthenticateWithToken(t.jwtsecret),
+		httpx.Timeout10s(),
+	).ThenFunc(t.match))
+
 	r.Path("/{id}").Methods(http.MethodGet).Handler(alice.New(
 		httpx.ContextBufferPool1024(),
 		httpauth.AuthenticateWithToken(t.jwtsecret),
 		httpx.Timeout2s(),
 	).ThenFunc(t.find))
 
+}
+
+func (t *HTTPKnown) match(w http.ResponseWriter, r *http.Request) {
+	var (
+		req KnownMatchRequest
+		msg KnownMatchResponse
+	)
+
+	if err := t.decoder.Decode(&req, r.Form); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to decode request"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusBadRequest))
+		return
+	}
+
+	res, err := t.identifier.Identify(r.Context(), req.Mimetype, stringsx.CompactWhitespace(req.Query))
+	if err != nil {
+		log.Println(errorsx.Wrap(err, "unable to identify media"))
+		errorsx.Log(httpx.WriteEmptyJSON(w, http.StatusInternalServerError))
+		return
+	}
+
+	log.Printf("DEBUG known match query=%q mimetype=%q uid=%s title=%q relevance=%v confidence=%v garbled=%v\n", req.Query, req.Mimetype, res.UID, res.Title, res.Relevance, res.Confidence, res.Garbled)
+
+	msg.Confidence, msg.Garbled = res.Confidence, res.Garbled
+
+	if !uuidx.FromStringOrNil(res.UID).IsZero() {
+		msg.Known = new(langx.Clone(Known{}, KnownOptionFromLibraryKnown(langx.Clone(res.Known, timex.JSONSafeEncodeOption))))
+	}
+
+	if err := httpx.WriteJSON(w, httpx.GetBuffer(r), &msg); err != nil {
+		log.Println(errorsx.Wrap(err, "unable to write response"))
+		return
+	}
 }
 
 func (t *HTTPKnown) search(w http.ResponseWriter, r *http.Request) {

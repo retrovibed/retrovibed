@@ -195,6 +195,25 @@ abstract class known {
         });
   }
 
+  static Future<KnownMatchResponse> match(
+    KnownMatchRequest req, {
+    List<httpx.Option> options = const [],
+  }) async {
+    return httpx
+        .get(
+          Uri.https(
+            httpx.host(),
+            "/k/match",
+            httpx.params(req.toProto3Json()),
+          ),
+          options: [httpx.Content.urlencoded, httpx.Accept.json, ...options],
+        )
+        .then((v) {
+          final resp = httpx.fromProto3JsonSafe(KnownMatchResponse.create(), jsonDecode(v.body));
+          return Future.value(resp);
+        });
+  }
+
   static Future<KnownLookupResponse> cached(
     String id,
     Future<KnownLookupResponse> Function() fetch,

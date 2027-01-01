@@ -343,6 +343,7 @@ func (x *KnownSearchResponse) GetItems() []*Known {
 type KnownMatchRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Mimetype      string                 `protobuf:"bytes,2,opt,name=mimetype,proto3" json:"mimetype,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -384,6 +385,73 @@ func (x *KnownMatchRequest) GetQuery() string {
 	return ""
 }
 
+func (x *KnownMatchRequest) GetMimetype() string {
+	if x != nil {
+		return x.Mimetype
+	}
+	return ""
+}
+
+type KnownMatchResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Known         *Known                 `protobuf:"bytes,1,opt,name=known,proto3" json:"known,omitempty"`
+	Confidence    float32                `protobuf:"fixed32,2,opt,name=confidence,proto3" json:"confidence,omitempty"`
+	Garbled       float32                `protobuf:"fixed32,3,opt,name=garbled,proto3" json:"garbled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KnownMatchResponse) Reset() {
+	*x = KnownMatchResponse{}
+	mi := &file_media_media_known_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnownMatchResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnownMatchResponse) ProtoMessage() {}
+
+func (x *KnownMatchResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_media_media_known_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnownMatchResponse.ProtoReflect.Descriptor instead.
+func (*KnownMatchResponse) Descriptor() ([]byte, []int) {
+	return file_media_media_known_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *KnownMatchResponse) GetKnown() *Known {
+	if x != nil {
+		return x.Known
+	}
+	return nil
+}
+
+func (x *KnownMatchResponse) GetConfidence() float32 {
+	if x != nil {
+		return x.Confidence
+	}
+	return 0
+}
+
+func (x *KnownMatchResponse) GetGarbled() float32 {
+	if x != nil {
+		return x.Garbled
+	}
+	return 0
+}
+
 type KnownLookupRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -392,7 +460,7 @@ type KnownLookupRequest struct {
 
 func (x *KnownLookupRequest) Reset() {
 	*x = KnownLookupRequest{}
-	mi := &file_media_media_known_proto_msgTypes[4]
+	mi := &file_media_media_known_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -404,7 +472,7 @@ func (x *KnownLookupRequest) String() string {
 func (*KnownLookupRequest) ProtoMessage() {}
 
 func (x *KnownLookupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[4]
+	mi := &file_media_media_known_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -417,7 +485,7 @@ func (x *KnownLookupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownLookupRequest.ProtoReflect.Descriptor instead.
 func (*KnownLookupRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{4}
+	return file_media_media_known_proto_rawDescGZIP(), []int{5}
 }
 
 type KnownLookupResponse struct {
@@ -429,7 +497,7 @@ type KnownLookupResponse struct {
 
 func (x *KnownLookupResponse) Reset() {
 	*x = KnownLookupResponse{}
-	mi := &file_media_media_known_proto_msgTypes[5]
+	mi := &file_media_media_known_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -441,7 +509,7 @@ func (x *KnownLookupResponse) String() string {
 func (*KnownLookupResponse) ProtoMessage() {}
 
 func (x *KnownLookupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[5]
+	mi := &file_media_media_known_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -454,7 +522,7 @@ func (x *KnownLookupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownLookupResponse.ProtoReflect.Descriptor instead.
 func (*KnownLookupResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{5}
+	return file_media_media_known_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *KnownLookupResponse) GetKnown() *Known {
@@ -472,7 +540,7 @@ type KnownDownloadRequest struct {
 
 func (x *KnownDownloadRequest) Reset() {
 	*x = KnownDownloadRequest{}
-	mi := &file_media_media_known_proto_msgTypes[6]
+	mi := &file_media_media_known_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -484,7 +552,7 @@ func (x *KnownDownloadRequest) String() string {
 func (*KnownDownloadRequest) ProtoMessage() {}
 
 func (x *KnownDownloadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[6]
+	mi := &file_media_media_known_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -497,7 +565,7 @@ func (x *KnownDownloadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownDownloadRequest.ProtoReflect.Descriptor instead.
 func (*KnownDownloadRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{6}
+	return file_media_media_known_proto_rawDescGZIP(), []int{7}
 }
 
 type KnownDownloadResponse struct {
@@ -509,7 +577,7 @@ type KnownDownloadResponse struct {
 
 func (x *KnownDownloadResponse) Reset() {
 	*x = KnownDownloadResponse{}
-	mi := &file_media_media_known_proto_msgTypes[7]
+	mi := &file_media_media_known_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -521,7 +589,7 @@ func (x *KnownDownloadResponse) String() string {
 func (*KnownDownloadResponse) ProtoMessage() {}
 
 func (x *KnownDownloadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[7]
+	mi := &file_media_media_known_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -534,7 +602,7 @@ func (x *KnownDownloadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownDownloadResponse.ProtoReflect.Descriptor instead.
 func (*KnownDownloadResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{7}
+	return file_media_media_known_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *KnownDownloadResponse) GetKnown() *Known {
@@ -553,7 +621,7 @@ type KnownCreateRequest struct {
 
 func (x *KnownCreateRequest) Reset() {
 	*x = KnownCreateRequest{}
-	mi := &file_media_media_known_proto_msgTypes[8]
+	mi := &file_media_media_known_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -565,7 +633,7 @@ func (x *KnownCreateRequest) String() string {
 func (*KnownCreateRequest) ProtoMessage() {}
 
 func (x *KnownCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[8]
+	mi := &file_media_media_known_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -578,7 +646,7 @@ func (x *KnownCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownCreateRequest.ProtoReflect.Descriptor instead.
 func (*KnownCreateRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{8}
+	return file_media_media_known_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *KnownCreateRequest) GetKnown() *Known {
@@ -597,7 +665,7 @@ type KnownCreateResponse struct {
 
 func (x *KnownCreateResponse) Reset() {
 	*x = KnownCreateResponse{}
-	mi := &file_media_media_known_proto_msgTypes[9]
+	mi := &file_media_media_known_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -609,7 +677,7 @@ func (x *KnownCreateResponse) String() string {
 func (*KnownCreateResponse) ProtoMessage() {}
 
 func (x *KnownCreateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[9]
+	mi := &file_media_media_known_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -622,7 +690,7 @@ func (x *KnownCreateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownCreateResponse.ProtoReflect.Descriptor instead.
 func (*KnownCreateResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{9}
+	return file_media_media_known_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *KnownCreateResponse) GetKnown() *Known {
@@ -648,7 +716,7 @@ type KnownLatestRequest struct {
 
 func (x *KnownLatestRequest) Reset() {
 	*x = KnownLatestRequest{}
-	mi := &file_media_media_known_proto_msgTypes[10]
+	mi := &file_media_media_known_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -660,7 +728,7 @@ func (x *KnownLatestRequest) String() string {
 func (*KnownLatestRequest) ProtoMessage() {}
 
 func (x *KnownLatestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[10]
+	mi := &file_media_media_known_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -673,7 +741,7 @@ func (x *KnownLatestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownLatestRequest.ProtoReflect.Descriptor instead.
 func (*KnownLatestRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{10}
+	return file_media_media_known_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *KnownLatestRequest) GetReleased() *deeppool.DateRange {
@@ -742,7 +810,7 @@ type KnownLatestResponse struct {
 
 func (x *KnownLatestResponse) Reset() {
 	*x = KnownLatestResponse{}
-	mi := &file_media_media_known_proto_msgTypes[11]
+	mi := &file_media_media_known_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -754,7 +822,7 @@ func (x *KnownLatestResponse) String() string {
 func (*KnownLatestResponse) ProtoMessage() {}
 
 func (x *KnownLatestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[11]
+	mi := &file_media_media_known_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -767,7 +835,7 @@ func (x *KnownLatestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnownLatestResponse.ProtoReflect.Descriptor instead.
 func (*KnownLatestResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{11}
+	return file_media_media_known_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *KnownLatestResponse) GetNext() *KnownLatestRequest {
@@ -797,7 +865,7 @@ type RecommendationSearchRequest struct {
 
 func (x *RecommendationSearchRequest) Reset() {
 	*x = RecommendationSearchRequest{}
-	mi := &file_media_media_known_proto_msgTypes[12]
+	mi := &file_media_media_known_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -809,7 +877,7 @@ func (x *RecommendationSearchRequest) String() string {
 func (*RecommendationSearchRequest) ProtoMessage() {}
 
 func (x *RecommendationSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[12]
+	mi := &file_media_media_known_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -822,7 +890,7 @@ func (x *RecommendationSearchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationSearchRequest.ProtoReflect.Descriptor instead.
 func (*RecommendationSearchRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{12}
+	return file_media_media_known_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RecommendationSearchRequest) GetMimetype() string {
@@ -870,7 +938,7 @@ type RecommendationSearchResponse struct {
 
 func (x *RecommendationSearchResponse) Reset() {
 	*x = RecommendationSearchResponse{}
-	mi := &file_media_media_known_proto_msgTypes[13]
+	mi := &file_media_media_known_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -882,7 +950,7 @@ func (x *RecommendationSearchResponse) String() string {
 func (*RecommendationSearchResponse) ProtoMessage() {}
 
 func (x *RecommendationSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[13]
+	mi := &file_media_media_known_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -895,7 +963,7 @@ func (x *RecommendationSearchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationSearchResponse.ProtoReflect.Descriptor instead.
 func (*RecommendationSearchResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{13}
+	return file_media_media_known_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RecommendationSearchResponse) GetNext() *RecommendationSearchRequest {
@@ -920,7 +988,7 @@ type RecommendationFindRequest struct {
 
 func (x *RecommendationFindRequest) Reset() {
 	*x = RecommendationFindRequest{}
-	mi := &file_media_media_known_proto_msgTypes[14]
+	mi := &file_media_media_known_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -932,7 +1000,7 @@ func (x *RecommendationFindRequest) String() string {
 func (*RecommendationFindRequest) ProtoMessage() {}
 
 func (x *RecommendationFindRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[14]
+	mi := &file_media_media_known_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -945,7 +1013,7 @@ func (x *RecommendationFindRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationFindRequest.ProtoReflect.Descriptor instead.
 func (*RecommendationFindRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{14}
+	return file_media_media_known_proto_rawDescGZIP(), []int{15}
 }
 
 type RecommendationFindResponse struct {
@@ -957,7 +1025,7 @@ type RecommendationFindResponse struct {
 
 func (x *RecommendationFindResponse) Reset() {
 	*x = RecommendationFindResponse{}
-	mi := &file_media_media_known_proto_msgTypes[15]
+	mi := &file_media_media_known_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -969,7 +1037,7 @@ func (x *RecommendationFindResponse) String() string {
 func (*RecommendationFindResponse) ProtoMessage() {}
 
 func (x *RecommendationFindResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[15]
+	mi := &file_media_media_known_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -982,7 +1050,7 @@ func (x *RecommendationFindResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationFindResponse.ProtoReflect.Descriptor instead.
 func (*RecommendationFindResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{15}
+	return file_media_media_known_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RecommendationFindResponse) GetRecommendation() *Known {
@@ -1000,7 +1068,7 @@ type RecommendationDeleteRequest struct {
 
 func (x *RecommendationDeleteRequest) Reset() {
 	*x = RecommendationDeleteRequest{}
-	mi := &file_media_media_known_proto_msgTypes[16]
+	mi := &file_media_media_known_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1012,7 +1080,7 @@ func (x *RecommendationDeleteRequest) String() string {
 func (*RecommendationDeleteRequest) ProtoMessage() {}
 
 func (x *RecommendationDeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[16]
+	mi := &file_media_media_known_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1025,7 +1093,7 @@ func (x *RecommendationDeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationDeleteRequest.ProtoReflect.Descriptor instead.
 func (*RecommendationDeleteRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{16}
+	return file_media_media_known_proto_rawDescGZIP(), []int{17}
 }
 
 type RecommendationDeleteResponse struct {
@@ -1037,7 +1105,7 @@ type RecommendationDeleteResponse struct {
 
 func (x *RecommendationDeleteResponse) Reset() {
 	*x = RecommendationDeleteResponse{}
-	mi := &file_media_media_known_proto_msgTypes[17]
+	mi := &file_media_media_known_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1049,7 +1117,7 @@ func (x *RecommendationDeleteResponse) String() string {
 func (*RecommendationDeleteResponse) ProtoMessage() {}
 
 func (x *RecommendationDeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[17]
+	mi := &file_media_media_known_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1062,7 +1130,7 @@ func (x *RecommendationDeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationDeleteResponse.ProtoReflect.Descriptor instead.
 func (*RecommendationDeleteResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{17}
+	return file_media_media_known_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RecommendationDeleteResponse) GetRecommendation() *Known {
@@ -1085,7 +1153,7 @@ type RecommendationRefreshRequest struct {
 
 func (x *RecommendationRefreshRequest) Reset() {
 	*x = RecommendationRefreshRequest{}
-	mi := &file_media_media_known_proto_msgTypes[18]
+	mi := &file_media_media_known_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1097,7 +1165,7 @@ func (x *RecommendationRefreshRequest) String() string {
 func (*RecommendationRefreshRequest) ProtoMessage() {}
 
 func (x *RecommendationRefreshRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[18]
+	mi := &file_media_media_known_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1110,7 +1178,7 @@ func (x *RecommendationRefreshRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationRefreshRequest.ProtoReflect.Descriptor instead.
 func (*RecommendationRefreshRequest) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{18}
+	return file_media_media_known_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *RecommendationRefreshRequest) GetProfileId() string {
@@ -1156,7 +1224,7 @@ type RecommendationRefreshResponse struct {
 
 func (x *RecommendationRefreshResponse) Reset() {
 	*x = RecommendationRefreshResponse{}
-	mi := &file_media_media_known_proto_msgTypes[19]
+	mi := &file_media_media_known_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1168,7 +1236,7 @@ func (x *RecommendationRefreshResponse) String() string {
 func (*RecommendationRefreshResponse) ProtoMessage() {}
 
 func (x *RecommendationRefreshResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_media_media_known_proto_msgTypes[19]
+	mi := &file_media_media_known_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1181,7 +1249,7 @@ func (x *RecommendationRefreshResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecommendationRefreshResponse.ProtoReflect.Descriptor instead.
 func (*RecommendationRefreshResponse) Descriptor() ([]byte, []int) {
-	return file_media_media_known_proto_rawDescGZIP(), []int{19}
+	return file_media_media_known_proto_rawDescGZIP(), []int{20}
 }
 
 var File_media_media_known_proto protoreflect.FileDescriptor
@@ -1222,9 +1290,16 @@ const file_media_media_known_proto_rawDesc = "" +
 	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\b\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"h\n" +
 	"\x13KnownSearchResponse\x12-\n" +
 	"\x04next\x18\x01 \x01(\v2\x19.media.KnownSearchRequestR\x04next\x12\"\n" +
-	"\x05items\x18\x02 \x03(\v2\f.media.KnownR\x05items\")\n" +
+	"\x05items\x18\x02 \x03(\v2\f.media.KnownR\x05items\"E\n" +
 	"\x11KnownMatchRequest\x12\x14\n" +
-	"\x05query\x18\x01 \x01(\tR\x05query\"\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1a\n" +
+	"\bmimetype\x18\x02 \x01(\tR\bmimetype\"r\n" +
+	"\x12KnownMatchResponse\x12\"\n" +
+	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\x12\x1e\n" +
+	"\n" +
+	"confidence\x18\x02 \x01(\x02R\n" +
+	"confidence\x12\x18\n" +
+	"\agarbled\x18\x03 \x01(\x02R\agarbled\"\x14\n" +
 	"\x12KnownLookupRequest\"9\n" +
 	"\x13KnownLookupResponse\x12\"\n" +
 	"\x05known\x18\x01 \x01(\v2\f.media.KnownR\x05known\"\x16\n" +
@@ -1284,50 +1359,52 @@ func file_media_media_known_proto_rawDescGZIP() []byte {
 	return file_media_media_known_proto_rawDescData
 }
 
-var file_media_media_known_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_media_media_known_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_media_media_known_proto_goTypes = []any{
 	(*Known)(nil),                         // 0: media.Known
 	(*KnownSearchRequest)(nil),            // 1: media.KnownSearchRequest
 	(*KnownSearchResponse)(nil),           // 2: media.KnownSearchResponse
 	(*KnownMatchRequest)(nil),             // 3: media.KnownMatchRequest
-	(*KnownLookupRequest)(nil),            // 4: media.KnownLookupRequest
-	(*KnownLookupResponse)(nil),           // 5: media.KnownLookupResponse
-	(*KnownDownloadRequest)(nil),          // 6: media.KnownDownloadRequest
-	(*KnownDownloadResponse)(nil),         // 7: media.KnownDownloadResponse
-	(*KnownCreateRequest)(nil),            // 8: media.KnownCreateRequest
-	(*KnownCreateResponse)(nil),           // 9: media.KnownCreateResponse
-	(*KnownLatestRequest)(nil),            // 10: media.KnownLatestRequest
-	(*KnownLatestResponse)(nil),           // 11: media.KnownLatestResponse
-	(*RecommendationSearchRequest)(nil),   // 12: media.RecommendationSearchRequest
-	(*RecommendationSearchResponse)(nil),  // 13: media.RecommendationSearchResponse
-	(*RecommendationFindRequest)(nil),     // 14: media.RecommendationFindRequest
-	(*RecommendationFindResponse)(nil),    // 15: media.RecommendationFindResponse
-	(*RecommendationDeleteRequest)(nil),   // 16: media.RecommendationDeleteRequest
-	(*RecommendationDeleteResponse)(nil),  // 17: media.RecommendationDeleteResponse
-	(*RecommendationRefreshRequest)(nil),  // 18: media.RecommendationRefreshRequest
-	(*RecommendationRefreshResponse)(nil), // 19: media.RecommendationRefreshResponse
-	(*deeppool.DateRange)(nil),            // 20: meta.DateRange
+	(*KnownMatchResponse)(nil),            // 4: media.KnownMatchResponse
+	(*KnownLookupRequest)(nil),            // 5: media.KnownLookupRequest
+	(*KnownLookupResponse)(nil),           // 6: media.KnownLookupResponse
+	(*KnownDownloadRequest)(nil),          // 7: media.KnownDownloadRequest
+	(*KnownDownloadResponse)(nil),         // 8: media.KnownDownloadResponse
+	(*KnownCreateRequest)(nil),            // 9: media.KnownCreateRequest
+	(*KnownCreateResponse)(nil),           // 10: media.KnownCreateResponse
+	(*KnownLatestRequest)(nil),            // 11: media.KnownLatestRequest
+	(*KnownLatestResponse)(nil),           // 12: media.KnownLatestResponse
+	(*RecommendationSearchRequest)(nil),   // 13: media.RecommendationSearchRequest
+	(*RecommendationSearchResponse)(nil),  // 14: media.RecommendationSearchResponse
+	(*RecommendationFindRequest)(nil),     // 15: media.RecommendationFindRequest
+	(*RecommendationFindResponse)(nil),    // 16: media.RecommendationFindResponse
+	(*RecommendationDeleteRequest)(nil),   // 17: media.RecommendationDeleteRequest
+	(*RecommendationDeleteResponse)(nil),  // 18: media.RecommendationDeleteResponse
+	(*RecommendationRefreshRequest)(nil),  // 19: media.RecommendationRefreshRequest
+	(*RecommendationRefreshResponse)(nil), // 20: media.RecommendationRefreshResponse
+	(*deeppool.DateRange)(nil),            // 21: meta.DateRange
 }
 var file_media_media_known_proto_depIdxs = []int32{
-	20, // 0: media.KnownSearchRequest.released:type_name -> meta.DateRange
+	21, // 0: media.KnownSearchRequest.released:type_name -> meta.DateRange
 	1,  // 1: media.KnownSearchResponse.next:type_name -> media.KnownSearchRequest
 	0,  // 2: media.KnownSearchResponse.items:type_name -> media.Known
-	0,  // 3: media.KnownLookupResponse.known:type_name -> media.Known
-	0,  // 4: media.KnownDownloadResponse.known:type_name -> media.Known
-	0,  // 5: media.KnownCreateRequest.known:type_name -> media.Known
-	0,  // 6: media.KnownCreateResponse.known:type_name -> media.Known
-	20, // 7: media.KnownLatestRequest.released:type_name -> meta.DateRange
-	10, // 8: media.KnownLatestResponse.next:type_name -> media.KnownLatestRequest
-	0,  // 9: media.KnownLatestResponse.items:type_name -> media.Known
-	12, // 10: media.RecommendationSearchResponse.next:type_name -> media.RecommendationSearchRequest
-	0,  // 11: media.RecommendationSearchResponse.items:type_name -> media.Known
-	0,  // 12: media.RecommendationFindResponse.recommendation:type_name -> media.Known
-	0,  // 13: media.RecommendationDeleteResponse.recommendation:type_name -> media.Known
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	0,  // 3: media.KnownMatchResponse.known:type_name -> media.Known
+	0,  // 4: media.KnownLookupResponse.known:type_name -> media.Known
+	0,  // 5: media.KnownDownloadResponse.known:type_name -> media.Known
+	0,  // 6: media.KnownCreateRequest.known:type_name -> media.Known
+	0,  // 7: media.KnownCreateResponse.known:type_name -> media.Known
+	21, // 8: media.KnownLatestRequest.released:type_name -> meta.DateRange
+	11, // 9: media.KnownLatestResponse.next:type_name -> media.KnownLatestRequest
+	0,  // 10: media.KnownLatestResponse.items:type_name -> media.Known
+	13, // 11: media.RecommendationSearchResponse.next:type_name -> media.RecommendationSearchRequest
+	0,  // 12: media.RecommendationSearchResponse.items:type_name -> media.Known
+	0,  // 13: media.RecommendationFindResponse.recommendation:type_name -> media.Known
+	0,  // 14: media.RecommendationDeleteResponse.recommendation:type_name -> media.Known
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_media_media_known_proto_init() }
@@ -1341,7 +1418,7 @@ func file_media_media_known_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_media_media_known_proto_rawDesc), len(file_media_media_known_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

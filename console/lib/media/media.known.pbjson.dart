@@ -109,12 +109,30 @@ const KnownMatchRequest$json = {
   '1': 'KnownMatchRequest',
   '2': [
     {'1': 'query', '3': 1, '4': 1, '5': 9, '10': 'query'},
+    {'1': 'mimetype', '3': 2, '4': 1, '5': 9, '10': 'mimetype'},
   ],
 };
 
 /// Descriptor for `KnownMatchRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List knownMatchRequestDescriptor = $convert
-    .base64Decode('ChFLbm93bk1hdGNoUmVxdWVzdBIUCgVxdWVyeRgBIAEoCVIFcXVlcnk=');
+final $typed_data.Uint8List knownMatchRequestDescriptor = $convert.base64Decode(
+    'ChFLbm93bk1hdGNoUmVxdWVzdBIUCgVxdWVyeRgBIAEoCVIFcXVlcnkSGgoIbWltZXR5cGUYAi'
+    'ABKAlSCG1pbWV0eXBl');
+
+@$core.Deprecated('Use knownMatchResponseDescriptor instead')
+const KnownMatchResponse$json = {
+  '1': 'KnownMatchResponse',
+  '2': [
+    {'1': 'known', '3': 1, '4': 1, '5': 11, '6': '.media.Known', '10': 'known'},
+    {'1': 'confidence', '3': 2, '4': 1, '5': 2, '10': 'confidence'},
+    {'1': 'garbled', '3': 3, '4': 1, '5': 2, '10': 'garbled'},
+  ],
+};
+
+/// Descriptor for `KnownMatchResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List knownMatchResponseDescriptor = $convert.base64Decode(
+    'ChJLbm93bk1hdGNoUmVzcG9uc2USIgoFa25vd24YASABKAsyDC5tZWRpYS5Lbm93blIFa25vd2'
+    '4SHgoKY29uZmlkZW5jZRgCIAEoAlIKY29uZmlkZW5jZRIYCgdnYXJibGVkGAMgASgCUgdnYXJi'
+    'bGVk');
 
 @$core.Deprecated('Use knownLookupRequestDescriptor instead')
 const KnownLookupRequest$json = {

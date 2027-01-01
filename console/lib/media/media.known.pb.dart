@@ -462,9 +462,11 @@ class KnownSearchResponse extends $pb.GeneratedMessage {
 class KnownMatchRequest extends $pb.GeneratedMessage {
   factory KnownMatchRequest({
     $core.String? query,
+    $core.String? mimetype,
   }) {
     final result = KnownMatchRequest._();
     if (query != null) result.query = query;
+    if (mimetype != null) result.mimetype = mimetype;
     return result;
   }
 
@@ -482,6 +484,7 @@ class KnownMatchRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'media'),
       createEmptyInstance: KnownMatchRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'query')
+    ..aOS(2, _omitFieldNames ? '' : 'mimetype')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -514,6 +517,99 @@ class KnownMatchRequest extends $pb.GeneratedMessage {
   $core.bool hasQuery() => $_has(0);
   @$pb.TagNumber(1)
   void clearQuery() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get mimetype => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set mimetype($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMimetype() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMimetype() => $_clearField(2);
+}
+
+class KnownMatchResponse extends $pb.GeneratedMessage {
+  factory KnownMatchResponse({
+    Known? known,
+    $core.double? confidence,
+    $core.double? garbled,
+  }) {
+    final result = KnownMatchResponse._();
+    if (known != null) result.known = known;
+    if (confidence != null) result.confidence = confidence;
+    if (garbled != null) result.garbled = garbled;
+    return result;
+  }
+
+  KnownMatchResponse._();
+
+  factory KnownMatchResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      KnownMatchResponse()..mergeFromBuffer(data, registry);
+  factory KnownMatchResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      KnownMatchResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'KnownMatchResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'media'),
+      createEmptyInstance: KnownMatchResponse.$_createMessage)
+    ..aOM<Known>(1, _omitFieldNames ? '' : 'known',
+        subBuilder: Known.$_createMessage)
+    ..aD(2, _omitFieldNames ? '' : 'confidence', fieldType: $pb.PbFieldType.OF)
+    ..aD(3, _omitFieldNames ? '' : 'garbled', fieldType: $pb.PbFieldType.OF)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  KnownMatchResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  KnownMatchResponse copyWith(void Function(KnownMatchResponse) updates) =>
+      super.copyWith((message) => updates(message as KnownMatchResponse))
+          as KnownMatchResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use KnownMatchResponse() / KnownMatchResponse.new instead')
+  static KnownMatchResponse create() => KnownMatchResponse._();
+  static $pb.GeneratedMessage $_createMessage() => KnownMatchResponse._();
+  @$core.override
+  KnownMatchResponse createEmptyInstance() => KnownMatchResponse._();
+  @$core.pragma('dart2js:noInline')
+  static KnownMatchResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<KnownMatchResponse>(
+          KnownMatchResponse.$_createMessage);
+  static KnownMatchResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  Known get known => $_getN(0);
+  @$pb.TagNumber(1)
+  set known(Known value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasKnown() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearKnown() => $_clearField(1);
+  @$pb.TagNumber(1)
+  Known ensureKnown() => $_ensure(0);
+
+  @$pb.TagNumber(2)
+  $core.double get confidence => $_getN(1);
+  @$pb.TagNumber(2)
+  set confidence($core.double value) => $_setFloat(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasConfidence() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearConfidence() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.double get garbled => $_getN(2);
+  @$pb.TagNumber(3)
+  set garbled($core.double value) => $_setFloat(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasGarbled() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearGarbled() => $_clearField(3);
 }
 
 class KnownLookupRequest extends $pb.GeneratedMessage {

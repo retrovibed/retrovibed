@@ -43,7 +43,15 @@ message KnownSearchResponse {
   repeated Known items = 2 [ json_name = "items" ];
 }
 
-message KnownMatchRequest { string query = 1 [ json_name = "query" ]; }
+message KnownMatchRequest {
+  string query = 1 [ json_name = "query" ];
+  string mimetype = 2 [ json_name = "mimetype" ];
+}
+message KnownMatchResponse {
+  Known known = 1 [ json_name = "known" ];
+  float confidence = 2 [ json_name = "confidence" ];
+  float garbled = 3 [ json_name = "garbled" ];
+}
 
 message KnownLookupRequest {}
 message KnownLookupResponse { Known known = 1 [ json_name = "known" ]; }

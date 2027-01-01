@@ -672,7 +672,10 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	ddiscapi.NewHTTPLocate(db, locatemedia).Bind(httpmux.PathPrefix("/l").Subrouter())
 	ddiscapi.NewHTTPTorrentInfo(db, ddiscapi.HTTPTorrentInfoOptionRootStorage(rootstore)).Bind(httpmux.PathPrefix("/t").Subrouter())
 	media.NewHTTPRSSFeed(db).Bind(httpmux.PathPrefix("/rss").Subrouter())
-	media.NewHTTPKnown(db).Bind(httpmux.PathPrefix("/k").Subrouter())
+	media.NewHTTPKnown(
+		db,
+		media.HTTPKnownOptionIdentifier(library.NewKnownIdentifier(db, mc, library.KnownIdentifierOptionDeeppool(deeppool.NewMediaMetadata(deepjwt)))),
+	).Bind(httpmux.PathPrefix("/k").Subrouter())
 
 	metaapi.NewHTTPFileConfig(vpncfgpath).Bind(httpmux.PathPrefix("/s/wireguard").Subrouter())
 	metaapi.NewHTTPFileConfig(torrenting.cfgpath).Bind(httpmux.PathPrefix("/s/torrents").Subrouter())

@@ -18,6 +18,7 @@ class KnownMediaDropdown extends StatefulWidget {
   final FocusNode? focus;
   final String current;
   final String mimetype;
+  final String query;
   final Future<api.Known?> Function(api.Known? k) onChange;
   const KnownMediaDropdown({
     super.key,
@@ -27,6 +28,7 @@ class KnownMediaDropdown extends StatefulWidget {
     this.current = "",
     this.onChange = ds.fnAsyncPassthrough,
     this.mimetype = "",
+    this.query = "",
   });
 
   // Applies [known] to [current] and fires the library metadatasync
@@ -63,6 +65,7 @@ class KnownMediaDropdown extends StatefulWidget {
           constraints: const BoxConstraints(maxWidth: 512.0),
           child: KnownMediaDropdown(
             current: current.knownMediaId,
+            query: current.description,
             mimetype: mimetype,
             search: search,
             onChange: (known) {
@@ -127,13 +130,35 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
         });
   }
 
+  Future<void> prefill() {
+    if (widget.query.isEmpty) return refresh(_res.next);
+
+    return api.known
+        .match(
+          api.KnownMatchRequest(query: widget.query, mimetype: widget.mimetype),
+          options: [context.authz.meta.request],
+        )
+        .then((v) {
+          if (!v.hasKnown() || _res.next.query.isNotEmpty) return refresh(_res.next);
+          setState(() {
+            _res.items
+              ..clear()
+              ..add(v.known);
+            loading = false;
+          });
+        }, onError: (e) {
+          print("DEBUG known match failed: ${e}");
+          return refresh(_res.next);
+        });
+  }
+
   @override
   void initState() {
     super.initState();
 
     if (uuidx.isMinMax(uuidx.fromString(widget.current))) {
       ds.postframe(() {
-        refresh(_res.next);
+        prefill();
       });
       return;
     }
@@ -155,7 +180,7 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
               loading = false;
             });
           }, test: httpx.ErrorsTest.err404)
-          .then((_) => refresh(_res.next))
+          .then((_) => prefill())
           .catchError((cause) {
             setState(() {
               this.cause = ds.errors.http.auto(cause, onTap: () => this.cause = ds.Cause.zero);
