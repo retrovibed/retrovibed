@@ -20,7 +20,6 @@ class Button extends StatefulWidget {
   final String tooltip;
   final Widget help;
   final Widget icon;
-  final double iconSize;
   final bool disabled;
 
   const Button({
@@ -30,7 +29,6 @@ class Button extends StatefulWidget {
     this.tooltip = '',
     this.help = HelpScope.None,
     this.icon = const Icon(Icons.download),
-    this.iconSize = 24.0,
     this.disabled = false,
   });
 
@@ -87,7 +85,6 @@ class _ButtonState extends State<Button> with Stateful<Button>, LoadingState<But
               : widget.icon,
           tooltip: widget.tooltip,
           help: widget.help,
-          iconSize: widget.iconSize,
           disabled: widget.disabled || following,
         );
       },

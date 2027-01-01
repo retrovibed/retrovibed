@@ -68,7 +68,9 @@ class Themed extends StatelessWidget {
                 disabledColor: ds.Defaults.kDisabled,
                 extensions: [defaults.copyWith(isCompact: query.size.width < defaults.compact || defaults.mobile)],
                 iconTheme: IconThemeData(size: defaultIconSize),
-                iconButtonTheme: IconButtonThemeData(style: stylebuttons),
+                iconButtonTheme: IconButtonThemeData(
+                  style: stylebuttons.copyWith(iconSize: const WidgetStatePropertyAll(18)),
+                ),
                 textButtonTheme: TextButtonThemeData(style: stylebuttons),
                 outlinedButtonTheme: OutlinedButtonThemeData(style: stylebuttons),
                 elevatedButtonTheme: ElevatedButtonThemeData(style: stylebuttons),

@@ -29,7 +29,6 @@ extension type const ButtonNamespace(int _) {
     String tooltip = '',
     Widget help = HelpScope.None,
     Widget icon = const Icon(Icons.download),
-    double iconSize = 24.0,
     bool disabled = false,
   }) {
     return w3.Button(
@@ -39,7 +38,6 @@ extension type const ButtonNamespace(int _) {
       tooltip: tooltip,
       help: help,
       icon: icon,
-      iconSize: iconSize,
       disabled: disabled,
     );
   }

@@ -132,7 +132,6 @@ class _RecommendationsState extends State<Recommendations> with ds.Stateful, ds.
                 leading: [
                   lib.KnownMediaCard.description(item.description),
                   ds.LoadingIconButton.info(
-                    iconSize: 18.0,
                     onPressed: () => ds.asyncfn<void>(
                       context,
                       (completion) {
