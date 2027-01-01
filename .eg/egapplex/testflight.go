@@ -256,8 +256,9 @@ func (t *ascclient) awaitbuild(ctx context.Context, appid, version, build string
 
 func (t *ascclient) internalgroups(ctx context.Context, appid string, names ...string) ([]string, error) {
 	type attributes struct {
-		Name            string `json:"name"`
-		IsInternalGroup bool   `json:"isInternalGroup"`
+		Name                 string `json:"name"`
+		IsInternalGroup      bool   `json:"isInternalGroup"`
+		HasAccessToAllBuilds bool   `json:"hasAccessToAllBuilds"`
 	}
 
 	var groups asclist[attributes]
@@ -265,6 +266,7 @@ func (t *ascclient) internalgroups(ctx context.Context, appid string, names ...s
 		return nil, err
 	}
 
+	matched := 0
 	ids := make([]string, 0, len(groups.Data))
 	for _, g := range groups.Data {
 		if !g.Attributes.IsInternalGroup {
@@ -275,15 +277,23 @@ func (t *ascclient) internalgroups(ctx context.Context, appid string, names ...s
 			continue
 		}
 
+		matched++
+
+		// apple rejects manually adding builds to these groups with a 422, they receive every build on their own.
+		if g.Attributes.HasAccessToAllBuilds {
+			log.Printf("testflight: group %s receives all builds automatically", g.Attributes.Name)
+			continue
+		}
+
 		ids = append(ids, g.ID)
 	}
 
-	if len(ids) == 0 {
+	if matched == 0 {
 		return nil, fmt.Errorf("testflight: no internal beta groups matched %v", names)
 	}
 
-	if len(names) > 0 && len(ids) != len(names) {
-		return nil, fmt.Errorf("testflight: only matched %d of the internal beta groups %v", len(ids), names)
+	if len(names) > 0 && matched != len(names) {
+		return nil, fmt.Errorf("testflight: only matched %d of the internal beta groups %v", matched, names)
 	}
 
 	return ids, nil
@@ -294,7 +304,7 @@ func (t *ascclient) distribute(ctx context.Context, groupid, buildid string) err
 		"data": []map[string]string{{"type": "builds", "id": buildid}},
 	}
 
-	// 409: the group has automatic distribution enabled and already received the build.
+	// 409: the group already received the build.
 	status, err := t.do(ctx, http.MethodPost, fmt.Sprintf("/v1/betaGroups/%s/relationships/builds", groupid), body, nil, http.StatusConflict)
 	if err != nil {
 		return err
