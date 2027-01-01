@@ -157,21 +157,32 @@ class _SearchTrayState extends State<SearchTray> {
       widget.tuning,
     ];
 
+    // one size for the tray's buttons, plain and loading icon buttons otherwise differ.
+    final buttonstyle = (IconButtonTheme.of(context).style ?? const ButtonStyle()).copyWith(
+      iconSize: const WidgetStatePropertyAll(24),
+      padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+      minimumSize: const WidgetStatePropertyAll(Size.zero),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+
     return Container(
       margin: widget.margin,
-      child: lucene.Queryer(
-        (v) => widget.onSubmitted(v),
-        widget.filters,
-        decoration: widget.decoration,
-        input: decoration,
-        autofocus: widget.autofocus,
-        disabled: widget.disabled,
-        controller: widget.controller ?? _defaultController,
-        focusNode: widget.focus ?? _focusNode,
-        leading: widget.leading,
-        trailing: trailing,
-        help: widget.help,
-        maxSuggestions: widget.maxSuggestions,
+      child: IconButtonTheme(
+        data: IconButtonThemeData(style: buttonstyle),
+        child: lucene.Queryer(
+          (v) => widget.onSubmitted(v),
+          widget.filters,
+          decoration: widget.decoration,
+          input: decoration,
+          autofocus: widget.autofocus,
+          disabled: widget.disabled,
+          controller: widget.controller ?? _defaultController,
+          focusNode: widget.focus ?? _focusNode,
+          leading: widget.leading,
+          trailing: trailing,
+          help: widget.help,
+          maxSuggestions: widget.maxSuggestions,
+        ),
       ),
     );
   }
