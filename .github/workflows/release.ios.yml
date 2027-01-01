@@ -11,12 +11,12 @@ on:
 jobs:
   ios:
     name: ios-build
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
-      - name: Select Xcode 26+
+      - name: Select Xcode 27
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "^26.0"
+          xcode-version: latest-stable
 
       - name: Set up Homebrew
         id: set-up-homebrew
@@ -62,4 +62,4 @@ jobs:
         run: rustup target add aarch64-apple-ios
       - name: build
         run: |
-          eg compute baremetal --no-podman --secret=gcpsm://${{ secrets.GCP_PROJECT }}/apple-signing-env release/ios
+          eg compute baremetal --no-podman --ttl=2h --secret=gcpsm://${{ secrets.GCP_PROJECT }}/apple-signing-env release/ios
