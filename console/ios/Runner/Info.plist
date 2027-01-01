@@ -34,6 +34,8 @@
 		<string>Retrovibed may access the microphone during media playback for audio routing.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>Retrovibed uses your camera to publish photos to your communities/social media, and to scan QR codes when joining communities shared by friends.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Retrovibed accesses your photo library only when you choose a photo or video to add or share.</string>
 		<key>NSLocalNetworkUsageDescription</key>
 		<string>Retrovibed searches your local network to find and connect to your personal media server.</string>
 		<key>UIApplicationSceneManifest</key>
