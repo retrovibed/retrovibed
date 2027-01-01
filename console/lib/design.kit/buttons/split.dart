@@ -53,13 +53,15 @@ class SplitButton extends StatelessWidget {
     };
 
     // squares the joined edges of the segments. buttons default to the arrow cursor on desktop.
+    // the ambient shape is replaced, merging would keep its rounded corners at the joint.
     OutlinedButtonThemeData joined(BorderRadius corners) => OutlinedButtonThemeData(
-      style: (ambient ?? const ButtonStyle()).merge(
-        OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: corners)).copyWith(
-          mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.click),
-        ),
-      ),
+      style: (ambient ?? const ButtonStyle())
+          .copyWith(shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: corners)))
+          .merge(ButtonStyle(mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.click))),
     );
+
+    // the toggle is drawn over current's edge so the joint is a single line.
+    final overlap = Directionality.of(context) == TextDirection.ltr ? -1.0 : 1.0;
 
     final end = joined(BorderRadius.horizontal(right: radius));
 
@@ -84,35 +86,38 @@ class SplitButton extends StatelessWidget {
               child: current,
             ),
           ),
-          OutlinedButtonTheme(
-            data: end,
-            child: MenuAnchor(
-              // the right edge of the menu is the split's, so it sits directly below it.
-              style: MenuStyle(
-                alignment: AlignmentDirectional.bottomEnd,
-                fixedSize: width == null ? null : WidgetStatePropertyAll(Size.fromWidth(width)),
-              ),
-              alignmentOffset: Offset(-(width ?? 0), 0),
-              menuChildren: [
-                for (final child in children)
-                  MenuButtonTheme(
-                    data: MenuButtonThemeData(style: menu),
-                    // pinned to the split's width so the item's edges are the split's, not its content's.
-                    child: SizedBox(width: width, child: child),
+          Transform.translate(
+            offset: Offset(spacing == 0 ? overlap : 0, 0),
+            child: OutlinedButtonTheme(
+              data: end,
+              child: MenuAnchor(
+                // the right edge of the menu is the split's, so it sits directly below it.
+                style: MenuStyle(
+                  alignment: AlignmentDirectional.bottomEnd,
+                  fixedSize: width == null ? null : WidgetStatePropertyAll(Size.fromWidth(width)),
+                ),
+                alignmentOffset: Offset(-(width ?? 0), 0),
+                menuChildren: [
+                  for (final child in children)
+                    MenuButtonTheme(
+                      data: MenuButtonThemeData(style: menu),
+                      // pinned to the split's width so the item's edges are the split's, not its content's.
+                      child: SizedBox(width: width, child: child),
+                    ),
+                ],
+                builder: (context, controller, _) => OutlinedButton(
+                  // sized to the glyph, the default minimum width makes the toggle several times wider than it needs to be.
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: Size.zero,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ).merge(end.style),
+                  onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+                  // child: widget.toggle,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: toggle,
                   ),
-              ],
-              builder: (context, controller, _) => OutlinedButton(
-                // sized to the glyph, the default minimum width makes the toggle several times wider than it needs to be.
-                style: OutlinedButton.styleFrom(
-                  minimumSize: Size.zero,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ).merge(end.style),
-                onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-                // child: widget.toggle,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: toggle,
                 ),
               ),
             ),
