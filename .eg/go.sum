@@ -93,9 +93,8 @@ github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBA
 github.com/egdaemon/duckproxy v0.0.0-20270101214524-aeed0ac0045c h1:I7rTWIHtDO0gWrnmrPJ8xwaet/Wr89m+C0afibJeHQg=
 github.com/egdaemon/eg v0.0.0-20261224161859-a1ac4e5ce15c h1:+eqDlmFRJCk1GTflWmbjFDGbNKXuvM0bxW+NWyVEvC0=
 github.com/egdaemon/eg v0.0.0-20261224161859-a1ac4e5ce15c/go.mod h1:UeYLgDlFyYidQWMWqz1U9Uq1wLbCeKHFsqJavONXaDw=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261223194812-312511596a79 h1:3XDC9mx7fVHzSsB/JEjb6C91JtW5KG1oE1VvOl8nRXI=
-github.com/egdaemon/wasinet/wasinet v0.0.0-20261223194812-312511596a79/go.mod h1:2/G25/idU+fUZa8vElMrvgKi2RRkNM/0z0hHRsIfvkQ=
-github.com/egdaemon/wasinet/wazeronet v0.0.0-20261223194812-312511596a79 h1:+Xrrlh4D5mv5XNi0NR3nbt6e+apGzxXZlYLr+S8+PCM=
+github.com/egdaemon/wasinet/wasinet v0.0.0-20261228215910-25fc48541787 h1:pVBm7rGN7BYla9GnLCMPhvWc1msT4XuWpgqL7Y6qoIM=
+github.com/egdaemon/wasinet/wazeronet v0.0.0-20261228215910-25fc48541787 h1:+oUUiB8IS74o6hVunnAUpqh3eMkhg9y0HZbk+70yOrk=
 github.com/emirpasic/gods v1.18.1 h1:FXtiHYKDGKCW2KzwZKx0iC0PQmdlorYgdFG9jPXJ1Bc=
 github.com/emirpasic/gods v1.18.1/go.mod h1:8tpGGwCnJ5H4r6BWwaV6OrWmMoPhUl5jm/FMNAnJvWQ=
 github.com/envoyproxy/go-control-plane v0.14.0 h1:hbG2kr4RuFj222B6+7T83thSPqLjwBIfQawTkC++2HA=

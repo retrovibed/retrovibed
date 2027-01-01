@@ -4,7 +4,7 @@ go 1.27.2
 
 require (
 	github.com/egdaemon/eg v0.0.0-20261224161859-a1ac4e5ce15c
-	github.com/egdaemon/wasinet/wasinet v0.0.0-20261223194812-312511596a79
+	github.com/egdaemon/wasinet/wasinet v0.0.0-20261228215910-25fc48541787
 	google.golang.org/api v0.307.0
 )
 
@@ -37,6 +37,7 @@ require (
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/egdaemon/duckproxy v0.0.0-20270101214524-aeed0ac0045c // indirect
+	github.com/egdaemon/wasinet/wazeronet v0.0.0-20261228215910-25fc48541787 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/felixge/fgprof v0.9.5 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect
