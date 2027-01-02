@@ -231,6 +231,13 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		return err
 	}
 
+	// every lineage change of library content is published to the topic once its download completes, each consumer
+	// is a channel. this handle only publishes.
+	librarylineage, err := eqx.NewTopic(gctx.Context, queues, library.LineageTopic)
+	if err != nil {
+		return err
+	}
+
 	metabackups, err := eqx.NewTopic(gctx.Context, queues, "meta.backups")
 	if err != nil {
 		return err
@@ -586,7 +593,24 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		ddisc.DownloadTorrent(tracking.NewURIImport(db, discoveryclient, rootstore), ddisc.DownloadTorrentOptionResume(resume)),
 	)
 
-	if err := mediadownloads.Consume(gctx.Context, ddisc.NewDownloadWorker(db, discoverydl), eq.ConsumerOptionMaxInFlight(4)); err != nil {
+	if err := eqx.Consume(gctx.Context, queues, library.LineageTopic, library.LineageChannelSuperseded, community.NewLineageSuperseded(db)); err != nil {
+		return errorsx.Wrap(err, "unable to process library lineage changes")
+	}
+
+	if err := mediadownloads.Consume(gctx.Context, ddisc.NewDownloadWorker(db, discoverydl, ddisc.DownloadWorkerOptionCompleted(func(ctx context.Context, d ddisc.Discovered) error {
+		// discovered content is identified by the id of its published content, anything else has no lineage.
+		var pc community.PublishedContent
+		if err := community.PublishedContentFindByID(ctx, db, d.ID).Scan(&pc); err != nil {
+			return sqlx.IgnoreNoRows(err)
+		}
+
+		return library.EnqueueLineage(ctx, librarylineage, library.LineageEvent{
+			CommunityID: pc.CommunityID,
+			LineageID:   pc.LineageID,
+			ID:          pc.ID,
+			Mimetype:    pc.Mimetype,
+		})
+	})), eq.ConsumerOptionMaxInFlight(4)); err != nil {
 		return errorsx.Wrap(err, "unable to process queued downloads")
 	}
 
