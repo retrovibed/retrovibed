@@ -35,15 +35,27 @@ func DownloadResume(ctx context.Context, q sqlx.Queryer, wq eqx.Queue) error {
 }
 
 // NewDownloadWorker downloads queued requests using dl.
-func NewDownloadWorker(db sqlx.Queryer, dl Downloader) DownloadWorker {
-	return DownloadWorker{db: db, dl: dl}
+func NewDownloadWorker(db sqlx.Queryer, dl Downloader, options ...DownloadWorkerOption) DownloadWorker {
+	return langx.Clone(DownloadWorker{db: db, dl: dl, completed: func(context.Context, Discovered) error { return nil }}, options...)
+}
+
+// DownloadWorkerOption customizes a DownloadWorker.
+type DownloadWorkerOption func(*DownloadWorker)
+
+// DownloadWorkerOptionCompleted calls fn with the content after its download completes. a failure is
+// returned, so the queue's redelivery retries it.
+func DownloadWorkerOptionCompleted(fn func(context.Context, Discovered) error) DownloadWorkerOption {
+	return func(t *DownloadWorker) {
+		t.completed = fn
+	}
 }
 
 // DownloadWorker processes queued downloads. downloads which outlast the queue's redelivery timeout are
 // delivered again, which follows the running transfer.
 type DownloadWorker struct {
-	db sqlx.Queryer
-	dl Downloader
+	db        sqlx.Queryer
+	dl        Downloader
+	completed func(context.Context, Discovered) error
 }
 
 func (t DownloadWorker) Message(ctx context.Context, m []byte) error {
@@ -61,6 +73,19 @@ func (t DownloadWorker) Message(ctx context.Context, m []byte) error {
 		return nil
 	}
 
-	_, err := DownloadInto(ctx, t.db, t.dl, io.Discard, langx.Clone(d, timex.JSONSafeDecodeOption), AcquisitionStateDownloading)
-	return err
+	downloaded, err := DownloadInto(ctx, t.db, t.dl, io.Discard, langx.Clone(d, timex.JSONSafeDecodeOption), AcquisitionStateDownloading)
+	if err != nil {
+		return err
+	}
+
+	// torrents return while they're still transferring, the record states whether the download completed.
+	if err := DiscoveredFindByID(ctx, t.db, downloaded.ID).Scan(&downloaded); err != nil {
+		return errorsx.Wrapf(err, "unable to lookup %s", downloaded.ID)
+	}
+
+	if downloaded.AcquisitionState != int32(AcquisitionStateCompleted) {
+		return nil
+	}
+
+	return t.completed(ctx, downloaded)
 }
