@@ -2,6 +2,7 @@ package communityapi
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -62,13 +63,14 @@ func (m *mockFeedPublisher) UploadFeed(ctx context.Context, communityID string, 
 
 type mockArchiver struct {
 	archiveID string
+	err       error
 }
 
 func (m *mockArchiver) Upload(ctx context.Context, mimetype string, r io.Reader) (*deeppool.Media, error) {
 	if _, err := io.Copy(io.Discard, r); err != nil {
 		return nil, err
 	}
-	return &deeppool.Media{Id: m.archiveID}, nil
+	return &deeppool.Media{Id: m.archiveID}, m.err
 }
 
 func TestSyncPublishedBackgroundWorker(t *testing.T) {
@@ -906,5 +908,90 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		encoded, err := jsonx.Marshal(langx.Clone(pc, timex.JSONSafeEncodeOption))
 		require.NoError(t, err)
 		require.NoError(t, worker.Message(ctx, encoded))
+	})
+
+	t.Run("records a rejected deeppool upload as failed", func(t *testing.T) {
+		var (
+			ctx, done  = testx.Context(t)
+			q          = sqltestx.Metadatabase(t)
+			metrics    = NewMetrics(httpx.NewFixedStatusClient(http.StatusBadRequest))
+			feeds      = &mockFeedPublisher{}
+			libraryID  = uuidx.NewV7().String()
+			torrentDir = t.TempDir()
+		)
+		defer done()
+
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(uuidx.NewV7().String()),
+		)
+		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
+
+		var pc community.PublishedContent
+		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
+			p.CommunityID = uuidx.NewV7().String()
+			p.KnownMediaID = uuidx.NewV7().String()
+			p.URI = "magnet:?xt=urn:btih:0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+			p.LibraryID = libraryID
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
+		}))
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
+
+		worker := NewSyncPublishedBackgroundWorker(q, http.DefaultClient, metrics, feeds, publishplugin.Unimplemented{}, nil, fsx.DirVirtual(t.TempDir()), fsx.DirVirtual(torrentDir))
+		encoded, err := jsonx.Marshal(langx.Clone(pc, timex.JSONSafeEncodeOption))
+		require.NoError(t, err)
+		require.Error(t, worker.Message(ctx, encoded))
+
+		var updated community.PublishedContent
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
+		require.True(t, updated.FailedAt.Before(time.Now()))
+		require.True(t, updated.FailedAt.After(time.Now().Add(-time.Minute)))
+		require.False(t, updated.PublishedAt.Before(time.Now()))
+		require.Empty(t, feeds.feeds)
+	})
+
+	t.Run("records a failed media archive as failed", func(t *testing.T) {
+		var (
+			ctx, done  = testx.Context(t)
+			q          = sqltestx.Metadatabase(t)
+			mock       = &mockMetrics{}
+			archiver   = &mockArchiver{err: errors.New("archive rejected")}
+			libraryID  = uuidx.NewV7().String()
+			mediaDir   = t.TempDir()
+			torrentDir = t.TempDir()
+		)
+		defer done()
+
+		mediaPath := filepath.Join(mediaDir, libraryID)
+		require.NoError(t, os.MkdirAll(mediaPath, 0700))
+		require.NoError(t, os.WriteFile(filepath.Join(mediaPath, "0"), []byte("test media content"), 0600))
+
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionBytes(uint64(len("test media content"))),
+		)
+		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
+
+		var pc community.PublishedContent
+		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
+			p.CommunityID = uuidx.NewV7().String()
+			p.KnownMediaID = uuidx.NewV7().String()
+			p.URI = ""
+			p.LibraryID = libraryID
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
+		}))
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
+
+		worker := NewSyncPublishedBackgroundWorker(q, http.DefaultClient, mock, &mockFeedPublisher{}, publishplugin.Unimplemented{}, archiver, fsx.DirVirtual(mediaDir), fsx.DirVirtual(torrentDir))
+		encoded, err := jsonx.Marshal(langx.Clone(pc, timex.JSONSafeEncodeOption))
+		require.NoError(t, err)
+		require.Error(t, worker.Message(ctx, encoded))
+
+		var updated community.PublishedContent
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
+		require.True(t, updated.FailedAt.Before(time.Now()))
+		require.Empty(t, mock.published)
 	})
 }

@@ -191,8 +191,8 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 		return nil // archival in progress, waiting
 	} else if lmd.ArchiveID == uuidx.Nil().String() {
 		if err := library.Archive(ctx, t.q, &lmd, t.mvfs, t.archiver); err != nil {
-			log.Println(errorsx.Wrap(err, "failed to archive media"))
-			return nil
+			errorsx.Log(community.PublishedContentUpdateFailedAt(ctx, t.q, decoded.ID, time.Now()).Scan(&decoded))
+			return errorsx.Wrap(err, "failed to archive media")
 		}
 	}
 
@@ -216,12 +216,9 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 			LineageId:      decoded.LineageID,
 		},
 	}
-	_, err = t.metrics.Publish(ctx, &req, io.NopCloser(bytes.NewReader(encoded)))
-	if _, ok := httpx.ErrorWithCode(err, http.StatusUnauthorized, http.StatusForbidden); ok {
-		// without permission nothing can sync. the queue acknowledges failed messages, recording it is how waiters (publish --sync) find out.
+	if _, err = t.metrics.Publish(ctx, &req, io.NopCloser(bytes.NewReader(encoded))); err != nil {
+		// the queue acknowledges failed messages, recording it is how waiters (publish --sync) find out.
 		errorsx.Log(community.PublishedContentUpdateFailedAt(ctx, t.q, decoded.ID, time.Now()).Scan(&decoded))
-		return errorsx.Wrap(err, "not permitted to sync to deeppool")
-	} else if err != nil {
 		return errorsx.Wrap(err, "failed to sync to deeppool")
 	}
 
