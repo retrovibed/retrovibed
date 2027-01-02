@@ -141,6 +141,7 @@ class _GridState extends State<Grid> with ds.Stateful, ds.LoadingState {
                       refresh();
                     },
                     mimetype: category,
+                    autosearch: true,
                   ),
                 ),
               ],

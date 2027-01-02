@@ -81,6 +81,7 @@ Widget _identify(String filename, {String? knownMediaId}) {
               context,
               current,
               mimetype: mimex.video,
+              autosearch: true,
               onChange: set,
             ),
             constraints: BoxConstraints.tight(const Size(256, 384)),
@@ -121,7 +122,7 @@ Widget identified() {
   );
 }
 
-// without a match only the search bar is shown, the search glass loads the results.
+// without a match the search bar is shown with the results loaded.
 @Preview(name: 'Known Media Match - none', wrapper: wrapper)
 Widget unmatched() {
   return authn.AuthzCache<authn.AuthzMeta>(
@@ -133,7 +134,7 @@ Widget unmatched() {
   );
 }
 
-// a failed match shows the search bar, the error is shown once a search fails as well.
+// a failed match falls back to the search, which shows the error when it fails as well.
 @Preview(name: 'Known Media Match - failure', wrapper: wrapper)
 Widget matchfailure() {
   return authn.AuthzCache<authn.AuthzMeta>(

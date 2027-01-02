@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:retrovibed/designkit.dart' as ds;
 import 'package:retrovibed/httpx.dart' as httpx;
@@ -62,31 +63,44 @@ class KnownMediaDropdown extends StatefulWidget {
       // Capture auth and the api while the caller's context is still valid (modal opening).
       final authOptions = [context.authz.meta.request];
       final libraryMetadataSync = context.apimedia.media.metadatasync;
+      // the modal's area can be shorter than the screen allows for, exceeding it scrolls.
+      // the space the node is offered, which the modal covers even when its child is smaller.
+      final node = ds.modals.of(context)?.context.findRenderObject() as RenderBox?;
+      final area = node?.constraints.maxHeight ?? double.infinity;
       return ds.modals.asyncfn<void>(
         context,
-        (completion) => ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 512.0),
-          child: KnownMediaDropdown(
-            current: current.knownMediaId,
-            query: current.description,
-            mimetype: mimetype,
-            autosearch: autosearch,
-            onChange: (known) {
-              return _sync(
-                    authOptions,
-                    current,
-                    known,
-                    libraryMetadataSync: libraryMetadataSync,
-                  )
-                  .then<void>(onChange)
-                  .then(
-                    // dismissing the modal completes it before the deactivate triggered sync resolves.
-                    (_) => completion.isCompleted ? null : completion.complete(),
-                    onError: (e) => completion.isCompleted ? null : completion.completeError(e),
-                  )
-                  .then((_) => known);
-            },
-          ),
+        // the modal centers its content and the row and search results differ in height,
+        // a fixed height keeps the top, and the compact search bar, in place.
+        (completion) => Builder(
+          builder: (context) {
+            final height = math.min(area, ds.Defaults.modal(context).maxHeight);
+
+            return ds.Container(
+              alignment: Alignment.topCenter,
+              constraints: BoxConstraints(maxWidth: 512.0, minHeight: height, maxHeight: height),
+              KnownMediaDropdown(
+                current: current.knownMediaId,
+                query: current.description,
+                mimetype: mimetype,
+                autosearch: autosearch,
+                onChange: (known) {
+                  return _sync(
+                        authOptions,
+                        current,
+                        known,
+                        libraryMetadataSync: libraryMetadataSync,
+                      )
+                      .then<void>(onChange)
+                      .then(
+                        // dismissing the modal completes it before the deactivate triggered sync resolves.
+                        (_) => completion.isCompleted ? null : completion.complete(),
+                        onError: (e) => completion.isCompleted ? null : completion.completeError(e),
+                      )
+                      .then((_) => known);
+                },
+              ),
+            );
+          },
         ),
       );
     };
@@ -317,86 +331,96 @@ class _KnownMediaDropdown extends State<KnownMediaDropdown> with ds.Stateful, ds
       );
     }
 
-    // a row while resolving, the search only appears when there's nothing to show.
-    if (loading) {
-      return ds.loading.Guard(loading: true, KnownMediaRowDisplay(api.Known()));
-    }
-
     final defaults = ds.Defaults.of(context);
 
+    // the search only appears when there's nothing to show. it isn't built while
+    // resolving, a hidden search bar would miss its autofocus.
     return ds.Container(
       padding: defaults.padding,
-      Column(
-        verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
-        children: [
-          ds.SearchTray(
-            input: ds.SearchTray.kInput.copyWith(hintText: "search known media"),
-            controller: controller,
-            focus: widget.focus,
-            filters: [
-              lucene.DateRange.auto('released', timex.Range.everything(), (r) {
-                setState(() {
-                  _res.next.released = meta.DateRange(
-                    oldest: timex.formatISO8601(r.begin),
-                    newest: timex.formatISO8601(r.end),
-                  );
-                  _res.next.offset = ds.Grid.int64(0);
-                });
-                refresh(_res.next);
-              }),
-              lucene.Boolean.auto('adult', false, (v) {
-                setState(() {
-                  _res.next.adult = v;
-                  _res.next.offset = ds.Grid.int64(0);
-                });
-                refresh(_res.next);
-              }),
-            ],
-            onSubmitted: (v) {
-              setState(() {
-                _res.next.query = v;
-                _res.next.offset = ds.Grid.int64(0);
-              });
-              return refresh(_res.next);
-            },
-            next: (i) {
-              setState(() {
-                _res.next.offset = i;
-              });
-              refresh(_res.next);
-            },
-            current: _res.next.offset,
-            empty: ds.Grid.int64(_res.items.length) < _res.next.limit,
-            autofocus: defaults.desktop,
-            // closing keeps the existing identity, removing it is explicit.
-            tuning: ds.LoadingIconButton.close(
-              help: const ds.Hint(Text("close without changing the media metadata")),
-              onPressed: () async {
-                widget.onChange(
-                  uuidx.isMinMax(uuidx.fromString(widget.current)) ? current : api.Known(uid: widget.current),
-                );
-              },
-            ),
-          ),
-          ds.Grid(
-            children: _res.items,
-            loading: loading,
-            cause: cause,
-            (context, v) {
-              return KnownMediaCard(
-                v,
-                icon: const Icon(Icons.check_circle),
-                help: const ds.Hint(Text("use this as the media metadata")),
-                onTap: () {
+      ds.loading.Pending(
+        loading: loading,
+        maintainState: false,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          verticalDirection: defaults.isCompact ? VerticalDirection.up : VerticalDirection.down,
+          children: [
+            ds.SearchTray(
+              input: ds.SearchTray.kInput.copyWith(hintText: "search known media"),
+              controller: controller,
+              focus: widget.focus,
+              filters: [
+                lucene.DateRange.auto('released', timex.Range.everything(), (r) {
                   setState(() {
-                    current = v;
+                    _res.next.released = meta.DateRange(
+                      oldest: timex.formatISO8601(r.begin),
+                      newest: timex.formatISO8601(r.end),
+                    );
+                    _res.next.offset = ds.Grid.int64(0);
                   });
-                  widget.onChange(v);
+                  refresh(_res.next);
+                }),
+                lucene.Boolean.auto('adult', false, (v) {
+                  setState(() {
+                    _res.next.adult = v;
+                    _res.next.offset = ds.Grid.int64(0);
+                  });
+                  refresh(_res.next);
+                }),
+              ],
+              onSubmitted: (v) {
+                setState(() {
+                  _res.next.query = v;
+                  _res.next.offset = ds.Grid.int64(0);
+                });
+                return refresh(_res.next);
+              },
+              next: (i) {
+                setState(() {
+                  _res.next.offset = i;
+                });
+                refresh(_res.next);
+              },
+              current: _res.next.offset,
+              empty: ds.Grid.int64(_res.items.length) < _res.next.limit,
+              autofocus: defaults.desktop,
+              // closing keeps the existing identity, removing it is explicit.
+              tuning: ds.LoadingIconButton.close(
+                help: const ds.Hint(Text("close without changing the media metadata")),
+                onPressed: () async {
+                  widget.onChange(
+                    uuidx.isMinMax(uuidx.fromString(widget.current)) ? current : api.Known(uid: widget.current),
+                  );
                 },
-              );
-            },
-          ),
-        ],
+              ),
+            ),
+            // compact screens fill the height, pinning the search bar to the bottom. the
+            // grid runs bottom up there, reversing opens it at the first result.
+            Flexible(
+              fit: defaults.isCompact ? FlexFit.tight : FlexFit.loose,
+              child: SingleChildScrollView(
+                reverse: defaults.isCompact,
+                child: ds.Grid(
+                  children: _res.items,
+                  loading: loading,
+                  cause: cause,
+                  (context, v) {
+                    return KnownMediaCard(
+                      v,
+                      icon: const Icon(Icons.check_circle),
+                      help: const ds.Hint(Text("use this as the media metadata")),
+                      onTap: () {
+                        setState(() {
+                          current = v;
+                        });
+                        widget.onChange(v);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
