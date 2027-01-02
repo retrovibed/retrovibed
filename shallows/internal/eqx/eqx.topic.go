@@ -37,6 +37,17 @@ func NewTopic(ctx context.Context, b *eq.Broker, name string, options ...TopicOp
 	return langx.Clone(topic{b: b, name: name, channel: defaultchannel}, options...), nil
 }
 
+// Consume creates the topic within the broker if it doesn't exist and delivers its messages to the handler
+// through the channel, for consumers which never publish to the topic.
+func Consume(ctx context.Context, b *eq.Broker, topic, channel string, h Handler, options ...TopicOption) error {
+	q, err := NewTopic(ctx, b, topic, langx.Compose(options...), TopicOptionChannel(channel))
+	if err != nil {
+		return err
+	}
+
+	return q.Consume(ctx, h)
+}
+
 type topic struct {
 	b       *eq.Broker
 	name    string
