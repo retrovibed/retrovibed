@@ -505,6 +505,10 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		return errorsx.Wrap(err, "unable to process library lineage changes: search plugin")
 	}
 
+	if err := eqx.Consume(gctx.Context, queues, library.LineageTopic, "publish.plugin", LineagePublishPlugin{db: db, plugindir: publishplugin.PublishPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot())), tvfs: tvfs, tstore: tstore}); err != nil {
+		return errorsx.Wrap(err, "unable to process library lineage changes: publish plugin")
+	}
+
 	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
 		return errorsx.Wrap(NeuralImport(ctx, db, userx.DefaultCacheDirectory(userx.DefaultRelRoot()), tvfs, tstore), "media metadata import failed")
 	})
