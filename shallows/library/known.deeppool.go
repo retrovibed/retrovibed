@@ -7,6 +7,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/deeppool"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 )
@@ -15,7 +16,7 @@ import (
 func KnownFromDeeppool(m *deeppool.MediaMetadata) (zero Known) {
 	md5 := uuidx.FromStringOrNil(m.Md5)
 
-	return Known{
+	return langx.Clone(Known{
 		UID:              m.Uid,
 		SyncID:           m.SyncId,
 		Md5:              md5.String(),
@@ -37,5 +38,5 @@ func KnownFromDeeppool(m *deeppool.MediaMetadata) (zero Known) {
 		Subtitle:         m.Subtitle,
 		ParentUID:        m.ParentUid,
 		Partition:        stringsx.First(m.Partition, uuidx.Nil().String()),
-	}
+	}, KnownOptionAutoDescription)
 }
