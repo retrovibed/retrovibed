@@ -256,8 +256,8 @@ func (t *Ring) update(ctx context.Context) error {
 		return errorsx.Wrap(err, "failed to read wireguard configuration")
 	}
 
-	path := fsx.DirVirtual(t.dir).Path(uuidx.FromStringOrNil(wg.ID).String())
-	if errors.Is(err, sql.ErrNoRows) || !fsx.Exists(path) {
+	// the host network is only used when no vpn is selected.
+	if errors.Is(err, sql.ErrNoRows) {
 		if previous := t.Current(); previous != nil && previous.device == nil && previous.Settings == wg {
 			return nil
 		}
@@ -267,6 +267,12 @@ func (t *Ring) update(ctx context.Context) error {
 		n, _ := t.network(ctx, wg)
 		t.replace(n)
 		return nil
+	}
+
+	path := fsx.DirVirtual(t.dir).Path(uuidx.FromStringOrNil(wg.ID).String())
+	if !fsx.Exists(path) {
+		t.block()
+		return errorsx.Errorf("wireguard configuration is missing: %s", path)
 	}
 
 	// a tunnel which is already up is only rebuilt when its configuration changes, the sockets on it are
