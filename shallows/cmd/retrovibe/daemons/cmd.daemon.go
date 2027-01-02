@@ -492,6 +492,11 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		log.Println("network monitor unavailable, network change detection disabled")
 	}
 
+	// a completed download publishes its lineage event, each mimetype installed from a download consumes its own channel.
+	if err := eqx.Consume(gctx.Context, queues, library.LineageTopic, "media.archive", LineageMediaArchive{db: db, tvfs: tvfs, tstore: tstore}); err != nil {
+		return errorsx.Wrap(err, "unable to process library lineage changes: media archive")
+	}
+
 	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
 		return errorsx.Wrap(NeuralImport(ctx, db, userx.DefaultCacheDirectory(userx.DefaultRelRoot()), tvfs, tstore), "media metadata import failed")
 	})
