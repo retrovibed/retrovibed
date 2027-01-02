@@ -32,7 +32,6 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/fsx"
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
-	"github.com/retrovibed/retrovibed/retroapi/netmonx"
 	"github.com/retrovibed/retrovibed/retroapi/ratex"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
@@ -284,13 +283,13 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 			}
 			log.Println("discovery settings completed", spew.Sdump(mdisc))
 
-			if metered := netmonx.Metered(); metered {
+			// a metered connection is only used for downloading what was asked for.
+			if t.ring.Metered() {
 				log.Println("applying metered settings to configuration")
-				mcfg.Upload.Rate = bytesx.KiB // dramatically slow down distribution to peers
-				mcfg.Seed = false             // dont seed
-				mcfg.Resumable = false        // dont attempt to resume downloads
-				mcfg.AutoLocateMedia = false  // dont attempt to index the swarm
-				mdisc.Enabled = false         // dont attempt to discover content from the swarm
+				mcfg.Seed = false            // dont seed
+				mcfg.Resumable = false       // dont attempt to resume downloads
+				mcfg.AutoLocateMedia = false // dont attempt to index the swarm
+				mdisc.Enabled = false        // dont attempt to discover content from the swarm
 			}
 
 			_ctx, _done := context.WithCancelCause(ctx)
@@ -428,6 +427,15 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		return errorsx.New("distribution network is unavailable")
 	}
 	wgnet, wgcfg := network.Net, network.Settings
+
+	accept := rate.NewLimiter(network.Inbound, network.Burst)
+	upload := rate.NewLimiter(rate.Limit(cfg.Upload.Rate), int(cfg.Upload.Burst))
+	if t.ring.Metered() {
+		log.Println("metered connection, refusing inbound connections and limiting uploads")
+		accept = rate.NewLimiter(0, 0)
+		// the burst has to fit the largest chunk a peer may request.
+		upload = rate.NewLimiter(rate.Limit(bytesx.KiB), 128*bytesx.KiB)
+	}
 
 	log.Println("------------------------------------------------------- initiated torrent initialization -------------------------------------------------------")
 	defer log.Println("------------------------------------------------------- completed torrent initialization -------------------------------------------------------")
@@ -599,10 +607,10 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		torrent.ClientConfigDialTimeouts(time.Second, 4*time.Second),
 		torrent.ClientConfigHandshakeTimeout(30*time.Second),
 		torrent.ClientConfigDialPoolSize(128*runtime.NumCPU()),
-		torrent.ClientConfigAcceptLimit(rate.NewLimiter(network.Inbound, network.Burst)),
+		torrent.ClientConfigAcceptLimit(accept),
 		torrent.ClientConfigMaxOutstandingRequests(int(cfg.MaximumRequests)),
 		torrent.ClientConfigPeerLimits(cfg.Peers.Min, cfg.Peers.Max),
-		torrent.ClientConfigUploadLimit(rate.NewLimiter(rate.Limit(cfg.Upload.Rate), int(cfg.Upload.Burst))),
+		torrent.ClientConfigUploadLimit(upload),
 		torrent.ClientConfigDownloadLimit(rate.NewLimiter(rate.Limit(cfg.Download.Rate), int(cfg.Download.Burst))),
 		torrent.ClientConfigHTTPUserAgent(env.TorrentHTTPAgentString()),
 		torrent.ClientConfigExtension(ddisctorrent.ExtensionName),

@@ -15,6 +15,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/backoffx"
 	"github.com/retrovibed/retrovibed/retroapi/errorsx"
 	"github.com/retrovibed/retrovibed/retroapi/fsx"
+	"github.com/retrovibed/retrovibed/retroapi/netmonx"
 	retronetx "github.com/retrovibed/retrovibed/retroapi/netx"
 	"github.com/retrovibed/retrovibed/retroapi/ratex"
 	"github.com/retrovibed/retrovibed/retroapi/uuidx"
@@ -166,6 +167,11 @@ func (t *Ring) Generation() uint64 {
 // previous one are stale. see asyncx.Waiter.
 func (t *Ring) Wait(ctx context.Context, seen uint64) error {
 	return t.changed.Wait(ctx, seen)
+}
+
+// Metered is whether the connection underneath the ring is metered.
+func (t *Ring) Metered() bool {
+	return netmonx.Metered()
 }
 
 // Traffic counts what crosses the tunnel of the ring.
