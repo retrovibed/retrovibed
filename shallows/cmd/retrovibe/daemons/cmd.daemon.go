@@ -28,7 +28,7 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/netmonx"
 	"github.com/retrovibed/retrovibed/retroapi/publishplugin"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
-	"github.com/retrovibed/retrovibed/retroapi/searchplugin-openverse"
+	openverse "github.com/retrovibed/retrovibed/retroapi/searchplugin-openverse"
 	"github.com/retrovibed/retrovibed/retroapi/tlsx"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
@@ -163,7 +163,6 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		authz               meta.Authz
 		_socks5             net.Listener
 		deepjwt             = httpx.NewFixedStatusClient(http.StatusMethodNotAllowed)
-		mediameta           = asyncx.NewWakeup(gctx.Context)
 		archival            = asyncx.NewWakeup(gctx.Context)
 		backup              = asyncx.NewWakeup(gctx.Context)
 		publishing          = asyncx.NewWakeup(gctx.Context)
@@ -513,33 +512,20 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		return errorsx.Wrap(err, "unable to process library lineage changes: community plugin")
 	}
 
-	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
-		return errorsx.Wrap(NeuralImport(ctx, db, userx.DefaultCacheDirectory(userx.DefaultRelRoot()), tvfs, tstore), "media metadata import failed")
-	})
-	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
-		return errorsx.Wrap(SearchPluginImport(ctx, db, searchplugin.SearchPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot())), tvfs, tstore), "search plugin import failed")
-	})
-	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
-		plugindir := publishplugin.PublishPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot()))
-
-		if err := PublishPluginTorrentImport(ctx, db, plugindir, tvfs, tstore); err != nil {
-			return errorsx.Wrap(err, "publish plugin torrent import failed")
-		}
-
-		// copying into publish.d is enough for the registry watch to load the
-		// module, but publishing fans out over the catalog, so a plugin with no
-		// row is never invoked - reconcile here as well so a plugin installed
-		// from a community is usable without waiting for a restart.
-		return errorsx.Wrap(PublishPluginImport(ctx, db, plugindir), "publish plugin import failed")
-	})
-	asyncx.Background(gctx.Context, mediameta, func(ctx context.Context) error {
-		plugindir := communityplugin.CommunityPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot()))
-		return errorsx.Wrap(CommunityPluginTorrentImport(ctx, db, plugindir, tvfs, tstore), "community plugin torrent import failed")
-	})
+	// the workers above install what completes from now on, this installs what completed before the daemon started
+	// or whose event was lost when it shutdown midway through.
 	go func() {
-		errorsx.Log(errorsx.Wrap(asyncx.WatchDirectories(gctx.Context, mediameta, asyncx.FileCreated, mediastore.Path()), "media metadata file watch failed"))
+		errorsx.Log(errorsx.Wrap(NeuralImport(gctx.Context, db, userx.DefaultCacheDirectory(userx.DefaultRelRoot()), tvfs, tstore), "media metadata import failed"))
+		errorsx.Log(errorsx.Wrap(SearchPluginImport(gctx.Context, db, searchplugin.SearchPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot())), tvfs, tstore), "search plugin import failed"))
+
+		publishdir := publishplugin.PublishPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot()))
+		errorsx.Log(errorsx.Wrap(PublishPluginTorrentImport(gctx.Context, db, publishdir, tvfs, tstore), "publish plugin torrent import failed"))
+		// copying into publish.d is enough for the registry watch to load the module, but publishing fans out
+		// over the catalog, so a plugin with no row is never invoked.
+		errorsx.Log(errorsx.Wrap(PublishPluginImport(gctx.Context, db, publishdir), "publish plugin import failed"))
+
+		errorsx.Log(errorsx.Wrap(CommunityPluginTorrentImport(gctx.Context, db, communityplugin.CommunityPluginDir(userx.DefaultConfigDir(userx.DefaultRelRoot())), tvfs, tstore), "community plugin torrent import failed"))
 	}()
-	mediameta.Broadcast() // trigger an initial pass incase we shutdown midway through.
 
 	go timex.NowAndEveryVoid(gctx.Context, 24*time.Hour, func(ctx context.Context) {
 		errorsx.Log(library.NewTombstonedCleanup(ctx, mediastore, db))
