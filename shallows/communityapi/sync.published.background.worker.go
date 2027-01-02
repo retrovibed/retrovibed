@@ -203,7 +203,6 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 
 	req := deeppool.PublishContentRequest{
 		PublishedContent: &deeppool.PublishedContent{
-			Id:             decoded.ID,
 			CommunityId:    decoded.CommunityID,
 			KnownMediaId:   decoded.KnownMediaID,
 			Uri:            decoded.URI,
@@ -216,10 +215,16 @@ func (t SyncPublishedBackgroundWorker) Message(ctx context.Context, m []byte) (e
 			LineageId:      decoded.LineageID,
 		},
 	}
-	if _, err = t.metrics.Publish(ctx, &req, io.NopCloser(bytes.NewReader(encoded))); err != nil {
+	resp, err := t.metrics.Publish(ctx, &req, io.NopCloser(bytes.NewReader(encoded)))
+	if err != nil {
 		// the queue acknowledges failed messages, recording it is how waiters (publish --sync) find out.
 		errorsx.Log(community.PublishedContentUpdateFailedAt(ctx, t.q, decoded.ID, time.Now()).Scan(&decoded))
 		return errorsx.Wrap(err, "failed to sync to deeppool")
+	}
+
+	// deeppool assigns the id, deletes and metrics only match once we've adopted it.
+	if err := community.PublishedContentUpdateID(ctx, t.q, decoded.ID, resp.PublishedContent.Id).Scan(&decoded); err != nil {
+		return errorsx.Wrap(err, "failed to update id")
 	}
 
 	if err := community.PublishedContentUpdatePublishedAt(ctx, t.q, decoded.ID, time.Now()).Scan(&decoded); err != nil {

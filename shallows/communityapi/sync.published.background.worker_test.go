@@ -36,11 +36,13 @@ import (
 type mockMetrics struct {
 	published []*deeppool.PublishContentRequest
 	deleted   []string
+	assigned  string // the id given to the last publish, as deeppool does.
 }
 
 func (m *mockMetrics) Publish(ctx context.Context, req *deeppool.PublishContentRequest, torrent io.Reader) (*deeppool.PublishContentResponse, error) {
 	m.published = append(m.published, req)
-	return &deeppool.PublishContentResponse{}, nil
+	m.assigned = uuidx.NewV7().String()
+	return &deeppool.PublishContentResponse{PublishedContent: &deeppool.PublishedContent{Id: m.assigned}}, nil
 }
 
 func (m *mockMetrics) Delete(ctx context.Context, id string) (*deeppool.PublishContentDeleteResponse, error) {
@@ -148,11 +150,11 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		require.Contains(t, feeds.feeds, communityID)
 		require.Len(t, mock.published, 1)
-		require.Equal(t, pc.ID, mock.published[0].PublishedContent.Id)
+		require.Empty(t, mock.published[0].PublishedContent.Id)
 		require.Equal(t, archiveID, mock.published[0].PublishedContent.ArchivedId)
 
 		var updated community.PublishedContent
-		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, mock.assigned).Scan(&updated))
 		require.True(t, updated.PublishedAt.Before(time.Now()))
 		require.True(t, updated.PublishedAt.After(time.Now().Add(-time.Minute)))
 	})
@@ -204,7 +206,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.True(t, strings.HasPrefix(mock.published[0].PublishedContent.Uri, "magnet:?"))
 
 		var updated community.PublishedContent
-		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, mock.assigned).Scan(&updated))
 		require.True(t, strings.HasPrefix(updated.URI, "magnet:?"))
 	})
 
@@ -270,7 +272,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.True(t, strings.HasPrefix(mock.published[0].PublishedContent.Uri, "magnet:?"))
 
 		var finalPC community.PublishedContent
-		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&finalPC))
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, mock.assigned).Scan(&finalPC))
 		require.True(t, finalPC.PublishedAt.Before(time.Now()))
 	})
 
@@ -334,7 +336,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.Len(t, mock.published, 1)
 
 		var updated community.PublishedContent
-		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, mock.assigned).Scan(&updated))
 		require.Contains(t, updated.URI, "aabbccddeeff00112233445566778899aabbccdd")
 	})
 
@@ -802,7 +804,7 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 
 		// published_at must be set
 		var updatedPC community.PublishedContent
-		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updatedPC))
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, mock.assigned).Scan(&updatedPC))
 		require.True(t, updatedPC.PublishedAt.Before(time.Now()))
 		require.True(t, updatedPC.PublishedAt.After(time.Now().Add(-time.Minute)))
 	})
@@ -993,5 +995,53 @@ func TestSyncPublishedBackgroundWorker(t *testing.T) {
 		require.NoError(t, community.PublishedContentFindByID(ctx, q, pc.ID).Scan(&updated))
 		require.True(t, updated.FailedAt.Before(time.Now()))
 		require.Empty(t, mock.published)
+	})
+
+	t.Run("clears a deletion made while the upload was in flight", func(t *testing.T) {
+		var (
+			ctx, done   = testx.Context(t)
+			q           = sqltestx.Metadatabase(t)
+			mock        = &mockMetrics{}
+			communityID = uuidx.NewV7().String()
+			libraryID   = uuidx.NewV7().String()
+			torrentDir  = t.TempDir()
+			mediaDir    = t.TempDir()
+		)
+		defer done()
+
+		require.NoError(t, os.MkdirAll(filepath.Join(mediaDir, libraryID), 0700))
+		require.NoError(t, os.WriteFile(filepath.Join(mediaDir, libraryID, "0"), []byte("deleted while uploading"), 0600))
+
+		lmd := library.NewMetadata(
+			libraryID,
+			library.MetadataOptionDescription("test media"),
+			library.MetadataOptionArchiveID(uuidx.NewV7().String()),
+			library.MetadataOptionBytes(23),
+		)
+		require.NoError(t, library.MetadataInsertWithDefaults(ctx, q, lmd).Scan(&lmd))
+
+		var pc community.PublishedContent
+		require.NoError(t, testx.Fake(&pc, community.PublishedContentOptionTestDefaults, func(p *community.PublishedContent) {
+			p.CommunityID = communityID
+			p.KnownMediaID = uuidx.NewV7().String()
+			p.URI = ""
+			p.LibraryID = libraryID
+			p.PublishMode = int32(deeppool.PublishMode_SYNDICATED)
+		}))
+		require.NoError(t, community.PublishedContentInsertWithDefaults(ctx, q, pc).Scan(&pc))
+
+		encoded, err := jsonx.Marshal(langx.Clone(pc, timex.JSONSafeEncodeOption))
+		require.NoError(t, err)
+
+		var tombstoned community.PublishedContent
+		require.NoError(t, community.PublishedContentTombstone(ctx, q, pc.ID).Scan(&tombstoned))
+
+		worker := NewSyncPublishedBackgroundWorker(q, http.DefaultClient, mock, &mockFeedPublisher{}, publishplugin.Unimplemented{}, nil, fsx.DirVirtual(mediaDir), fsx.DirVirtual(torrentDir))
+		require.NoError(t, worker.Message(ctx, encoded))
+
+		var updated community.PublishedContent
+		require.NoError(t, community.PublishedContentFindByID(ctx, q, mock.assigned).Scan(&updated))
+		require.True(t, updated.TombstonedAt.Equal(timex.Inf()))
+		require.Equal(t, 1, sqltestx.Count(t, q, "SELECT COUNT(*) FROM published_content"))
 	})
 }

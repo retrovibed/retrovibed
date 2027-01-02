@@ -31,8 +31,8 @@ func PublishedContentInsertWithDefaults(
 }
 
 // PublishedContentSyncWithID stores content using the provided id and updates the existing row
-// when it is already known. deeppool preserves the id the content was published with, so content
-// published from this device is updated in place when it syncs back. the earliest tombstone wins
+// when it is already known. content published from this device takes the id deeppool assigned it,
+// so it is updated in place when it syncs back. the earliest tombstone wins
 // (infinity means live), so a tombstone is never undone by a sync.
 func PublishedContentSyncWithID(
 	gql genieql.Insert,
@@ -74,6 +74,16 @@ func PublishedContentFindByLibraryID(
 	pattern func(ctx context.Context, q sqlx.Queryer, libraryID string) NewPublishedContentScannerStatic,
 ) {
 	gql = gql.Query(`SELECT ` + PublishedContentScannerStaticColumns + ` FROM published_content WHERE "library_id" = {libraryID}`)
+}
+
+// PublishedContentUpdateID moves content to the id deeppool assigned when it was published.
+// a deletion made while the upload was in flight is cleared, deeppool only knows the new id
+// so the content has to be deleted again.
+func PublishedContentUpdateID(
+	gql genieql.Function,
+	pattern func(ctx context.Context, q sqlx.Queryer, id string, assigned string) NewPublishedContentScannerStaticRow,
+) {
+	gql = gql.Query(`UPDATE published_content SET "id" = {assigned}, tombstoned_at = 'infinity', updated_at = now() WHERE "id" = {id} RETURNING ` + PublishedContentScannerStaticColumns)
 }
 
 func PublishedContentUpdatePublishedAt(
