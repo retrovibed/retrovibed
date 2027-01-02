@@ -54,15 +54,11 @@ func TestLoadcfg(t *testing.T) {
 			Peers:    &Peers{Min: 32, Max: 64},
 			Upload:   &Limit{Rate: 100, Burst: 10},
 			Download: &Limit{Rate: 200, Burst: 20},
-			Inbound:  &Limit{Rate: 300, Burst: 30},
-			Outbound: &Limit{Rate: 400, Burst: 40},
 		}
 		require.NoError(t, tr.loadcfg(path, dst))
 		require.NotNil(t, dst.Peers, "Peers should not be nil after loading empty config")
 		require.NotNil(t, dst.Upload, "Upload should not be nil after loading empty config")
 		require.NotNil(t, dst.Download, "Download should not be nil after loading empty config")
-		require.NotNil(t, dst.Inbound, "Inbound should not be nil after loading empty config")
-		require.NotNil(t, dst.Outbound, "Outbound should not be nil after loading empty config")
 	})
 
 	t.Run("reads pre-existing protojson config with uint64 encoded as string", func(t *testing.T) {

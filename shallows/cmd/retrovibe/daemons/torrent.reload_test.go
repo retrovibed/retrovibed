@@ -2,11 +2,15 @@ package daemons
 
 import (
 	"context"
+	"os"
 	"testing"
 	"time"
 
 	"github.com/james-lawrence/torrent"
+	"github.com/retrovibed/retrovibed/retroapi/uuidx"
+	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
+	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/stretchr/testify/require"
 )
 
@@ -107,6 +111,44 @@ func TestReload(t *testing.T) {
 				return false
 			}
 			return c != nil && c != first
+		}, 20*time.Second, 50*time.Millisecond)
+	})
+
+	t.Run("closes the client on the host network when a vpn which can't be set up is turned on", func(t *testing.T) {
+		var wg meta.Wireguard
+		q := sqltestx.Metadatabase(t)
+		tr := newTestTorrenting(t, q)
+
+		ctx, cancel := context.WithCancel(t.Context())
+
+		dir := fsx.DirVirtual(t.TempDir())
+		ring, err := meta.NewRing(ctx, dir.Path(), meta.WireguardRingDistribution, q)
+		require.NoError(t, err)
+		tr.ring = ring
+
+		require.NoError(t, tr.Reload(ctx, AutoTorrentSettings(&TorrentSettings{}), &DHTSettings{}, &DiscoverySettings{}))
+		defer func() {
+			cancel()
+			<-tr.Stopped()
+		}()
+
+		require.Eventually(t, func() bool {
+			return tr._tclient.Load() != nil
+		}, 10*time.Second, 50*time.Millisecond)
+
+		first := tr._tclient.Load()
+
+		require.NoError(t, meta.WireguardInsertWithDefaults(ctx, q, meta.NewWireguard(uuidx.NewV4().String())).Scan(&wg))
+		require.NoError(t, meta.WireguardTouch(ctx, q, wg.ID, uint32(meta.WireguardRingDistribution)).Scan(&wg))
+		require.NoError(t, os.WriteFile(dir.Path(wg.ID), []byte("not a wireguard configuration"), 0600))
+
+		require.Eventually(t, func() bool {
+			select {
+			case <-first.Closed():
+				return true
+			default:
+				return false
+			}
 		}, 20*time.Second, 50*time.Millisecond)
 	})
 

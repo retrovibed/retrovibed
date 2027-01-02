@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"io"
+	"os"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -19,18 +20,17 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/blockcache"
 	"github.com/retrovibed/retrovibed/retroapi/bytesx"
 	"github.com/retrovibed/retrovibed/retroapi/testx"
+	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
-	"github.com/retrovibed/retrovibed/shallows/dnscache"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/cachex"
 	"github.com/retrovibed/retrovibed/shallows/internal/fsx"
-	"github.com/retrovibed/retrovibed/shallows/internal/netx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sqltestx"
 	"github.com/retrovibed/retrovibed/shallows/internal/sshx"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
+	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"github.com/stretchr/testify/require"
-	"golang.zx2c4.com/wireguard/device"
 )
 
 func newTestTorrenting(t *testing.T, q *sql.DB) _torrenting {
@@ -43,6 +43,9 @@ func newTestTorrenting(t *testing.T, q *sql.DB) _torrenting {
 	vfs := fsx.DirVirtual(t.TempDir())
 	tstore := blockcache.NewTorrentFromVirtualFS(vfs)
 
+	ring, err := meta.NewRing(t.Context(), t.TempDir(), meta.WireguardRingDistribution, q)
+	require.NoError(t, err)
+
 	return _torrenting{
 		pub:              asyncx.NewWakeup(t.Context()),
 		resume:           asyncx.NewWakeup(t.Context()),
@@ -53,7 +56,7 @@ func newTestTorrenting(t *testing.T, q *sql.DB) _torrenting {
 		ddiscidpath:      rootstore.Path("ddisc.id"),
 		peercachepath:    rootstore.Path("torrent.peers"),
 		machineid:        "test-machine-id",
-		wgconfigdir:      t.TempDir(),
+		ring:             ring,
 		db:               q,
 		id:               signer,
 		rootstore:        rootstore,
@@ -63,11 +66,8 @@ func newTestTorrenting(t *testing.T, q *sql.DB) _torrenting {
 		_tclient:         &atomic.Pointer[torrent.Client]{},
 		_trackers:        &cachex.Ptr[[]string]{},
 		_trackerpool:     torrentx.TrackersURI(),
-		_dnscache:        dnscache.AutoProxyResolver(),
-		_wgdev:           &atomic.Pointer[device.Device]{},
 		_dhts:            &atomic.Pointer[dht.Server]{},
 		_discovery:       &atomic.Pointer[ddisc.Snapshot]{},
-		_dialer:          netx.NewDialerProxy(nil),
 	}
 }
 
@@ -108,6 +108,9 @@ func TestInit(t *testing.T) {
 		)
 		require.NoError(t, tracking.MetadataInsertWithDefaults(t.Context(), q, md).Scan(&md))
 
+		ring, err := meta.NewRing(t.Context(), t.TempDir(), meta.WireguardRingDistribution, q)
+		require.NoError(t, err)
+
 		tr := _torrenting{
 			pub:           asyncx.NewWakeup(t.Context()),
 			resume:        asyncx.NewWakeup(t.Context()),
@@ -116,7 +119,7 @@ func TestInit(t *testing.T) {
 			ddiscidpath:   rootstore.Path("ddisc.id"),
 			peercachepath: rootstore.Path("torrent.peers"),
 			machineid:     "test-machine-id",
-			wgconfigdir:   t.TempDir(),
+			ring:          ring,
 			db:            q,
 			id:            signer,
 			rootstore:     rootstore,
@@ -126,11 +129,8 @@ func TestInit(t *testing.T) {
 			_tclient:      &atomic.Pointer[torrent.Client]{},
 			_trackers:     &cachex.Ptr[[]string]{},
 			_trackerpool:  torrentx.TrackersURI(),
-			_dnscache:     dnscache.AutoProxyResolver(),
-			_wgdev:        &atomic.Pointer[device.Device]{},
 			_dhts:         &atomic.Pointer[dht.Server]{},
 			_discovery:    &atomic.Pointer[ddisc.Snapshot]{},
-			_dialer:       netx.NewDialerProxy(nil),
 		}
 
 		cfg := AutoTorrentSettings(&TorrentSettings{
@@ -163,6 +163,25 @@ func TestInit(t *testing.T) {
 		// second Init (simulates reload) - new client, torrent resumes
 		require.NoError(t, tr.Init(ctx, noop, cfg, dhtcfg, disc))
 		startAndRead(tr._tclient.Load())
+	})
+
+	t.Run("no client is created while the network is unavailable", func(t *testing.T) {
+		var wg meta.Wireguard
+		q := sqltestx.Metadatabase(t)
+		tr := newTestTorrenting(t, q)
+
+		require.NoError(t, meta.WireguardInsertWithDefaults(t.Context(), q, meta.NewWireguard(uuidx.NewV4().String())).Scan(&wg))
+		require.NoError(t, meta.WireguardTouch(t.Context(), q, wg.ID, uint32(meta.WireguardRingDistribution)).Scan(&wg))
+
+		dir := fsx.DirVirtual(t.TempDir())
+		require.NoError(t, os.WriteFile(dir.Path(wg.ID), []byte("not a wireguard configuration"), 0600))
+
+		var err error
+		tr.ring, err = meta.NewRing(t.Context(), dir.Path(), meta.WireguardRingDistribution, q)
+		require.NoError(t, err)
+
+		require.Error(t, tr.Init(t.Context(), func(error) {}, AutoTorrentSettings(&TorrentSettings{}), &DHTSettings{}, &DiscoverySettings{}))
+		require.Nil(t, tr._tclient.Load())
 	})
 
 	t.Run("creates a valid client when Resumable is false", func(t *testing.T) {
