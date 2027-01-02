@@ -12,7 +12,7 @@ import (
 
 func CommunityMetricAggregateSearch(ctx context.Context, q sqlx.Queryer, communityID string, periodStart, periodEnd time.Time) (summary CommunityMetric, err error) {
 	b := squirrelx.PSQL.Select(
-		"COALESCE(MAX(subscribers), 0)",
+		"COALESCE(MAX(syncs), 0)",
 	).From("community_metrics").Where(squirrel.And{
 		squirrel.Eq{"community_id": communityID},
 		squirrel.GtOrEq{"period_start": periodStart},
@@ -20,7 +20,7 @@ func CommunityMetricAggregateSearch(ctx context.Context, q sqlx.Queryer, communi
 	})
 
 	row := b.RunWith(q).QueryRowContext(ctx)
-	err = row.Scan(&summary.Subscribers)
+	err = row.Scan(&summary.Syncs)
 
 	summary.CommunityID = communityID
 	summary.PeriodStart = periodStart

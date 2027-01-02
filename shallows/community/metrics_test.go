@@ -24,12 +24,12 @@ func TestCommunityMetricInsert(t *testing.T) {
 		CommunityID: uuidx.Nil().String(),
 		PeriodStart: now.Add(-24 * time.Hour),
 		PeriodEnd:   now,
-		Subscribers: 100,
+		Syncs:       100,
 	}
 
 	require.NoError(t, CommunityMetricInsertWithDefaults(ctx, q, metric).Scan(&metric))
 	require.NotEmpty(t, metric.ID)
-	require.Equal(t, uint32(100), metric.Subscribers)
+	require.Equal(t, uint32(100), metric.Syncs)
 }
 
 func TestCommunityMetricUpsert(t *testing.T) {
@@ -43,15 +43,15 @@ func TestCommunityMetricUpsert(t *testing.T) {
 		CommunityID: uuidx.Nil().String(),
 		PeriodStart: now.Add(-24 * time.Hour),
 		PeriodEnd:   now,
-		Subscribers: 100,
+		Syncs:       100,
 	}
 
 	require.NoError(t, CommunityMetricInsertWithDefaults(ctx, q, metric).Scan(&metric))
-	require.Equal(t, uint32(100), metric.Subscribers)
+	require.Equal(t, uint32(100), metric.Syncs)
 
-	metric.Subscribers = 150
+	metric.Syncs = 150
 	require.NoError(t, CommunityMetricInsertWithDefaults(ctx, q, metric).Scan(&metric))
-	require.Equal(t, uint32(150), metric.Subscribers)
+	require.Equal(t, uint32(150), metric.Syncs)
 }
 
 func TestPublishedCASMetricInsert(t *testing.T) {

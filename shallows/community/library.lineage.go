@@ -17,7 +17,7 @@ func NewLineageSuperseded(q sqlx.Queryer) LineageSuperseded {
 }
 
 // LineageSuperseded tombstones the live versions of a lineage which are older than the event's content.
-// events may arrive out of order (deeppool pages are newest first), so the older content is
+// events may arrive out of order, so the older content is
 // selected by its id, a newer version is never retired by an older event.
 type LineageSuperseded struct {
 	q sqlx.Queryer

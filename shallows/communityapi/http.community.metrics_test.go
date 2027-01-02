@@ -94,7 +94,7 @@ func TestMetricsSearchEndpoint(t *testing.T) {
 		var result communityapi.CommunityMetricsResponse
 		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotNil(t, result.Summary)
-		require.Equal(t, uint32(0), result.Summary.Subscribers)
+		require.Equal(t, uint32(0), result.Summary.Syncs)
 		require.Empty(t, result.Items)
 	})
 
@@ -119,7 +119,7 @@ func TestMetricsSearchEndpoint(t *testing.T) {
 			CommunityID: communityID,
 			PeriodStart: now.Add(-24 * time.Hour),
 			PeriodEnd:   now,
-			Subscribers: 42,
+			Syncs:       42,
 		}
 		require.NoError(t, community.CommunityMetricInsertWithDefaults(ctx, q, m).Scan(&m))
 
@@ -145,7 +145,7 @@ func TestMetricsSearchEndpoint(t *testing.T) {
 		var result communityapi.CommunityMetricsResponse
 		require.NoError(t, jsonx.Unmarshal(resp.Body.Bytes(), &result))
 		require.NotNil(t, result.Summary)
-		require.Equal(t, uint32(42), result.Summary.Subscribers)
+		require.Equal(t, uint32(42), result.Summary.Syncs)
 	})
 
 	t.Run("returns content-level archiver metrics", func(t *testing.T) {
@@ -238,7 +238,7 @@ func TestMetricsSyncEndpoint(t *testing.T) {
 					CommunityId: communityID,
 					PeriodStart: grpcx.EncodeTime(syncedAt.Add(-24 * time.Hour)),
 					PeriodEnd:   grpcx.EncodeTime(syncedAt),
-					Subscribers: 10,
+					Syncs:       10,
 				},
 			},
 		}
@@ -420,7 +420,7 @@ func TestMetricsSyncEndpoint(t *testing.T) {
 					CommunityId: communityID,
 					PeriodStart: grpcx.EncodeTime(periodStart),
 					PeriodEnd:   grpcx.EncodeTime(periodEnd),
-					Subscribers: 99,
+					Syncs:       99,
 				},
 			},
 			ContentMetrics: []*communityapi.PublishedContentMetric{

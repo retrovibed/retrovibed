@@ -152,7 +152,7 @@ func CommunityMetricInsertWithDefaults(
 	gql genieql.Insert,
 	pattern func(ctx context.Context, q sqlx.Queryer, a CommunityMetric) NewCommunityMetricScannerStaticRow,
 ) {
-	gql.Into("community_metrics").Default("id", "created_at", "updated_at").Conflict("ON CONFLICT (community_id, period_start) DO UPDATE SET updated_at = DEFAULT, subscribers = GREATEST(community_metrics.subscribers, EXCLUDED.subscribers)")
+	gql.Into("community_metrics").Default("id", "created_at", "updated_at").Conflict("ON CONFLICT (community_id, period_start) DO UPDATE SET updated_at = DEFAULT, syncs = GREATEST(community_metrics.syncs, EXCLUDED.syncs)")
 }
 
 func CommunityMetricFindByCommunityIDAndPeriod(

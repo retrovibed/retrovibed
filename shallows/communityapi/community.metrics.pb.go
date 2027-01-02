@@ -22,12 +22,13 @@ const (
 )
 
 type CommunityMetric struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	CommunityId   string                 `protobuf:"bytes,2,opt,name=community_id,proto3" json:"community_id,omitempty"`
-	PeriodStart   string                 `protobuf:"bytes,3,opt,name=period_start,proto3" json:"period_start,omitempty"`
-	PeriodEnd     string                 `protobuf:"bytes,4,opt,name=period_end,proto3" json:"period_end,omitempty"`
-	Subscribers   uint32                 `protobuf:"varint,5,opt,name=subscribers,proto3" json:"subscribers,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	CommunityId string                 `protobuf:"bytes,2,opt,name=community_id,proto3" json:"community_id,omitempty"`
+	PeriodStart string                 `protobuf:"bytes,3,opt,name=period_start,proto3" json:"period_start,omitempty"`
+	PeriodEnd   string                 `protobuf:"bytes,4,opt,name=period_end,proto3" json:"period_end,omitempty"`
+	// content syncs during the period.
+	Syncs         uint32 `protobuf:"varint,5,opt,name=syncs,proto3" json:"syncs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -90,9 +91,9 @@ func (x *CommunityMetric) GetPeriodEnd() string {
 	return ""
 }
 
-func (x *CommunityMetric) GetSubscribers() uint32 {
+func (x *CommunityMetric) GetSyncs() uint32 {
 	if x != nil {
-		return x.Subscribers
+		return x.Syncs
 	}
 	return 0
 }
@@ -509,15 +510,15 @@ var File_community_community_metrics_proto protoreflect.FileDescriptor
 
 const file_community_community_metrics_proto_rawDesc = "" +
 	"\n" +
-	"!community/community.metrics.proto\x12\x14retrovibed.community\"\xab\x01\n" +
+	"!community/community.metrics.proto\x12\x14retrovibed.community\"\x9f\x01\n" +
 	"\x0fCommunityMetric\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\"\n" +
 	"\fcommunity_id\x18\x02 \x01(\tR\fcommunity_id\x12\"\n" +
 	"\fperiod_start\x18\x03 \x01(\tR\fperiod_start\x12\x1e\n" +
 	"\n" +
 	"period_end\x18\x04 \x01(\tR\n" +
-	"period_end\x12 \n" +
-	"\vsubscribers\x18\x05 \x01(\rR\vsubscribers\"\xee\x01\n" +
+	"period_end\x12\x14\n" +
+	"\x05syncs\x18\x05 \x01(\rR\x05syncs\"\xee\x01\n" +
 	"\x16PublishedContentMetric\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x122\n" +
 	"\x14published_content_id\x18\x02 \x01(\tR\x14published_content_id\x12\"\n" +

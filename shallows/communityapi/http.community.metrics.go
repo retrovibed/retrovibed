@@ -201,7 +201,7 @@ func (t *HTTPMetrics) storeMetrics(ctx context.Context, communityID string, resp
 			CommunityID: cm.CommunityId,
 			PeriodStart: periodStart,
 			PeriodEnd:   periodEnd,
-			Subscribers: cm.Subscribers,
+			Syncs:       cm.Syncs,
 		}
 		if err = community.CommunityMetricInsertWithDefaults(ctx, t.q, local).Scan(&local); err != nil {
 			return errorsx.Wrap(err, "failed to insert community metric")

@@ -63,7 +63,10 @@ message PublishedContentSearchRequest {
   // when the content failed to upload to deeppool. content that has not failed is at the
   // infinity timestamp, so any range that excludes infinity selects failed content.
   meta.DateRange failed = 6 [ json_name = "failed" ];
-  reserved 7 to 899;
+  // the sync cursor the client started its sync from, sent with every request of the sync. a request whose
+  // sync is its initial is the first of the sync, which deeppool counts. blank is never counted.
+  string initial = 7 [ json_name = "initial" ];
+  reserved 8 to 899;
   uint64 offset = 900 [ json_name = "offset" ];
   uint64 limit = 901 [ json_name = "limit" ];
   reserved 902 to 999;

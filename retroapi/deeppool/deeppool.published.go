@@ -60,38 +60,6 @@ func (t Published) Sync(ctx context.Context, req *PublishedContentSearchRequest)
 	return &msg, nil
 }
 
-// List returns the published content for a community that belongs to the account making the request.
-func (t Published) List(ctx context.Context, communityID string, req *PublishedContentSearchRequest) (*PublishedContentSearchResponse, error) {
-	var (
-		err  error
-		r    *http.Request
-		resp *http.Response
-		msg  PublishedContentSearchResponse
-	)
-
-	req.CommunityId = communityID
-	params, err := formx.NewEncoder().Encode(req)
-	if err != nil {
-		return nil, err
-	}
-
-	uri := fmt.Sprintf("https://%s/p/?%s", t.endpoint, params.Encode())
-	if r, err = http.NewRequestWithContext(ctx, http.MethodGet, uri, nil); err != nil {
-		return nil, err
-	}
-
-	if resp, err = httpx.AsError(t.c.Do(r)); err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if err = jsonx.UnmarshalRead(resp.Body, &msg); err != nil {
-		return nil, err
-	}
-
-	return &msg, nil
-}
-
 // Publish publishes content to a community in deeppool.
 func (t Published) Publish(ctx context.Context, communityID string, pc *PublishedContent) (*PublishContentResponse, error) {
 	var (

@@ -7,7 +7,8 @@ message CommunityMetric {
   string community_id = 2 [ json_name = "community_id" ];
   string period_start = 3 [ json_name = "period_start" ];
   string period_end = 4 [ json_name = "period_end" ];
-  uint32 subscribers = 5 [ json_name = "subscribers" ];
+  // content syncs during the period.
+  uint32 syncs = 5 [ json_name = "syncs" ];
 }
 
 message PublishedContentMetric {

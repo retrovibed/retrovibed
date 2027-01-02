@@ -51,6 +51,6 @@ func CommunityMetricOptionFromDB(cm community.CommunityMetric) func(*CommunityMe
 		m.CommunityId = cm.CommunityID
 		m.PeriodStart = grpcx.EncodeTime(cm.PeriodStart)
 		m.PeriodEnd = grpcx.EncodeTime(cm.PeriodEnd)
-		m.Subscribers = cm.Subscribers
+		m.Syncs = cm.Syncs
 	}
 }

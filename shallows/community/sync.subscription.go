@@ -43,11 +43,12 @@ func SyncContentFromDeeppool(ctx context.Context, q sqlx.Queryer, client deeppoo
 	// content from before the subscription is only listed.
 	since := max(c.SyncCursorPublishedContent, uuidx.NewV7AtTime(c.SubscribedAt).String())
 	cursor := c.SyncCursorPublishedContent
-	for offset, more := uint64(0), true; more; offset++ {
+	for more := true; more; {
+		// pages follow the cursor, deeppool counts the request whose sync is the initial, the first.
 		resp, err := client.Sync(ctx, &deeppool.PublishedContentSearchRequest{
 			CommunityId: communityID,
-			Sync:        c.SyncCursorPublishedContent,
-			Offset:      offset,
+			Sync:        cursor,
+			Initial:     c.SyncCursorPublishedContent,
 			Limit:       limit,
 		})
 		if err != nil {
@@ -69,7 +70,7 @@ func SyncContentFromDeeppool(ctx context.Context, q sqlx.Queryer, client deeppoo
 		return synced, nil
 	}
 
-	// the pages are newest first, the cursor can only move once all of them are recorded.
+	// pages follow a local cursor, the recorded one can only move once all of them are recorded.
 	c.SyncCursorPublishedContent = cursor
 	return synced, errorsx.Wrapf(CommunityInsertWithDefaults(ctx, q, c).Scan(&c), "unable to record the sync cursor of %s", c.ID)
 }

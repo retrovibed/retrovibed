@@ -430,9 +430,12 @@ type PublishedContentSearchRequest struct {
 	Published *DateRange `protobuf:"bytes,5,opt,name=published,proto3" json:"published,omitempty"`
 	// when the content failed to upload to deeppool. content that has not failed is at the
 	// infinity timestamp, so any range that excludes infinity selects failed content.
-	Failed        *DateRange `protobuf:"bytes,6,opt,name=failed,proto3" json:"failed,omitempty"`
-	Offset        uint64     `protobuf:"varint,900,opt,name=offset,proto3" json:"offset,omitempty"`
-	Limit         uint64     `protobuf:"varint,901,opt,name=limit,proto3" json:"limit,omitempty"`
+	Failed *DateRange `protobuf:"bytes,6,opt,name=failed,proto3" json:"failed,omitempty"`
+	// the sync cursor the client started its sync from, sent with every request of the sync. a request whose
+	// sync is its initial is the first of the sync, which deeppool counts. blank is never counted.
+	Initial       string `protobuf:"bytes,7,opt,name=initial,proto3" json:"initial,omitempty"`
+	Offset        uint64 `protobuf:"varint,900,opt,name=offset,proto3" json:"offset,omitempty"`
+	Limit         uint64 `protobuf:"varint,901,opt,name=limit,proto3" json:"limit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -507,6 +510,13 @@ func (x *PublishedContentSearchRequest) GetFailed() *DateRange {
 		return x.Failed
 	}
 	return nil
+}
+
+func (x *PublishedContentSearchRequest) GetInitial() string {
+	if x != nil {
+		return x.Initial
+	}
+	return ""
 }
 
 func (x *PublishedContentSearchRequest) GetOffset() uint64 {
@@ -624,16 +634,17 @@ const file_community_community_publish_proto_rawDesc = "" +
 	"\x1cPublishContentDeleteResponse\x12T\n" +
 	"\x11published_content\x18\x01 \x01(\v2&.retrovibed.community.PublishedContentR\x11published_content\"c\n" +
 	"#PublishContentDeleteLineageResponse\x12<\n" +
-	"\x05items\x18\x01 \x03(\v2&.retrovibed.community.PublishedContentR\x05items\"\xaf\x02\n" +
+	"\x05items\x18\x01 \x03(\v2&.retrovibed.community.PublishedContentR\x05items\"\xc9\x02\n" +
 	"\x1dPublishedContentSearchRequest\x12\"\n" +
 	"\fcommunity_id\x18\x01 \x01(\tR\fcommunity_id\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12\x12\n" +
 	"\x04sync\x18\x03 \x01(\tR\x04sync\x12)\n" +
 	"\acreated\x18\x04 \x01(\v2\x0f.meta.DateRangeR\acreated\x12-\n" +
 	"\tpublished\x18\x05 \x01(\v2\x0f.meta.DateRangeR\tpublished\x12'\n" +
-	"\x06failed\x18\x06 \x01(\v2\x0f.meta.DateRangeR\x06failed\x12\x17\n" +
+	"\x06failed\x18\x06 \x01(\v2\x0f.meta.DateRangeR\x06failed\x12\x18\n" +
+	"\ainitial\x18\a \x01(\tR\ainitial\x12\x17\n" +
 	"\x06offset\x18\x84\a \x01(\x04R\x06offset\x12\x15\n" +
-	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\a\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"\xe6\x01\n" +
+	"\x05limit\x18\x85\a \x01(\x04R\x05limitJ\x05\b\b\x10\x84\aJ\x06\b\x86\a\x10\xe8\a\"\xe6\x01\n" +
 	"\x1ePublishedContentSearchResponse\x12=\n" +
 	"\tcommunity\x18\x01 \x01(\v2\x1f.retrovibed.community.CommunityR\tcommunity\x12G\n" +
 	"\x04next\x18\x02 \x01(\v23.retrovibed.community.PublishedContentSearchRequestR\x04next\x12<\n" +

@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"slices"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -63,17 +64,18 @@ func TestSyncContent(t *testing.T) {
 		return sqltestx.Count(t, q, "SELECT COUNT(*) FROM torrents_metadata WHERE initiated_at < 'infinity'")
 	}
 
-	// serves the items of a community the way deeppool does, newest first.
+	// serves the items of a community the way deeppool does, in the order they're given.
 	hosted := func(q sqlx.Queryer, downloads eqx.Queue, requests *atomic.Int32, items ...*deeppool.PublishedContent) ContentDeeppool {
 		return NewContentDeeppool(q, deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
 			requests.Add(1)
 			params := req.URL.Query()
-			offset, _ := strconv.Atoi(params.Get("offset"))
 			limit, _ := strconv.Atoi(params.Get("limit"))
 			msg := &deeppool.PublishedContentSearchResponse{}
 			if req.URL.Path == "/p/sync" {
+				// oldest first, after the cursor.
 				after := slices.DeleteFunc(slices.Clone(items), func(pc *deeppool.PublishedContent) bool { return pc.Id <= params.Get("sync") })
-				msg.Items = after[min(offset*limit, len(after)):min((offset+1)*limit, len(after))]
+				slices.SortFunc(after, func(a, b *deeppool.PublishedContent) int { return strings.Compare(a.Id, b.Id) })
+				msg.Items = after[:min(limit, len(after))]
 			}
 			body, _ := jsonx.Marshal(msg)
 			return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}
@@ -361,6 +363,30 @@ func TestSyncContent(t *testing.T) {
 			require.Equal(t, 1, wq.Len())
 		})
 
+		t.Run("pages by cursor and sends the initial cursor with every page", func(t *testing.T) {
+			q := sqltestx.Metadatabase(t)
+			c := subscribe(t, q, CommunityURLFromDomain("example"))
+			items := make([]*deeppool.PublishedContent, 0, 257)
+			for n := range cap(items) {
+				items = append(items, published(c, n, time.Now()))
+			}
+
+			var syncs, initials, offsets []string
+			client := deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
+				params := req.URL.Query()
+				syncs, initials, offsets = append(syncs, params.Get("sync")), append(initials, params.Get("initial")), append(offsets, params.Get("offset"))
+				after := slices.DeleteFunc(slices.Clone(items), func(pc *deeppool.PublishedContent) bool { return pc.Id <= params.Get("sync") })
+				body, _ := jsonx.Marshal(&deeppool.PublishedContentSearchResponse{Items: after[:min(256, len(after))]})
+				return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(body))}
+			}))
+
+			_, err := SyncContentFromDeeppool(t.Context(), q, client, c.ID, false)
+			require.NoError(t, err)
+			require.Equal(t, []string{uuidx.Nil().String(), items[255].Id}, syncs, "the second page follows the last id of the first")
+			require.Equal(t, []string{uuidx.Nil().String(), uuidx.Nil().String()}, initials, "every page carries the cursor the sync started from")
+			require.Equal(t, []string{"", ""}, offsets)
+		})
+
 		t.Run("keeps the cursor when a page fails", func(t *testing.T) {
 			q := sqltestx.Metadatabase(t)
 			c := subscribe(t, q, CommunityURLFromDomain("example"))
@@ -370,7 +396,8 @@ func TestSyncContent(t *testing.T) {
 			}
 
 			client := deeppool.NewPublished(httptestx.NewTestClient(func(req *http.Request) *http.Response {
-				if req.URL.Query().Get("offset") == "1" {
+				// the second page, the cursor has moved.
+				if req.URL.Query().Get("sync") != uuidx.Nil().String() {
 					return &http.Response{StatusCode: http.StatusBadGateway, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(nil))}
 				}
 				body, _ := jsonx.Marshal(&deeppool.PublishedContentSearchResponse{Items: items})
