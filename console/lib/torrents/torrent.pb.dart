@@ -165,8 +165,6 @@ class TorrentSettings extends $pb.GeneratedMessage {
     $core.bool? debug,
     Limit? download,
     Limit? upload,
-    Limit? inbound,
-    Limit? outbound,
     Peers? peers,
     $fixnum.Int64? maximumRequests,
     $core.Iterable<$core.String>? trackers,
@@ -184,8 +182,6 @@ class TorrentSettings extends $pb.GeneratedMessage {
     if (debug != null) result.debug = debug;
     if (download != null) result.download = download;
     if (upload != null) result.upload = upload;
-    if (inbound != null) result.inbound = inbound;
-    if (outbound != null) result.outbound = outbound;
     if (peers != null) result.peers = peers;
     if (maximumRequests != null) result.maximumRequests = maximumRequests;
     if (trackers != null) result.trackers.addAll(trackers);
@@ -218,10 +214,6 @@ class TorrentSettings extends $pb.GeneratedMessage {
     ..aOM<Limit>(1000, _omitFieldNames ? '' : 'download',
         subBuilder: Limit.$_createMessage)
     ..aOM<Limit>(1001, _omitFieldNames ? '' : 'upload',
-        subBuilder: Limit.$_createMessage)
-    ..aOM<Limit>(1002, _omitFieldNames ? '' : 'inbound',
-        subBuilder: Limit.$_createMessage)
-    ..aOM<Limit>(1003, _omitFieldNames ? '' : 'outbound',
         subBuilder: Limit.$_createMessage)
     ..aOM<Peers>(1004, _omitFieldNames ? '' : 'peers',
         subBuilder: Peers.$_createMessage)
@@ -365,50 +357,28 @@ class TorrentSettings extends $pb.GeneratedMessage {
   @$pb.TagNumber(1001)
   Limit ensureUpload() => $_ensure(11);
 
-  @$pb.TagNumber(1002)
-  Limit get inbound => $_getN(12);
-  @$pb.TagNumber(1002)
-  set inbound(Limit value) => $_setField(1002, value);
-  @$pb.TagNumber(1002)
-  $core.bool hasInbound() => $_has(12);
-  @$pb.TagNumber(1002)
-  void clearInbound() => $_clearField(1002);
-  @$pb.TagNumber(1002)
-  Limit ensureInbound() => $_ensure(12);
-
-  @$pb.TagNumber(1003)
-  Limit get outbound => $_getN(13);
-  @$pb.TagNumber(1003)
-  set outbound(Limit value) => $_setField(1003, value);
-  @$pb.TagNumber(1003)
-  $core.bool hasOutbound() => $_has(13);
-  @$pb.TagNumber(1003)
-  void clearOutbound() => $_clearField(1003);
-  @$pb.TagNumber(1003)
-  Limit ensureOutbound() => $_ensure(13);
-
   @$pb.TagNumber(1004)
-  Peers get peers => $_getN(14);
+  Peers get peers => $_getN(12);
   @$pb.TagNumber(1004)
   set peers(Peers value) => $_setField(1004, value);
   @$pb.TagNumber(1004)
-  $core.bool hasPeers() => $_has(14);
+  $core.bool hasPeers() => $_has(12);
   @$pb.TagNumber(1004)
   void clearPeers() => $_clearField(1004);
   @$pb.TagNumber(1004)
-  Peers ensurePeers() => $_ensure(14);
+  Peers ensurePeers() => $_ensure(12);
 
   @$pb.TagNumber(1005)
-  $fixnum.Int64 get maximumRequests => $_getI64(15);
+  $fixnum.Int64 get maximumRequests => $_getI64(13);
   @$pb.TagNumber(1005)
-  set maximumRequests($fixnum.Int64 value) => $_setInt64(15, value);
+  set maximumRequests($fixnum.Int64 value) => $_setInt64(13, value);
   @$pb.TagNumber(1005)
-  $core.bool hasMaximumRequests() => $_has(15);
+  $core.bool hasMaximumRequests() => $_has(13);
   @$pb.TagNumber(1005)
   void clearMaximumRequests() => $_clearField(1005);
 
   @$pb.TagNumber(1006)
-  $pb.PbList<$core.String> get trackers => $_getList(16);
+  $pb.PbList<$core.String> get trackers => $_getList(14);
 }
 
 class DHTSettings extends $pb.GeneratedMessage {

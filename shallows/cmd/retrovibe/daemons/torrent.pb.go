@@ -139,8 +139,6 @@ type TorrentSettings struct {
 	Debug           bool                   `protobuf:"varint,999,opt,name=debug,proto3" json:"debug,omitempty"`
 	Download        *Limit                 `protobuf:"bytes,1000,opt,name=download,proto3" json:"download,omitempty"`
 	Upload          *Limit                 `protobuf:"bytes,1001,opt,name=upload,proto3" json:"upload,omitempty"`
-	Inbound         *Limit                 `protobuf:"bytes,1002,opt,name=inbound,proto3" json:"inbound,omitempty"`
-	Outbound        *Limit                 `protobuf:"bytes,1003,opt,name=outbound,proto3" json:"outbound,omitempty"`
 	Peers           *Peers                 `protobuf:"bytes,1004,opt,name=peers,proto3" json:"peers,omitempty"`
 	MaximumRequests uint64                 `protobuf:"varint,1005,opt,name=maximum_requests,proto3" json:"maximum_requests,omitempty"`
 	Trackers        []string               `protobuf:"bytes,1006,rep,name=trackers,proto3" json:"trackers,omitempty"`
@@ -258,20 +256,6 @@ func (x *TorrentSettings) GetDownload() *Limit {
 func (x *TorrentSettings) GetUpload() *Limit {
 	if x != nil {
 		return x.Upload
-	}
-	return nil
-}
-
-func (x *TorrentSettings) GetInbound() *Limit {
-	if x != nil {
-		return x.Inbound
-	}
-	return nil
-}
-
-func (x *TorrentSettings) GetOutbound() *Limit {
-	if x != nil {
-		return x.Outbound
 	}
 	return nil
 }
@@ -459,7 +443,7 @@ const file_torrents_torrent_proto_rawDesc = "" +
 	"\x03max\x18\x02 \x01(\rR\x03max\"1\n" +
 	"\x05Limit\x12\x12\n" +
 	"\x04rate\x18\x01 \x01(\rR\x04rate\x12\x14\n" +
-	"\x05burst\x18\x02 \x01(\rR\x05burst\"\xd1\x04\n" +
+	"\x05burst\x18\x02 \x01(\rR\x05burst\"\x9a\x04\n" +
 	"\x0fTorrentSettings\x12\x12\n" +
 	"\x04seed\x18\x01 \x01(\bR\x04seed\x12\x10\n" +
 	"\x03pex\x18\x02 \x01(\bR\x03pex\x12,\n" +
@@ -474,13 +458,11 @@ const file_torrents_torrent_proto_rawDesc = "" +
 	"\x03log\x18\xe6\a \x01(\bR\x03log\x12\x15\n" +
 	"\x05debug\x18\xe7\a \x01(\bR\x05debug\x12,\n" +
 	"\bdownload\x18\xe8\a \x01(\v2\x0f.torrents.LimitR\bdownload\x12(\n" +
-	"\x06upload\x18\xe9\a \x01(\v2\x0f.torrents.LimitR\x06upload\x12*\n" +
-	"\ainbound\x18\xea\a \x01(\v2\x0f.torrents.LimitR\ainbound\x12,\n" +
-	"\boutbound\x18\xeb\a \x01(\v2\x0f.torrents.LimitR\boutbound\x12&\n" +
+	"\x06upload\x18\xe9\a \x01(\v2\x0f.torrents.LimitR\x06upload\x12&\n" +
 	"\x05peers\x18\xec\a \x01(\v2\x0f.torrents.PeersR\x05peers\x12+\n" +
 	"\x10maximum_requests\x18\xed\a \x01(\x04R\x10maximum_requests\x12\x1b\n" +
 	"\btrackers\x18\xee\a \x03(\tR\btrackersJ\x04\b\x03\x10\x04J\x04\b\n" +
-	"\x10\vJ\x05\b\v\x10\xe6\aR\x0eauto_bootstrapR\x03dht\"y\n" +
+	"\x10\vJ\x05\b\v\x10\xe6\aJ\x06\b\xea\a\x10\xeb\aJ\x06\b\xeb\a\x10\xec\aR\x0eauto_bootstrapR\x03dhtR\ainboundR\boutbound\"y\n" +
 	"\vDHTSettings\x12\x18\n" +
 	"\apassive\x18\x01 \x01(\bR\apassive\x12&\n" +
 	"\x0eauto_bootstrap\x18\x02 \x01(\bR\x0eauto_bootstrap\x12\x11\n" +
@@ -521,14 +503,12 @@ var file_torrents_torrent_proto_goTypes = []any{
 var file_torrents_torrent_proto_depIdxs = []int32{
 	1, // 0: torrents.TorrentSettings.download:type_name -> torrents.Limit
 	1, // 1: torrents.TorrentSettings.upload:type_name -> torrents.Limit
-	1, // 2: torrents.TorrentSettings.inbound:type_name -> torrents.Limit
-	1, // 3: torrents.TorrentSettings.outbound:type_name -> torrents.Limit
-	0, // 4: torrents.TorrentSettings.peers:type_name -> torrents.Peers
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	0, // 2: torrents.TorrentSettings.peers:type_name -> torrents.Peers
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_torrents_torrent_proto_init() }

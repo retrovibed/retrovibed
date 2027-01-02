@@ -23,12 +23,10 @@ message TorrentSettings {
   uint32 port = 9 [ json_name = "port" ];
   bool log = 998 [ json_name = "log" ];
   bool debug = 999 [ json_name = "debug" ];
-  reserved 3, 10, 11 to 997;
-  reserved "auto_bootstrap", "dht";
+  reserved 3, 10, 11 to 997, 1002, 1003;
+  reserved "auto_bootstrap", "dht", "inbound", "outbound";
   Limit download = 1000 [ json_name = "download" ];
   Limit upload = 1001 [ json_name = "upload" ];
-  Limit inbound = 1002 [ json_name = "inbound" ];
-  Limit outbound = 1003 [ json_name = "outbound" ];
   Peers peers = 1004 [ json_name = "peers" ];
   uint64 maximum_requests = 1005 [ json_name = "maximum_requests" ];
   repeated string trackers = 1006 [ json_name = "trackers" ];

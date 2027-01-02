@@ -78,22 +78,6 @@ const TorrentSettings$json = {
       '10': 'upload'
     },
     {
-      '1': 'inbound',
-      '3': 1002,
-      '4': 1,
-      '5': 11,
-      '6': '.torrents.Limit',
-      '10': 'inbound'
-    },
-    {
-      '1': 'outbound',
-      '3': 1003,
-      '4': 1,
-      '5': 11,
-      '6': '.torrents.Limit',
-      '10': 'outbound'
-    },
-    {
       '1': 'peers',
       '3': 1004,
       '4': 1,
@@ -114,8 +98,10 @@ const TorrentSettings$json = {
     {'1': 3, '2': 4},
     {'1': 10, '2': 11},
     {'1': 11, '2': 998},
+    {'1': 1002, '2': 1003},
+    {'1': 1003, '2': 1004},
   ],
-  '10': ['auto_bootstrap', 'dht'],
+  '10': ['auto_bootstrap', 'dht', 'inbound', 'outbound'],
 };
 
 /// Descriptor for `TorrentSettings`. Decode as a `google.protobuf.DescriptorProto`.
@@ -126,11 +112,10 @@ final $typed_data.Uint8List torrentSettingsDescriptor = $convert.base64Decode(
     'NpcDQYByABKAlSA2lwNBIQCgNpcDYYCCABKAlSA2lwNhISCgRwb3J0GAkgASgNUgRwb3J0EhEK'
     'A2xvZxjmByABKAhSA2xvZxIVCgVkZWJ1ZxjnByABKAhSBWRlYnVnEiwKCGRvd25sb2FkGOgHIA'
     'EoCzIPLnRvcnJlbnRzLkxpbWl0Ughkb3dubG9hZBIoCgZ1cGxvYWQY6QcgASgLMg8udG9ycmVu'
-    'dHMuTGltaXRSBnVwbG9hZBIqCgdpbmJvdW5kGOoHIAEoCzIPLnRvcnJlbnRzLkxpbWl0Ugdpbm'
-    'JvdW5kEiwKCG91dGJvdW5kGOsHIAEoCzIPLnRvcnJlbnRzLkxpbWl0UghvdXRib3VuZBImCgVw'
-    'ZWVycxjsByABKAsyDy50b3JyZW50cy5QZWVyc1IFcGVlcnMSKwoQbWF4aW11bV9yZXF1ZXN0cx'
-    'jtByABKARSEG1heGltdW1fcmVxdWVzdHMSGwoIdHJhY2tlcnMY7gcgAygJUgh0cmFja2Vyc0oE'
-    'CAMQBEoECAoQC0oFCAsQ5gdSDmF1dG9fYm9vdHN0cmFwUgNkaHQ=');
+    'dHMuTGltaXRSBnVwbG9hZBImCgVwZWVycxjsByABKAsyDy50b3JyZW50cy5QZWVyc1IFcGVlcn'
+    'MSKwoQbWF4aW11bV9yZXF1ZXN0cxjtByABKARSEG1heGltdW1fcmVxdWVzdHMSGwoIdHJhY2tl'
+    'cnMY7gcgAygJUgh0cmFja2Vyc0oECAMQBEoECAoQC0oFCAsQ5gdKBgjqBxDrB0oGCOsHEOwHUg'
+    '5hdXRvX2Jvb3RzdHJhcFIDZGh0UgdpbmJvdW5kUghvdXRib3VuZA==');
 
 @$core.Deprecated('Use dHTSettingsDescriptor instead')
 const DHTSettings$json = {

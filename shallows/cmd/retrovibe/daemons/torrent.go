@@ -85,8 +85,6 @@ func AutoTorrentSettings(defaults *TorrentSettings, options ...func(*TorrentSett
 		Peers:           &Peers{Min: 16, Max: 64},
 		Upload:          &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
 		Download:        &Limit{Rate: 128 * bytesx.MiB, Burst: 128 * bytesx.MiB},
-		Outbound:        &Limit{Rate: 28, Burst: 16},
-		Inbound:         &Limit{Rate: math.MaxUint32, Burst: math.MaxUint32},
 	}, options...))
 }
 
@@ -315,7 +313,6 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 
 			if metered := netmonx.Metered(); metered {
 				log.Println("applying metered settings to configuration")
-				mcfg.Inbound.Rate = 0         // block inbound connections.
 				mcfg.Upload.Rate = bytesx.KiB // dramatically slow down distribution to peers
 				mcfg.Seed = false             // dont seed
 				mcfg.Resumable = false        // dont attempt to resume downloads
@@ -477,11 +474,11 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	}
 
 	// the outbound rate is the ceiling, within it the pace of dials and dht contacts follows what the network tolerates.
-	ceiling := rate.Limit(langx.FirstNonZero(wgcfg.RateLimitOutbound, cfg.Outbound.Rate, 8))
+	ceiling := rate.Limit(langx.FirstNonZero(wgcfg.RateLimitOutbound, 28))
 	limit := ratex.NewDynamic(
 		rate.NewLimiter(
 			ceiling,
-			int(langx.FirstNonZero(cfg.Outbound.Burst, 16)),
+			16,
 		),
 		// start at half the ceiling, the pace backs off when the network pushes back and grows while it tolerates it.
 		ratex.Initial(ceiling/2),
@@ -493,7 +490,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 	traversal := ratex.NewDynamic(
 		rate.NewLimiter(
 			ceiling,
-			int(langx.FirstNonZero(cfg.Outbound.Burst, 16)),
+			16,
 		),
 		ratex.Initial(ceiling/2),
 		ratex.Min(rate.Every(time.Minute)),
@@ -691,7 +688,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		torrent.ClientConfigDialTimeouts(time.Second, 4*time.Second),
 		torrent.ClientConfigHandshakeTimeout(30*time.Second),
 		torrent.ClientConfigDialPoolSize(128*runtime.NumCPU()),
-		torrent.ClientConfigAcceptLimit(rate.NewLimiter(rate.Limit(langx.FirstNonZero(wgcfg.RateLimitInbound, cfg.Inbound.Rate, math.MaxUint32)), int(cfg.Inbound.Burst))),
+		torrent.ClientConfigAcceptLimit(rate.NewLimiter(rate.Limit(langx.FirstNonZero(wgcfg.RateLimitInbound, math.MaxUint32)), math.MaxInt32)),
 		torrent.ClientConfigMaxOutstandingRequests(int(cfg.MaximumRequests)),
 		torrent.ClientConfigPeerLimits(cfg.Peers.Min, cfg.Peers.Max),
 		torrent.ClientConfigUploadLimit(rate.NewLimiter(rate.Limit(cfg.Upload.Rate), int(cfg.Upload.Burst))),
