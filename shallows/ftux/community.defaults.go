@@ -25,8 +25,13 @@ func PrepareDefaultCommunities() (_ []*deeppool.Community, err error) {
 			},
 			{
 				Id:          "4b43c380-89e5-44f0-a5a1-c4e0b52a4bef",
-				Description: "Retrovibed - media metadata and public search sources (Internet Archive). posters, ratings, descriptions. recommended for desktop/mobile. (~3 GiB)",
+				Description: "Retrovibed - media metadata archives. posters, summary, descriptions. large, only recommended for the free tier, paid accounts include an api for this.",
 				Url:         community.CommunityURLFromDomain("media"),
+			},
+			{
+				Id:          "bcec0704-c71d-4ec8-9211-a58db90b2a25",
+				Description: "Retrovibed - public content. plugins to search and discover freely available media (Internet Archive, Jamendo)",
+				Url:         community.CommunityURLFromDomain("publiccontent"),
 			},
 		})
 
