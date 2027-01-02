@@ -30,7 +30,8 @@ func AutoJWTClient(ctx context.Context, signer ssh.Signer, account string, optio
 		return nil, errorsx.Wrap(err, "failed to create oauth2 http client")
 	}
 
-	return RetryClient(AuthzClient(JWTClientHostname(c, env.Deeppool(), account))), nil
+	// every layer makes its own requests, each needs the options.
+	return RetryClient(AuthzClient(JWTClientHostname(c, env.Deeppool(), account, options...), options...)), nil
 }
 
 // RegistrationJWTClient returns the client Register must be called with: the
@@ -104,8 +105,8 @@ func (t *jwttokensource) Token() (*oauth2.Token, error) {
 	return &oauth2.Token{AccessToken: authed.Profiles[0].Token}, err
 }
 
-func AuthzClient(oauth2c *http.Client) *http.Client {
-	return AuthzClientEndpoint(context.WithValue(context.Background(), oauth2.HTTPClient, HTTPClientDefaults()), oauth2c, fmt.Sprintf("https://%s/m/authz/", env.Deeppool()))
+func AuthzClient(oauth2c *http.Client, options ...httpx.ClientOption) *http.Client {
+	return AuthzClientEndpoint(context.WithValue(context.Background(), oauth2.HTTPClient, HTTPClientDefaults(options...)), oauth2c, fmt.Sprintf("https://%s/m/authz/", env.Deeppool()))
 }
 
 func AuthzClientLibrary(tls *tls.Config, oauth2c *http.Client, endpoint string) *http.Client {
