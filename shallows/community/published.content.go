@@ -122,6 +122,20 @@ func PublishedContentQueryFailed(r timex.Range) squirrel.Sqlizer {
 	return squirrelx.Between("published_content.failed_at", ducktype.NewNullTime(r.Start), ducktype.NewNullTime(r.End))
 }
 
+// PublishedContentQueryLineage restricts the results to the versions of one lineage within a community.
+func PublishedContentQueryLineage(communityID, lineageID string) squirrel.Sqlizer {
+	return squirrel.And{
+		squirrel.Expr("published_content.community_id = ?", communityID),
+		squirrel.Expr("published_content.lineage_id = ?", lineageID),
+	}
+}
+
+// PublishedContentQueryIDBefore restricts the results to content older than the id, ids are uuidv7
+// so they sort by creation time.
+func PublishedContentQueryIDBefore(id string) squirrel.Sqlizer {
+	return squirrel.Lt{"published_content.id": id}
+}
+
 func PublishedContentQueryNotTombstoned() squirrel.Sqlizer {
 	return squirrel.Expr("published_content.tombstoned_at = 'infinity'")
 }
