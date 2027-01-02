@@ -36,7 +36,6 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/communityapi"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/ddiscapi"
-	"github.com/retrovibed/retrovibed/shallows/dnscache"
 	"github.com/retrovibed/retrovibed/shallows/downloads"
 	"github.com/retrovibed/retrovibed/shallows/ftuxapi"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
@@ -177,19 +176,6 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		queuesdir           = userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "queues.d")
 	)
 
-	// socialnetDialer/socialResolver back the "social ring" - the deeppool
-	// api (deepjwt) client, publishing and recommendations traffic - kept
-	// deliberately separate from distributionnetDialer/distributionnetResolver
-	// below, which back the distribution ring torrents and search plugins use.
-	socialnetResolver := dnscache.AutoProxyResolver()
-	socialringDialer := netx.NewDialerProxy(wireguardx.DefaultDialer(nil, socialnetResolver))
-
-	// distributionnet is the network used for accessing distributing content.
-	// since content distribution is sensitive data (privacy) we isolate it
-	// from general (socialnet) traffic.
-	distributionringResolver := dnscache.AutoProxyResolver()
-	distributionringDialer := netx.NewDialerProxy(wireguardx.DefaultDialer(nil, distributionringResolver))
-
 	rootstore := fsx.DirVirtual(env.RootStorageDir())
 	mediastore := fsx.DirVirtual(env.MediaDir())
 	tvfs := fsx.DirVirtual(env.TorrentDir())
@@ -285,9 +271,27 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	// background management of networks.
-	errorsx.Log(errorsx.Wrap(meta.NewWireguardNetworkBackgroundAuto(gctx.Context, wireguardx.ConfigDirectory(), meta.WireguardRingSocial, db, socialringDialer, socialnetResolver), "social ring failed"))
-	// too tied up in torrent.go to generalize this yet.
-	// errorsx.Log(errorsx.Wrap(meta.NewWireguardNetworkBackgroundAuto(gctx.Context, wireguardx.ConfigDirectory(), meta.WireguardRingDistribution, db, distributionringDialer), "distribution ring failed"))
+
+	// socialnetDialer/socialResolver back the "social ring" - publishing and
+	// recommendations traffic - kept deliberately separate from
+	// distributionnetDialer/distributionnetResolver below, which back the
+	// distribution ring torrents, search plugins and the deeppool api (deepjwt) client use.
+	social, err := meta.NewRing(gctx.Context, wireguardx.ConfigDirectory(), meta.WireguardRingSocial, db)
+	errorsx.Log(errorsx.Wrap(err, "social ring failed"))
+	socialringDialer, socialnetResolver := social.Dialer, social.Resolver
+
+	// distributionnet is the network used for accessing distributing content.
+	// since content distribution is sensitive data (privacy) we isolate it
+	// from general (socialnet) traffic.
+	distribution, err := meta.NewRing(
+		gctx.Context,
+		wireguardx.ConfigDirectory(),
+		meta.WireguardRingDistribution,
+		db,
+		meta.RingOptionDoH(envx.String("", env.TorrentDoHEndpoint)),
+	)
+	errorsx.Log(errorsx.Wrap(err, "distribution ring failed"))
+	distributionringDialer, distributionringResolver := distribution.Dialer, distribution.Resolver
 
 	if t.AutoDefaultSubscriptions {
 		log.Println("checkpoint - initialize default feeds")
@@ -297,28 +301,24 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	}
 
 	if !authz.LocalOnly {
-		if c, err := authn.AutoJWTClient(
+		// we allow the login to fail the application should function even without the api.
+		// it logs in on first use, requests fail until it succeeds.
+		deepjwt = authn.LazyJWTClient(
 			gctx.Context,
 			id,
 			gctx.AccountID,
 			// its important that the dialer option is the first in the list.
 			// that way we ensure the dialer doesnt cause a panic or we leak connections.
-			authn.ClientOptionDialer(socialringDialer),
-		); err == nil {
-			deepjwt = c
-			go AutoRegistration(
-				gctx.Context,
-				id,
-				gctx.AccountID,
-				// its important that the dialer option is the first in the list.
-				// that way we ensure the dialer doesnt cause a panic or we leak connections.
-				authn.ClientOptionDialer(socialringDialer),
-			)
-		} else {
-			// we allow creation to fail the application should function even without the api.
-			// just warn that the api is unavailable.
-			errorsx.Log(errorsx.Wrap(err, "failed to setup oauth2, api will fail"))
-		}
+			authn.ClientOptionDialer(distributionringDialer),
+		)
+		go AutoRegistration(
+			gctx.Context,
+			id,
+			gctx.AccountID,
+			// its important that the dialer option is the first in the list.
+			// that way we ensure the dialer doesnt cause a panic or we leak connections.
+			authn.ClientOptionDialer(distributionringDialer),
+		)
 	}
 
 	var tstore storage.ClientImpl = blockcache.NewTorrentFromVirtualFS(tvfs)
@@ -456,8 +456,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 		resume,
 		plugins,
 		peertube,
-		distributionringDialer,
-		distributionringResolver,
+		distribution,
 		tpool,
 	)
 
@@ -659,7 +658,7 @@ func (t Command) Run(gctx *cmdopts.Global, sshid *cmdopts.SSHID, tlscfg *cmdopts
 	metaapi.NewHTTPAuthz(db).Bind(metamux.PathPrefix("/authz").Subrouter())
 
 	diagmux := httpmux.PathPrefix("/diagnostics").Subrouter()
-	metaapi.NewHTTPDiagnostics(torrenting.WireguardSnapshot).Bind(diagmux.PathPrefix("/network").Subrouter())
+	metaapi.NewHTTPDiagnostics(distribution.Snapshot).Bind(diagmux.PathPrefix("/network").Subrouter())
 	metaapi.NewHTTPTorrentDiagnostics(db).Bind(diagmux.PathPrefix("/torrent").Subrouter())
 	metaapi.NewHTTPDHTDiagnostics(torrenting.DHTSnapshot).Bind(diagmux.PathPrefix("/dht").Subrouter())
 	metaapi.NewHTTPDiscoveryDiagnostics(db, torrenting.DiscoverySnapshot).Bind(diagmux.PathPrefix("/discovery").Subrouter())

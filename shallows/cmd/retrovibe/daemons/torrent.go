@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"math"
 	"net"
 	"net/http"
 	"net/netip"
@@ -34,15 +33,12 @@ import (
 	"github.com/retrovibed/retrovibed/retroapi/httpx"
 	"github.com/retrovibed/retrovibed/retroapi/jsonx"
 	"github.com/retrovibed/retrovibed/retroapi/netmonx"
-	retronetx "github.com/retrovibed/retrovibed/retroapi/netx"
 	"github.com/retrovibed/retrovibed/retroapi/ratex"
 	"github.com/retrovibed/retrovibed/retroapi/searchplugin"
 	"github.com/retrovibed/retrovibed/retroapi/userx"
-	"github.com/retrovibed/retrovibed/retroapi/uuidx"
 	"github.com/retrovibed/retrovibed/shallows/cmd/cmdopts"
 	"github.com/retrovibed/retrovibed/shallows/ddisc"
 	"github.com/retrovibed/retrovibed/shallows/ddisc/ddisctorrent"
-	"github.com/retrovibed/retrovibed/shallows/dnscache"
 	"github.com/retrovibed/retrovibed/shallows/internal/asyncx"
 	"github.com/retrovibed/retrovibed/shallows/internal/cachex"
 	"github.com/retrovibed/retrovibed/shallows/internal/contextx"
@@ -53,17 +49,13 @@ import (
 	"github.com/retrovibed/retrovibed/shallows/internal/langx"
 	"github.com/retrovibed/retrovibed/shallows/internal/md5x"
 	"github.com/retrovibed/retrovibed/shallows/internal/netx"
-	"github.com/retrovibed/retrovibed/shallows/internal/stringsx"
 	"github.com/retrovibed/retrovibed/shallows/internal/timex"
 	"github.com/retrovibed/retrovibed/shallows/internal/torrentx"
-	"github.com/retrovibed/retrovibed/shallows/internal/wireguardx"
 	"github.com/retrovibed/retrovibed/shallows/library"
 	"github.com/retrovibed/retrovibed/shallows/meta"
 	"github.com/retrovibed/retrovibed/shallows/tracking"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/time/rate"
-	"golang.zx2c4.com/wireguard/device"
-	"golang.zx2c4.com/wireguard/tun/netstack"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -100,8 +92,7 @@ func newTorrenting(
 	resume *asyncx.Wakeup,
 	plugins searchplugin.T,
 	peertube ddisc.DiscoverStrategy,
-	dialer netx.DialerProxy,
-	dnscacheResolver *dnscache.ProxyPtr,
+	ring *meta.Ring,
 	tpool *asynccompute.Pool[torrentx.TrackerRequest],
 ) _torrenting {
 	return _torrenting{
@@ -116,7 +107,7 @@ func newTorrenting(
 		peercachepath:    userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "torrent.peers"),
 		samplecachepath:  userx.DefaultCacheDirectory(userx.DefaultRelRoot(), "torrent.bep51.samples"),
 		machineid:        cmdopts.MachineID(),
-		wgconfigdir:      wireguardx.ConfigDirectory(),
+		ring:             ring,
 		db:               db,
 		id:               id,
 		rootstore:        root,
@@ -130,11 +121,8 @@ func newTorrenting(
 		_tclient:         &atomic.Pointer[torrent.Client]{},
 		_trackers:        &cachex.Ptr[[]string]{},
 		_trackerpool:     tpool,
-		_dnscache:        dnscacheResolver,
-		_wgdev:           &atomic.Pointer[device.Device]{},
 		_dhts:            &atomic.Pointer[dht.Server]{},
 		_discovery:       &atomic.Pointer[ddisc.Snapshot]{},
-		_dialer:          dialer,
 	}
 }
 
@@ -149,7 +137,7 @@ type _torrenting struct {
 	peercachepath    string
 	samplecachepath  string
 	machineid        string
-	wgconfigdir      string
+	ring             *meta.Ring
 	db               *sql.DB
 	id               ssh.Signer
 	rootstore        fsx.Virtual
@@ -162,11 +150,8 @@ type _torrenting struct {
 	peertube         ddisc.DiscoverStrategy
 	_tclient         *atomic.Pointer[torrent.Client]
 	_trackers        *cachex.Ptr[[]string]
-	_dnscache        *dnscache.ProxyPtr
-	_wgdev           *atomic.Pointer[device.Device]
 	_dhts            *atomic.Pointer[dht.Server]
 	_discovery       *atomic.Pointer[ddisc.Snapshot]
-	_dialer          netx.DialerProxy
 	_trackerpool     *asynccompute.Pool[torrentx.TrackerRequest]
 	cond             *sync.Cond
 	_reloadStopped   chan struct{}
@@ -206,21 +191,9 @@ func (t *_torrenting) resetPrevious() {
 		errorsx.Log(errorsx.Wrap(c.Close(), "failed to close previous client"))
 	}
 
-	if dev := t._wgdev.Load(); dev != nil {
-		dev.Close()
-		<-dev.Wait()
-	}
-
 	if d := t._dhts.Load(); d != nil {
 		errorsx.Log(errorsx.Wrap(d.Close(), "failed to close previous dht"))
 	}
-}
-
-func (t *_torrenting) WireguardSnapshot() (wireguardx.Statistics, error) {
-	if dev := t._wgdev.Load(); dev != nil {
-		return wireguardx.Snapshot(dev)
-	}
-	return wireguardx.Statistics{}, nil
 }
 
 func (t *_torrenting) DHTSnapshot() (dht.ServerStats, error) {
@@ -330,6 +303,7 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 				_done(contextx.IgnoreCancelled(cause))
 			}
 
+			seen := t.ring.Generation() // taken before Init, so a replacement during it isn't missed.
 			if err := t.Init(_ctx, asyncfailure, mcfg, mdht, mdisc); err != nil {
 				_done(err)
 				errorsx.Log(errorsx.Wrap(err, "reloading torrent failed"))
@@ -340,15 +314,26 @@ func (t *_torrenting) Reload(ctx context.Context, cfg *TorrentSettings, dhtcfg *
 			}
 
 			log.Println("torrent client initialized, waiting for reload signal")
+			// the sockets belong to the network they were opened on.
+			replaced := make(chan struct{})
+			go func() {
+				// fails once _ctx is cancelled, which ends this goroutine.
+				if t.ring.Wait(_ctx, seen) == nil {
+					close(replaced)
+				}
+			}()
+
 			select {
 			case <-reload:
 				log.Println("reload signal received")
-				_done(nil)
+			case <-replaced:
+				log.Println("network replaced")
 			case <-ctx.Done():
 				_done(nil)
 				errorsx.Log(context.Cause(ctx))
 				return
 			}
+			_done(nil)
 
 			log.Println("reloading torrent client")
 		}
@@ -387,7 +372,7 @@ func (t *_torrenting) Watch(ctx context.Context, paths ...string) error {
 
 	watch := make([]string, 0, len(paths)+4)
 	watch = append(watch, paths...)
-	watch = append(watch, t.cfgpath, t.dhtcfgpath, t.discoverycfgpath, t.wgconfigdir)
+	watch = append(watch, t.cfgpath, t.dhtcfgpath, t.discoverycfgpath)
 
 	if err := fsx.Watch(ctx, t.cond, watch...); err != nil {
 		return err
@@ -404,9 +389,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	var (
 		tnetwork     torrent.Gateway
-		wgnet        *netstack.Net
 		firewall     torrent.ClientConfigOption
-		wgcfg        meta.Wireguard
 		dhts         *dht.Server
 		peerid                  = int160.New(ssh.FingerprintSHA256(t.id.PublicKey()))
 		torrentpeers            = t.peercachepath
@@ -440,6 +423,12 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	t.resetPrevious()
 
+	network := t.ring.Current()
+	if network == nil {
+		return errorsx.New("distribution network is unavailable")
+	}
+	wgnet, wgcfg := network.Net, network.Settings
+
 	log.Println("------------------------------------------------------- initiated torrent initialization -------------------------------------------------------")
 	defer log.Println("------------------------------------------------------- completed torrent initialization -------------------------------------------------------")
 
@@ -469,30 +458,10 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		bootstrap = langx.Compose(bootstrap, dht.OptionBootstrapGlobal)
 	}
 
-	if err = meta.WireguardCurrent(dctx, t.db, uint32(meta.WireguardRingDistribution)).Scan(&wgcfg); errorsx.Ignore(err, sql.ErrNoRows) != nil {
-		return errorsx.Wrap(err, "failed to read wireguard config")
-	}
-
-	// the outbound rate is the ceiling, within it the pace of dials and dht contacts follows what the network tolerates.
-	ceiling := rate.Limit(langx.FirstNonZero(wgcfg.RateLimitOutbound, 28))
-	limit := ratex.NewDynamic(
-		rate.NewLimiter(
-			ceiling,
-			16,
-		),
-		// start at half the ceiling, the pace backs off when the network pushes back and grows while it tolerates it.
-		ratex.Initial(ceiling/2),
-		ratex.Min(rate.Every(time.Minute)),
-		ratex.Unit(1),
-	)
-	paced := retronetx.NewPaced(limit)
 	// traversals pace their queries with a limiter of their own, the paced socket spends a token on each first contact.
 	traversal := ratex.NewDynamic(
-		rate.NewLimiter(
-			ceiling,
-			16,
-		),
-		ratex.Initial(ceiling/2),
+		rate.NewLimiter(network.Ceiling, network.Burst),
+		ratex.Initial(network.Ceiling/2),
 		ratex.Min(rate.Every(time.Minute)),
 		ratex.Unit(1),
 	)
@@ -508,81 +477,28 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		Method(ddisctorrent.MethodDisc, ddisctorrent.NewDiscovered(t.db, partitions)).
 		Method(ddisctorrent.MethodMedia, ddisctorrent.NewMediaRecorder(t.db))
 
-	// the guard of the sockets and dialers, and the options of the tunnel. when debugging they count what the sockets
-	// do and what crosses the tunnel, the pacer only sees what it paces.
-	var (
-		guard     retronetx.Guard = paced
-		wgdiag    *wireguardx.Diagnostics
-		netreport = func(...time.Duration) string { return "" }
-	)
-
 	if dhtcfg.Debug {
-		stats := retronetx.NewDiagnostics(paced, retronetx.DiagnosticsOptionRefused(paced.Refused))
-		wgdiag = wireguardx.NewDiagnostics()
-		guard = stats
-
-		// netreport is the tunnel and the sockets over each window as one block, written in one piece
+		// the tunnel and the sockets over each window as one block, written in one piece
 		// so other output can't land in the middle of it.
-		netreport = func(windows ...time.Duration) string {
-			return fmt.Sprintf("%s\n%s\n", wgdiag.Recent(windows...), stats.Recent(windows...))
-		}
-
 		netflow := func(context.Context) error {
-			fmt.Fprintf(os.Stderr, "=== Network Flow Diagnostics (%s) ===\n%s", time.Now().Format(time.TimeOnly), netreport(time.Minute, 10*time.Minute))
+			windows := []time.Duration{time.Minute, 10 * time.Minute}
+			fmt.Fprintf(os.Stderr, "=== Network Flow Diagnostics (%s) ===\n%s\n%s\n", time.Now().Format(time.TimeOnly), t.ring.Traffic().Recent(windows...), network.Stats.Recent(windows...))
 			return nil
 		}
 
-		go wgdiag.Sample(dctx)
-		go stats.Sample(dctx)
 		go timex.NowAndEvery(dctx, time.Minute, netflow)
 		go debugx.OnSignal(dctx, netflow, syscall.SIGUSR1)
 	}
 
-	if path := fsx.DirVirtual(t.wgconfigdir).Path(uuidx.FromStringOrNil(wgcfg.ID).String()); fsx.Exists(path) {
-		wcfg, err := wireguardx.Parse(path)
-		if err != nil {
-			return errorsx.Wrapf(err, "unable to parse wireguard configuration: %s", path)
-		}
-
-		log.Println("loaded wireguard configuration", path)
-
-		var wgdev *device.Device
-		if wgnet, wgdev, err = torrentx.WireguardSocket(
-			dctx,
-			wcfg,
-			wireguardx.WithTunnelDiagnostics(wgdiag),
-			wireguardx.WithOnDead(func(s wireguardx.Statistics) {
-				// the vpn blocks on how quickly new addresses are contacted, record what we were doing leading up to the drop.
-				// the death is always logged, the traffic leading up to it only when debugging.
-				fmt.Fprintf(os.Stderr, "=== Network Flow at Tunnel Death ===\nEndpoint:   %s\nLast Sync:  %d seconds ago\nData Sent:  %d bytes\nData Recv:  %d bytes\n", s.Endpoint, time.Now().Unix()-s.LastHandshakeSec, s.TXBytes, s.RXBytes)
-				fmt.Fprint(os.Stderr, netreport(time.Minute, 5*time.Minute, 15*time.Minute))
-			}),
-			wireguardx.WithExpiry(time.Duration(wgcfg.AutohealExpiry)),
-			// the configuration takes precedence, then the environment, then the default of autoheal.
-			wireguardx.WithMax(langx.FirstNonZero(time.Duration(wgcfg.AutohealMax), envx.Duration(0, env.WireguardAutohealMax))),
-			wireguardx.WithHealthcheck(
-				wireguardx.HealthCheckDNS(t._dnscache, "google.com"),
-			),
-		); err != nil {
-			return errorsx.Wrap(err, "unable to setup wireguard tunnel")
-		}
-		t._wgdev.Store(wgdev)
-
+	if wgnet != nil {
 		log.Println("------------------------------------", cfg.Port, wgcfg.Port, "------------------------------------")
-		t._dnscache.Store(
-			dnscache.New(
-				// hostnames are resolved inside the tunnel, the configuration takes precedence over the environment.
-				wireguardx.TunnelResolver(wgnet, wcfg, stringsx.First(wgcfg.DNSOverHTTPS, envx.String("", env.TorrentDoHEndpoint))),
-				dnscache.CacheOptionRateLimit(wgcfg.RateLimitDNS),
-			),
-		)
 
 		dhts, err = dht.NewServer(
 			dhtk,
 			dht.OptionNodeID(peerid),
 			dht.OptionMuxer(tmux),
-			dht.OptionHostResolver(t._dnscache),
-			torrentx.AutomaticIP(wcfg, wgnet, wgcfg.Port),
+			dht.OptionHostResolver(t.ring.Resolver),
+			torrentx.AutomaticIP(network.Config, wgnet, wgcfg.Port),
 			dhtinfo,
 			dhtdebug,
 			bootstrap,
@@ -598,22 +514,20 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		tnetwork, err = torrentx.SetupTorrentBinder(
 			wgnet,
 			uint16(cfg.Port),
-			guard,
+			network.Stats,
 		)
 		if err != nil {
 			return errorsx.Wrap(err, "unable to setup torrent binder")
 		}
 
 	} else {
-		t._dnscache.Store(dnscache.New(dnscache.System(10 * time.Minute)))
-
-		log.Println("no wireguard configuration found at", path, wgnet == nil)
+		log.Println("no wireguard configuration, using the host network")
 
 		dhts, err = dht.NewServer(
 			dhtk,
 			dht.OptionNodeID(peerid),
 			dht.OptionMuxer(tmux),
-			dht.OptionHostResolver(t._dnscache),
+			dht.OptionHostResolver(t.ring.Resolver),
 			dht.OptionOnQuery(func(source netip.AddrPort, query *krpc.Msg) (propagate bool) {
 				const samplerate = 0.01
 				ctx, done := context.WithTimeout(context.Background(), time.Second)
@@ -635,14 +549,14 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		t._dhts.Store(dhts)
 
 		log.Println("------------------------------------", cfg.Port, wgcfg.Port, "------------------------------------")
-		if tnetwork, err = torrentx.Autosocket(uint16(cfg.Port), guard); err != nil {
+		if tnetwork, err = torrentx.Autosocket(uint16(cfg.Port), network.Stats); err != nil {
 			return errorsx.Wrap(err, "unable to setup torrent socket")
 		}
 	}
 
 	pacing := func(context.Context) error {
-		in, out := paced.PacketRates()
-		log.Printf("paced: limit %.1f/s established %d refused %d packets in %.1f/s out %.1f/s\n", float64(limit.Limit()), paced.Established(), paced.Refused(), in, out)
+		in, out := network.Paced.PacketRates()
+		log.Printf("paced: limit %.1f/s established %d refused %d packets in %.1f/s out %.1f/s\n", float64(network.Limit.Limit()), network.Paced.Established(), network.Paced.Refused(), in, out)
 		return nil
 	}
 	go timex.NowAndEvery(dctx, time.Minute, pacing)
@@ -671,10 +585,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	log.Printf("USING STORAGE %T - %s\n", t.tstore, t.tvfs.Path())
 
-	// the shared dialer is how the tracker announces, webseeds, importer and plugins reach the network, those open
-	// their own sockets on the tunnel so they are paced here, the binder only paces the peer sockets it was given.
 	t._trackers.Store(cachex.NewStatic(cfg.Trackers))
-	t._dialer.Store(guard.Dialer(wireguardx.DefaultDialer(wgnet, t._dnscache)))
 
 	torconfig := torrent.NewDefaultClientConfig(
 		torrent.NewMetadataCache(t.tvfs.Path()),
@@ -682,13 +593,13 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 		torrent.ClientConfigCacheDirectory(t.tvfs.Path()),
 		torrent.ClientConfigPEX(cfg.Pex),
 		torrent.ClientConfigSeed(cfg.Seed),
-		torrent.ClientConfigDialer(t._dialer),
+		torrent.ClientConfigDialer(t.ring.Dialer),
 		// prefer obfuscated peer connections (mse), hides the infohash and payload from anything watching the tunnel.
 		torrent.ClientConfigEnableEncryption,
 		torrent.ClientConfigDialTimeouts(time.Second, 4*time.Second),
 		torrent.ClientConfigHandshakeTimeout(30*time.Second),
 		torrent.ClientConfigDialPoolSize(128*runtime.NumCPU()),
-		torrent.ClientConfigAcceptLimit(rate.NewLimiter(rate.Limit(langx.FirstNonZero(wgcfg.RateLimitInbound, math.MaxUint32)), math.MaxInt32)),
+		torrent.ClientConfigAcceptLimit(rate.NewLimiter(network.Inbound, network.Burst)),
 		torrent.ClientConfigMaxOutstandingRequests(int(cfg.MaximumRequests)),
 		torrent.ClientConfigPeerLimits(cfg.Peers.Min, cfg.Peers.Max),
 		torrent.ClientConfigUploadLimit(rate.NewLimiter(rate.Limit(cfg.Upload.Rate), int(cfg.Upload.Burst))),
@@ -730,7 +641,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 
 	c := httpx.BindRetryTransport(&http.Client{
 		Transport: &http.Transport{
-			DialContext: t._dialer.DialContext,
+			DialContext: t.ring.Dialer.DialContext,
 		},
 	}, http.StatusTooManyRequests, http.StatusBadGateway)
 
@@ -850,7 +761,7 @@ func (t *_torrenting) Init(dctx context.Context, asyncfailure context.CancelCaus
 			return errorsx.Wrap(err, "unable to serve socks5 - listen")
 		}
 
-		if err := Socks5(dctx, paced.Dialer(wgnet), WireguardResolver{Resolver: t._dnscache}, t.socks5); err != nil {
+		if err := Socks5(dctx, network.Paced.Dialer(wgnet), WireguardResolver{Resolver: t.ring.Resolver}, t.socks5); err != nil {
 			return errorsx.Wrap(err, "unable to serve socks5 - serve")
 		}
 	}

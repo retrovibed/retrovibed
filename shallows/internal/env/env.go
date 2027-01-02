@@ -72,6 +72,8 @@ const (
 	WireguardAutohealFrequency  = "RETROVIBED_WIREGUARD_AUTOHEAL_FREQUENCY"     // base interval for wireguard autoheal exponential backoff. time.Duration format.
 	WireguardAutohealMax        = "RETROVIBED_WIREGUARD_AUTOHEAL_MAX"           // maximum interval between wireguard autoheal recovery attempts. time.Duration format.
 	TorrentDoHEndpoint          = "RETROVIBED_TORRENT_DOH_ENDPOINT"             // specify the dns over https endpoint used to resolve hostnames inside the tunnel, for vpns which don't set their own.
+	NetworkRateLimitOutbound    = "RETROVIBED_NETWORK_RATE_LIMIT_OUTBOUND"      // new addresses contacted a second, for networks whose vpn configuration doesn't set one.
+	NetworkRateLimitInbound     = "RETROVIBED_NETWORK_RATE_LIMIT_INBOUND"       // inbound connections accepted a second, for networks whose vpn configuration doesn't set one. 128 by default.
 	TorrentPEX                  = "RETROVIBED_TORRENT_PEX"                      // enable/disable torrent pex functionality. strconv.ParseBool
 	TorrentAllowSeeding         = "RETROVIBED_TORRENT_ALLOW_SEEDING"            // enable/disable torrent allow the daemon to seed. strconv.ParseBool
 	TorrentDownloadStats        = "RETROVIBED_TORRENT_DOWNLOAD_STATS_FREQUENCY" // adjust the frequency at which download stats are logged. time.Duration format.
