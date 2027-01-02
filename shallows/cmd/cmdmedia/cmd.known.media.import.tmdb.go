@@ -41,6 +41,7 @@ type tmdbimport struct {
 	Concurrency uint16    `flag:"" name:"concurrency" help:"maximum number of shows to fetch episode details for concurrently" default:"8"`
 	Limit       uint64    `flag:"" name:"limit" help:"maximum number of records to emit, unlimited by default since a limit mid day can cause skipping" default:"0"`
 	Endpoint    string    `flag:"" name:"tmdb-endpoint" help:"override the tmdb api base url" hidden:"true"`
+	Lang        string    `flag:"" name:"lang" help:"language to request from tmdb" default:"en-US"`
 	cause       error
 }
 
@@ -55,20 +56,6 @@ func (t *tmdbimport) imgpath(s string) string {
 	}
 
 	return fmt.Sprintf("%s%s", t.URL, s)
-}
-
-// tmdbLanguageOptions returns urlOptions requesting lang from TMDB, or nil
-// when lang is blank (TMDB then falls back to its default, en-US). Season
-// and episode detail requests pass the show's own OriginalLanguage here so
-// TMDB returns names in that language instead - it sometimes has an episode
-// title when the English translation is missing and falls back to a
-// generic "Episode N" placeholder.
-func tmdbLanguageOptions(lang string) map[string]string {
-	if stringsx.Blank(lang) {
-		return nil
-	}
-
-	return map[string]string{"language": lang}
 }
 
 // tmdbNotFound reports whether err is TMDB's permanent "resource not found"
@@ -135,6 +122,7 @@ func (t *tmdbimport) movies(c *tmdb.Client) iterx.Seq[library.Known] {
 
 					return c.GetDiscoverMovie(map[string]string{
 						"include_adult":            "true",
+						"language":                 t.Lang,
 						"page":                     strconv.FormatInt(page, 10),
 						"primary_release_date.gte": year.Format(time.DateOnly),
 						"primary_release_date.lte": year.Format(time.DateOnly),
@@ -291,7 +279,7 @@ func (t *tmdbimport) series(c *tmdb.Client) iterx.Seq[library.Known] {
 					return nil, backoffx.ErrStopAttempts
 				}
 
-				d, err := c.GetTVSeasonDetails(int(job.showID), job.season.SeasonNumber, tmdbLanguageOptions(job.parent.OriginalLanguage))
+				d, err := c.GetTVSeasonDetails(int(job.showID), job.season.SeasonNumber, map[string]string{"language": t.Lang})
 				if tmdbNotFound(err) {
 					return nil, errors.Join(backoffx.ErrStopAttempts, err)
 				}
@@ -364,7 +352,7 @@ func (t *tmdbimport) series(c *tmdb.Client) iterx.Seq[library.Known] {
 					return nil, backoffx.ErrStopAttempts
 				}
 
-				return c.GetTVDetails(int(job.mr.ID), nil)
+				return c.GetTVDetails(int(job.mr.ID), map[string]string{"language": t.Lang})
 			})
 
 			if err != nil {
@@ -412,6 +400,7 @@ func (t *tmdbimport) series(c *tmdb.Client) iterx.Seq[library.Known] {
 
 					return c.GetDiscoverTV(map[string]string{
 						"include_adult":      "true",
+						"language":           t.Lang,
 						"page":               strconv.FormatInt(page, 10),
 						"first_air_date.gte": year.Format(time.DateOnly),
 						"first_air_date.lte": year.Format(time.DateOnly),

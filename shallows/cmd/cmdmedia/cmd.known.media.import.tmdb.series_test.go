@@ -87,7 +87,7 @@ func TestTmdbImportSeries(t *testing.T) {
 		require.Equal(t, int64(4), requests.Load(), "2 discover pages plus 1 tv-details fetch per discovered show")
 	})
 
-	t.Run("requests season details in the show's original language", func(t *testing.T) {
+	t.Run("requests season details in the configured language", func(t *testing.T) {
 		ctx, done := testx.Context(t)
 		defer done()
 
@@ -107,13 +107,13 @@ func TestTmdbImportSeries(t *testing.T) {
 		defer srv.Close()
 
 		day := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
-		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1}
+		tm := &tmdbimport{StartAt: day, EndAt: day, Attempts: 1, Lang: "en-US"}
 
 		for range tm.series(newTmdbTestClient(t, srv)).Each(ctx) {
 		}
 
 		require.NoError(t, tm.cause)
-		require.Equal(t, "ja", seasonLanguage, "season details should be requested in the show's original_language so TMDB can return an episode title it lacks in English")
+		require.Equal(t, "en-US", seasonLanguage, "season details should be requested in the configured language")
 	})
 
 	t.Run("maps tv show fields onto the known record", func(t *testing.T) {
