@@ -21,7 +21,10 @@ class CommunityDetail extends StatelessWidget {
               context,
               community.posterUrl,
               fit: BoxFit.cover,
-              missing: ds.Empty,
+              // holds the poster's space while it loads so the row doesn't jump.
+              missing: community.posterUrl.isEmpty
+                  ? ds.Empty
+                  : const SizedBox(width: 56 + ds.Defaults.kSpacing, height: 56),
               width: 56,
               height: 56,
               margin: const EdgeInsets.only(right: ds.Defaults.kSpacing),
