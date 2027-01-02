@@ -198,11 +198,12 @@ const PublishedContentSearchRequest$json = {
       '6': '.meta.DateRange',
       '10': 'failed'
     },
+    {'1': 'initial', '3': 7, '4': 1, '5': 9, '10': 'initial'},
     {'1': 'offset', '3': 900, '4': 1, '5': 4, '10': 'offset'},
     {'1': 'limit', '3': 901, '4': 1, '5': 4, '10': 'limit'},
   ],
   '9': [
-    {'1': 7, '2': 900},
+    {'1': 8, '2': 900},
     {'1': 902, '2': 1000},
   ],
 };
@@ -213,8 +214,8 @@ final $typed_data.Uint8List publishedContentSearchRequestDescriptor = $convert.b
     'NvbW11bml0eV9pZBIUCgVxdWVyeRgCIAEoCVIFcXVlcnkSEgoEc3luYxgDIAEoCVIEc3luYxIp'
     'CgdjcmVhdGVkGAQgASgLMg8ubWV0YS5EYXRlUmFuZ2VSB2NyZWF0ZWQSLQoJcHVibGlzaGVkGA'
     'UgASgLMg8ubWV0YS5EYXRlUmFuZ2VSCXB1Ymxpc2hlZBInCgZmYWlsZWQYBiABKAsyDy5tZXRh'
-    'LkRhdGVSYW5nZVIGZmFpbGVkEhcKBm9mZnNldBiEByABKARSBm9mZnNldBIVCgVsaW1pdBiFBy'
-    'ABKARSBWxpbWl0SgUIBxCEB0oGCIYHEOgH');
+    'LkRhdGVSYW5nZVIGZmFpbGVkEhgKB2luaXRpYWwYByABKAlSB2luaXRpYWwSFwoGb2Zmc2V0GI'
+    'QHIAEoBFIGb2Zmc2V0EhUKBWxpbWl0GIUHIAEoBFIFbGltaXRKBQgIEIQHSgYIhgcQ6Ac=');
 
 @$core.Deprecated('Use publishedContentSearchResponseDescriptor instead')
 const PublishedContentSearchResponse$json = {

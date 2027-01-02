@@ -599,6 +599,7 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     $0.DateRange? created,
     $0.DateRange? published,
     $0.DateRange? failed,
+    $core.String? initial,
     $fixnum.Int64? offset,
     $fixnum.Int64? limit,
   }) {
@@ -609,6 +610,7 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
     if (created != null) result.created = created;
     if (published != null) result.published = published;
     if (failed != null) result.failed = failed;
+    if (initial != null) result.initial = initial;
     if (offset != null) result.offset = offset;
     if (limit != null) result.limit = limit;
     return result;
@@ -637,6 +639,7 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
         subBuilder: $0.DateRange.$_createMessage)
     ..aOM<$0.DateRange>(6, _omitFieldNames ? '' : 'failed',
         subBuilder: $0.DateRange.$_createMessage)
+    ..aOS(7, _omitFieldNames ? '' : 'initial')
     ..a<$fixnum.Int64>(
         900, _omitFieldNames ? '' : 'offset', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
@@ -737,21 +740,32 @@ class PublishedContentSearchRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(6)
   $0.DateRange ensureFailed() => $_ensure(5);
 
+  /// the sync cursor the client started its sync from, sent with every request of the sync. a request whose
+  /// sync is its initial is the first of the sync, which deeppool counts. blank is never counted.
+  @$pb.TagNumber(7)
+  $core.String get initial => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set initial($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasInitial() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearInitial() => $_clearField(7);
+
   @$pb.TagNumber(900)
-  $fixnum.Int64 get offset => $_getI64(6);
+  $fixnum.Int64 get offset => $_getI64(7);
   @$pb.TagNumber(900)
-  set offset($fixnum.Int64 value) => $_setInt64(6, value);
+  set offset($fixnum.Int64 value) => $_setInt64(7, value);
   @$pb.TagNumber(900)
-  $core.bool hasOffset() => $_has(6);
+  $core.bool hasOffset() => $_has(7);
   @$pb.TagNumber(900)
   void clearOffset() => $_clearField(900);
 
   @$pb.TagNumber(901)
-  $fixnum.Int64 get limit => $_getI64(7);
+  $fixnum.Int64 get limit => $_getI64(8);
   @$pb.TagNumber(901)
-  set limit($fixnum.Int64 value) => $_setInt64(7, value);
+  set limit($fixnum.Int64 value) => $_setInt64(8, value);
   @$pb.TagNumber(901)
-  $core.bool hasLimit() => $_has(7);
+  $core.bool hasLimit() => $_has(8);
   @$pb.TagNumber(901)
   void clearLimit() => $_clearField(901);
 }

@@ -23,7 +23,7 @@ const CommunityMetric$json = {
     {'1': 'community_id', '3': 2, '4': 1, '5': 9, '10': 'community_id'},
     {'1': 'period_start', '3': 3, '4': 1, '5': 9, '10': 'period_start'},
     {'1': 'period_end', '3': 4, '4': 1, '5': 9, '10': 'period_end'},
-    {'1': 'subscribers', '3': 5, '4': 1, '5': 13, '10': 'subscribers'},
+    {'1': 'syncs', '3': 5, '4': 1, '5': 13, '10': 'syncs'},
   ],
 };
 
@@ -31,8 +31,7 @@ const CommunityMetric$json = {
 final $typed_data.Uint8List communityMetricDescriptor = $convert.base64Decode(
     'Cg9Db21tdW5pdHlNZXRyaWMSDgoCaWQYASABKAlSAmlkEiIKDGNvbW11bml0eV9pZBgCIAEoCV'
     'IMY29tbXVuaXR5X2lkEiIKDHBlcmlvZF9zdGFydBgDIAEoCVIMcGVyaW9kX3N0YXJ0Eh4KCnBl'
-    'cmlvZF9lbmQYBCABKAlSCnBlcmlvZF9lbmQSIAoLc3Vic2NyaWJlcnMYBSABKA1SC3N1YnNjcm'
-    'liZXJz');
+    'cmlvZF9lbmQYBCABKAlSCnBlcmlvZF9lbmQSFAoFc3luY3MYBSABKA1SBXN5bmNz');
 
 @$core.Deprecated('Use publishedContentMetricDescriptor instead')
 const PublishedContentMetric$json = {

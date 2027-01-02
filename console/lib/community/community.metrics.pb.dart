@@ -23,14 +23,14 @@ class CommunityMetric extends $pb.GeneratedMessage {
     $core.String? communityId,
     $core.String? periodStart,
     $core.String? periodEnd,
-    $core.int? subscribers,
+    $core.int? syncs,
   }) {
     final result = CommunityMetric._();
     if (id != null) result.id = id;
     if (communityId != null) result.communityId = communityId;
     if (periodStart != null) result.periodStart = periodStart;
     if (periodEnd != null) result.periodEnd = periodEnd;
-    if (subscribers != null) result.subscribers = subscribers;
+    if (syncs != null) result.syncs = syncs;
     return result;
   }
 
@@ -52,8 +52,7 @@ class CommunityMetric extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'community_id')
     ..aOS(3, _omitFieldNames ? '' : 'period_start')
     ..aOS(4, _omitFieldNames ? '' : 'period_end')
-    ..aI(5, _omitFieldNames ? '' : 'subscribers',
-        fieldType: $pb.PbFieldType.OU3)
+    ..aI(5, _omitFieldNames ? '' : 'syncs', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -114,14 +113,15 @@ class CommunityMetric extends $pb.GeneratedMessage {
   @$pb.TagNumber(4)
   void clearPeriodEnd() => $_clearField(4);
 
+  /// content syncs during the period.
   @$pb.TagNumber(5)
-  $core.int get subscribers => $_getIZ(4);
+  $core.int get syncs => $_getIZ(4);
   @$pb.TagNumber(5)
-  set subscribers($core.int value) => $_setUnsignedInt32(4, value);
+  set syncs($core.int value) => $_setUnsignedInt32(4, value);
   @$pb.TagNumber(5)
-  $core.bool hasSubscribers() => $_has(4);
+  $core.bool hasSyncs() => $_has(4);
   @$pb.TagNumber(5)
-  void clearSubscribers() => $_clearField(5);
+  void clearSyncs() => $_clearField(5);
 }
 
 class PublishedContentMetric extends $pb.GeneratedMessage {

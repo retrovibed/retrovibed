@@ -27,7 +27,7 @@ Future<CommunityMetricsResponse> mockMetrics(
   List<httpx.Option> options = const [],
 }) async {
   return CommunityMetricsResponse(
-    summary: CommunityMetric(subscribers: 42),
+    summary: CommunityMetric(syncs: 42),
     totalArchivers: 10,
     items: [
       PublishedContentMetric(publishedContentId: 'content-1', archivers: 5),
@@ -89,7 +89,7 @@ void main() {
 
         expect(find.text('Metrics'), findsOneWidget);
         expect(find.text('42'), findsOneWidget);
-        expect(find.text('Subscribers'), findsOneWidget);
+        expect(find.text('Syncs'), findsOneWidget);
         expect(find.text('10'), findsOneWidget);
         expect(find.text('Archivers'), findsOneWidget);
         expect(tester.takeException(), isNull);

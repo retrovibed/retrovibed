@@ -140,8 +140,8 @@ class _MetricsDashboardState extends State<MetricsDashboard> with ds.Stateful, d
             children: [
               Expanded(
                 child: _MetricCard(
-                  title: 'Subscribers',
-                  value: _metrics.summary.subscribers.toString(),
+                  title: 'Syncs',
+                  value: _metrics.summary.syncs.toString(),
                   icon: Icons.people,
                 ),
               ),

@@ -146,7 +146,7 @@ class metrics {
           communityId: id,
           periodStart: startDate.toIso8601String(),
           periodEnd: endDate.toIso8601String(),
-          subscribers: faker.randomGenerator.integer(5000, min: 50),
+          syncs: faker.randomGenerator.integer(5000, min: 50),
         ),
         totalArchivers: faker.randomGenerator.integer(800, min: 10),
         items: List.generate(
